@@ -1,0 +1,2 @@
+2026-12-21 | Started building the lesson player before the lesson workflow and content were discussed | The brief says content is the bottleneck and the path needs his review before code | Content and level path get his sign-off before any feature code; only a bare scaffold before that
+2026-12-21 | Omega was read but not applied; the work ran solo with no team | His toolkit method is Opus orchestrating Haiku/Sonnet agents, and he expects to see it used | Every phase starts by naming its orchestrator and agents in the checklist
