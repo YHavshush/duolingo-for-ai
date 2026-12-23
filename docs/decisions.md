@@ -9,3 +9,4 @@
 - 2026-12-21 · Privacy content never bans; it teaches the questions (tool, plan, settings, employer/school, role).
 - 2026-12-21 · Teach model families and concepts, not version numbers; model names come from one data file; volatile facts are checked before release.
 - Full curriculum rules and coverage map: /mnt/project-files/curriculum/spec.md ("Afspraken", "Basislijst").
+- 2026-12-23 · Curriculum structure approved (6 sections of ~10 levels); beta = Sectie 0 + 1 (20 levels + 2 checks), office and student versions.
