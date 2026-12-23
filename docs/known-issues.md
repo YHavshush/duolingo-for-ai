@@ -44,3 +44,4 @@
 - With a forced light or dark theme the browser's status bar colour still follows the system.
 - Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.
 - No privacy statement page yet (the App Store asks for one).
+- Live check 23 Dec 22:47: quotes come back verbatim and sensible; one of two feedback calls timed out at 20 s (falls back to the local coach), so the longer instructions may be slow; watch the logs for "Coach fallback". The example answer invented dates and reasons; the answer instructions now ask for [haakjes] placeholders instead of invented facts (not yet re-tested live).

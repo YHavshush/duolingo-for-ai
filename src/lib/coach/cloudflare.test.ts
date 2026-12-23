@@ -215,7 +215,7 @@ describe("example answer on /api/coach/answer", () => {
     expect(await response.json()).toEqual({ answer: "Verzonnen voorbeeld: …" });
     const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
     expect(body.max_completion_tokens).toBe(350);
-    expect(body.messages[0].content).toMatch(/Nederlands.*150 woorden[\s\S]*verzonnen voorbeeldgegevens/);
+    expect(body.messages[0].content).toMatch(/Nederlands.*150 woorden[\s\S]*Verzin geen feiten[\s\S]*\[haakjes\]/);
     expect(body.messages[1]).toEqual({ role: "user", content: "Maak een overzicht." });
     expect(timeout).toHaveBeenCalledWith(TIMEOUT_MS);
   });

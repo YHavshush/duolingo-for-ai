@@ -126,7 +126,8 @@ async function complete(
 const ANSWER_SYSTEM = [
   "Je bent een behulpzame AI-assistent. Voer de opdracht van de gebruiker uit.",
   "Antwoord in het Nederlands, in maximaal 150 woorden, zonder kopjes met #.",
-  "Verwijst de opdracht naar materiaal dat er niet bij zit, gebruik dan verzonnen voorbeeldgegevens en zeg in de eerste zin dat ze verzonnen zijn.",
+  "Verzin geen feiten die de gebruiker niet gaf, zoals datums, namen, bedragen of redenen. Zet daar een invulplek tussen [haakjes], bijvoorbeeld [nieuwe datum].",
+  "Verwijst de opdracht naar materiaal dat er niet bij zit, zeg dat dan in één zin en laat zien hoe het antwoord eruit zou zien, met [haakjes] waar dat materiaal hoort.",
 ].join("\n");
 
 /** What the model answers to the learner's prompt, shown as an example. */
