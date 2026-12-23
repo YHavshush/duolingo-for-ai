@@ -1,77 +1,65 @@
 "use client";
 
-import { useMemo } from "react";
-import type { Answer, FillBlank } from "@/content/legacy/types";
+import type { FillPuzzle } from "@/content/types";
 import { shuffled } from "@/lib/game";
-import { ChipButton } from "../ui";
+import type { PuzzleViewProps } from "./types";
 
-export function FillView({
-  puzzle,
-  answer,
-  checked,
-  onAnswer,
-  seed,
-}: {
-  puzzle: FillBlank;
-  answer: Answer | null;
-  checked: boolean;
-  onAnswer: (a: Answer | null) => void;
-  seed: number;
-}) {
-  const chips = useMemo(() => shuffled(puzzle.chips, seed), [puzzle.chips, seed]);
-  const chosen = answer?.kind === "fill" ? answer.chosenIds : [];
+/** vul-aan: tap chips to fill the blanks in order. */
+export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleViewProps<FillPuzzle>) {
+  const chosen = answer && "chipIds" in answer ? answer.chipIds : [];
   const parts = puzzle.template.split("___");
   const text = (id: string) => puzzle.chips.find((c) => c.id === id)?.text ?? "";
-  const set = (ids: string[]) => onAnswer(ids.length ? { kind: "fill", chosenIds: ids } : null);
+  const set = (chipIds: string[]) => onAnswer({ type: "vul-aan", chipIds });
+  const wrong = checked && puzzle.answerIds.some((id, i) => chosen[i] !== id);
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="rounded-2xl bg-surface p-4 text-lg leading-loose shadow-sm">
-        {parts.map((part, i) => (
-          <span key={i}>
-            {part}
-            {i < parts.length - 1 &&
-              (() => {
-                const id = chosen[i];
-                const ok = checked && id === puzzle.answerIds[i];
-                const cls = !id
-                  ? "border-b-2 border-ink-2 text-ink-2"
-                  : checked
-                    ? ok
-                      ? "bg-good-soft text-good"
-                      : "bg-bad-soft text-bad line-through"
-                    : "bg-accent-soft text-accent";
-                return (
-                  <button
-                    type="button"
-                    disabled={checked || !id}
-                    onClick={() => set(chosen.slice(0, i))}
-                    className={`mx-1 rounded-lg px-2 py-0.5 font-semibold ${cls}`}
-                  >
-                    {id ? text(id) : "\u00a0".repeat(10)}
-                  </button>
-                );
-              })()}
-          </span>
-        ))}
+    <div className="flex flex-col gap-5">
+      <p className="card whitespace-pre-line leading-loose">
+        {parts.map((part, i) => {
+          const id = chosen[i];
+          const look = !id
+            ? "border-b-2 border-ink-muted"
+            : checked
+              ? id === puzzle.answerIds[i]
+                ? "bg-success-soft text-success-ink"
+                : "bg-error-soft text-error-ink line-through"
+              : "bg-accent-soft text-accent-ink";
+          return (
+            <span key={i}>
+              {part}
+              {i < parts.length - 1 && (
+                <button
+                  type="button"
+                  className={`mx-1 inline-block min-h-8 min-w-20 rounded-sm px-2 align-baseline font-extrabold ${look}`}
+                  disabled={checked || !id}
+                  aria-label={id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
+                  onClick={() => set(chosen.slice(0, i))}
+                >
+                  {id ? text(id) : "\u00a0"}
+                </button>
+              )}
+            </span>
+          );
+        })}
       </p>
-      {checked && chosen.some((id, i) => id !== puzzle.answerIds[i]) && (
-        <p className="rounded-2xl bg-good-soft p-4 text-sm">
-          <span className="font-bold">Goed: </span>
+      {wrong && (
+        <p className="quote whitespace-pre-line">
+          <strong>Goed: </strong>
           {parts.map((part, i) => part + (i < parts.length - 1 ? text(puzzle.answerIds[i]) : "")).join("")}
         </p>
       )}
       {!checked && (
-        <div className="flex flex-wrap gap-2">
-          {chips.map((c) => (
-            <ChipButton
+        <div className="flex flex-wrap gap-3">
+          {shuffled(puzzle.chips, seed).map((c) => (
+            <button
               key={c.id}
+              type="button"
+              className="opt opt-small !w-auto disabled:opacity-40"
               disabled={chosen.includes(c.id) || chosen.length >= puzzle.answerIds.length}
-              className={chosen.includes(c.id) ? "opacity-30" : ""}
               onClick={() => set([...chosen, c.id])}
             >
               {c.text}
-            </ChipButton>
+            </button>
           ))}
         </div>
       )}

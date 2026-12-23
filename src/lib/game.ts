@@ -1,4 +1,4 @@
-import type { Level, Persona, Puzzle, PuzzleSlot } from "@/content/types";
+import type { Card, Level, Persona, Puzzle, PuzzleSlot } from "@/content/types";
 
 export const XP_PER_CORRECT = 10;
 export const PERFECT_BONUS = 20;
@@ -124,4 +124,18 @@ export function shuffled<T>(items: T[], seed: number): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/** Share of puzzles that were right on the first try, as a whole percentage. */
+export function accuracyPct(total: number, missed: number): number {
+  return total === 0 ? 100 : Math.round(((total - Math.min(missed, total)) / total) * 100);
+}
+
+/**
+ * The card to show before the next puzzle, or null. Cards are read in order;
+ * one is due once `afterPuzzle` puzzles have been tried.
+ */
+export function dueCard(level: Level, seenCards: number, triedPuzzles: number): Card | null {
+  const card = level.cards[seenCards];
+  return card && card.afterPuzzle <= triedPuzzles ? card : null;
 }

@@ -1,34 +1,79 @@
 import { describe, expect, it } from "vitest";
-import { applyLessonResult, emptyProgress, isUnlocked, mergeProgress, visibleStreak } from "./progress";
+import {
+  applyLessonResult,
+  currentLevelId,
+  emptyProgress,
+  isUnlocked,
+  mergeProgress,
+  visibleStreak,
+  type Progress,
+} from "./progress";
+
+const play = (p: Progress, id: string, xp: number, day: string, accuracy = 100) =>
+  applyLessonResult(p, id, { xp, accuracy, finishedAt: `${day}T12:00:00.000Z` }, day);
+
+const xpPerLevel = (p: Progress) => Object.fromEntries(Object.entries(p.completed).map(([id, r]) => [id, r.xp]));
 
 describe("progress", () => {
   it("records a finished lesson", () => {
-    const p = applyLessonResult(emptyProgress, 1, 60, "2026-12-21");
-    expect(p).toEqual({ xp: 60, streak: 1, lastDay: "2026-12-21", completed: { 1: 60 } });
+    const p = play(emptyProgress, "0.1", 60, "2026-12-21");
+    expect(p).toEqual({
+      xp: 60,
+      streak: 1,
+      lastDay: "2026-12-21",
+      completed: { "0.1": { xp: 60, bestAccuracy: 100, completedAt: "2026-12-21T12:00:00.000Z" } },
+    });
   });
-  it("keeps best XP per level and adds total XP", () => {
-    let p = applyLessonResult(emptyProgress, 1, 60, "2026-12-21");
-    p = applyLessonResult(p, 1, 30, "2026-12-22");
-    expect(p.completed[1]).toBe(60);
+  it("keeps best XP and accuracy per level and adds total XP", () => {
+    let p = play(emptyProgress, "0.1", 60, "2026-12-21", 100);
+    p = play(p, "0.1", 30, "2026-12-22", 50);
+    expect(p.completed["0.1"]).toEqual({ xp: 60, bestAccuracy: 100, completedAt: "2026-12-21T12:00:00.000Z" });
     expect(p.xp).toBe(90);
     expect(p.streak).toBe(2);
   });
-  it("unlocks levels in order", () => {
-    const p = applyLessonResult(emptyProgress, 1, 60, "2026-12-21");
-    expect(isUnlocked(p, 2)).toBe(true);
-    expect(isUnlocked(p, 3)).toBe(false);
+  it("unlocks levels in path order, across checks and sections", () => {
+    const p = play(emptyProgress, "0.1", 60, "2026-12-21");
+    expect(isUnlocked(p, "0.2")).toBe(true);
+    expect(isUnlocked(p, "0.3")).toBe(false);
+    expect(isUnlocked(p, "9.9")).toBe(false);
+    expect(isUnlocked(play(p, "0.10", 40, "2026-12-21"), "0.check")).toBe(true);
+    expect(isUnlocked(play(p, "0.check", 40, "2026-12-21"), "1.1")).toBe(true);
+    expect(currentLevelId(p)).toBe("0.2");
+    expect(currentLevelId(emptyProgress)).toBe("0.1");
   });
   it("shows the streak today and tomorrow, 0 after a missed day", () => {
-    const p = applyLessonResult(emptyProgress, 1, 60, "2026-12-21");
+    const p = play(emptyProgress, "0.1", 60, "2026-12-21");
     expect(visibleStreak(p, "2026-12-21")).toBe(1);
     expect(visibleStreak(p, "2026-12-22")).toBe(1);
     expect(visibleStreak(p, "2026-12-23")).toBe(0);
   });
+});
+
+describe("mergeProgress", () => {
   it("merges local and saved progress without losing levels", () => {
-    const a = applyLessonResult(emptyProgress, 1, 60, "2026-12-21");
-    const b = applyLessonResult(applyLessonResult(emptyProgress, 1, 40, "2026-12-20"), 2, 50, "2026-12-22");
+    const a = play(emptyProgress, "0.1", 60, "2026-12-21");
+    const b = play(play(emptyProgress, "0.1", 40, "2026-12-20"), "0.2", 50, "2026-12-22");
     const m = mergeProgress(a, b);
-    expect(m.completed).toEqual({ 1: 60, 2: 50 });
+    expect(xpPerLevel(m)).toEqual({ "0.1": 60, "0.2": 50 });
     expect(m.lastDay).toBe("2026-12-22");
+    expect(m.completed["0.1"].completedAt).toBe("2026-12-20T12:00:00.000Z");
+  });
+  it("gives a new account exactly what the guest earned", () => {
+    const guest = play(emptyProgress, "0.1", 60, "2026-12-21");
+    expect(mergeProgress(emptyProgress, guest)).toEqual(guest);
+  });
+  it("adds guest levels on top of an existing account, only once", () => {
+    const saved = play(play(emptyProgress, "0.1", 60, "2026-12-19"), "0.2", 50, "2026-12-20");
+    const guest = play(emptyProgress, "0.3", 40, "2026-12-21");
+    const once = mergeProgress(saved, guest);
+    expect(once.xp).toBe(150);
+    expect(mergeProgress(once, guest)).toEqual(once);
+    expect(mergeProgress(once, once)).toEqual(once);
+  });
+  it("keeps the longer streak when both played on the same day", () => {
+    const saved = { ...play(emptyProgress, "0.1", 60, "2026-12-21"), streak: 5 };
+    const guest = play(emptyProgress, "0.1", 60, "2026-12-21");
+    expect(mergeProgress(saved, guest).streak).toBe(5);
+    expect(mergeProgress(guest, saved).streak).toBe(5);
   });
 });

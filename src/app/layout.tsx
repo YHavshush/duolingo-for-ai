@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Nunito } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
+import { AccountProvider } from "@/components/AccountProvider";
 import { brand } from "@/config/brand";
 import "./globals.css";
 
-const body = Inter({ variable: "--font-body", subsets: ["latin"] });
-const heading = Nunito({ variable: "--font-heading", subsets: ["latin"], weight: ["700", "800", "900"] });
+const display = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
+const body = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: ["400", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
@@ -14,16 +15,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0f14" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f6ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1022" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="nl" className={`${body.variable} ${heading.variable} h-full`}>
-      <body className="min-h-full flex flex-col">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col">{children}</div>
+    <html lang="nl" data-accent="blauw" className={`${display.variable} ${body.variable} h-full`}>
+      <body className="flex min-h-full flex-col">
+        <AccountProvider>
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col">{children}</div>
+        </AccountProvider>
       </body>
     </html>
   );

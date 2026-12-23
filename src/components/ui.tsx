@@ -1,49 +1,57 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "good" | "bad";
+/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines. */
+export function Rich({ text, className = "" }: { text: string; className?: string }) {
+  return <p className={`whitespace-pre-line ${className}`}>{inline(text.replace(/^- /gm, "• "))}</p>;
+}
 
-const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink shadow-[0_3px_0_0_rgba(0,0,0,0.18)]",
-  secondary: "bg-surface text-ink border border-line shadow-[0_3px_0_0_var(--line)]",
-  good: "bg-good text-white shadow-[0_3px_0_0_rgba(0,0,0,0.18)]",
-  bad: "bg-bad text-white shadow-[0_3px_0_0_rgba(0,0,0,0.18)]",
-};
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
+    if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
+    if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) return <q key={i}>{part.slice(1, -1)}</q>;
+    return <Fragment key={i}>{part}</Fragment>;
+  });
+}
 
-export function Button({
-  variant = "primary",
-  className = "",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+export function Flame({ className = "", size = 30 }: { className?: string; size?: number }) {
   return (
-    <button
-      {...props}
-      className={`w-full rounded-2xl px-5 py-4 font-display text-lg font-extrabold tracking-wide transition active:translate-y-[2px] active:shadow-none disabled:opacity-40 disabled:active:translate-y-0 ${variants[variant]} ${className}`}
-    />
+    <svg className={`flame ${className}`} width={size} height={size * 1.13} viewBox="0 0 30 34" aria-hidden="true">
+      <path
+        d="M16 1c1 7 12 11 12 20a13 12.5 0 0 1-26 0c0-6 3-9 6-12 0 4 2 5 3 5C10 8 13 4 16 1Z"
+        fill="var(--color-flame)"
+      />
+      <path d="M15 17c1 4 7 6 7 10a7 6 0 0 1-14 0c0-4 5-5 7-10Z" fill="var(--color-flame-core)" />
+    </svg>
   );
 }
 
-export function ChipButton({
-  selected,
-  state,
-  className = "",
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; state?: "good" | "bad" }) {
-  const look =
-    state === "good"
-      ? "border-good bg-good-soft"
-      : state === "bad"
-        ? "border-bad bg-bad-soft"
-        : selected
-          ? "border-accent bg-accent-soft"
-          : "border-line bg-surface";
-  return (
-    <button
-      {...props}
-      className={`rounded-2xl border-2 px-4 py-3 text-left text-base leading-snug shadow-[0_2px_0_0_var(--line)] transition active:translate-y-[1px] disabled:cursor-default ${look} ${className}`}
-    />
-  );
-}
+const confettiColors = [
+  "var(--color-accent)",
+  "var(--color-accent-border)",
+  "var(--color-flame)",
+  "var(--color-flame-core)",
+  "var(--color-success)",
+];
+const confettiSpots = [
+  [8, 9], [18, 4], [29, 12], [40, 3], [58, 5], [70, 11], [82, 4], [91, 10], [6, 24],
+  [15, 17], [86, 19], [93, 28], [10, 37], [88, 39], [22, 30], [78, 31], [5, 49], [94, 51],
+];
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl bg-surface p-5 shadow-sm ${className}`}>{children}</div>;
+export function Confetti() {
+  return (
+    <div className="confetti" aria-hidden="true">
+      {confettiSpots.map(([left, top], i) => (
+        <i
+          key={i}
+          style={{
+            left: `${left}%`,
+            top: `${top}%`,
+            transform: `rotate(${((i * 47) % 180) - 90}deg)`,
+            background: confettiColors[i % confettiColors.length],
+          }}
+        />
+      ))}
+    </div>
+  );
 }

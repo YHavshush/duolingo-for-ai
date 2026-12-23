@@ -1,21 +1,48 @@
+import { levels } from "@/content/levels";
 import { nextStreak } from "./game";
+
+export type LevelResult = {
+  /** Best XP earned in one run of this level. */
+  xp: number;
+  /** Best share of puzzles right on the first try, 0..100. */
+  bestAccuracy: number;
+  /** ISO timestamp of the first time the level was finished. */
+  completedAt: string;
+};
 
 export type Progress = {
   xp: number;
   streak: number;
+  /** Local calendar date "YYYY-MM-DD" of the last finished lesson. */
   lastDay: string | null;
-  /** Best XP per finished level id. */
-  completed: Record<number, number>;
+  /** Keyed by level id ("0.1", "1.check"). */
+  completed: Record<string, LevelResult>;
 };
 
 export const emptyProgress: Progress = { xp: 0, streak: 0, lastDay: null, completed: {} };
 
-export function applyLessonResult(p: Progress, levelId: number, xp: number, today: string): Progress {
+/** The level a visitor without an account may play. */
+export const GUEST_LEVEL_ID = "0.1";
+
+export function applyLessonResult(
+  p: Progress,
+  levelId: string,
+  result: { xp: number; accuracy: number; finishedAt: string },
+  today: string,
+): Progress {
+  const before = p.completed[levelId];
   return {
-    xp: p.xp + xp,
+    xp: p.xp + result.xp,
     streak: nextStreak(p.streak, p.lastDay, today),
     lastDay: today,
-    completed: { ...p.completed, [levelId]: Math.max(p.completed[levelId] ?? 0, xp) },
+    completed: {
+      ...p.completed,
+      [levelId]: {
+        xp: Math.max(before?.xp ?? 0, result.xp),
+        bestAccuracy: Math.max(before?.bestAccuracy ?? 0, result.accuracy),
+        completedAt: before?.completedAt ?? result.finishedAt,
+      },
+    },
   };
 }
 
@@ -26,17 +53,42 @@ export function visibleStreak(p: Progress, today: string): number {
   return alive ? p.streak : 0;
 }
 
-/** A level is open when it is level 1 or the previous one is finished. */
-export function isUnlocked(p: Progress, levelId: number): boolean {
-  return levelId === 1 || p.completed[levelId - 1] !== undefined;
+/** A level is open when it is the first one, finished already, or follows a finished one. */
+export function isUnlocked(p: Progress, levelId: string): boolean {
+  const i = levels.findIndex((l) => l.id === levelId);
+  if (i < 0) return false;
+  return i === 0 || p.completed[levelId] !== undefined || p.completed[levels[i - 1].id] !== undefined;
 }
 
-export function mergeProgress(a: Progress, b: Progress): Progress {
-  const completed = { ...a.completed };
-  for (const [k, v] of Object.entries(b.completed)) {
-    const id = Number(k);
-    completed[id] = Math.max(completed[id] ?? 0, v);
+/** First open level that is not finished yet; null when everything is done. */
+export function currentLevelId(p: Progress): string | null {
+  return levels.find((l) => p.completed[l.id] === undefined)?.id ?? null;
+}
+
+/**
+ * Combines the progress saved in the account (`saved`) with what is on this device
+ * (`local`, possibly played as a guest). Nothing is lost, and merging the same
+ * device progress a second time changes nothing.
+ */
+export function mergeProgress(saved: Progress, local: Progress): Progress {
+  const completed = { ...saved.completed };
+  let newXp = 0;
+  for (const [id, mine] of Object.entries(local.completed)) {
+    const theirs = completed[id];
+    if (!theirs) newXp += mine.xp;
+    completed[id] = theirs
+      ? {
+          xp: Math.max(theirs.xp, mine.xp),
+          bestAccuracy: Math.max(theirs.bestAccuracy, mine.bestAccuracy),
+          completedAt: theirs.completedAt < mine.completedAt ? theirs.completedAt : mine.completedAt,
+        }
+      : mine;
   }
-  const newer = (a.lastDay ?? "") >= (b.lastDay ?? "") ? a : b;
-  return { xp: Math.max(a.xp, b.xp), streak: newer.streak, lastDay: newer.lastDay, completed };
+
+  const a = saved.lastDay ?? "";
+  const b = local.lastDay ?? "";
+  const lastDay = (a >= b ? saved.lastDay : local.lastDay) ?? null;
+  const streak = a === b ? Math.max(saved.streak, local.streak) : a > b ? saved.streak : local.streak;
+
+  return { xp: Math.max(local.xp, saved.xp + newXp), streak, lastDay, completed };
 }
