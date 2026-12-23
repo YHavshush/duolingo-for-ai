@@ -1,8 +1,8 @@
 "use client";
 
 import type { MissingPuzzle } from "@/content/types";
-import { shuffled } from "@/lib/game";
-import { Rich } from "../ui";
+import { gradeItems, shuffled } from "@/lib/game";
+import { Mark, Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** wat-mist-er: tap one or more missing parts. */
@@ -12,6 +12,8 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
     const next = !puzzle.multiple ? [id] : chosen.includes(id) ? chosen.filter((c) => c !== id) : [...chosen, id];
     onAnswer({ type: "wat-mist-er", choiceIds: next });
   };
+
+  const grades = checked && answer ? gradeItems(puzzle, answer) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -35,8 +37,21 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
             data-state={checked ? (right ? "ok" : picked ? "err" : undefined) : undefined}
             onClick={() => toggle(o.id)}
           >
-            <em aria-hidden="true">{picked || (checked && right) ? "✓" : ""}</em>
-            <span>{o.text}</span>
+            <em aria-hidden="true">{checked ? (right ? "✓" : picked ? "✗" : "") : picked ? "✓" : ""}</em>
+            <span>
+              {/* Options that rightly stayed untouched get no mark. */}
+              {grades && (picked || right) && (
+                <span className="sr-only">
+                  <Mark ok={grades[o.id]} />
+                </span>
+              )}
+              {o.text}
+              {grades && !grades[o.id] && (
+                <span className="block text-sm font-extrabold text-error-ink">
+                  {right ? "Deze miste je" : "Hoort er niet bij"}
+                </span>
+              )}
+            </span>
           </button>
         );
       })}

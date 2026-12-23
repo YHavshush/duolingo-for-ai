@@ -45,6 +45,40 @@ export function checkAnswer(puzzle: Puzzle, answer: Answer): boolean {
   }
 }
 
+/**
+ * Right or wrong per item, for puzzles that ask for more than one thing.
+ * Items are statements, mapping items, options (wat-mist-er) or blank numbers from 0 (vul-aan).
+ * Empty for single-choice puzzles.
+ */
+export function gradeItems(puzzle: Puzzle, answer: Answer): Record<string, boolean> {
+  const grades = <T>(items: T[], grade: (item: T, i: number) => [string, boolean]) =>
+    Object.fromEntries(items.map(grade));
+  switch (puzzle.type) {
+    case "wat-mist-er": {
+      const chosen = new Set("choiceIds" in answer ? answer.choiceIds : []);
+      // An option is right when it was tapped exactly if it belongs.
+      return grades(puzzle.options, (o) => [o.id, chosen.has(o.id) === puzzle.correctIds.includes(o.id)]);
+    }
+    case "vul-aan": {
+      const chipIds = "chipIds" in answer ? answer.chipIds : [];
+      return grades(puzzle.answerIds, (id, i) => [String(i), chipIds[i] === id]);
+    }
+    case "waar-of-niet-waar": {
+      const values = "values" in answer ? answer.values : {};
+      return grades(puzzle.statements, (s) => [s.id, values[s.id] === s.isTrue]);
+    }
+    case "wat-is-dit-stuk":
+    case "koppel":
+    case "sorteer":
+    case "welke-functie": {
+      const mapping = "mapping" in answer ? answer.mapping : {};
+      return grades(puzzle.items, (i) => [i.id, mapping[i.id] === i.targetId]);
+    }
+    default:
+      return {};
+  }
+}
+
 /** True when the player has given a full answer and may press "Controleer". */
 export function isComplete(puzzle: Puzzle, answer: Answer | null): boolean {
   if (!answer || answer.type !== puzzle.type) return false;

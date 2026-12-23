@@ -20,10 +20,11 @@
 - 1.5: the office puzzle now tests tone. 1.9 builds from easy to hard.
 - Both checks: new situations, and the ideas that were left out.
 
+- "Waar tik je?" (0.3): the text field is tappable, so it is a real wrong choice.
+
 ## Open proposals (need new app features)
 
 1. Let the learner type a prompt before showing the example.
 2. "Alles klopt" as an option in "Klopt dit?", so the learner must decide whether there is an error.
-3. A reason per item in sorting and labelling puzzles.
-4. Make the text field tappable in "Waar tik je?" (0.3).
-5. Watch 3 to 5 real beginners play 0.4, 0.10 and 1.9 before the beta.
+3. A reason per item in sorting and labelling puzzles (each item is now marked right or wrong; reasons per item still need content).
+4. Watch 3 to 5 real beginners play 0.4, 0.10 and 1.9 before the beta.

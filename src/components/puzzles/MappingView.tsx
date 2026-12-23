@@ -1,7 +1,8 @@
 "use client";
 
 import type { FeaturePuzzle, LabelPuzzle, MatchPuzzle, SortPuzzle } from "@/content/types";
-import { shuffled } from "@/lib/game";
+import { gradeItems, shuffled } from "@/lib/game";
+import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 type Mapping = LabelPuzzle | MatchPuzzle | SortPuzzle | FeaturePuzzle;
@@ -9,6 +10,7 @@ type Mapping = LabelPuzzle | MatchPuzzle | SortPuzzle | FeaturePuzzle;
 /** Give every item one target: wat-is-dit-stuk, koppel, sorteer and welke-functie. */
 export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleViewProps<Mapping>) {
   const mapping = answer && "mapping" in answer ? answer.mapping : {};
+  const grades = checked && answer ? gradeItems(puzzle, answer) : null;
   const columns = puzzle.targets.length === 3 ? "grid-cols-3 gap-2" : "grid-cols-2 gap-3";
 
   return (
@@ -18,6 +20,11 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
         return (
           <li key={item.id} className="card flex flex-col gap-3">
             <p className="font-bold" id={`item-${item.id}`}>
+              {grades && (
+                <>
+                  <Mark ok={grades[item.id]} />{" "}
+                </>
+              )}
               {item.text}
             </p>
             <div role="group" aria-labelledby={`item-${item.id}`} className={`grid ${columns}`}>
@@ -37,6 +44,11 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
                 </button>
               ))}
             </div>
+            {grades && !grades[item.id] && (
+              <p className="text-sm">
+                <strong>Goed antwoord:</strong> {puzzle.targets.find((t) => t.id === item.targetId)?.text}
+              </p>
+            )}
           </li>
         );
       })}

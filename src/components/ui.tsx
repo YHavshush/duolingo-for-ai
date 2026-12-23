@@ -14,6 +14,16 @@ function inline(text: string): ReactNode[] {
   });
 }
 
+/** Right or wrong for one item: icon and colour, with the same in words for screen readers. */
+export function Mark({ ok }: { ok: boolean }) {
+  return (
+    <span className={`font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}>
+      <span aria-hidden="true">{ok ? "✓" : "✗"}</span>
+      <span className="sr-only">{ok ? "Goed beantwoord: " : "Fout beantwoord: "}</span>
+    </span>
+  );
+}
+
 export function Flame({ className = "", size = 30 }: { className?: string; size?: number }) {
   return (
     <svg className={`flame ${className}`} width={size} height={size * 1.13} viewBox="0 0 30 34" aria-hidden="true">

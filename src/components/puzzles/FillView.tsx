@@ -1,7 +1,8 @@
 "use client";
 
 import type { FillPuzzle } from "@/content/types";
-import { shuffled } from "@/lib/game";
+import { gradeItems, shuffled } from "@/lib/game";
+import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** vul-aan: tap chips to fill the blanks in order. */
@@ -10,7 +11,8 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
   const parts = puzzle.template.split("___");
   const text = (id: string) => puzzle.chips.find((c) => c.id === id)?.text ?? "";
   const set = (chipIds: string[]) => onAnswer({ type: "vul-aan", chipIds });
-  const wrong = checked && puzzle.answerIds.some((id, i) => chosen[i] !== id);
+  const grades = checked && answer ? gradeItems(puzzle, answer) : null;
+  const wrong = grades !== null && Object.values(grades).includes(false);
 
   return (
     <div className="flex flex-col gap-5">
@@ -19,8 +21,8 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
           const id = chosen[i];
           const look = !id
             ? "border-b-2 border-ink-muted"
-            : checked
-              ? id === puzzle.answerIds[i]
+            : grades
+              ? grades[i]
                 ? "bg-success-soft text-success-ink"
                 : "bg-error-soft text-error-ink line-through"
               : "bg-accent-soft text-accent-ink";
@@ -32,9 +34,15 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
                   type="button"
                   className={`mx-1 inline-block min-h-11 min-w-20 rounded-sm px-2 align-baseline font-extrabold ${look}`}
                   disabled={checked || !id}
-                  aria-label={id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
+                  // After checking, the content (mark and word) is the name.
+                  aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
                   onClick={() => set(chosen.slice(0, i))}
                 >
+                  {grades && (
+                    <>
+                      <Mark ok={grades[i]} />{" "}
+                    </>
+                  )}
                   {id ? text(id) : "\u00a0"}
                 </button>
               )}

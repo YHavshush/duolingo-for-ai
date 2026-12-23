@@ -286,6 +286,16 @@
     border-color: var(--color-error);
     box-shadow: 0 var(--lip) 0 var(--color-error);
   }
+  .opt[data-state="ok"] > em {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-on-success);
+  }
+  .opt[data-state="err"] > em {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--color-on-error);
+  }
   .opt-small {
     justify-content: center;
     align-items: center;

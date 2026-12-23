@@ -12,6 +12,9 @@ import { ConsentSheet } from "./ConsentSheet";
 import { Mascot } from "./Mascot";
 import { Rich } from "./ui";
 
+/** A blank like [onderwerp] that the learner fills in. */
+const hasBlank = (text = "") => /\[[^\]\n]+\]/.test(text);
+
 /** "Jouw beurt": one step (write a prompt, get feedback); the rest is optional. */
 export function YourTurnScreen({ level, persona }: { level: Level; persona: Persona }) {
   const account = useAccount();
@@ -57,12 +60,15 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   if (saving) return <SaveProgress />;
 
   const example = showExample || tried;
+  const task = TASKS[level.id][persona];
+  const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6 pb-6">
       <p className="eyebrow">Jouw beurt</p>
       <h1 className="text-xl">Schrijf zelf een prompt voor deze opdracht</h1>
-      <p className="card text-lg">{TASKS[level.id][persona]}</p>
+      <p className="card text-lg">{task}</p>
+      {hasBlank(task) && blankHint}
 
       <label className="field">
         Jouw prompt
@@ -126,6 +132,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         <div className="quote">
           <p className="eyebrow">Voorbeeld</p>
           <Rich text={turn.prompt} />
+          {!hasBlank(task) && hasBlank(turn.prompt) && blankHint}
         </div>
       ) : (
         <button type="button" className="textlink" onClick={() => setShowExample(true)}>
@@ -157,6 +164,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
                 {turn.then.prompt && (
                   <>
                     <Rich text={turn.then.prompt} className="quote" />
+                    {!hasBlank(task) && !hasBlank(turn.prompt) && hasBlank(turn.then.prompt) && blankHint}
                     <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" />
                   </>
                 )}
