@@ -39,7 +39,7 @@ export default level({
         caption: "Soms in het Engels: New chat.",
       },
     }),
-    card(0, "**Overal bijna hetzelfde.** Plek en naam verschillen per app. Toevoegen heet soms **+** en is soms een paperclip. Bij Gemini zijn ook de knoppen Nederlands. In sommige apps zijn ze Engels. Met een gratis account zie je soms geen modelkeuze: de app kiest dan zelf. Typen in het Nederlands kan altijd. Op je telefoon zit de lijst met eerdere gesprekken vaak achter de menuknop (☰)."),
+    card(0, "**Overal bijna hetzelfde.** Plek en naam verschillen per app. Toevoegen heet soms **+** en is soms een paperclip. Bij Gemini zijn ook de knoppen Nederlands. In sommige apps zijn ze Engels. Met een gratis account zie je soms geen modelkeuze: de app kiest dan zelf. (Wat een model is, leer je in 0.7.) Typen in het Nederlands kan altijd. Op je telefoon zit de lijst met eerdere gesprekken vaak achter de menuknop (☰)."),
   ],
   puzzles: [
     waarTikJe({

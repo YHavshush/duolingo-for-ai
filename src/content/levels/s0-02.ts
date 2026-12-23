@@ -30,7 +30,7 @@ export default level({
           "De app downloaden die volgens collega Mark het beste werkt en daar beginnen.",
         ],
         correct: "a",
-        why: "misschien is er al een account geregeld, met eigen regels.",
+        why: "wat voor Mark werkt, zegt niet wat jij mag gebruiken. Misschien is er al een account geregeld, met eigen regels.",
       }),
       beter({
         question: "Je wilt weten welke assistent je voor je werk of studie mag gebruiken. Wat doe je?",
@@ -39,7 +39,7 @@ export default level({
           "Op de site van je opleiding kijken of er een account voor studenten is.",
         ],
         correct: "b",
-        why: "misschien is er al een account geregeld, met eigen regels.",
+        why: "wat voor Daan werkt, zegt niet wat jij mag gebruiken. Misschien is er al een account geregeld, met eigen regels.",
       }),
     ),
     koppel({

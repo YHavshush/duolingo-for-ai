@@ -27,6 +27,16 @@ const welkAccount = (situatie: string) =>
 
 const minder = "ongeveer dezelfde hulp, minder gegevens. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
 
+const stellingen = (regels: [string, boolean, string]) =>
+  waarNietWaar([
+    ["Is je limiet op, dan kun je alleen verder als je betaalt.", false, "vaak kun je ook wachten tot je tegoed weer aanvult. Ook betaalde abonnementen hebben limieten."],
+    ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "kijk het na bij jouw dienst."],
+    regels,
+    ["Haal je de namen weg, dan is een tekst anoniem.", false, "een functie of verhaal kan iemand nog verraden."],
+    ["Verwijder je een gesprek, dan is het bij de dienst ook meteen weg.", false, "de dienst kan het nog een tijd bewaren."],
+    ["Een tijdelijk gesprek komt meestal niet in je lijst met eerdere gesprekken.", true, "bewaard kan het nog wel even worden."],
+  ]);
+
 export default level({
   id: "0.10",
   title: "Abonnementen, limieten en veilig gebruiken",
@@ -34,10 +44,10 @@ export default level({
   cards: [
     card(
       0,
-      "**Drie soorten:**\n- **Gratis:** om te beginnen, met limieten.\n- **Betaald:** vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie.\n- **Werk of school:** geregeld en beheerd door de organisatie.\n\nEen **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult.",
+      "**Drie soorten:**\n- **Gratis:** om te beginnen, met limieten.\n- **Betaald:** vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie.\n- **Werk of school:** geregeld en beheerd door de organisatie.\n\nEen **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult. Zuinig doen? Gebruik de snelle stand. Bij sommige diensten helpt het ook om per onderwerp een nieuw gesprek te beginnen.",
       { asOf: "23-12-2026" },
     ),
-    card(2, "**Vier vragen vóór je plakt:**\n1. Welk account gebruik ik?\n2. Staan er persoonsgegevens in?\n3. Kan ik die weghalen?\n4. Wat mag van mijn werk of opleiding?"),
+    card(2, "**Vier vragen vóór je plakt:**\n1. Welk account gebruik ik?\n2. Wat mag daarin van mijn werk of opleiding?\n3. Staan er persoonsgegevens in?\n4. Kan ik die weghalen?"),
     card(3, "**Training:** soms worden je gesprekken gebruikt om de modellen te verbeteren. Bij werkaccounts staat dat meestal standaard uit, bijvoorbeeld bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team. Privé verschilt het per dienst. Kijk bij de privacy-instellingen.\nOude gesprekken kun je vaak **verwijderen**. Soms is er ook een **tijdelijk gesprek**, dat niet in je lijst komt. In beide gevallen kan de dienst het nog een tijd bewaren."),
   ],
   puzzles: [
@@ -49,7 +59,7 @@ export default level({
       beter({
         question: "Welke is beter?",
         options: [
-          "Beantwoord de klacht van [naam, adres, klantnummer] over de late levering.",
+          "Beantwoord de klacht van J. de Wit, Kerkstraat 8, klant 4471, over de late levering.",
           "Beantwoord de klacht van 'klant A' over de late levering van vorige week.",
         ],
         correct: "b",
@@ -59,7 +69,7 @@ export default level({
         question: "Welke is beter?",
         options: [
           "Vat samen wat 'deelnemer 1' in het interview over bezorgen zei.",
-          "Vat samen wat [naam, leeftijd, opleiding] in het interview zei.",
+          "Vat samen wat Tim Bos (21, hbo Logistiek) in het interview over bezorgen zei.",
         ],
         correct: "a",
         why: minder,
@@ -69,25 +79,21 @@ export default level({
       welkAccount("Je hebt een privé-account en een werkaccount. Je wilt antwoord op een klantmail laten schrijven."),
       welkAccount("Je hebt een eigen account en een account van je bijbaan. Je wilt hulp met interviews voor je studie."),
     ),
-    waarNietWaar([
-      ["Met een betaald abonnement heb je geen limiet meer.", false, "ook betaalde abonnementen hebben limieten."],
-      ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "kijk het na bij jouw dienst."],
-      ["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."],
-      ["Haal je de namen weg, dan is een tekst anoniem.", false, "een functie of verhaal kan iemand nog verraden."],
-      ["Verwijder je een gesprek, dan is het meteen overal weg.", false, "de dienst kan het nog een tijd bewaren."],
-      ["Een tijdelijk gesprek komt meestal niet in je lijst met eerdere gesprekken.", true, "bewaard kan het nog wel even worden."],
-    ]),
+    per(
+      stellingen(["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."]),
+      stellingen(["Mag je AI gebruiken voor je studie, dan mag je de tekst ook zo inleveren.", false, "dat verschilt per vak en per opdracht. Vraag het na, en ook of je het gebruik moet melden."]),
+    ),
     kloptDit({
       question: "Klopt dit?",
       source: "Bij werkaccount X wordt standaard niet op jullie data getraind. Privé kies je zelf.",
       tool: "Copilot",
       sentences: [
         "Het werkaccount traint standaard niet op jullie data.",
-        "Daarom mag je op je werk alles delen.",
+        "Je mag er dus een klantmail in plakken.",
         "Privé maak je zelf de keuze.",
       ],
       correct: 2,
-      why: "wat mag, bepaalt ook je organisatie.",
+      why: "dat staat er niet. Niet trainen is iets anders dan mogen: wat mag, bepaalt ook je organisatie.",
     }),
   ],
   yourTurn: jouwBeurt(

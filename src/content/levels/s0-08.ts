@@ -2,11 +2,11 @@ import { beter, card, checkEerst, jouwBeurt, level, per, says, sorteer, stuurBij
 
 const nieuwGesprek = "Je was bezig met een klus. Nu wil je iets heel anders.";
 
-const [vast, los] = ["Vaste context", "Per gesprek"];
+const [vast, los] = ["Vaste achtergrond", "Per gesprek"];
 
 const context = (items: [string, string][]) =>
   sorteer({
-    question: '"Vaste context" of "Per gesprek".',
+    question: 'Wat bewaar je als "Vaste achtergrond" (jouw situatie en hoe je antwoorden wilt), en wat geef je "Per gesprek"?',
     targets: [vast, los],
     items,
     why: "vraag jezelf: is dit over een paar weken nog zo, en heb ik het vaker nodig?",
@@ -70,14 +70,8 @@ export default level({
         "veel tekst, de verwarring blijft.",
         "een kort lijstje. Controleer het en plak het in een nieuw gesprek.",
       ],
-      why: "een korte, gecontroleerde samenvatting is een frisse start.",
+      why: "laat eerst samenvatten, controleer dat en plak het in een nieuw gesprek. Alles herhalen maakt het gesprek alleen langer.",
     }),
-    waarNietWaar([
-      ["Je kunt erop rekenen dat de assistent in een nieuw gesprek weet wat 'punt 2' van net was.", false, "dat punt staat in het oude gesprek."],
-      ["Een assistent kan soms iets onthouden uit een eerder gesprek.", true, "dat heet geheugen. Kijk of het aan staat."],
-      ["Zonder projecten moet je je achtergrond elke keer opnieuw typen.", false, "bewaar hem als tekst en plak die."],
-      ["Een project bewaart instructies en bestanden, zodat je ze in een nieuw gesprek weer hebt.", true, "je hoeft ze niet opnieuw te geven."],
-    ]),
     per(
       context([
         ["Mijn team doet de projecten Noord en Zuid.", vast],
@@ -92,6 +86,12 @@ export default level({
         ["Donderdag moet hoofdstuk 3 uit zijn.", los],
       ]),
     ),
+    waarNietWaar([
+      ["Je kunt erop rekenen dat de assistent in een nieuw gesprek weet wat 'punt 2' van net was.", false, "dat punt staat in het oude gesprek."],
+      ["Een assistent kan soms iets onthouden uit een eerder gesprek.", true, "dat heet geheugen. Kijk of het aan staat."],
+      ["Zonder projecten kun je je achtergrond niet bewaren.", false, "bewaar hem als tekst en plak die in een nieuw gesprek."],
+      ["Een project bewaart instructies en bestanden, zodat je ze in een nieuw gesprek weer hebt.", true, "je hoeft ze niet opnieuw te geven."],
+    ]),
     per(
       beter({
         question: "Welke vaste instructie werkt over een maand nog?",

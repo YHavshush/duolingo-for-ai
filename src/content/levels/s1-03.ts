@@ -1,7 +1,5 @@
 import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watIsDitStuk, watMist } from "../builders";
 
-const kop = "een kop zegt niets over jouw situatie. Voor wie, wanneer en waarom wel.";
-
 const moetenWeten = (prompt: string) =>
   watMist({
     question: "De lezers moeten daarna iets doen. Tik alles aan wat de assistent nog moet weten.",
@@ -15,7 +13,7 @@ const moetenWeten = (prompt: string) =>
     ],
     correct: ["Aan wie het is", "Wat de nieuwe datum of tijd is", "Wat de lezer moet doen"],
     multiple: true,
-    why: "zonder deze drie dingen moet de assistent gaan verzinnen of lege plekken laten.",
+    why: "zonder deze drie dingen moet de assistent gaan verzinnen of lege plekken laten. De andere twee helpen de lezer niet.",
   });
 
 const stukken = (a: string, b: string, c: string) =>
@@ -30,14 +28,14 @@ const stukken = (a: string, b: string, c: string) =>
     why: "de taak zegt wat de assistent doet, de context zegt in welke situatie.",
   });
 
-const nietNodig = 'wat mag, weet je hier al. Haal weg wat niet nodig is, bijvoorbeeld "de klant" in plaats van de naam.';
+const nietNodig = (vervanging: string) => `wat mag, weet je hier al. Haal weg wat niet nodig is, bijvoorbeeld "${vervanging}" in plaats van de naam.`;
 
 export default level({
   id: "1.3",
   title: "Geef context",
   learn: "de achtergrond te geven die de assistent nodig heeft: voor wie, waarom, en wat er al speelt.",
   cards: [
-    card(0, '"Schrijf een uitnodiging voor een borrel."\nDe assistent weet niet: voor wie? Waarom? Wanneer? Dus krijg je een uitnodiging die bij iedereen past. En daarom bij niemand.'),
+    card(0, '"Geef me een cadeautip."\nDe assistent weet niet: voor wie? Waarom? Hoe duur? Dus krijg je een tip die bij iedereen past. En daarom bij niemand.'),
     card(1, "Dit heet **Context**: wat moet de assistent weten over de situatie? Denk aan: voor wie is het, wat is het doel, wat is er al gebeurd? Vraag jezelf: wat zou een nieuwe collega nog niet weten?"),
   ],
   puzzles: [
@@ -54,7 +52,7 @@ export default level({
           '"Project Noord is af! Dat vieren we vrijdag om 16:00 in de kantine. Kom je ook proosten?"',
           '"**Proost!** Vrijdag is de teamborrel, om [tijd] in [plek]. Kom je ook?"',
         ],
-        why: kop,
+        why: "een kop zegt niets over jouw situatie. Noem tijd, plek en reden, anders blijven die open.",
       }),
       beter({
         question: "Welke is beter?",
@@ -68,7 +66,7 @@ export default level({
           '"**Jouw mening telt!** Doe mee aan onze enquête over [onderwerp]."',
           '"Laat jij wel eens eten bezorgen? Help ons met ons project voor Marketing. Invullen kost maar 3 minuten."',
         ],
-        why: kop,
+        why: "een kop zegt niets over jouw situatie. Wie je zoekt en hoe lang het duurt wel.",
       }),
     ),
     per(
@@ -89,7 +87,7 @@ export default level({
           "Is de mail niet te lang om te plakken?",
         ],
         correct: "b",
-        why: nietNodig,
+        why: nietNodig("de klant"),
       }),
       checkEerst({
         question: "Welke vraag stel je eerst?",
@@ -100,11 +98,11 @@ export default level({
           "Is de lijst niet te lang om te plakken?",
         ],
         correct: "b",
-        why: nietNodig,
+        why: nietNodig("deelnemer 1"),
       }),
     ),
     waarNietWaar([
-      ["Voor de zekerheid plak je het best alle oude mails of appjes erbij.", false, "Geef wat helpt. De rest leidt af en bevat vaak gegevens van anderen."],
+      ["Hoe meer oude mails of appjes je erbij plakt, hoe beter het antwoord.", false, "Geef wat helpt. De rest leidt af en bevat vaak gegevens van anderen."],
       ["Zeggen waaróm je iets vraagt, helpt de assistent.", true, "Dan kan de assistent beter kiezen wat belangrijk is."],
     ]),
   ],

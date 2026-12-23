@@ -28,7 +28,7 @@ export default level({
   title: "Zeg wat je wilt",
   learn: "je taak duidelijk te zeggen: wat moet de assistent precies maken of doen?",
   cards: [
-    card(0, 'Vergelijk: "Iets met deze notulen." en "Maak uit deze notulen een lijst van wie wat moet doen."\nBij de eerste moet de assistent raden. Bij de tweede niet.'),
+    card(0, 'Vergelijk: "Iets met deze recepten." en "Maak van deze recepten één boodschappenlijst."\nBij de eerste moet de assistent raden. Bij de tweede niet.\nTussen [haakjes] staat in deze cursus wat je zelf invult of plakt.'),
     card(1, 'Dit heet de **Taak**: wat moet de assistent doen? Begin met een doe-woord, zoals: schrijf, vat samen, vergelijk, leg uit, controleer, bedenk. "Kun je … samenvatten?" mag ook: het doe-woord staat er dan in. Eén duidelijke taak werkt beter dan "kijk hier even naar".'),
   ],
   puzzles: [
@@ -39,14 +39,14 @@ export default level({
         source: "Mark belt de leverancier. Pieter past de planning aan. Fatima informeert de klant.",
         options: [
           "Zet uit deze notulen op een rij wie wat moet doen. [notulen]",
-          "Lees deze notulen van project Zuid en zeg wat je ervan vindt. [notulen]",
+          "Vat deze notulen van project Zuid in één zin samen. [notulen]",
         ],
         correct: "a",
         outputs: [
           '"• Mark: leverancier bellen. • Pieter: planning aanpassen. • Fatima: klant informeren."',
-          '"Het zijn duidelijke notulen over de leverancier, de planning en de klant. Wil je ergens meer over weten?"',
+          '"Het overleg ging over de leverancier, de planning en de klant."',
         ],
-        why: doeWoord,
+        why: "samenvatten is ook een duidelijke taak, maar niet wat je zoekt. Je wilde zien wie wat moet doen: vraag precies dat.",
       }),
       beter({
         question: "Je wilt jezelf testen. Welke is beter?",

@@ -44,8 +44,8 @@ export default level({
     card(
       0,
       per(
-        "Het is maandagochtend. Vorige week kwamen er veel teamberichten. Wie is er weg? Hoe staan de projecten? Wat moet jij vandaag doen?",
-        "Jij bent Lisa. Na college heb je losse aantekeningen en een volle groepsapp. Wat was de les? En wat moet jij doen?",
+        "Het is maandagochtend. Vorige week kwamen er veel teamberichten. Je hebt geen tijd om ze allemaal opnieuw te lezen.",
+        "Jij bent Lisa. Na college heb je losse aantekeningen en een volle groepsapp. Je wilt er snel grip op krijgen.",
       ),
     ),
     card(1, "Zet de bouwstenen bij elkaar: **Taak**, **Context** en **Vorm**, en als het helpt een **Rol**, toon of voorbeeld. Daarna: **bijsturen** en **checken**. De volgorde is vrij."),
@@ -53,7 +53,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt weten wie er niet is, hoe de projecten staan en wat jij moet doen.",
+        question: "Je begint je week en wilt in één minuut weten waar je staat. Welke is beter?",
         options: [
           "Maak een maandagoverzicht in punten: wat elke collega meldde. Verzin niets. [berichten]",
           "Maak een maandagoverzicht in punten: wie er niet is, stand per project, mijn taken. Verzin niets. [berichten]",
@@ -66,7 +66,7 @@ export default level({
         why: nodig,
       }),
       beter({
-        question: "Je wilt weten wat de les was en wat jij moet doen.",
+        question: "Je wilt vanavond verder kunnen zonder alles terug te lezen. Welke is beter?",
         options: [
           "Geef de les in 5 punten en mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
           "Geef de les in 5 punten en alle appjes op volgorde. Ik ben Lisa. Verzin niets. [tekst]",
@@ -129,9 +129,9 @@ export default level({
     ),
     beter({
       question: "Je wilt dit volgende week weer doen. Wat kun je het best bewaren?",
-      options: ["Je goede prompt, zonder de berichten", "Het overzicht van deze week, als basis voor volgende week"],
+      options: ["Je goede prompt, zonder de berichten", "De berichten van deze week, zodat je ze niet kwijtraakt"],
       correct: "a",
-      why: "met een bewaarde prompt maak je volgende week snel een nieuw overzicht. Het oude overzicht is dan verouderd. Je vaste context (zoals je rol en stijl) kun je ook in een project bewaren, zoals in level 0.8.",
+      why: "met een bewaarde prompt maak je volgende week snel een nieuw overzicht. De oude berichten heb je daar niet voor nodig. Je vaste achtergrond (zoals je rol en stijl) kun je ook in een project bewaren, zoals in level 0.8.",
     }),
   ],
   yourTurn: jouwBeurt(
