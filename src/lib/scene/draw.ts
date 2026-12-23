@@ -262,7 +262,7 @@ export const confetti = () =>
 
 /* ---------- screen and paper roll (Monday overview) ---------- */
 
-export type BoardSpec = { overview: boolean; who: boolean; away: boolean; secret: boolean; long: boolean };
+export type BoardSpec = { overview: boolean; who: boolean; away: boolean; secret: boolean; long: boolean; total: number };
 
 /** The screen on the wall; null shows it empty. */
 export function board(spec: BoardSpec | null) {
@@ -287,7 +287,7 @@ export function board(spec: BoardSpec | null) {
     lines.push(
       spec.secret ? { text: "Vrijdag: planning Noord af" } : { text: "Do: verrassingsfeest Fatima!", colour: "#c2185b" },
     );
-    if (spec.long) lines.push({ text: "Verder: 209 punten", colour: "#4a5478" });
+    if (spec.long) lines.push({ text: `Verder: ${spec.total - 5} punten`, colour: "#4a5478" });
   }
   const tight = lines.length > 4;
   const content = spec

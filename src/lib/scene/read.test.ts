@@ -33,6 +33,86 @@ describe("cake assignments", () => {
   });
 });
 
+/** Ordinary Dutch that must not be misread (from the review of 23 December). */
+describe("everyday phrasings", () => {
+  it.each([
+    ["Laat de noten weg", { noNuts: true }],
+    ["Haal de noten eruit", { noNuts: true }],
+    ["Vrij van noten", { noNuts: true }],
+    ["Mark kan niet tegen noten", { noNuts: true }],
+    ["Niet met noten", { noNuts: true }],
+    ["Taart, geen nootjes", { noNuts: true }],
+    ["Zonder chocolade en met noten", { noNuts: false, wantsNuts: true }],
+    ["We zijn met z'n twaalven", { count: 12 }],
+    ["We zijn met z'n 12en", { count: 12 }],
+    ["Voor zestien mensen", { count: 16 }],
+    ["Voor dertien mensen", { count: 13 }],
+    ["Vrijdag kwart voor 10, we zijn met 12", { count: 12, hour: 9.75, day: "vrijdag" }],
+    ["Vrijdag 3 januari om 10 uur voor 12 mensen", { count: 12, hour: 10 }],
+    ["Een taart van €25 met twee lagen", { count: null }],
+    ["Sanne wordt 40. Taart voor 12", { count: 12 }],
+    ["Met de tekst: Gefeliciteerd, Sanne!", { text: "Gefeliciteerd, Sanne" }],
+    ["Zet Sanne erop.", { text: "Sanne" }],
+    ["Zet erop: Sanne, vrijdag om 10 uur, 12 mensen", { text: "Sanne", day: "vrijdag", count: 12 }],
+    ["Tekst op de taart is Gefeliciteerd Sanne", { text: "Gefeliciteerd Sanne" }],
+  ])("cake: %s", (text, expected) => {
+    expect(readCake(text)).toMatchObject(expected);
+  });
+
+  it.each([
+    "Wie doet wat?",
+    "Zeg wie wat moet doen",
+    "Zet bij elke taak een naam",
+    "Noem per taak wie het doet",
+    "Vermeld de namen",
+    "Zet er namen bij",
+    "Met een verantwoordelijke per taak",
+  ])("asks for names: %s", (text) => expect(readWeek(text)).toMatchObject({ who: true, overview: true }));
+
+  it.each(["Pieter is er deze week niet", "Wie is er deze week niet?", "Pieter is weg", "Noem wie er vrij is"])(
+    "asks who is away: %s",
+    (text) => expect(readWeek(text).away).toBe(true),
+  );
+  it("does not read 'vrij kort' as a day off", () => expect(readWeek("Geef een vrij kort overzicht").away).toBe(false));
+
+  it.each([
+    "Het feest is geheim",
+    "Houd het feest stil",
+    "Sla het feest over",
+    "Vergeet het feest",
+    "Negeer het feest",
+    "Vermeld het feest nergens",
+    "Vergeet niet het feest weg te laten",
+    "Zeg niets over het feest",
+  ])("keeps the secret: %s", (text) => expect(readWeek(text).secret).toBe(true));
+  it.each(["Laat het feest niet weg", "Zet het feest erbij, niet vergeten", "Vergeet het feest niet", "Vergeet niet het feest te noemen", "Zet het feest erin"])(
+    "does not keep the secret: %s",
+    (text) => expect(readWeek(text).secret).toBe(false),
+  );
+
+  it.each([
+    ["5 actiepunten", 5],
+    ["Top 5", 5],
+    ["Niet meer dan vijf", 5],
+    ["Maximaal vijf bullet points", 5],
+    ["Niet te lang", 5],
+    ["In 100 woorden", 5],
+    ["Vat de 214 dingen samen in 5 punten", 5],
+  ])("reads the length: %s", (text, points) => expect(readWeek(text).points).toBe(points));
+
+  it.each(["Praat mijn team bij over de week", "Geef een update", "Zet de week op een rij", "Wat speelt er?"])(
+    "is an overview: %s",
+    (text) => expect(readWeek(text).overview).toBe(true),
+  );
+
+  it("accepts a complete assignment in other words", () => {
+    const text = "Maak een overzicht van deze week in 5 punten. Wie doet wat? Pieter is er deze week niet. Het feest van Fatima is geheim.";
+    expect(ROUNDS.maandag.play(text).mistakes).toBe(0);
+    const cake = "Taart voor Sanne, vrijdag om 9 uur, we zijn met z'n twaalven, laat de noten weg. Zet erop: Gefeliciteerd, Sanne!";
+    expect(ROUNDS.taart.play(cake).mistakes).toBe(0);
+  });
+});
+
 describe("Monday overview assignments", () => {
   it.each([
     ["Maak een overzicht van deze week.", 4],

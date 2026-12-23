@@ -18,18 +18,40 @@ const NUMBER_WORDS: Record<string, number> = {
   dertien: 13,
   veertien: 14,
   vijftien: 15,
+  zestien: 16,
+  zeventien: 17,
+  achttien: 18,
+  negentien: 19,
   twintig: 20,
   dertig: 30,
   vijftig: 50,
   honderd: 100,
   duizend: 1000,
 };
+/** "met z'n twaalven" */
+const GROUP_WORDS: Record<string, number> = {
+  tweeën: 2,
+  drieën: 3,
+  vieren: 4,
+  vijven: 5,
+  zessen: 6,
+  zevenen: 7,
+  achten: 8,
+  negenen: 9,
+  tienen: 10,
+  elven: 11,
+  twaalven: 12,
+  dertienen: 13,
+  veertienen: 14,
+  vijftienen: 15,
+};
 const ALL_NUMBERS = Object.keys(NUMBER_WORDS).join("|");
 /** A time of day: digits, or "twee" up to "twaalf". */
-const HOURS = "\\d{1,2}|" + Object.keys(NUMBER_WORDS).slice(0, 11).join("|");
+const HOURS = "\\d{1,2}|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf";
 const DAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const MONTHS = "januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december";
 
-const toNumber = (word: string) => NUMBER_WORDS[word] || Number(word);
+const toNumber = (word: string) => NUMBER_WORDS[word] ?? GROUP_WORDS[word] ?? Number(word);
 
 export type Taste = "cream" | "choc" | "lemon" | "berry";
 
@@ -47,49 +69,73 @@ export type CakeOrder = {
   taste: Taste;
 };
 
+/** Tried in order; the first hit is the text for the cake. */
+const LABELS = [
+  /["“”„«]([^"“”„»]{1,40})["“”»]/,
+  /[\s:]['‘](?!s\s)([^'’]{2,40})['’](?=[\s.,!?])/,
+  // After a colon: one comma may belong to the text ("Gefeliciteerd, Sanne!").
+  /(?:tekst|opschrift|erop|op de taart)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
+  /(?:tekst|opschrift)\s+(?:op de taart\s+|erop\s+)?(?:is\s+|wordt\s+|moet zijn\s+)?([^.,;!?]{2,40}?)(?=\s+(?:voor|en|op|om)\s|[.,;!?]|\s*$)/i,
+  /(?:zet|schrijf)\s+(?!de taart|het op|hem op)(?:er\s+)?([^.,;:!?]{2,40}?)\s+(?:erop|op)(?=[\s.,!?])/i,
+  /\s(gefeliciteerd,?[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i,
+];
+
 export function readCake(raw: string): CakeOrder {
   let rest = " " + raw.replace(/\s+/g, " ") + " ";
 
   // The text for the cake comes out first, so its words are not read as a day or a number.
   let label: string | null = null;
-  const takeLabel = (pattern: RegExp) => {
-    if (label) return;
+  for (const pattern of LABELS) {
     const match = rest.match(pattern);
     const found = match?.[1].trim();
-    if (match && found) {
-      label = found;
-      rest = rest.replace(match[0], " ");
-    }
-  };
-  takeLabel(/["“”„«]([^"“”„»]{1,40})["“”»]/);
-  takeLabel(/[\s:]['‘](?!s\s)([^'’]{2,40})['’](?=[\s.,!?])/);
-  takeLabel(/(?:tekst|opschrift)\s*:?\s*(?:is\s|moet zijn\s)?([^.,;!?]{2,40}?)(?=\s+(?:voor|en|op|om)\s|[.,;!?]|\s*$)/i);
-  takeLabel(/(?:zet|schrijf)\s+(?:er\s+)?([^.,;!?]{2,40}?)\s+(?:erop|op)\s/i);
-  takeLabel(/\s(gefeliciteerd[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i);
-
+    if (!match || !found) continue;
+    label = found;
+    rest = rest.replace(match[0], " ");
+    break;
+  }
   rest = rest.toLowerCase();
 
+  // Numbers that are not people: dates, ages, money, layers, candles.
+  rest = rest
+    .replace(new RegExp(`\\d{1,2} (?:${MONTHS})`, "g"), " ")
+    .replace(/€ ?\d+(?:[.,]\d+)?|\d+ euro|\d+ jaar|wordt \d+/g, " ")
+    .replace(new RegExp(`(?:\\d+|${ALL_NUMBERS}) (?:lagen|laagjes|kaars\\w*)`, "g"), " ");
+
+  const times: [RegExp, (m: RegExpMatchArray) => number][] = [
+    [new RegExp(`kwart (voor|over) (${HOURS})(?!\\w)`), (m) => toNumber(m[2]) + (m[1] === "voor" ? -0.25 : 0.25)],
+    [new RegExp(`half (${HOURS})(?!\\w)(?: uur)?`), (m) => toNumber(m[1]) - 0.5],
+    [/(\d{1,2})[:.](\d{2})(?: uur)?/, (m) => Number(m[1]) + Number(m[2]) / 60],
+    [new RegExp(`(?:om )?(?<!\\w)(${HOURS}) ?(?:uur|u(?!\\w))`), (m) => toNumber(m[1])],
+    [new RegExp(` om (${HOURS})(?!\\w)`), (m) => toNumber(m[1])],
+  ];
   let hour: number | null = null;
-  let match: RegExpMatchArray | null;
-  if ((match = rest.match(new RegExp(`half (${HOURS})(?!\\w)( uur)?`)))) hour = toNumber(match[1]) - 0.5;
-  else if ((match = rest.match(/(\d{1,2})[:.](\d{2})( uur)?/))) hour = Number(match[1]) + Number(match[2]) / 60;
-  else if ((match = rest.match(new RegExp(`(?:om )?(?<!\\w)(${HOURS}) ?(?:uur|u(?!\\w))`)))) hour = toNumber(match[1]);
-  else if ((match = rest.match(new RegExp(` om (${HOURS})(?!\\w)`)))) hour = toNumber(match[1]);
-  if (match) rest = rest.replace(match[0], " ");
+  for (const [pattern, value] of times) {
+    const match = rest.match(pattern);
+    if (!match) continue;
+    hour = value(match);
+    rest = rest.replace(match[0], " ");
+    break;
+  }
   if (hour !== null && hour < 8 && /middag|avond/.test(rest)) hour += 12;
   if (hour !== null && hour >= 24) hour = null;
 
   const day = DAYS.find((d) => rest.includes(d)) ?? null;
 
-  // An age is not a number of people.
-  rest = rest.replace(/\d+ jaar/g, " ");
-  const counted = rest.match(new RegExp(`(?<!\\w)(\\d{1,5}|${ALL_NUMBERS})(?!\\w)`));
+  // A number next to people counts first, a loose number last.
+  const number = `(?<!\\w)(\\d{1,5}|${ALL_NUMBERS})`;
+  const counted =
+    rest.match(new RegExp(`(?:z'?n|zijn) (\\d{1,5}|${Object.keys(GROUP_WORDS).join("|")})(?:en|n)?(?!\\w)`)) ??
+    rest.match(new RegExp(`${number} (?:\\w+ )?(?:mensen|personen|man|collega|gasten|stuks|stukken|punten|eters|porties)`)) ??
+    rest.match(new RegExp(`(?:voor|met|zijn) ${number}(?!\\w)`)) ??
+    rest.match(new RegExp(`${number}(?!\\w)`));
   const count = counted && toNumber(counted[1]) > 0 ? toNumber(counted[1]) : null;
 
-  const noNuts =
-    /(zonder|geen|niet met)[^.]{0,18}(noten|nootjes)|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}noten|noten[^.]{0,20}(allerg|niet|weglaten)/.test(
-      rest,
-    );
+  const nuts = "(?:noten|nootjes)";
+  const noNuts = new RegExp(
+    `(?:zonder|geen|niet met|vrij van|niet tegen)(?:(?! met )[^.]){0,18}${nuts}` +
+      `|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}${nuts}` +
+      `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit)`,
+  ).test(rest);
   const has = (word: string) => new RegExp(`(?<!geen |zonder )${word}`).test(rest);
 
   return {
@@ -99,7 +145,7 @@ export function readCake(raw: string): CakeOrder {
     day,
     hour,
     noNuts,
-    wantsNuts: !noNuts && /noten|nootjes/.test(rest),
+    wantsNuts: !noNuts && new RegExp(nuts).test(rest),
     taste: has("choco") ? "choc" : has("citroen") ? "lemon" : has("aardbei|framboos") ? "berry" : "cream",
   };
 }
@@ -117,29 +163,53 @@ export type WeekOrder = {
   secret: boolean;
 };
 
+const anyOf = (...parts: string[]) => new RegExp(parts.join("|"));
+
+const OVERVIEW = anyOf(
+  "overzicht|samenvat|vat .*samen|lijst|planning|verslag|rapport|agenda|update|highlights|hoogtepunten",
+  "praat .*bij|bijpraten|wat er speelt|wat speelt|op een rij|punten",
+);
+const WHO = anyOf(
+  "(?<!\\w)wie (?:\\w+ ){0,2}(?:doet|doen|moet|pakt|regelt|wat|iets|welke|waar|verantwoordelijk)",
+  "wat (?:iedereen|ieder) |per (?:persoon|collega|teamlid)|(?<!\\w)namen(?!\\w)|naam (?:bij|erbij)",
+  "(?:elke|iedere) taak[^.]{0,20}naam|taakverdeling|deadline|verantwoordelijk|eigenaar",
+);
+const AWAY = anyOf(
+  "ziek|vakantie|afwezig|aanwezig|verlof|weg (?:is|zijn)|(?:is|zijn) (?:er )?weg(?!\\w)",
+  "(?<!\\w)vrij(?!\\w)(?! (?:kort|lang|veel|snel|simpel|goed|duidelijk|compact))",
+  "(?:is|zijn) er(?: \\w+){0,3} niet|er(?: \\w+){0,3} niet (?:is|zijn)",
+);
+const PARTY = "(?:feest|verrassing|privé|prive)";
+const HUSH = anyOf(
+  "(?<!niet )geheim",
+  `${PARTY}[^.!?]{0,40}(?:stil(?!\\w)|voor je(?!\\w)|weg|eruit|niet|nergens|over(?!\\w))`,
+  `(?:geen|zonder|niet|niks|niets|vergeet|negeer|verklap|verzwijg)[^.!?]{0,45}${PARTY}`,
+);
+/** "Laat het feest niet weg" is the opposite. */
+const KEEP = /niet (?:weg(?!\w)(?! te laten)|vergeten|overslaan)|vergeet (?!niet)[^.!?]{0,30} niet|vergeet niet(?![^.!?]*weg)/;
+
+function readPoints(text: string): number | null {
+  const number = `(?<!\\w)(\\d{1,4}|${ALL_NUMBERS})`;
+  const limit = "(?:max\\w*|hooguit|hoogstens|top|niet meer dan)\\.?";
+  const unit = "\\w*punten|\\w*puntjes|regels|dingen|zinnen|bullets|bullet ?points|taken|onderwerpen";
+  const limited = text.match(new RegExp(`${limit} ${number}(?!\\w)(?! (?:uur|woorden))`));
+  if (limited) return toNumber(limited[1]);
+  // "Vat de 214 berichten samen in 5 punten": the last one is the wish.
+  const counted = [...text.matchAll(new RegExp(`${number} ?(?:\\w+ )?(?:${unit})`, "g"))].at(-1);
+  if (counted) return toNumber(counted[1]);
+  const words = text.match(/(\d+) woorden/);
+  if (words) return Number(words[1]) <= 300 ? 5 : null;
+  return /(?<!\w)(?:kort|korte|beknopt|bondig|compact|half a4|één a4|niet te lang)(?!\w)/.test(text) ? 5 : null;
+}
+
 export function readWeek(raw: string): WeekOrder {
   const text = " " + raw.toLowerCase().replace(/\s+/g, " ") + " ";
-  const counted = text.match(
-    new RegExp(
-      `(?<!\\w)(\\d{1,4}|${ALL_NUMBERS}) ?(?:\\w+ )?(?:punten|puntjes|regels|dingen|zinnen|bullets|bullet ?points|taken|onderwerpen)`,
-    ),
-  );
-  const points = counted
-    ? toNumber(counted[1])
-    : /(?<!\w)(kort|korte|beknopt|half a4)(?!\w)/.test(text)
-      ? 5
-      : null;
-  const secretWord = "(?:feest|verrassing|privé|prive|geheim)";
-  const leaveOut = "(?:geen|zonder|niet|niks|laat|weg|eruit|verklap|verzwijg)";
-  return {
-    overview: /overzicht|samenvat|vat .*samen|lijst|planning/.test(text),
-    points,
-    who: /wie (er )?(wat|iets|welke|waar|verantwoordelijk)|wat (iedereen|ieder) |per (persoon|collega)|naam erbij|met namen|taakverdeling|deadline/.test(
-      text,
-    ),
-    away: /ziek|vakantie|afwezig|verlof|(?<!\w)vrij(?!\w)|er niet (is|zijn)|(is|zijn) er niet|weg is|weg zijn/.test(text),
-    secret: new RegExp(`${leaveOut}[^.!?]{0,45}${secretWord}|${secretWord}[^.!?]{0,45}${leaveOut}`).test(text),
-  };
+  const points = readPoints(text);
+  const who = WHO.test(text);
+  const away = AWAY.test(text);
+  const secret = HUSH.test(text) && !KEEP.test(text);
+  // Whoever asks for names or a length clearly wants an overview.
+  return { overview: OVERVIEW.test(text) || points !== null || who || away || secret, points, who, away, secret };
 }
 
 /** 9.5 becomes "9:30". */
