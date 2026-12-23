@@ -31,7 +31,7 @@ export function paintPeople(svg: SVGSVGElement, round: Round, mood: (i: number) 
 /** A fresh stage: the room (as the outcome leaves it) with empty layers on top. */
 export function paintRoom({ svg, bubble }: Stage, round: Round, outcome: Outcome | null, uid: string) {
   const room = outcome ? outcome.room(uid) : round.emptyRoom(uid);
-  svg.innerHTML = `<g class="scene-room">${room}</g><g class="scene-people"></g>${table}<rect class="scene-dark" width="400" height="360" fill="#0a1040" opacity="${outcome?.dark ? 0.5 : 0}"/><g class="scene-prop"></g><g class="scene-extra"></g><g class="scene-robot"></g><g class="scene-conf"></g>`;
+  svg.innerHTML = `<g class="scene-room">${room}</g><g class="scene-people"></g>${table}<rect class="scene-dark" y="-142" width="400" height="502" fill="#0a1040" opacity="${outcome?.dark ? 0.5 : 0}"/><g class="scene-prop"></g><g class="scene-extra"></g><g class="scene-robot"></g><g class="scene-conf"></g>`;
   bubble.hidden = true;
 }
 
@@ -45,16 +45,21 @@ export function paintRest(stage: Stage, round: Round, outcome: Outcome | null, u
   paintRobot(svg, !outcome ? "idle" : outcome.mistakes ? "oops" : "cheer");
 }
 
+/** Just above the heads of the back row, so that a bubble never covers a face. */
+const ABOVE_TEAM = 113;
+
 /** A speech bubble above whoever reacts. */
 export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at, text }: Reaction) {
   let x: number;
   let y: number;
   if (at === "bot") return;
-  if (at === "mouse") [x, y] = [326, 218];
+  // Never over the cake, however tall it is.
+  const cakeTop = round.id === "taart" ? (part(svg, "prop") as SVGGElement).getBBox().y - 6 : Infinity;
+  if (at === "mouse") [x, y] = [326, Math.min(212, cakeTop)];
   else if (at === "pieter") {
-    [x, y] = [322, 228];
+    [x, y] = [319, 236];
     fill(svg, "extra", laptop);
-  } else [x, y] = [TEAM[at][0], TEAM[at][1] - (at === round.hat ? 44 : 24)];
+  } else [x, y] = [TEAM[at][0], Math.min(ABOVE_TEAM, cakeTop)];
   bubble.hidden = false;
   bubble.textContent = text;
   const width = frame.clientWidth;

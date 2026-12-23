@@ -2,18 +2,30 @@
 
 import Link from "next/link";
 import { useFound } from "@/lib/scene/found";
+import { cake } from "@/lib/scene/draw";
 import { ROUND_IDS, ROUNDS, type RoundId } from "@/lib/scene/rounds";
 import { useAccount } from "../AccountProvider";
 
-const cards: Record<RoundId, { name: string; line: string }> = {
-  taart: { name: "De taart", line: "Regel een taart voor Sanne. De robot doet precies wat je zegt." },
-  maandag: { name: "Het maandagoverzicht", line: "Laat de robot je team bijpraten over de week." },
+const cards: Record<RoundId, { name: string; line: string; view: string; art: string }> = {
+  taart: {
+    name: "De taart",
+    line: "Regel een taart voor Sanne. De robot doet precies wat je zegt.",
+    view: "190 196 136 92",
+    art: cake({ cake: true, taste: "cream", count: 7, text: "Sanne", noNuts: true }),
+  },
+  maandag: {
+    name: "Maandagoverzicht",
+    line: "Laat de robot je team bijpraten over de week.",
+    view: "0 0 136 92",
+    art: '<rect x="16" y="14" width="104" height="64" rx="8" fill="#17309e"/><rect x="22" y="20" width="92" height="52" rx="4" fill="#fff"/><path d="M32 32h34" stroke="#2348e0" stroke-width="6" stroke-linecap="round"/><path d="M32 46h68M32 59h52" stroke="#9fb0e6" stroke-width="6" stroke-linecap="round"/>',
+  },
 };
 
 /** The bonus levels on the path. Locked for guests, like every level after 0.1. */
 export function BonusCards() {
   const account = useAccount();
   const found = useFound();
+  const won = (id: RoundId) => found[id].includes("goed");
   const guest = account.status === "guest";
 
   return (
@@ -23,15 +35,23 @@ export function BonusCards() {
       </h3>
       {ROUND_IDS.map((id) => (
         <Link key={id} href={guest ? "/aanmelden" : `/bonus/${id}`} className="card flex items-center gap-3">
-          <span className="flex flex-1 flex-col">
+          <svg
+            viewBox={cards[id].view}
+            className="h-14 w-20 flex-none rounded-md bg-surface-2"
+            aria-hidden="true"
+            // Our own drawing, without anything a learner typed.
+            dangerouslySetInnerHTML={{ __html: cards[id].art }}
+          />
+          <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-extrabold">{cards[id].name}</span>
             <span className="text-sm">{cards[id].line}</span>
             <span className="text-sm font-bold text-ink-muted">
-              {found[id].length} van {ROUNDS[id].endings.length} aflopen ontdekt
+              {found[id].length} van {ROUNDS[id].endings.length} eindes gevonden
             </span>
+            {won(id) && <span className="text-sm font-extrabold text-success-ink">✓ Gehaald</span>}
             {guest && <span className="text-sm font-extrabold text-accent-ink">Op slot: maak eerst een account</span>}
           </span>
-          {guest ? <LockIcon /> : <span aria-hidden="true" className="text-xl text-accent-ink">▶</span>}
+          {guest ? <LockIcon /> : <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-on-accent">▶</span>}
         </Link>
       ))}
     </section>

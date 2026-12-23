@@ -161,6 +161,8 @@ export async function perform({ show, stage, round, outcome, uid, say }: Run) {
   else {
     paintRobot(svg, "cheer");
     party(show, svg);
+    tune([523, 659, 784, 1047, 784, 1047, 1319], 0.11, 0.2);
+    await show.wait(800);
   }
   svg.querySelectorAll(".scene-yay").forEach((el, i) => {
     void show.move(el, [{ transform: "none" }, { transform: "translateY(-10px)" }, { transform: "none" }], {

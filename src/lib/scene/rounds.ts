@@ -104,7 +104,7 @@ function playCake(text: string): Outcome {
   add(
     "Wat",
     order.cake,
-    order.cake ? "Taart, zoals je zei." : "Ik las niet dat het taart moest zijn. Ik gokte: een cactus.",
+    order.cake ? "Taart, zoals je zei." : "Ik zag niet dat het taart moest zijn. Ik gokte: een cactus.",
     !order.cake && "Wat precies? Dat lees ik niet. Een cactus is ook leuk.",
   );
   if (order.cake) {
@@ -115,14 +115,14 @@ function playCake(text: string): Outcome {
         ? `“${label}” staat erop.`
         : order.text
           ? `“${label}” staat erop, precies zoals je zei. Sanne zoekt haar naam.`
-          : "Ik las niet wat erop moest. Ik schreef: “Taart”.",
+          : "Ik zag geen tekst voor op de taart. Ik schreef: “Taart”.",
       !order.text && "Welke tekst? Ik schrijf gewoon “Taart”. Duidelijk.",
     );
     add(
       "Hoeveel",
       order.count !== null && order.count >= 12 && order.count <= 18,
       order.count === null
-        ? "Ik las geen aantal. Ik gokte: 2 personen."
+        ? "Ik zag geen aantal. Ik gokte: 2 personen."
         : count < 12
           ? `Voor ${count}, zoals je zei. Maar jullie zijn met 12.`
           : count <= 18
@@ -139,10 +139,10 @@ function playCake(text: string): Outcome {
       : order.day && order.hour !== null
         ? `Op ${when}, zoals je zei. Er is niemand.`
         : order.day
-          ? `Ik las geen tijd. Ik gokte: ${clock(hour)}. Er is niemand.`
+          ? `Ik zag geen tijd. Ik gokte: ${clock(hour)}. Er is niemand.`
           : order.hour !== null
-            ? `Ik las geen dag. Ik gokte: ${day}. Er is niemand.`
-            : `Ik las niet wanneer. Ik gokte: ${when}. Er is niemand.`,
+            ? `Ik zag geen dag. Ik gokte: ${day}. Er is niemand.`
+            : `Ik zag geen dag en geen tijd. Ik gokte: ${when}. Er is niemand.`,
     order.day
       ? order.hour === null && "Hoe laat? Zes uur ’s ochtends, lekker vroeg."
       : order.hour !== null
@@ -157,7 +157,7 @@ function playCake(text: string): Outcome {
         ? "Zonder noten. Mark kan ook mee-eten."
         : order.wantsNuts
           ? "Met noten, zoals je zei. Mark is allergisch."
-          : "Ik las niets over noten. Er zitten er 14 op, en Mark is allergisch.",
+          : "Ik zag niets over noten. Er zitten er 14 op, en Mark is allergisch.",
       !order.noNuts && !order.wantsNuts && "Iets over noten? Nee. Dan extra veel noten!",
     );
   }
@@ -234,7 +234,7 @@ function playCake(text: string): Outcome {
   };
 }
 
-const weekRoom = () => walls + sheet(12, 92, "maandag") + clockFace(62, 166, 9 + 1 / 15) + board(null);
+const weekRoom = () => walls + sheet(12, 76, "maandag") + clockFace(62, 146, 9 + 1 / 15) + board(null);
 
 function playWeek(text: string): Outcome {
   const order = readWeek(text);
@@ -248,7 +248,7 @@ function playWeek(text: string): Outcome {
   add(
     "Wat",
     overview,
-    overview ? "Een overzicht, zoals je zei." : "Ik las niet wat het moest worden. Ik gokte: een gedicht.",
+    overview ? "Een overzicht, zoals je zei." : "Ik zag niet wat het moest worden. Ik gokte: een gedicht.",
     !overview && "Iets met de week? Ik voel een gedicht opkomen.",
   );
   if (overview) {
@@ -259,13 +259,13 @@ function playWeek(text: string): Outcome {
         ? "Kort genoeg om te lezen."
         : points
           ? `${points} punten, zoals je zei. Niemand leest verder dan punt 6.`
-          : "Ik las niet hoe lang. Ik gokte: alles, dus 214 punten.",
+          : "Ik zag niet hoe lang het mocht zijn. Ik gokte: alles, dus 214 punten.",
       long && !points && "Hoe lang? Gewoon alles. Dan mis je niets.",
     );
     add(
       "Wie",
       who,
-      who ? "Bij elke taak staat een naam." : "Ik las niets over namen. Er staat nu: “Iemand”.",
+      who ? "Bij elke taak staat een naam." : "Je vroeg niet om namen. Er staat nu: “Iemand”.",
       !who && "Wie wat doet? Iemand. Er is vast iemand.",
     );
     add(
@@ -273,7 +273,7 @@ function playWeek(text: string): Outcome {
       away,
       away
         ? "Pieter is vrij, dus Joost belt de klant."
-        : "Ik las niets over wie er weg is. Pieter moet vandaag een klant bellen, vanaf het strand.",
+        : "Ik zag niets over wie er weg is. Pieter moet vandaag een klant bellen, vanaf het strand.",
       !away && "Is iedereen er? Vast wel. Pieter belt de klant.",
     );
     add(
@@ -281,7 +281,7 @@ function playWeek(text: string): Outcome {
       secret,
       secret
         ? "Het feest blijft geheim."
-        : "Ik las niet dat het geheim was. Fatima leest nu mee over haar verrassingsfeest.",
+        : "Ik zag niet dat het geheim was. Fatima leest nu mee over haar verrassingsfeest.",
       !secret && "Een verrassingsfeest! Leuk, dat zet ik er groot op.",
     );
     if (!secret) {
@@ -339,7 +339,7 @@ function playWeek(text: string): Outcome {
 /** What the robot says after it sees what went wrong. */
 const cakeTips: Record<CakeKey, string> = {
   Wat: "Zeg me eerst wat je wilt hebben. Bij “iets leuks” kan ik alles kiezen.",
-  Tekst: "Tellen de woorden precies? Geef ze me dan letterlijk.",
+  Tekst: "Moeten het precies die woorden zijn? Zet ze er dan letterlijk in.",
   Hoeveel: "Geef me een getal. “Een taart” zegt mij niet hoe groot.",
   Wanneer: "Zeg me de dag én de tijd. Ik ken je agenda niet.",
   Noten: "Zeg me ook wat er niet in mag. Dat weet alleen jij.",
@@ -415,13 +415,13 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playCake,
     emptyRoom: (uid) => office("vrijdag", 9, false, uid),
-    up: 0,
+    up: 30,
     hat: SANNE,
     gone: null,
     win: {
       title: "Nul gokjes!",
-      text: "De robot werd niet slimmer. Jij vertelde meer. Een AI-assistent weet ook niet wat jij weet, dus dit werkt net zo bij echt werk.",
-      button: "Probeer het met je maandagoverzicht",
+      text: "De robot werd niet slimmer. Jij hebt meer verteld. Een AI-assistent weet ook niet wat jij weet, dus op je werk gaat het precies zo.",
+      button: "Door naar je maandagoverzicht",
       next: "maandag",
     },
     tips: cakeTips,
@@ -483,12 +483,12 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playWeek,
     emptyRoom: weekRoom,
-    up: 72,
+    up: 142,
     hat: null,
     gone: PIETER,
     win: {
       title: "Dit kun je morgen echt gebruiken",
-      text: "Je bent klaar! Extra, als je wilt: plak je opdracht in je eigen AI-assistent, met de berichten van je team eronder. Kijk eerst of je die van je werk mag delen.",
+      text: "Klaar! Nog een stap verder? Plak je opdracht in je eigen AI-assistent, met de berichten van je team eronder. Kijk eerst of je die berichten mag delen.",
       button: "Kopieer mijn opdracht",
       next: null,
     },

@@ -143,7 +143,7 @@ export function cake(spec: CakeSpec) {
   const cx = TABLE_CENTRE;
   if (!spec.cake) {
     // No cake asked for: a cactus.
-    return `<g><path d="M${cx - 22} ${top}l-5-30h54l-5 30Z" fill="#c9602f"/><rect x="${cx - 31}" y="${top - 36}" width="62" height="10" rx="4" fill="#e27a45"/><rect x="${cx - 17}" y="${top - 104}" width="34" height="70" rx="17" fill="#2f9e62"/><path d="M${cx + 14} ${top - 62}h16v-20M${cx - 14} ${top - 52}h-16v-18" fill="none" stroke="#2f9e62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M${cx - 7} ${top - 92}v46M${cx + 6} ${top - 92}v46" stroke="#1f7547" stroke-width="2" stroke-dasharray="4 6"/><path d="M${cx - 13} ${top - 100} ${cx} ${top - 132} ${cx + 13} ${top - 100}Z" fill="#f25c8a"/></g>`;
+    return `<g transform="translate(${cx} ${top}) scale(.55) translate(${-cx} ${-top})"><path d="M${cx - 22} ${top}l-5-30h54l-5 30Z" fill="#c9602f"/><rect x="${cx - 31}" y="${top - 36}" width="62" height="10" rx="4" fill="#e27a45"/><rect x="${cx - 17}" y="${top - 104}" width="34" height="70" rx="17" fill="#2f9e62"/><path d="M${cx + 14} ${top - 62}h16v-20M${cx - 14} ${top - 52}h-16v-18" fill="none" stroke="#2f9e62" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M${cx - 7} ${top - 92}v46M${cx + 6} ${top - 92}v46" stroke="#1f7547" stroke-width="2" stroke-dasharray="4 6"/><path d="M${cx - 13} ${top - 100} ${cx} ${top - 132} ${cx + 13} ${top - 100}Z" fill="#f25c8a"/></g>`;
   }
   const colours = {
     cream: ["#fff3dc", "#f25c8a"],
@@ -155,15 +155,16 @@ export function cake(spec: CakeSpec) {
   const n = spec.count;
   // More people: a wider cake with more layers.
   const baseWidth = Math.min(262, Math.max(50, 40 + n * 11));
-  const layers = n < 5 ? 1 : n < 25 ? 2 : n < 60 ? 4 : n < 150 ? 6 : 8;
+  const layers = n < 25 ? 1 : n < 60 ? 4 : n < 150 ? 6 : 8;
   const baseHeight = n < 5 ? 30 : 44;
-  const shrink = layers > 2 ? 0.09 : 0.3;
+  const shrink = 0.09;
   let svg = "";
   let y = top;
   for (let i = 0; i < layers; i++) {
     const width = baseWidth * (1 - i * shrink);
     const x = cx - width / 2;
-    const height = i && layers === 2 ? 26 : baseHeight;
+    // However many layers, the top stays below the calendar.
+    const height = i ? 112 / (layers - 1) : baseHeight;
     y -= height;
     const drips = Math.max(2, Math.round(width / 18));
     const step = width / drips;
@@ -214,7 +215,7 @@ export const sheet = (x: number, y: number, day: string) =>
   `<g transform="translate(${x} ${y})"><rect width="100" height="46" rx="8" fill="#fff"/><path d="M0 15V8q0-8 8-8h84q8 0 8 8v7Z" fill="#f25c8a"/><text x="50" y="36" text-anchor="middle" ${DISPLAY_FONT} font-size="17" fill="#121a3a">${esc(day)}</text></g>`;
 
 export const walls =
-  '<rect y="-72" width="400" height="432" fill="#cddaff"/><path d="M0-72H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
+  '<rect y="-142" width="400" height="502" fill="#cddaff"/><path d="M0-142H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
 
 /** The office with window, bunting, calendar and clock. `uid` keeps the gradient id unique on the page. */
 export function office(day: string, hour: number, dark: boolean, uid: string) {
@@ -240,7 +241,7 @@ export function office(day: string, hour: number, dark: boolean, uid: string) {
   ${weather}
   <path d="M29 161v-16h13v-9h16v14h14v-20h15v14h20v17Z" fill="${dark ? "#0d1236" : "#6b8fd0"}"/><path d="M68 91v70M29 126h78" stroke="#fff" stroke-width="4"/>
   <path d="M122 70Q200 104 280 74T400 80" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}
-  ${sheet(284, 14, day)}${clockFace(372, 100, hour)}`;
+  ${sheet(288, -16, day)}${clockFace(262, 10, hour)}`;
 }
 
 export const table = `<path d="M130 286h14v62h-14ZM368 286h14v62h-14Z" fill="#a86a3c"/><rect x="116" y="${TABLE_TOP}" width="278" height="17" rx="7" fill="#f7c999"/><path d="M116 ${TABLE_TOP + 10}h278q0 7-7 7H123q-7 0-7-7Z" fill="#d89a63"/>`;
@@ -285,20 +286,19 @@ export function board(spec: BoardSpec | null) {
         : { text: "Pieter: klant bellen, vandaag", colour: "#8e1039" },
     );
     lines.push(
-      spec.secret ? { text: "Vrijdag: planning Noord af" } : { text: "Do: verrassingsfeest Fatima!", colour: "#c2185b" },
+      spec.secret ? { text: "Vrijdag: planning Noord af" } : { text: "Donderdag: verrassingsfeest Fatima!", colour: "#c2185b" },
     );
     if (spec.long) lines.push({ text: `Verder: ${spec.total - 5} punten`, colour: "#4a5478" });
   }
-  const tight = lines.length > 4;
   const content = spec
-    ? `<g class="scene-board-text"><text x="140" y="31" ${DISPLAY_FONT} font-size="15" fill="#2348e0">${title}</text>${lines
+    ? `<g class="scene-board-text"><text x="30" y="-35" ${DISPLAY_FONT} font-size="17" fill="#2348e0">${title}</text>${lines
         .map(
           (l, i) =>
-            `<text x="140" y="${49 + i * (tight ? 13.5 : 17)}" ${BODY_FONT} font-size="${tight ? 13 : 14}" fill="${l.colour ?? "#121a3a"}">${l.text}</text>`,
+            `<text x="30" y="${-16 + i * 17}" ${BODY_FONT} font-size="16" fill="${l.colour ?? "#121a3a"}">${l.text}</text>`,
         )
         .join("")}</g>`
-    : `<text x="257" y="66" text-anchor="middle" ${DISPLAY_FONT} font-size="16" fill="#7d97f2">Hier komt je overzicht</text>`;
-  return `<rect x="124" y="8" width="266" height="106" rx="10" fill="#17309e"/><rect x="130" y="14" width="254" height="94" rx="6" fill="#fff"/>${content}`;
+    : `<text x="200" y="5" text-anchor="middle" ${DISPLAY_FONT} font-size="18" fill="#7d97f2">Hier komt je overzicht</text>`;
+  return `<rect x="12" y="-64" width="376" height="130" rx="10" fill="#17309e"/><rect x="18" y="-58" width="364" height="118" rx="6" fill="#fff"/>${content}`;
 }
 
 export const paperRoll = `<g class="scene-roll"><path d="M210 ${TABLE_TOP}h64v48q0 12-30 14H96q-22 1-22 10t22 9h210v-10" fill="none" stroke="none"/><path d="M206 ${TABLE_TOP - 2}h66v62q0 8-8 8H214q-8 0-8-8Z" fill="#fff"/><path d="M206 334q0-12 12-12h176v20H206Z" fill="#f3f6ff"/><path d="M206 332h188M216 ${TABLE_TOP + 8}h46M216 ${TABLE_TOP + 18}h38M216 ${TABLE_TOP + 28}h46M216 ${TABLE_TOP + 38}h30M216 ${TABLE_TOP + 48}h46" stroke="#9fb0e6" stroke-width="3"/><circle cx="196" cy="334" r="16" fill="#fff"/><path d="M196 334m-10 0a10 10 0 1 1 10 10m-5-10a5 5 0 1 1 5 5" fill="none" stroke="#9fb0e6" stroke-width="2.500"/></g>`;

@@ -6,7 +6,6 @@ import { addFound, readFound, useFound } from "@/lib/scene/found";
 import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
 import { useAccount } from "../AccountProvider";
-import { MascotSays } from "../MascotSays";
 import { paintRest, part, type Stage } from "./paint";
 import { perform } from "./perform";
 import styles from "./scene.module.css";
@@ -53,10 +52,11 @@ function Scene({ round }: { round: Round }) {
   const [say, setSay] = useState({ text: round.ask, thinking: false });
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report | null>(null);
-  /** Mistakes per finished attempt. */
-  const [attempts, setAttempts] = useState<number[]>([]);
+  /** Mistakes in the last finished attempt. */
+  const [lastMistakes, setLastMistakes] = useState<number | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -117,7 +117,7 @@ function Scene({ round }: { round: Round }) {
     if (fresh) addFound(round.id, fresh);
     showRef.current = null;
     lastRef.current = outcome;
-    setAttempts((list) => [...list, outcome.mistakes]);
+    setLastMistakes(outcome.mistakes);
     setReport({ outcome, order, fresh });
     setBusy(false);
   }
@@ -145,8 +145,30 @@ function Scene({ round }: { round: Round }) {
     }
   }
 
-  const played = attempts.length > 0;
-  const lastMistakes = attempts.at(-1);
+  const played = lastMistakes !== null;
+  const won = lastMistakes === 0;
+
+  const facts = (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg">Dit weet jij, maar de robot niet</h2>
+      <p className="text-sm">Tik op wat je erbij wilt zetten, of typ het zelf.</p>
+      {round.facts.map((fact) => {
+        const done = fact.has(text);
+        return (
+          <button
+            key={fact.label}
+            type="button"
+            className="opt opt-small disabled:border-transparent disabled:bg-success-soft disabled:text-success-ink disabled:shadow-none"
+            disabled={done}
+            onClick={() => changeText(`${text.trim()} ${fact.add}`.trim())}
+          >
+            {done ? "✓ " : "+ "}
+            {fact.label}
+          </button>
+        );
+      })}
+    </section>
+  );
 
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-4 pt-3 pb-10">
@@ -169,13 +191,17 @@ function Scene({ round }: { round: Round }) {
           role="img"
           aria-label="Kantoor met een blauwe robot en een team collega's"
         />
-        <div className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""}`} role="status">
+        <div className={`${styles.bubble} ${styles.say} ${round.id === "maandag" ? styles.wide : ""} ${say.thinking ? styles.think : ""}`} role="status">
           {say.text}
         </div>
         <div ref={bubbleRef} className={`${styles.bubble} ${styles.reaction}`} hidden />
+        {/* The tap reaches the stage, which skips. */}
+        {busy && (
+          <button type="button" className={styles.skip}>
+            Doorspoelen
+          </button>
+        )}
       </div>
-
-      {report && <Score round={round} report={report} attempts={attempts} />}
 
       {report && !report.outcome.mistakes && (
         <section className="flex flex-col gap-3 rounded-lg bg-accent p-5 text-on-accent">
@@ -187,9 +213,6 @@ function Scene({ round }: { round: Round }) {
             </Link>
           ) : (
             <>
-              <blockquote className="rounded-md bg-surface p-3.5 font-bold text-ink [overflow-wrap:anywhere]">
-                {report.order}
-              </blockquote>
               <button type="button" className="btn btn-sec" onClick={() => copy(report.order)}>
                 {copied ?? round.win.button}
               </button>
@@ -201,39 +224,46 @@ function Scene({ round }: { round: Round }) {
         </section>
       )}
 
-      <label className="flex flex-col gap-1.5 font-extrabold">
+      {report && <Score round={round} report={report} />}
+
+      {report && !won && (
+        <div className="sticky bottom-0 z-10 -mx-4 bg-bg px-4 pt-2 pb-3">
+          <button
+            type="button"
+            className="btn btn-sec"
+            onClick={() => {
+              textRef.current?.focus({ preventScroll: true });
+              textRef.current?.labels[0]?.scrollIntoView({ block: "start" });
+            }}
+          >
+            Vul je opdracht aan
+          </button>
+        </div>
+      )}
+
+      <label className="flex scroll-mt-4 flex-col gap-1.5 font-extrabold">
         Jouw opdracht
+        <span className="text-sm font-normal">
+          {won && text.trim() === report?.order
+            ? "Hiermee hoefde de robot niets te gokken."
+            : played
+              ? "Zet erbij wat de robot moest gokken."
+              : "Geef hem zo door en kijk wat er gebeurt, of vul hem eerst aan."}
+        </span>
         <textarea
-          className="input min-h-28 resize-y"
+          ref={textRef}
+          className="input min-h-40 resize-y [field-sizing:content]"
           maxLength={500}
           value={text}
           onChange={(e) => changeText(e.target.value)}
         />
       </label>
-      <button type="button" className="btn" disabled={busy} onClick={() => run(text)}>
-        {!played ? "Geef de opdracht" : lastMistakes ? "Probeer opnieuw" : "Nog een keer"}
+      {played && facts}
+      <button type="button" className={`btn ${won ? "btn-sec" : ""}`} disabled={busy} onClick={() => run(text)}>
+        {lastMistakes === null ? "Geef de opdracht" : lastMistakes ? "Probeer opnieuw" : "Nog een keer"}
       </button>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg">Dit weet jij, maar de robot niet</h2>
-        <div className="flex flex-wrap gap-2">
-          {round.facts.map((fact) => {
-            const done = fact.has(text);
-            return (
-              <button
-                key={fact.label}
-                type="button"
-                className="opt opt-small w-auto disabled:border-transparent disabled:bg-success-soft disabled:text-success-ink disabled:shadow-none"
-                disabled={done}
-                onClick={() => changeText(`${text.trim()} ${fact.add}`.trim())}
-              >
-                {done ? "✓ " : "+ "}
-                {fact.label}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {!played && facts}
 
       {played && (
         <>
@@ -259,8 +289,9 @@ function Scene({ round }: { round: Round }) {
 
           <section className="flex flex-col gap-2">
             <h2 className="text-lg">
-              {found.length} van {round.endings.length} aflopen ontdekt
+              {found.length} van {round.endings.length} eindes gevonden
             </h2>
+            <p className="text-sm">Elke fout geeft een ander einde. Probeer ze allemaal te vinden.</p>
             <ul className="grid grid-cols-2 gap-2">
               {round.endings.map((ending) => {
                 const got = found.includes(ending.id);
@@ -269,7 +300,7 @@ function Scene({ round }: { round: Round }) {
                   : `bg-surface-2 font-extrabold ${ending.id === report?.fresh ? "border-flame" : "border-transparent"}`;
                 return (
                   <li key={ending.id} className={`rounded-md border-2 px-3 py-2 text-sm leading-snug ${look}`}>
-                    <span className="sr-only">{got ? "Ontdekt: " : "Nog niet ontdekt: "}</span>
+                    <span className="sr-only">{got ? "Gevonden: " : "Nog niet gevonden: "}</span>
                     {got ? ending.name : ending.hint}
                   </li>
                 );
@@ -287,19 +318,14 @@ function Scene({ round }: { round: Round }) {
 }
 
 /** What went wrong and right, with the robot's own tip. */
-function Score({ round, report, attempts }: { round: Round; report: Report; attempts: number[] }) {
+function Score({ round, report }: { round: Round; report: Report }) {
   const { rows, mistakes } = report.outcome;
   const wrong = rows.filter((r) => !r.ok);
   const right = rows.filter((r) => r.ok);
   const title = mistakes === 0 ? "Precies zoals bedoeld" : mistakes === 1 ? "1 ding ging mis" : `${mistakes} dingen gingen mis`;
-  const history = mistakes && attempts.length > 1 ? `. Per poging: ${attempts.slice(-6).join(", ")}` : "";
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg">
-        {title}
-        {history}
-      </h2>
-      <MascotSays pose={wrong.length ? "oops" : "cheer"} line={wrong.length ? round.tips[wrong[0].key]! : FLAWLESS} />
+      <h2 className="text-lg">{title}</h2>
       <ul className="flex flex-col gap-1.5">
         {wrong.map((row, i) => (
           <li
@@ -316,10 +342,14 @@ function Score({ round, report, attempts }: { round: Round; report: Report; atte
             className={`${styles.row} rounded-md bg-success-soft px-3 py-2 font-extrabold text-success-ink`}
             style={{ animationDelay: `${wrong.length * 110}ms` }}
           >
-            Goed: {right.map((r) => r.key.toLowerCase()).join(", ")}
+            Dit zat goed: {right.map((r) => r.key.toLowerCase()).join(", ")}
           </li>
         )}
       </ul>
+      <p className="card">
+        <b className="block text-sm font-extrabold text-accent-ink">Tip van de robot</b>
+        {wrong.length ? round.tips[wrong[0].key] : FLAWLESS}
+      </p>
     </section>
   );
 }
