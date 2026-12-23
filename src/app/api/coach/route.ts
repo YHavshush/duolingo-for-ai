@@ -1,4 +1,6 @@
 import { getCoach } from "@/lib/coach";
+import { localCoach } from "@/lib/coach/local";
+import { allowRequest } from "@/lib/coach/rateLimit";
 import { getLevel } from "@/content/levels";
 import { PERSONAS, type Persona } from "@/content/types";
 
@@ -17,5 +19,8 @@ export async function POST(request: Request) {
   ) {
     return Response.json({ error: "Ongeldige vraag." }, { status: 400 });
   }
-  return Response.json(await getCoach().review({ levelId, persona: persona as Persona, prompt }));
+  // Vercel sets x-forwarded-for. Over the limit the learner still gets feedback, without using the model.
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const coach = allowRequest(ip) ? getCoach() : localCoach;
+  return Response.json(await coach.review({ levelId, persona: persona as Persona, prompt }));
 }

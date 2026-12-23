@@ -1,9 +1,30 @@
+import { cloudflareCoach } from "./cloudflare";
 import { localCoach } from "./local";
 import type { PromptCoach } from "./types";
 
 export type { CoachFeedback, CoachInput, CoachPart, PromptCoach } from "./types";
 
-/** The one place to swap in another provider. */
+/** Any failure of `primary` (network, timeout, 429, daily limit, bad output) gives the backup's answer. */
+function withFallback(primary: PromptCoach, backup: PromptCoach): PromptCoach {
+  return {
+    async review(input) {
+      try {
+        return await primary.review(input);
+      } catch (error) {
+        // Never log the prompt: it is the learner's text.
+        // A SyntaxError message can quote the model's answer, so only its name is logged.
+        const { name, message } = error as Error;
+        console.warn("Coach fallback:", name === "SyntaxError" ? name : `${name}: ${message}`);
+        return backup.review(input);
+      }
+    },
+  };
+}
+
+/** The one place to choose a provider. Server-side only. */
 export function getCoach(): PromptCoach {
-  return localCoach;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!accountId || !token) return localCoach;
+  return withFallback(cloudflareCoach({ accountId, token }), localCoach);
 }

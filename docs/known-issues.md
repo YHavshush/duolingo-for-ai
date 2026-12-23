@@ -5,12 +5,16 @@
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
 ## Not verified yet
+- 2026-12-23 · The Cloudflare coach has never called Cloudflare (no keys in the build sandbox); tests mock `fetch`. After setting the two variables, check one review and the server logs for `Coach fallback:`, and judge the Dutch feedback.
 - 2026-12-23 · Signup, login and saving progress have not run against the real Supabase project: the build sandbox cannot reach supabase.co. Verified instead: RLS and the profile trigger with SQL on the real database (rolled back), and the client flow against a local stand-in. Do one real signup, play a level, reload.
 - 2026-12-23 · `next build` on Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). Without them the app builds but runs guest-only.
 
 ## Accepted for the beta
+- 2026-12-23 · With the Cloudflare keys set, what a learner types in "Jouw beurt" is sent to Cloudflare. The app does not tell learners this yet; add that to the screen or a privacy text before the beta.
 - 2026-12-23 · XP, streak and accuracy are written by the browser under RLS, so a player can edit their own numbers. Move to server-side scoring before anything competitive or paid.
-- 2026-12-23 · The "Jouw beurt" coach is rule-based: it looks for words, so it can miss a good prompt or accept a thin one. `/api/coach` has no rate limit; add one before swapping in a paid or metered model.
+- 2026-12-23 · Without the Cloudflare keys, and on every fallback, the "Jouw beurt" coach is rule-based: it looks for words, so it can miss a good prompt or accept a thin one.
+- 2026-12-23 · Workers AI free allocation is 10,000 Neurons per day, reset at 00:00 UTC (estimate: several hundred reviews). After that Cloudflare answers 429 and learners silently get the rule-based coach until the reset. On Workers Paid, use above the allocation is billed instead. The only sign is a `Coach fallback:` line in the server logs.
+- 2026-12-23 · `/api/coach` allows 10 requests per minute per IP, then answers with the local coach. The counter is in memory, so per server instance only: not a hard cap. A whole office or school behind one IP shares it.
 - 2026-12-23 · Guests always see the office version of level 0.1; the persona is chosen at signup and cannot be changed afterwards.
 - 2026-12-23 · The answer to "Welke assistent ga jij gebruiken?" (level 0.2) stays on the device and is not used yet (0.3 wants a tool-specific line).
 - 2026-12-23 · No password reset flow yet.
