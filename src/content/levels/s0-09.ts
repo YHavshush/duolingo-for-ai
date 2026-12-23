@@ -1,13 +1,13 @@
 import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watMist, welkeFunctie } from "../builders";
 
-const nietToegevoegd = (ding: string, uitleg: string) =>
+const welkDeel = (bord: string) =>
   watMist({
     question: "Wat mist er?",
-    context: "Er is niets toegevoegd.",
-    prompt: `Typ de tekst op deze foto van ${ding} uit.`,
-    options: ["de nadenk-stand", "de foto zelf", "de gewenste vorm", uitleg],
-    correct: ["de foto zelf"],
-    why: "de assistent ziet de foto pas als jij hem toevoegt.",
+    context: `Op ${bord} staan ook aantekeningen van een andere groep. Je voegt een foto van het hele bord toe.`,
+    prompt: "Zet onze afspraken van deze foto in een lijst.",
+    options: ["de nadenk-stand", "welk deel van het bord je bedoelt", "wie de foto heeft gemaakt", "hoe groot de foto is"],
+    correct: ["welk deel van het bord je bedoelt"],
+    why: "de assistent leest het hele bord en weet niet welk deel van jullie is. Zeg het erbij, of snijd de foto bij.",
   });
 
 const functie = (pdf: string) =>
@@ -50,7 +50,7 @@ export default level({
         why: "zo zoekt de assistent niet in de verkeerde tekst en deel je minder.",
       }),
     ),
-    per(nietToegevoegd("de flip-over", "uitleg over het overleg"), nietToegevoegd("het whiteboard", "uitleg over de les")),
+    per(welkDeel("de flip-over"), welkDeel("het whiteboard")),
     per(functie("Een verslag dat als pdf in je map staat."), functie("Een opdracht die als pdf in je map staat.")),
     checkEerst({
       question: "Je wilt tips voor de opmaak van een lijst. Er staan namen en telefoonnummers in.",
@@ -66,6 +66,7 @@ export default level({
       ["Een assistent kan woorden op een wazige foto verkeerd lezen.", true, "kijk het na."],
       ["In een gewone chat ziet de assistent vanzelf de bestanden op mijn computer.", false, "hij ziet wat jij toevoegt of koppelt."],
       ["Ingesproken tekst hoef ik alleen bij lange stukken na te lezen.", false, "ook in één zin kan een naam of cijfer fout zijn."],
+      ["Een lang bestand leest de assistent van begin tot eind even goed.", false, "er kan iets wegvallen. Vraag ook naar iets achterin en kijk het na."],
     ]),
   ],
   yourTurn: jouwBeurt(

@@ -4,9 +4,15 @@ import type { Tool } from "../types";
 const check = (source: string, tool: Tool, sentences: string[], correct: number, why: string) =>
   kloptDit({ question: "Tik de zin die niet klopt met de bron.", source, tool, sentences, correct, why });
 
-const citaten = (citaat: string) =>
+const [bronKantoor, bronStudent] = [
+  "Overleg project Zuid. Mark stelt voor de start een week later te doen. Pieter gaat dit eerst met de klant bespreken. Fatima maakt de nieuwe planning als de klant akkoord is.",
+  "Daan stelt voor de enquête een week later te versturen. Noor gaat dit eerst aan de docent vragen. Lisa past de planning aan als de docent het goed vindt.",
+];
+
+const citaten = (source: string, citaat: string) =>
   beter({
-    question: "Je hebt een samenvatting van de tekst uit de eerste puzzel. Welke vraag helpt je het best bij het checken?",
+    question: "De assistent vatte deze tekst samen. Welke vraag helpt je het best bij het checken?",
+    source,
     options: [
       "Kun je bij elk punt de zin uit mijn tekst zetten waarop het steunt?",
       "Controleer elk punt met mijn tekst en zeg daarna of het klopt.",
@@ -24,42 +30,10 @@ export default level({
   title: "Checken: klopt het?",
   learn: "een antwoord naast de bron te leggen en kleine fouten te vinden.",
   cards: [
-    card(0, 'De assistent kan fouten maken die er heel normaal uitzien. Een dag, een getal, een naam. Of "we willen" wordt "we hebben besloten".'),
+    card(0, 'De assistent kan fouten maken die er heel normaal uitzien. Een dag, een getal of een naam is dan net anders.'),
     card(1, "Check vooral: **namen, getallen, datums, wie wat doet**, en of iets **echt besloten** is. Jij stuurt het door, dus jij bent verantwoordelijk. Hoe groter het gevolg, hoe beter je kijkt."),
   ],
   puzzles: [
-    per(
-      check(
-        "Overleg project Zuid. Mark stelt voor de start een week later te doen. Pieter gaat dit eerst met de klant bespreken. Fatima maakt de nieuwe planning als de klant akkoord is.",
-        "Claude",
-        ["Het overleg ging over project Zuid.", "De start is een week uitgesteld.", "Pieter bespreekt dit met de klant.", "Fatima maakt een nieuwe planning na akkoord."],
-        2,
-        "uitstel was een voorstel, geen besluit.",
-      ),
-      check(
-        "Daan stelt voor de enquête een week later te versturen. Noor gaat dit eerst aan de docent vragen. Lisa past de planning aan als de docent het goed vindt.",
-        "Copilot",
-        ["Het gaat over de enquête.", "De enquête gaat een week later de deur uit.", "Noor vraagt het aan de docent.", "Lisa past de planning aan als het mag."],
-        2,
-        "het was een voorstel, geen besluit.",
-      ),
-    ),
-    per(
-      check(
-        "In maart kwamen er 40 vragen van klanten binnen, in april 50. De meeste gingen over facturen.",
-        "ChatGPT",
-        ["In april kwamen er 50 vragen binnen.", "Dat zijn er 10 meer dan in maart.", "De meeste vragen gingen over facturen.", "Het aantal vragen is met 10 procent gestegen."],
-        4,
-        "van 40 naar 50 is 25 procent meer.",
-      ),
-      check(
-        "Vorige week vulden 40 mensen de enquête in, deze week staat de teller op 50 in totaal. De meeste zijn tweedejaars.",
-        "Claude",
-        ["Er zijn nu 50 antwoorden.", "Deze week kwamen er 10 bij.", "De meeste invullers zijn tweedejaars.", "Het aantal antwoorden is met 10 procent gestegen."],
-        4,
-        "van 40 naar 50 is 25 procent meer.",
-      ),
-    ),
     per(
       check(
         "Sanne: de klant van Noord wil het ontwerp uiterlijk donderdag. Joost levert woensdag de tekeningen aan Sanne.",
@@ -77,12 +51,45 @@ export default level({
       ),
     ),
     per(
-      citaten("\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\""),
-      citaten("\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\""),
+      check(
+        "In maart kwamen er 40 vragen van klanten binnen, in april 50. De meeste gingen over facturen.",
+        "ChatGPT",
+        ["In april kwamen er 50 vragen binnen.", "Dat zijn er 10 meer dan in maart.", "De meeste vragen gingen over facturen.", "Het aantal vragen is met 10 procent gestegen."],
+        4,
+        "er kwamen er 10 bij. Dat is een kwart van 40, dus 25 procent.",
+      ),
+      check(
+        "Vorige week vulden 40 mensen de enquête in, deze week staat de teller op 50 in totaal. De meeste zijn tweedejaars.",
+        "Claude",
+        ["Er zijn nu 50 antwoorden.", "Deze week kwamen er 10 bij.", "De meeste invullers zijn tweedejaars.", "Het aantal antwoorden is met 10 procent gestegen."],
+        4,
+        "er kwamen er 10 bij. Dat is een kwart van 40, dus 25 procent.",
+      ),
+    ),
+    per(
+      check(
+        bronKantoor,
+        "Claude",
+        ["Het overleg ging over project Zuid.", "De start is een week uitgesteld.", "Pieter bespreekt dit met de klant.", "Fatima maakt een nieuwe planning na akkoord."],
+        2,
+        "uitstel was een voorstel, geen besluit.",
+      ),
+      check(
+        bronStudent,
+        "Copilot",
+        ["Het gaat over de enquête.", "De enquête gaat een week later de deur uit.", "Noor vraagt het aan de docent.", "Lisa past de planning aan als het mag."],
+        2,
+        "het was een voorstel, geen besluit.",
+      ),
+    ),
+    per(
+      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\""),
+      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\""),
     ),
     waarNietWaar([
       ["Heb ik zelf de juiste bron geplakt, dan klopt de samenvatting ook.", false, "Ook dan kan een dag, naam of voorstel verschuiven."],
-      ["De assistent het eigen werk laten nakijken is genoeg.", false, "Het helpt, maar jij doet de laatste controle."],
+      ["Kijkt de assistent het eigen werk na, dan is het goed gecontroleerd.", false, "Het helpt, maar jij doet de laatste controle."],
+      ["Vraag je 'dit klopt toch?', dan krijg je een betrouwbare controle.", false, "De assistent praat je soms na. Vraag liever wat er níet klopt."],
       ["Bij belangrijke cijfers kijk ik zelf in de bron.", true, "Jij stuurt ze door, dus jij bent verantwoordelijk."],
     ]),
   ],

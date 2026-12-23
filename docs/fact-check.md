@@ -44,5 +44,6 @@ Sectie 1 teaches prompting and names no product facts beyond memory, projects an
 - 0.8: Gemini Notebooks and Copilot Workspaces on free accounts in the Netherlands (in the EEA you first connect Gemini Notebook by hand); Gemini Notebooks on work and school accounts.
 - 0.8: memory in Gemini and Copilot; account-wide instructions per tool.
 - 0.9: voice in Gemini, image reading, file types and size limits per plan.
+- 0.check: whether long chats use more of the limit, per tool (the text says "kan").
 - 0.10: limits and reset times per tool; training settings in the new personal Copilot app; Microsoft's pages describe the older app.
 - 0.3: labels and button positions per app need a look in the real apps.

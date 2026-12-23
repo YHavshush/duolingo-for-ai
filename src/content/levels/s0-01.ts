@@ -35,10 +35,10 @@ export default level({
     ]),
     vulAan({
       question: "Vul aan",
-      template: "Een AI-assistent maakt antwoorden met een ___. Jij praat ermee in gewone ___.",
-      chips: ["taalmodel", "taal", "zoekmachine", "code", "database"],
-      answers: ["taalmodel", "taal"],
-      why: "programmeren is niet nodig.",
+      template: "Je ___ gebruikt vaak AI voor één vaste taak. Met een ___ praat je, voor allerlei klussen. De motor daarachter is een ___.",
+      chips: ["spamfilter", "assistent", "taalmodel", "website", "database"],
+      answers: ["spamfilter", "assistent", "taalmodel"],
+      why: "beide gebruiken AI. Een spamfilter doet één ding, met een assistent praat je over van alles.",
     }),
     per(
       sorteerDit([

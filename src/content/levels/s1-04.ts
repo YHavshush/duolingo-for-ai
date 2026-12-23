@@ -23,7 +23,7 @@ const stukken = (vorm: string, context: string, taak: string) =>
       [context, "Context"],
       [taak, "Taak"],
     ],
-    why: "de volgorde maakt niet uit. De assistent haalt de stukken er zelf uit.",
+    why: "wat de assistent doet is de Taak, de achtergrond is de Context, lengte en opmaak zijn de Vorm. De volgorde maakt niet uit.",
   });
 
 export default level({

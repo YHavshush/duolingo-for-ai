@@ -17,7 +17,7 @@ export default level({
   title: "Je eerste gesprek",
   learn: "iets nuttigs vragen en daarna doorvragen.",
   cards: [
-    card(0, "**Je eerste vraag.** Typ in het tekstvak wat je wilt. Heb je een tekst, plak die eronder. Oefen nu met verzonnen of onschuldige tekst. In 0.10 leer je wat je kunt delen."),
+    card(0, "**Je eerste vraag.** Typ in het tekstvak wat je wilt. Zo'n vraag of opdracht heet een **prompt**. Heb je een tekst, plak die eronder. Oefen nu met verzonnen of onschuldige tekst. In 0.10 leer je wat je kunt delen."),
     card(2, "**Een gesprek, geen formulier.** De assistent leest mee wat eerder in dit gesprek staat. Niet goed genoeg? Zeg wat er anders moet. Tikfout of iets vergeten? In veel apps kun je **je bericht aanpassen** (vaak via een potloodje) en krijg je een nieuw antwoord."),
   ],
   puzzles: [
@@ -35,7 +35,7 @@ export default level({
           says("Copilot", '"Sanne en Fatima vragen iets van je. Ook is een overleg verplaatst."'),
           says("Copilot", '"• Sanne: offerte Zuid nakijken, vrijdag. • Mark: overleg Noord nu donderdag 10.00. • Fatima: jouw uren, geen datum genoemd."'),
         ],
-        why: "zeg wat je met het antwoord wilt.",
+        why: "je wilde weten wie, wat en wanneer. Vraag dan precies die drie dingen.",
       }),
       beter({
         question: "Welke is beter?",
@@ -49,7 +49,7 @@ export default level({
           says("ChatGPT", '"Je test twee advertenties. Stel dat ze even goed zijn. Hoe vreemd is jouw verschil dan? Dat zegt de p-waarde. Klein getal: best vreemd."'),
           says("ChatGPT", "drie korte zinnen vol vaktermen."),
         ],
-        why: "zeg wat je met het antwoord wilt.",
+        why: "je hoort het woord voor het eerst. Zeg dus dat het in gewone taal moet, niet voor een kenner.",
       }),
     ),
     per(
@@ -58,7 +58,7 @@ export default level({
         context: "Je ziet niet wat eerst af moet.",
         options: [
           "Zet de punten op alfabet, op naam van de collega.",
-          "Zet bovenaan wat ik het eerst af moet hebben.",
+          "Zet de punten op datum, de vroegste bovenaan.",
           "Maak het lijstje korter, met zo min mogelijk woorden.",
         ],
         correct: "b",

@@ -61,7 +61,7 @@ export default level({
   puzzles: [
     per(pdf("Mark stuurt een contract als pdf. Voeg het toe."), pdf("Noor stuurt het projectplan als pdf. Voeg het toe.")),
     per(
-      functie("Het nieuws van vandaag over je branche.", "Een lastige planning met veel stappen."),
+      functie("Is de A2 morgen dicht door werk aan de weg?", "Een lastige planning met veel stappen."),
       functie("Actuele cijfers over een markt.", "Een lastige statistiekopgave."),
     ),
     per(
@@ -83,24 +83,26 @@ export default level({
       }),
     ),
     stuurBij({
-      question: "Je snapt één woord in het antwoord niet.",
+      question: "Je wilt dit bedrag kunnen controleren. Wat stuur je?",
+      context: 'Je vroeg wat een dagje uit voor 12 mensen kost. Je krijgt alleen: "1.380 euro."',
       options: [
-        "Wat betekent dat woord? Leg het simpel uit.",
-        "Maak het hele antwoord korter en zakelijker.",
-        "Schrijf je hele antwoord nog eens opnieuw.",
+        "Welke prijzen heb je gebruikt, en waar komen die vandaan?",
+        "Weet je zeker dat dit het goede bedrag is?",
+        "Kun je het bedrag in een nette zin zetten?",
       ],
       correct: "a",
       results: [
-        "uitleg van het woord, met een voorbeeld.",
-        "het moeilijke woord kan blijven staan.",
-        "de assistent weet niet wat je niet snapte.",
+        '"Ik schatte 115 euro per persoon. Een bron heb ik niet." Nu weet je wat je moet opzoeken.',
+        '"Ja, het klopt." Meer weet je nog niet.',
+        "dezelfde schatting, netter opgeschreven.",
       ],
-      why: "vraag gewoon door over wat je niet snapt.",
+      why: '"weet je het zeker?" levert geen bewijs op. Prijzen en bronnen kun je nakijken.',
     }),
     waarNietWaar([
       ["Een assistent kan een bron noemen die niet bestaat.", true, "open de bron zelf."],
       ["Twee mensen met dezelfde app hebben dezelfde privacyregels.", false, "het hangt af van account, abonnement, instellingen en organisatie."],
-      ["Het idee 'snel of nadenken' helpt je in meer dan één assistent.", true, "de namen verschillen, het idee blijft bruikbaar."],
+      ["Een lang gesprek met het zwaarste model kan je limiet sneller opmaken.", true, "zware modellen en lange gesprekken kunnen meer van je tegoed kosten. Kies de snelle stand voor kleine klussen."],
+      ["Stel je twee keer dezelfde vraag, dan krijg je precies hetzelfde antwoord.", false, "de assistent maakt het antwoord steeds opnieuw. Het kan dus anders zijn."],
     ]),
     per(
       elkeKeer("je typt elke maandag dezelfde uitleg over je team"),

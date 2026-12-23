@@ -19,7 +19,7 @@ export default level({
   title: "Geef een voorbeeld",
   learn: "met een voorbeeld te laten zien wat je bedoelt.",
   cards: [
-    card(0, '"Schrijf het zoals ik altijd schrijf." De assistent weet niet hoe jij schrijft.\nPlak je een eerder bericht erbij, dan wel.'),
+    card(0, "Probeer je eigen schrijfstijl eens uit te leggen. Lastig, hè?\nLaten zien is vaak makkelijker."),
     card(1, 'Een **Voorbeeld** laat zien wat moeilijk uit te leggen is: je stijl, je indeling. Zeg wat de assistent moet overnemen: "Neem de opbouw en de toon over, niet de inhoud." Haal eerst namen en privé-dingen weg.'),
   ],
   puzzles: [
@@ -56,11 +56,12 @@ export default level({
       }),
     ),
     vulAan({
-      question: "Je wilt een nieuw stuk in dezelfde stijl als een oud stuk.",
-      template: "Hieronder staat een ___. Neem de ___ en de toon over, maar niet de ___.",
-      chips: ["voorbeeld", "opdracht", "opbouw", "inhoud"],
-      answers: ["voorbeeld", "opbouw", "inhoud"],
-      why: "zo weet de assistent wat het voorbeeld wel en niet is.",
+      question: "Vul aan",
+      context: "Je plakt een oud bericht als voorbeeld. De afspraak is nu op donderdag.",
+      template: 'Neem ___ van dit bericht over. Vervang ___ door "donderdag".',
+      chips: ["de losse toon", "de oude datum", "de namen van toen", "het oude nieuws"],
+      answers: ["de losse toon", "de oude datum"],
+      why: "van een voorbeeld neem je de stijl over. Wat veranderd is, geef je zelf.",
     }),
     per(zoOok("[oude uitnodiging geplakt] Doe deze ook zo."), zoOok("[oude samenvatting geplakt] Doe deze ook zo.")),
     per(

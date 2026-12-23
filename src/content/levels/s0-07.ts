@@ -1,5 +1,5 @@
-import { beter, card, jouwBeurt, koppel, level, per, sorteer, stuurBij, vulAan, waarNietWaar } from "../builders";
-import { familyOf, matchMakers, models } from "../models";
+import { beter, card, jouwBeurt, level, per, sorteer, stuurBij, vulAan, waarNietWaar } from "../builders";
+import { familyOf, isFast, models } from "../models";
 
 const [snel, nadenken] = ["Snelle stand is genoeg", "Laat nadenken"];
 
@@ -10,6 +10,8 @@ const stand = (items: [string, string][]) =>
     items,
     why: "begin snel en laat nadenken als de taak meer stappen heeft.",
   });
+
+const [klein, groot] = ["Klein en snel", "Groot en krachtig"];
 
 const familieKaart = [
   `**Elke maker heeft een familie.** Bijna elke maker heeft een klein, snel model en een groot, krachtig model, met soms iets ertussen. Voorbeelden, stand ${models.asOf}:`,
@@ -33,14 +35,14 @@ export default level({
         context: '"bedankt, tot dinsdag" netjes maken',
         options: ["De nadenk-stand, omdat de toon naar een klant ertoe doet.", "De snelle stand, omdat het om één kort, gewoon zinnetje gaat."],
         correct: "b",
-        why: "een klein klusje heeft geen extra denktijd nodig.",
+        why: "belangrijk is niet hetzelfde als lastig. Eén zinnetje vraagt geen extra denktijd. De toon lees je zelf na.",
       }),
       beter({
         question: "Welke is beter?",
         context: "een spelfout zoeken in één zin",
         options: ["De snelle stand, omdat het om één korte, gewone zin gaat.", "De nadenk-stand, omdat een spelfout in je verslag ertoe doet."],
         correct: "a",
-        why: "een klein klusje heeft geen extra denktijd nodig.",
+        why: "belangrijk is niet hetzelfde als lastig. Eén korte zin vraagt geen extra denktijd.",
       }),
     ),
     per(
@@ -57,11 +59,11 @@ export default level({
         ["Je onderzoeksopzet nakijken op denkfouten.", nadenken],
       ]),
     ),
-    koppel({
-      question: "Welke modelnaam hoort bij welke maker?",
-      targets: matchMakers,
-      items: models.matchPuzzle.map((name): [string, string] => [name, familyOf(name).maker]),
-      why: "je hoeft de namen niet uit je hoofd te kennen; als je een modelkeuze ziet, weet je zo bij welke maker hij hoort en of hij snel of zwaar is.",
+    sorteer({
+      question: "Klein en snel, of groot en krachtig?",
+      targets: [klein, groot],
+      items: models.matchPuzzle.map((name): [string, string] => [`${familyOf(name).assistant} ${name}`, isFast(name) ? klein : groot]),
+      why: "bijna elke maker heeft kleine, snelle en grote, krachtige modellen. De namen veranderen, dit idee blijft. Je hoeft ze niet te onthouden.",
     }),
     vulAan({
       question: "Vul aan",

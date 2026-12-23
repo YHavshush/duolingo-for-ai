@@ -1,7 +1,5 @@
 import { beter, card, jouwBeurt, level, per, says, stuurBij, waarNietWaar, watIsDitStuk } from "../builders";
 
-const lezer = "de lezer en de toon bepalen welke woorden passen. En de lezer moet weten om welke dag het gaat.";
-
 const stukken = (context: string, rol: string, taak: string, vorm: string) =>
   watIsDitStuk({
     question: "Label elk stuk met **Rol**, **Taak**, **Context** of **Vorm**.",
@@ -43,15 +41,15 @@ export default level({
         question: "Welke is beter?",
         context: "Een vaste klant, met wie je goed omgaat, moet nog gegevens sturen. Je hebt ze vrijdag nodig.",
         options: [
-          "Kun je een vaste klant vriendelijk mailen dat we snel de gegevens willen?",
-          "Mail een vaste klant vriendelijk dat we vrijdag de gegevens nodig hebben.",
+          "Mail onze vaste klant formeel en zakelijk: wij verwachten de gegevens uiterlijk vrijdag.",
+          "Mail onze vaste klant los en vriendelijk: lukt het om de gegevens uiterlijk vrijdag te sturen?",
         ],
         correct: "b",
         outputs: [
-          '"Beste [naam], zou je de gegevens snel kunnen sturen? Alvast bedankt!"',
-          '"Beste [naam], lukt het om de gegevens uiterlijk vrijdag te sturen? Dan kunnen we door."',
+          '"Geachte [naam], wij verwachten de gegevens uiterlijk vrijdag van u te ontvangen."',
+          '"Hoi [naam], lukt het om de gegevens uiterlijk vrijdag te sturen? Dan kunnen we door."',
         ],
-        why: lezer,
+        why: "beide noemen vrijdag. Maar formeel klinkt afstandelijk bij een klant met wie je goed omgaat.",
       }),
       beter({
         question: "Welke is beter?",
@@ -65,7 +63,7 @@ export default level({
           '"Beste [naam], zou ik de opdracht 3 dagen later mogen inleveren? Ik hoor graag of dat kan. Groet, [naam]"',
           '"Hoi! 👋 Kan ik 3 dagen later inleveren? Thanks! 😊"',
         ],
-        why: lezer,
+        why: "de vraag is gelijk. Maar los met emoji's past meestal niet bij een docent.",
       }),
     ),
     per(
