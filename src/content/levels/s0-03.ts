@@ -39,7 +39,7 @@ export default level({
         caption: "Soms in het Engels: New chat.",
       },
     }),
-    card(0, "**Overal bijna hetzelfde.** Plek en naam verschillen per app. Toevoegen heet soms **+** en is soms een paperclip. Bij Gemini zijn ook de knoppen Nederlands. In sommige apps zijn ze Engels. Typen in het Nederlands kan altijd. Op je telefoon zit de lijst met eerdere gesprekken vaak achter de menuknop (☰)."),
+    card(0, "**Overal bijna hetzelfde.** Plek en naam verschillen per app. Toevoegen heet soms **+** en is soms een paperclip. Bij Gemini zijn ook de knoppen Nederlands. In sommige apps zijn ze Engels. Met een gratis account zie je soms geen modelkeuze: de app kiest dan zelf. Typen in het Nederlands kan altijd. Op je telefoon zit de lijst met eerdere gesprekken vaak achter de menuknop (☰)."),
   ],
   puzzles: [
     waarTikJe({
@@ -67,7 +67,7 @@ export default level({
         ["history", "Eerdere gesprekken"],
         ["send", "Verzendpijl"],
       ],
-      why: "daar staat de naam van het model. In sommige tools staat hij ergens anders.",
+      why: "daar staat de naam van het model. Soms staat hij ergens anders, of zie je hem niet.",
     }),
     waarTikJe({
       question: "Waar tik je?",
@@ -87,11 +87,12 @@ export default level({
     ]),
   ],
   yourTurn: jouwBeurt(
-    "Zoek in ChatGPT, Gemini, Copilot of Claude: het tekstvak, toevoegen, het model en je oude gesprekken. Start een nieuw gesprek en plak:",
+    "Zoek in ChatGPT, Gemini, Copilot of Claude: het tekstvak, toevoegen, het model (als je dat ziet) en je oude gesprekken. Start een nieuw gesprek en plak:",
     "Ik ben nieuw hier. Begroet me in één zin en vraag wat voor werk ik doe.",
     "Ik ben nieuw hier. Begroet me in één zin en vraag wat ik studeer.",
   ),
   verify: [
+    "Checked 23-12-2026, sources in docs/fact-check.md: free ChatGPT and free Gemini choose the model themselves; Gemini and ChatGPT have a Dutch interface, Claude does not.",
     "Kaart 2: plek en naam van knoppen per app, taal van de interface, menuknop op telefoon.",
     "Verify labels, icons and positions per tool and on mobile before release, including the interface language of each tool. If the learner chose a tool in 0.2, show one extra line with that tool's difference.",
     "Puzzel 5: de lijst met eerdere gesprekken zit op een klein scherm vaak in het menu.",

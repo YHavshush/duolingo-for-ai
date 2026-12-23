@@ -133,6 +133,7 @@ export default level({
   ),
   verify: [
     "Kaart 2: een verstuurd bericht aanpassen (potloodje).",
+    "Checked 23-12-2026, sources in docs/fact-check.md: Gemini on the web can edit a sent prompt. The other tools are not confirmed.",
     "Verify per tool, app and plan whether a sent message can be edited, and what the button looks like.",
     "Puzzel 5, stelling 1: verstuurd bericht aanpassen.",
   ],
