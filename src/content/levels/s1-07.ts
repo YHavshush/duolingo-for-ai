@@ -1,0 +1,108 @@
+import { beter, card, level, per, says, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
+
+const tijd = "zeg hoeveel tijd er is en wat je wilt overhouden, dan hoeft de assistent niet te gokken.";
+
+const einde = (antwoord: string) =>
+  beter({
+    question: "De opening van de tekst vind je goed. Het einde klinkt als reclame. Welke vervolgvraag werkt beter?",
+    options: [
+      "Het einde klinkt als reclame. Schrijf de hele tekst wat rustiger.",
+      "De opening is goed. Kun je alleen het einde rustiger maken?",
+    ],
+    correct: "b",
+    outputs: ['"Zeker! Hier is een nieuwe versie…" (ook de goede opening is anders)', antwoord],
+    why: "zeg ook wat moet blijven.",
+  });
+
+const anders = (schreef: string) =>
+  watMist({
+    question: "Wat mist er?",
+    context: `Copilot schreef ${schreef}. Jij antwoordt:`,
+    prompt: "Kan dit anders?",
+    options: ["Wat er anders moet", "De hele opdracht nog een keer", "Een nieuwe rol", "Wie ik precies ben"],
+    correct: ["Wat er anders moet"],
+    why: '"anders" kan van alles zijn.',
+  });
+
+const punten = (situatie: string, ding: string) =>
+  vulAan({
+    question: "Vul aan",
+    context: situatie,
+    template: `Punt 1 en 3 zijn ___. Punt 2 klopt niet: ${ding} is niet maandag maar ___. Pas alleen ___ aan.`,
+    chips: ["goed", "fout", "woensdag", "vrijdag", "punt 2", "punt 1"],
+    answers: ["goed", "woensdag", "punt 2"],
+    why: "zo blijft het goede staan.",
+  });
+
+export default level({
+  id: "1.7",
+  title: "Het eerste antwoord is een concept",
+  learn: "verder te praten tot het antwoord goed is.",
+  cards: [
+    card(0, "Je eerste vraag is het begin van een gesprek. Krijg je niet wat je zocht? Dan is dat geen mislukking. Zeg wat goed is en wat anders moet."),
+    card(1, 'Goed bijsturen: noem **wat** anders moet en **hoe**, en ook wat moet blijven. "Punt 2 is goed. Maak punt 1 korter."'),
+  ],
+  puzzles: [
+    per(
+      stuurBij({
+        question: "Gemini maakte een voorstel. Wat stuur je?",
+        context: "Een agenda van 6 punten voor een overleg van 30 minuten, met onder andere de achterstand van Zuid, de klant van Noord en de rondvraag.",
+        options: [
+          "Maak de agenda wat korter, zodat die beter bij ons overleg past.",
+          "Kun je 3 punten overhouden, met minuten erbij? We hebben 30 minuten.",
+          "Houd alle 6 punten en zet achter elk punt 10 minuten.",
+        ],
+        correct: "b",
+        results: [
+          says("Gemini", '"Hier is een kortere agenda." (5 punten, zonder tijden)'),
+          says("Gemini", '"1. Zuid: achterstand (15 min). 2. Noord: klant (10 min). 3. Rondvraag (5 min)."'),
+          says("Gemini", "6 punten van 10 minuten. Samen is dat een uur."),
+        ],
+        why: tijd,
+      }),
+      stuurBij({
+        question: "Gemini maakte een voorstel. Wat stuur je?",
+        context: "Een planning van 6 taken voor één middag van 4 uur, met onder andere het onderwerp vastleggen, enquêtevragen maken en taken verdelen.",
+        options: [
+          "Kun je de planning wat korter maken, zodat die bij onze middag past?",
+          "Houd 3 taken over, met minuten erbij. We hebben 4 uur.",
+          "Houd alle 6 taken en zet achter elke taak 1 uur.",
+        ],
+        correct: "b",
+        results: [
+          says("Gemini", '"Hier is een kortere planning." (5 taken, zonder tijden)'),
+          says("Gemini", '"1. Onderwerp vastleggen (30 min). 2. Vragen voor de enquête (90 min). 3. Taken verdelen (30 min)."'),
+          says("Gemini", "6 taken van 1 uur. Samen is dat 6 uur."),
+        ],
+        why: tijd,
+      }),
+    ),
+    per(
+      einde('"…[zelfde opening]… Laat vrijdag even weten of je komt."'),
+      einde('"…[zelfde opening]… Laat even weten of je donderdag kunt."'),
+    ),
+    waarNietWaar([
+      ["Als het eerste antwoord tegenvalt, kan de assistent het niet.", false, "Vaak mist er iets in de vraag."],
+      ["Je mag de assistent vragen om 3 versies.", true, "Dan kun je kiezen."],
+      ["Na veel rondjes bijsturen kan een nieuw gesprek met een betere eerste vraag sneller zijn.", true, "Oude versies kunnen dan in de weg zitten."],
+      ["Vroeg ik om alleen punt 2 aan te passen, dan hoef ik de rest niet meer te bekijken.", false, "De assistent kan ook iets anders veranderen. Kijk even."],
+    ]),
+    per(anders("een mail aan de klant"), anders("een mail aan je docent")),
+    per(
+      punten("Punt 1 en 3 kloppen. De levering is woensdag.", "de levering"),
+      punten("Punt 1 en 3 kloppen. De deadline is woensdag.", "de deadline"),
+    ),
+  ],
+  yourTurn: {
+    kantoor: {
+      intro: "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
+      prompt: "Geef me 3 versies van een korte uitnodiging voor [gelegenheid]: zakelijk, vriendelijk en grappig.",
+      then: { text: "Daarna:", prompt: "Versie [nummer] vind ik het best. Maak die nog korter en zet de datum bovenaan." },
+    },
+    student: {
+      intro: "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
+      prompt: "Geef me 3 ideeën voor de titel van ons verslag over [onderwerp]: zakelijk, pakkend en als vraag.",
+      then: { text: "Daarna:", prompt: "Idee [nummer] is het best. Geef daar 3 variaties op." },
+    },
+  },
+});

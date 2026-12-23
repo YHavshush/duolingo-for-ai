@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Answer, Level, Puzzle } from "@/content/types";
-import { checkAnswer, isComplete, lessonXp } from "@/lib/game";
+import type { Answer, Level, Puzzle } from "@/content/legacy/types";
+import { checkAnswer, isComplete } from "@/lib/legacy-game";
+import { lessonXp } from "@/lib/game";
 import { useProgress } from "@/lib/use-progress";
 import { visibleStreak } from "@/lib/progress";
 import { localDay } from "@/lib/game";

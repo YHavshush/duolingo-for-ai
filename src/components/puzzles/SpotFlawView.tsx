@@ -1,6 +1,6 @@
 "use client";
 
-import type { Answer, SpotFlaw } from "@/content/types";
+import type { Answer, SpotFlaw } from "@/content/legacy/types";
 import { ChipButton } from "../ui";
 
 export function SpotFlawView({

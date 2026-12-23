@@ -1,0 +1,135 @@
+import { beter, card, checkEerst, jouwBeurt, level, per, says, sorteer, stuurBij, waarNietWaar } from "../builders";
+
+const nieuwGesprek = "Je was bezig met een klus. Nu wil je iets heel anders.";
+
+const [vast, los] = ["Vaste context", "Per gesprek"];
+
+const context = (items: [string, string][]) =>
+  sorteer({
+    question: '"Vaste context" of "Per gesprek".',
+    targets: [vast, los],
+    items,
+    why: "vraag jezelf: is dit over een paar weken nog zo, en heb ik het vaker nodig?",
+  });
+
+const delen = (situatie: string) =>
+  checkEerst({
+    question: "Je wilt een bestand met je eigen notities toevoegen aan een gedeeld project.",
+    context: situatie,
+    options: ["Heb ik deze notities zelf getypt?", "Wie kan dit bestand hier straks lezen?", "Staat het project op de juiste naam?"],
+    correct: "b",
+    why: "anderen kunnen het mogelijk zien. Haal eerst weg wat niet voor hen is.",
+  });
+
+export default level({
+  id: "0.8",
+  title: "Wat onthoudt de assistent? Werkgeheugen, geheugen en projecten",
+  learn: "wanneer je opnieuw begint, en hoe je vaste achtergrond bewaart.",
+  cards: [
+    card(0, '**Werkgeheugen** is wat de assistent in dit gesprek kan "zien": jouw berichten, bestanden en zijn antwoorden. Vergelijk het met een bureau: er past veel op, maar niet oneindig. Vakwoord: *context window*. Nieuw onderwerp? Begin een nieuw gesprek. Zo blijft het overzichtelijk.'),
+    card(2, '**Tussen gesprekken.** Sommige assistenten onthouden iets uit eerdere gesprekken (*geheugen*, in het Engels *memory*). Vaak kun je ook **vaste instructies** instellen, zoals: "Antwoord kort." Kijk in de instellingen wat aan staat. Reken niet op het geheugen: geef belangrijke dingen zelf mee.'),
+    card(
+      3,
+      "**Een project** bewaart vaste instructies, bestanden en gesprekken bij elkaar. ChatGPT en Claude: *Projects*. Copilot: *Notebooks*. Gemini: *Skills* (zonder map met gesprekken). Niet elk account heeft dit. Bewaar je achtergrond dan als tekst en plak die in een nieuw gesprek. Deel je een project? Vraag: wie kan erbij, en wat mag van werk of opleiding?",
+      { asOf: "21-12-2026" },
+    ),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: nieuwGesprek,
+        context: "een uitje plannen na een klantmail",
+        options: [
+          "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
+          "In een nieuw gesprek, zodat de klantmail niet meespeelt bij het uitje.",
+        ],
+        correct: "b",
+        why: "één onderwerp per gesprek houdt het helder.",
+      }),
+      beter({
+        question: nieuwGesprek,
+        context: "een recept na je Statistiek-uitleg",
+        options: [
+          "In een nieuw gesprek, zodat Statistiek niet meespeelt bij het recept.",
+          "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
+        ],
+        correct: "a",
+        why: "één onderwerp per gesprek houdt het helder.",
+      }),
+    ),
+    stuurBij({
+      question: "Het gesprek is heel lang en Copilot haalt dingen door elkaar. Je wilt fris verder. Wat stuur je eerst?",
+      options: [
+        "Let beter op wat ik eerder in dit gesprek zei.",
+        "Herhaal alles wat we tot nu toe hebben besproken.",
+        "Vat onze belangrijkste afspraken kort samen.",
+      ],
+      correct: "c",
+      results: [
+        "het gesprek wordt alleen nog langer.",
+        "veel tekst, de verwarring blijft.",
+        "een kort lijstje. Controleer het en plak het in een nieuw gesprek.",
+      ],
+      why: "een korte, gecontroleerde samenvatting is een frisse start.",
+    }),
+    waarNietWaar([
+      ["Je kunt erop rekenen dat de assistent in een nieuw gesprek weet wat 'punt 2' van net was.", false, "dat punt staat in het oude gesprek."],
+      ["Een assistent kan soms iets onthouden uit een eerder gesprek.", true, "dat heet geheugen. Kijk of het aan staat."],
+      ["Zonder projecten moet je je achtergrond elke keer opnieuw typen.", false, "bewaar hem als tekst en plak die."],
+      ["Een project bewaart instructies en bestanden, zodat je ze in een nieuw gesprek weer hebt.", true, "je hoeft ze niet opnieuw te geven."],
+    ]),
+    per(
+      context([
+        ["Mijn team doet de projecten Noord en Zuid.", vast],
+        ["Schrijf kort en zonder vaktaal.", vast],
+        ["De klantmail die je nu beantwoordt.", los],
+        ["Mark is deze vrijdag vrij.", los],
+      ]),
+      context([
+        ["Ik zit in jaar 2 van bedrijfskunde.", vast],
+        ["Leg begrippen uit met een voorbeeld.", vast],
+        ["De alinea die je nu herschrijft.", los],
+        ["Donderdag moet hoofdstuk 3 uit zijn.", los],
+      ]),
+    ),
+    per(
+      beter({
+        question: "Welke vaste instructie werkt over een maand nog?",
+        options: ["Ons team doet de projecten Noord en Zuid. Antwoord in punten.", "Project Zuid loopt nu een week achter. Antwoord in punten."],
+        correct: "a",
+        followUp: "Hoe begin ik mijn weekbericht?",
+        outputs: [
+          says("Claude", '"Maak een kopje voor Noord en een kopje voor Zuid."'),
+          says("Claude", '"Begin met Zuid, want dat loopt een week achter." (misschien niet meer waar)'),
+        ],
+        why: "nieuws van deze week geef je in het gesprek zelf.",
+      }),
+      beter({
+        question: "Welke vaste instructie werkt over een maand nog?",
+        options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project Marketing. Antwoord in punten."],
+        correct: "b",
+        followUp: "Waar begin ik vandaag mee?",
+        outputs: [
+          says("Gemini", '"Kijk de enquête na voordat Daan die woensdag verstuurt." (misschien al gebeurd)'),
+          says("Gemini", '"Welk deel van jullie project moet het eerst af?"'),
+        ],
+        why: "nieuws van deze week geef je in het gesprek zelf.",
+      }),
+    ),
+    per(
+      delen("collega's kunnen het project openen, de notities gaan over klanten"),
+      delen("Daan en Noor kunnen het openen, de notities gaan over je groepsgenoten"),
+    ),
+  ],
+  yourTurn: jouwBeurt(
+    "Plak dit in ChatGPT, Gemini, Copilot of Claude. Bewaar het resultaat in een project of bij je vaste instructies. Kan dat niet? Bewaar het als tekst.",
+    "Maak van dit een korte vaste achtergrond die ik kan hergebruiken. Mijn rol: [rol]. Mijn team doet: [werk, zonder namen]. Zo wil ik antwoorden: [stijl]. Verzin niets.",
+    "Maak van dit een korte vaste achtergrond die ik kan hergebruiken. Ik studeer: [opleiding en jaar]. Mijn project gaat over: [onderwerp, zonder namen]. Zo wil ik uitleg: [stijl]. Verzin niets.",
+  ),
+  verify: [
+    "Tool facts checked 21-12-2026; feature names, plans and accounts change. ChatGPT: which plans have Projects is not confirmed. Gemini: Gems are removed for personal accounts from 17-12-2026 and replaced by Skills (saved instructions and files, not a folder for chats); plans and work/school availability not confirmed. Copilot Notebooks: needs certain licences or subscriptions; free consumer use not confirmed. Claude Projects: also on the free plan, with a limited number. Verify memory and account-wide instructions per tool and plan.",
+    "Kaart 2: geheugen en vaste instructies.",
+    "Kaart 3: projecten per assistent.",
+    "Puzzel 3, stelling 4: projecten bewaren instructies en bestanden.",
+  ],
+});

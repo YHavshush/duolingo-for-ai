@@ -1,34 +1,142 @@
 import { describe, expect, it } from "vitest";
 import { levels } from "./levels";
+import { familyOf, models } from "./models";
+import { PERSONAS, type Level, type Puzzle } from "./types";
 
-describe("level content", () => {
-  it("has 10 levels with ids 1..10 in order", () => {
-    expect(levels.map((l) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+const unique = (ids: string[]) => new Set(ids).size === ids.length;
+
+function learnerStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (!value || typeof value !== "object") return [];
+  return Object.values(value).flatMap(learnerStrings);
+}
+
+function checkPuzzle(p: Puzzle, where: string) {
+  expect(p.question.trim(), where).not.toBe("");
+  switch (p.type) {
+    case "welke-is-beter":
+    case "wat-check-je-eerst":
+    case "stuur-bij":
+    case "klopt-dit":
+    case "waar-tik-je": {
+      const ids = p.options.map((o) => o.id);
+      expect(ids.length, where).toBeGreaterThanOrEqual(2);
+      expect(unique(ids), where).toBe(true);
+      expect(unique(p.options.map((o) => o.text)), where).toBe(true);
+      expect(ids.filter((id) => id === p.correctId), where).toHaveLength(1);
+      expect(p.why.trim(), where).not.toBe("");
+      const extra = p.type === "welke-is-beter" ? p.outputs : p.type === "stuur-bij" ? p.results : undefined;
+      if (extra) expect(Object.keys(extra), where).toEqual(ids);
+      break;
+    }
+    case "wat-mist-er": {
+      const ids = p.options.map((o) => o.id);
+      expect(unique(ids), where).toBe(true);
+      expect(unique(p.correctIds), where).toBe(true);
+      expect(p.correctIds.length, where).toBeGreaterThan(0);
+      expect(p.correctIds.length, where).toBeLessThan(ids.length);
+      for (const id of p.correctIds) expect(ids, where).toContain(id);
+      if (!p.multiple) expect(p.correctIds, where).toHaveLength(1);
+      break;
+    }
+    case "vul-aan": {
+      const ids = p.chips.map((c) => c.id);
+      expect(unique(ids), where).toBe(true);
+      expect(unique(p.chips.map((c) => c.text)), where).toBe(true);
+      expect(p.answerIds, where).toHaveLength(p.template.split("___").length - 1);
+      expect(p.answerIds.length, where).toBeGreaterThan(0);
+      expect(unique(p.answerIds), where).toBe(true);
+      for (const id of p.answerIds) expect(ids, where).toContain(id);
+      break;
+    }
+    case "waar-of-niet-waar":
+      expect(p.statements.length, where).toBeGreaterThan(0);
+      expect(unique(p.statements.map((s) => s.id)), where).toBe(true);
+      for (const s of p.statements) {
+        expect(typeof s.isTrue, where).toBe("boolean");
+        expect(s.why.trim(), where).not.toBe("");
+      }
+      break;
+    case "wat-is-dit-stuk":
+    case "koppel":
+    case "sorteer":
+    case "welke-functie": {
+      const targets = p.targets.map((t) => t.id);
+      expect(unique(targets), where).toBe(true);
+      expect(unique(p.targets.map((t) => t.text)), where).toBe(true);
+      expect(p.items.length, where).toBeGreaterThanOrEqual(2);
+      expect(unique(p.items.map((i) => i.id)), where).toBe(true);
+      expect(unique(p.items.map((i) => i.text)), where).toBe(true);
+      for (const item of p.items) expect(targets, where).toContain(item.targetId);
+      break;
+    }
+  }
+}
+
+const inSection = (section: number): Level[] => levels.filter((l) => l.section === section);
+
+describe("curriculum", () => {
+  it("has 10 levels and one check per section, in path order", () => {
+    const expected = [0, 1].flatMap((s) => [...Array.from({ length: 10 }, (_, i) => `${s}.${i + 1}`), `${s}.check`]);
+    expect(levels.map((l) => l.id)).toEqual(expected);
+    for (const s of [0, 1]) {
+      expect(inSection(s).filter((l) => l.kind === "level")).toHaveLength(10);
+      expect(inSection(s).filter((l) => l.kind === "check")).toHaveLength(1);
+    }
+  });
+
+  it("has unique puzzle ids", () => {
+    expect(unique(levels.flatMap((l) => l.puzzles.map((p) => p.id)))).toBe(true);
   });
 
   for (const level of levels) {
-    for (const [i, step] of level.steps.entries()) {
-      const where = `level ${level.id} step ${i}`;
-      it(`${where} is internally consistent`, () => {
-        switch (step.kind) {
-          case "pick-better":
-            expect(step.options.map((o) => o.id), where).toContain(step.correctId);
-            for (const o of step.options) expect(step.outputs[o.id], where).toBeTruthy();
-            break;
-          case "spot-flaw":
-            expect(step.options.map((o) => o.id), where).toContain(step.correctId);
-            break;
-          case "order":
-            expect(step.blocks.length, where).toBeGreaterThanOrEqual(3);
-            break;
-          case "fill": {
-            const blanks = step.template.split("___").length - 1;
-            expect(step.answerIds.length, where).toBe(blanks);
-            for (const id of step.answerIds) expect(step.chips.map((c) => c.id), where).toContain(id);
-            break;
-          }
+    describe(`level ${level.id}`, () => {
+      it("has a title, puzzles and cards placed between them", () => {
+        expect(level.title).not.toBe("");
+        if (level.kind === "level") expect(level.learn).toBeTruthy();
+        expect(level.puzzles.length).toBeGreaterThanOrEqual(4);
+        const positions = level.cards.map((c) => c.afterPuzzle);
+        expect(positions).toEqual([...positions].sort((a, b) => a - b));
+        expect(positions[0]).toBe(0);
+        for (const card of level.cards) {
+          expect(card.afterPuzzle).toBeLessThan(level.puzzles.length);
+          for (const persona of PERSONAS) expect(card.text[persona] || card.screen).toBeTruthy();
         }
       });
-    }
+
+      it("resolves every puzzle for both personas, with one right answer", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            expect(slot[persona], `${slot.id} ${persona}`).toBeDefined();
+            checkPuzzle(slot[persona], `${slot.id} ${persona}`);
+          }
+          expect(slot.kantoor.type, slot.id).toBe(slot.student.type);
+        }
+      });
+
+      it("has a Jouw beurt for both personas", () => {
+        for (const persona of PERSONAS) {
+          expect(level.yourTurn[persona].intro).toBeTruthy();
+          expect(level.yourTurn[persona].prompt).toBeTruthy();
+        }
+      });
+
+      it("shows no editor marks to learners", () => {
+        const { verify, ...shown } = level;
+        for (const text of learnerStrings(shown)) {
+          expect(text).not.toMatch(/\[verify|verify (voor|per)|Note:|✅/i);
+        }
+        for (const note of verify) expect(note.trim()).not.toBe("");
+      });
+    });
   }
+});
+
+describe("models.json", () => {
+  it("knows the maker of every model in the match puzzle", () => {
+    for (const name of models.matchPuzzle) expect(familyOf(name).models).toContain(name);
+  });
+  it("names models without version numbers", () => {
+    for (const name of models.families.flatMap((f) => f.models)) expect(name).not.toMatch(/\d/);
+  });
 });

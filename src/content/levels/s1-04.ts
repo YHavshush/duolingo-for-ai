@@ -1,0 +1,116 @@
+import { beter, card, jouwBeurt, level, per, says, stuurBij, vulAan, watIsDitStuk } from "../builders";
+
+const tabel = "een tabel lees je in één keer.";
+
+const checklist = (template: string) =>
+  vulAan({
+    question: "Je wilt iets korts om af te vinken, dat op één blad past.",
+    template,
+    chips: ["een checklist", "een verhaal", "7", "40", "op één A4", "als boekje"],
+    answers: ["een checklist", "7", "op één A4"],
+    why: "vorm, aantal en plek samen geven een antwoord dat past.",
+  });
+
+const pagina = "Claude gaf een antwoord van een hele pagina. Je leest het op je telefoon. Wat stuur je?";
+const korter = 'alleen "korter" is niet genoeg. Zeg hoeveel, en wat niet mag wegvallen.';
+
+const stukken = (vorm: string, context: string, taak: string) =>
+  watIsDitStuk({
+    question: "Label elk stuk met **Taak**, **Context** of **Vorm**.",
+    targets: ["Taak", "Context", "Vorm"],
+    items: [
+      [vorm, "Vorm"],
+      [context, "Context"],
+      [taak, "Taak"],
+    ],
+    why: "de volgorde maakt niet uit. De assistent haalt de stukken er zelf uit.",
+  });
+
+export default level({
+  id: "1.4",
+  title: "Kies de vorm",
+  learn: "te zeggen hoe het antwoord eruit moet zien: lengte en opmaak.",
+  cards: [
+    card(0, "Dezelfde inhoud kan een lap tekst zijn, of een lijstje van 5 regels, of een tabel. Als je niets zegt, kiest de assistent zelf."),
+    card(1, 'Dit heet **Vorm**. Zeg wat je wilt: een lijst, tabel, mail of stappenplan. En hoe lang: "maximaal 5 punten", "ongeveer 100 woorden". Denk aan waar je het gaat gebruiken: op je telefoon, in een mail, op papier.'),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke is beter?",
+        source: "Noord: op schema, volgende stap ontwerp naar klant. Zuid: week achter, wacht op cijfers van de leverancier.",
+        options: [
+          "Zet Noord en Zuid in een tabel: project, status, volgende stap. [gegevens]",
+          "Schrijf over Noord en Zuid een verhaal: status en volgende stap. [gegevens]",
+        ],
+        correct: "a",
+        outputs: [
+          "| Project | Status | Volgende stap |\n|---|---|---|\n| Noord | op schema | ontwerp naar klant |\n| Zuid | week achter | wachten op cijfers leverancier |",
+          '"Project Noord ligt op schema en het ontwerp gaat als volgende naar de klant. Bij Zuid is het beeld anders: …"',
+        ],
+        why: tabel,
+      }),
+      beter({
+        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke is beter?",
+        source: "Maaltijdbezorging: veel studenten gebruiken het, maar vaak gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
+        options: [
+          "Kun je deze twee onderwerpen in een lopende tekst vergelijken? [notities]",
+          "Kun je deze twee onderwerpen in een tabel zetten: voordeel, nadeel? [notities]",
+        ],
+        correct: "b",
+        outputs: [
+          '"Maaltijdbezorging heeft als voordeel dat veel studenten het gebruiken. Daar staat tegenover dat…"',
+          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | vaak gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
+        ],
+        why: tabel,
+      }),
+    ),
+    per(
+      checklist("Geef me de stappen om een nieuwe collega in te werken, als ___ van maximaal ___ punten. Ik wil het ___ kunnen afdrukken."),
+      checklist("Geef me de stappen voor ons onderzoek, als ___ van maximaal ___ punten. Ik wil het ___ kunnen afdrukken."),
+    ),
+    per(
+      stuurBij({
+        question: pagina,
+        context: "Over 5 minuten is je overleg. In de pagina staat: planning Zuid vandaag bijwerken, Zuid loopt een week achter, Noord is op schema.",
+        options: [
+          "Geef 3 korte punten, met bovenaan wat vandaag moet.",
+          "Kun je 10 korte punten geven, op volgorde van de projecten?",
+          "Geef 3 korte punten over de projecten, zonder acties of data.",
+        ],
+        correct: "a",
+        results: [
+          says("Claude", '"• Vandaag: planning Zuid bijwerken. • Zuid: een week achter. • Noord: op schema."'),
+          says("Claude", "10 regels; de actie van vandaag staat ergens onderaan."),
+          says("Claude", '"• Noord: op schema. • Zuid: week achter. • Verder geen bijzonderheden."'),
+        ],
+        why: korter,
+      }),
+      stuurBij({
+        question: pagina,
+        context: "Over 5 minuten begint je college. In de pagina staat: vandaag onderwerp kiezen, daarna enquête maken, daarna inleiding schrijven.",
+        options: [
+          "Kun je 3 korte punten geven, met bovenaan wat vandaag moet?",
+          "Kun je 10 korte punten geven, op alfabet?",
+          "Geef 3 korte punten over het project, zonder acties of data.",
+        ],
+        correct: "a",
+        results: [
+          says("Claude", '"• Vandaag: onderwerp kiezen. • Daarna: enquête maken. • Daarna: inleiding schrijven."'),
+          says("Claude", "10 regels; de keuze van vandaag staat ergens onderaan."),
+          says("Claude", '"• Er is een onderwerp nodig. • Er komt een enquête. • Er komt een inleiding."'),
+        ],
+        why: korter,
+      }),
+    ),
+    per(
+      stukken("In een mailtje van maximaal 80 woorden.", "Mijn collega's werken vrijdag niet allemaal.", "Vraag wie er bij de borrel is."),
+      stukken("In een appje van maximaal 40 woorden.", "Niet iedereen is er vrijdag.", "Vraag wie er donderdag kan werken."),
+    ),
+  ],
+  yourTurn: jouwBeurt(
+    "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
+    "Ik moet dit uitleggen aan mijn team: [onderwerp].\nGeef me maximaal 5 punten, elk op één regel. Ik lees het voor in een overleg.",
+    "Ik moet dit snappen voor mijn toets: [onderwerp].\nGeef me een tabel met: begrip, uitleg in één zin, voorbeeld.",
+  ),
+});

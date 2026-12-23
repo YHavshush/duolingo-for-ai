@@ -1,0 +1,94 @@
+import { beter, card, jouwBeurt, koppel, level, per, waarNietWaar } from "../builders";
+
+const zelfdeBedrijf = (items: [string, string][]) =>
+  koppel({
+    question: "Welke assistent is van hetzelfde bedrijf als deze programma's? Kies Copilot, Gemini, ChatGPT of Claude.",
+    targets: ["Copilot", "Gemini", "ChatGPT", "Claude"],
+    items,
+    why: "kijk eerst waar je al werkt. Of de assistent aan staat, hangt af van je account.",
+  });
+
+export default level({
+  id: "0.2",
+  title: "De bekende AI-assistenten",
+  learn: "welke assistenten er zijn en welke jij kunt gebruiken: van je werk of privé.",
+  cards: [
+    card(
+      0,
+      "**Bekende namen:**\n- **ChatGPT** (OpenAI)\n- **Gemini** (Google), ook in Gmail en Docs\n- **Copilot** (Microsoft)\n- **Claude** (Anthropic)\n\nEr zijn er meer. De basis werkt overal ongeveer hetzelfde.",
+      { asOf: "21-12-2026" },
+    ),
+    card(1, "**Werk of privé?** Op het werk of op school is er soms een account voor je geregeld, bijvoorbeeld voor *Microsoft 365 Copilot*. Privé kun je zelf gratis beginnen. Een werkaccount heeft een beheerder en andere regels."),
+    card(2, "**Waar open je hem?** Op de website of in de app van de maker. Controleer de naam van de maker: er zijn namaak-apps. Je maakt een account. Er geldt een minimumleeftijd, die verschilt per dienst."),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: "Je wilt weten welke assistent je voor je werk of studie mag gebruiken. Wat doe je?",
+        options: [
+          "Bij IT of je leidinggevende vragen welke assistent het bedrijf aanbiedt.",
+          "De app downloaden die volgens collega Mark het beste werkt en daar beginnen.",
+        ],
+        correct: "a",
+        why: "misschien is er al een account geregeld, met eigen regels.",
+      }),
+      beter({
+        question: "Je wilt weten welke assistent je voor je werk of studie mag gebruiken. Wat doe je?",
+        options: [
+          "De app downloaden die volgens je groepsgenoot Daan het beste werkt en daar beginnen.",
+          "Op de site van je opleiding kijken of er een account voor studenten is.",
+        ],
+        correct: "b",
+        why: "misschien is er al een account geregeld, met eigen regels.",
+      }),
+    ),
+    koppel({
+      question: "Koppel de naam aan de maker.",
+      targets: ["OpenAI", "Google", "Microsoft", "Anthropic"],
+      items: [
+        ["ChatGPT", "OpenAI"],
+        ["Gemini", "Google"],
+        ["Copilot", "Microsoft"],
+        ["Claude", "Anthropic"],
+      ],
+      why: "die bedrijfsnaam controleer je ook als je een app installeert.",
+    }),
+    per(
+      zelfdeBedrijf([
+        ["Ons kantoor werkt de hele dag in Outlook, Word en Teams.", "Copilot"],
+        ["Onze vereniging doet alles in Gmail en Google Docs.", "Gemini"],
+      ]),
+      zelfdeBedrijf([
+        ["Je schoolmail zit in Outlook en je schrijft in Word.", "Copilot"],
+        ["Je groepsproject staat in Google Docs en Google Drive.", "Gemini"],
+      ]),
+    ),
+    waarNietWaar([
+      ["Een werkaccount wordt beheerd door je werkgever.", true, "daarom kunnen de regels anders zijn."],
+      ["Je moet betalen voordat je AI kunt proberen.", false, "de bekende assistenten hebben een gratis versie, met limieten."],
+      ["Wat je in ChatGPT leert, kun je ook in Gemini gebruiken.", true, "typen, doorvragen en controleren werken overal."],
+    ]),
+    waarNietWaar([
+      ["De minimumleeftijd kan per assistent verschillen.", true, "kijk bij de dienst die jij kiest."],
+      ["Staat 'ChatGPT' in de naam van een app, dan is die van OpenAI.", false, "er zijn namaak-apps. Controleer de maker."],
+      ["Sommige assistenten kun je op een website gebruiken, zonder app.", true, "kies de website of de app van de maker."],
+    ]),
+  ],
+  appQuestion: {
+    question: "Welke assistent ga jij gebruiken?",
+    options: ["ChatGPT", "Gemini", "Copilot", "Claude", "Anders", "Weet ik nog niet"],
+    followUp: { question: "Via werk/school of privé?", options: ["Werk/school", "Privé"] },
+  },
+  yourTurn: jouwBeurt(
+    "Zoek uit welke assistent je hebt. Open ChatGPT, Gemini, Copilot of Claude, kijk met welk e-mailadres je bent ingelogd en plak:",
+    "Ik werk op kantoor. Noem 3 dingen waarmee je mij deze week kunt helpen. Kort, in gewone taal.",
+    "Ik studeer bedrijfskunde. Noem 3 dingen waarmee je mij deze week kunt helpen. Kort, in gewone taal.",
+  ),
+  verify: [
+    "Kaart 1: 'Gemini (Google), ook in Gmail en Docs'.",
+    "Kaart 3: waar je de assistent opent, account en minimumleeftijd.",
+    "Verify which plans include Gemini inside Gmail/Docs, whether school accounts include an assistant, and the age limit per tool.",
+    "Puzzel 5, stelling 1: minimumleeftijd verschilt per assistent.",
+    "Puzzel 5, stelling 3: assistenten op een website, zonder app.",
+  ],
+});

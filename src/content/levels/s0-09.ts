@@ -1,0 +1,80 @@
+import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watMist, welkeFunctie } from "../builders";
+
+const nietToegevoegd = (ding: string, uitleg: string) =>
+  watMist({
+    question: "Wat mist er?",
+    context: "Er is niets toegevoegd.",
+    prompt: `Typ de tekst op deze foto van ${ding} uit.`,
+    options: ["de nadenk-stand", "de foto zelf", "de gewenste vorm", uitleg],
+    correct: ["de foto zelf"],
+    why: "de assistent ziet de foto pas als jij hem toevoegt.",
+  });
+
+const functie = (pdf: string) =>
+  welkeFunctie({
+    question: "Kies: Foto, Bestand of Spraak.",
+    targets: ["Foto", "Bestand", "Spraak"],
+    items: [
+      ["Aantekeningen op een whiteboard.", "Foto"],
+      [pdf, "Bestand"],
+      ["Je loopt buiten en wilt snel een idee vastleggen.", "Spraak"],
+    ],
+    why: "kies de makkelijkste weg om het te geven.",
+  });
+
+export default level({
+  id: "0.9",
+  title: "Bestanden, foto's en spraak",
+  learn: "iets anders dan getypte tekst meegeven en kiezen wat je deelt.",
+  cards: [
+    card(0, "**Laat het zien.** Met **+** of de paperclip voeg je een document of foto toe, bijvoorbeeld een foto van aantekeningen. In veel apps kun je ook **praten** in plaats van typen, via een microfoon."),
+    card(1, "**Deel wat nodig is.** Kies het juiste bestand. Haal namen of privégegevens weg als dat kan. Controleer daarna wat de assistent heeft gelezen of verstaan."),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: "Wat voeg je toe?",
+        context: "actiepunten van gisteren",
+        options: [
+          "De projectmap met de verslagen van de overleggen van dit jaar.",
+          "Het verslag van het overleg van gisteren over dit project.",
+        ],
+        correct: "b",
+        why: "zo zoekt de assistent niet in de verkeerde tekst en deel je minder.",
+      }),
+      beter({
+        question: "Wat voeg je toe?",
+        context: "begrippen van college 3",
+        options: ["De slides van college 3, dat over doelgroepen ging.", "De slides van college 1 tot en met 6, van ditzelfde vak."],
+        correct: "a",
+        why: "zo zoekt de assistent niet in de verkeerde tekst en deel je minder.",
+      }),
+    ),
+    per(nietToegevoegd("de flip-over", "uitleg over het overleg"), nietToegevoegd("het whiteboard", "uitleg over de les")),
+    per(functie("Een verslag dat als pdf in je map staat."), functie("Een opdracht die als pdf in je map staat.")),
+    checkEerst({
+      question: "Je wilt tips voor de opmaak van een lijst. Er staan namen en telefoonnummers in.",
+      options: [
+        "Staat deze lijst al in een gedeelde map van het team?",
+        "Is de lijst niet te lang om in één keer te delen?",
+        "Zijn de echte namen en nummers hiervoor wel nodig?",
+      ],
+      correct: "c",
+      why: "voor opmaak is nepinformatie genoeg.",
+    }),
+    waarNietWaar([
+      ["Een assistent kan woorden op een wazige foto verkeerd lezen.", true, "kijk het na."],
+      ["In een gewone chat ziet de assistent vanzelf de bestanden op mijn computer.", false, "hij ziet wat jij toevoegt of koppelt."],
+      ["Ingesproken tekst hoef ik alleen bij lange stukken na te lezen.", false, "ook in één zin kan een naam of cijfer fout zijn."],
+    ]),
+  ],
+  yourTurn: jouwBeurt(
+    "Maak een foto van een zelfbedachte notitie. Voeg die toe in ChatGPT, Gemini, Copilot of Claude en plak:",
+    "Typ deze notitie uit en maak er een actielijstje van. Zeg erbij wat je niet goed kon lezen.",
+    "Typ deze notitie uit en maak er 3 oefenvragen bij. Zeg erbij wat je niet goed kon lezen.",
+  ),
+  verify: [
+    "Kaart 1: bestanden, foto's en spraakinvoer.",
+    "Verify file types, size limits, image reading and voice input per tool, app and plan. Spec.md does not confirm voice input; check it before release.",
+  ],
+});

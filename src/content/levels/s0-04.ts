@@ -1,0 +1,139 @@
+import { beter, card, jouwBeurt, kloptDit, level, per, says, stuurBij, vulAan, waarNietWaar } from "../builders";
+
+const berichten =
+  "Sanne: kun je de offerte voor Zuid vrijdag nakijken?\nMark: overleg Noord is verplaatst naar donderdag 10.00.\nFatima: ik mis nog jouw uren.";
+
+const vul = (template: string, answers: string[]) =>
+  vulAan({
+    question: "Vul aan",
+    template,
+    chips: ["berichten", "vraag", "begrip", "voorbeeld", "bijlage", "adres"],
+    answers,
+    why: "duidelijke woorden geven een bruikbaar antwoord.",
+  });
+
+export default level({
+  id: "0.4",
+  title: "Je eerste gesprek",
+  learn: "iets nuttigs vragen en daarna doorvragen.",
+  cards: [
+    card(0, "**Je eerste vraag.** Typ in het tekstvak wat je wilt. Heb je een tekst, plak die eronder. Oefen nu met verzonnen of onschuldige tekst. In 0.10 leer je wat je kunt delen."),
+    card(2, "**Een gesprek, geen formulier.** De assistent leest mee wat eerder in dit gesprek staat. Niet goed genoeg? Zeg wat er anders moet. Tikfout of iets vergeten? In veel apps kun je **je bericht aanpassen** (vaak via een potloodje) en krijg je een nieuw antwoord."),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: "Welke is beter?",
+        context: "Je wilt weten wie wat van je vraagt en voor wanneer.",
+        source: berichten,
+        options: [
+          "Vat deze drie berichten samen in twee korte zinnen.",
+          "Maak een lijstje: wie vraagt wat, en voor wanneer?",
+        ],
+        correct: "b",
+        outputs: [
+          says("Copilot", '"Sanne en Fatima vragen iets van je. Ook is een overleg verplaatst."'),
+          says("Copilot", '"• Sanne: offerte Zuid nakijken, vrijdag. • Mark: overleg Noord nu donderdag 10.00. • Fatima: jouw uren, geen datum genoemd."'),
+        ],
+        why: "zeg wat je met het antwoord wilt.",
+      }),
+      beter({
+        question: "Welke is beter?",
+        context: "Je hoort het woord p-waarde voor het eerst.",
+        options: [
+          "Leg de p-waarde uit in gewone taal, met een voorbeeld.",
+          "Leg de p-waarde uit in drie zinnen voor een docent statistiek.",
+        ],
+        correct: "a",
+        outputs: [
+          says("ChatGPT", '"Je test twee advertenties. Stel dat ze even goed zijn. Hoe vreemd is jouw verschil dan? Dat zegt de p-waarde. Klein getal: best vreemd."'),
+          says("ChatGPT", "drie korte zinnen vol vaktermen."),
+        ],
+        why: "zeg wat je met het antwoord wilt.",
+      }),
+    ),
+    per(
+      stuurBij({
+        question: "Stuur bij",
+        context: "Je ziet niet wat eerst af moet.",
+        options: [
+          "Zet de punten op alfabet, op naam van de collega.",
+          "Zet bovenaan wat ik het eerst af moet hebben.",
+          "Maak het lijstje korter, met zo min mogelijk woorden.",
+        ],
+        correct: "b",
+        results: [
+          says("Claude", "Claude sorteert op naam. Wat haast heeft, zie je niet."),
+          says("Claude", "Claude zet de punten op datum en meldt waar geen datum is."),
+          says("Claude", "Claude kort in. De volgorde blijft gelijk."),
+        ],
+        why: "zeg precies wat er anders moet, in hetzelfde gesprek.",
+      }),
+      stuurBij({
+        question: "Stuur bij",
+        context: "Je snapt het voorbeeld met advertenties niet.",
+        options: [
+          "Leg hetzelfde voorbeeld nog eens uit, maar korter.",
+          "Zet de formule van de p-waarde bij je voorbeeld.",
+          "Geef een nieuw voorbeeld uit het dagelijks leven.",
+        ],
+        correct: "c",
+        results: [
+          says("Gemini", "Gemini geeft een kortere versie van hetzelfde."),
+          says("Gemini", "Gemini voegt een formule toe. Het wordt lastiger."),
+          says("Gemini", "Gemini legt het uit met een ander voorbeeld."),
+        ],
+        why: "zeg precies wat er anders moet, in hetzelfde gesprek.",
+      }),
+    ),
+    per(
+      vul("Maak van deze ___ een lijstje met per persoon de ___.", ["berichten", "vraag"]),
+      vul("Leg dit ___ uit in gewone taal, met een ___.", ["begrip", "voorbeeld"]),
+    ),
+    per(
+      kloptDit({
+        question: "Eén zin staat niet in de bron. Tik die aan.",
+        source: berichten,
+        tool: "Claude",
+        sentences: [
+          "Sanne vraagt of je de offerte nakijkt.",
+          "Fatima wil je uren vóór vrijdag.",
+          "Het overleg Noord is donderdag om 10.00.",
+        ],
+        correct: 2,
+        why: "Fatima noemt geen datum.",
+      }),
+      kloptDit({
+        question: "Eén zin staat niet in de bron. Tik die aan.",
+        source: "Marktsegmentatie = de markt verdelen in groepen klanten met dezelfde behoeften.",
+        tool: "ChatGPT",
+        sentences: [
+          "Je verdeelt de markt in groepen.",
+          "Klanten in een groep hebben dezelfde behoeften.",
+          "Segmentatie levert vaak twee keer zoveel omzet op.",
+        ],
+        correct: 3,
+        why: "over omzet staat er niets.",
+      }),
+    ),
+    waarNietWaar([
+      ["In veel apps kun je een verstuurd bericht aanpassen en een nieuw antwoord krijgen.", true, "kijk bij je bericht, vaak staat er een potloodje."],
+      ["Zit er een fout in je eerste vraag, dan moet je een nieuw gesprek beginnen.", false, "pas je bericht aan, of verbeter het in een volgend bericht."],
+    ]),
+  ],
+  yourTurn: jouwBeurt(
+    "Plak dit in ChatGPT, Gemini, Copilot of Claude. De namen zijn verzonnen.",
+    "Maak een lijstje: wie vraagt wat, en voor wanneer? Sanne: kun je de offerte voor Zuid vrijdag nakijken? Mark: overleg Noord is verplaatst naar donderdag 10.00. Fatima: ik mis nog jouw uren.",
+    "Leg de p-waarde uit alsof ik het voor het eerst hoor. Gebruik een voorbeeld uit marketing.",
+    {
+      text: "Typ daarna:",
+      kantoor: "Zet wat het eerst af moet bovenaan.",
+      student: "Geef nog een voorbeeld uit het dagelijks leven.",
+    },
+  ),
+  verify: [
+    "Kaart 2: een verstuurd bericht aanpassen (potloodje).",
+    "Verify per tool, app and plan whether a sent message can be edited, and what the button looks like.",
+    "Puzzel 5, stelling 1: verstuurd bericht aanpassen.",
+  ],
+});

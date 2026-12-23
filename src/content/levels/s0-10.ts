@@ -1,0 +1,105 @@
+import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, sorteer, waarNietWaar } from "../builders";
+
+const account = (werk: string) =>
+  sorteer({
+    question: "Gratis, Betaald of Werkaccount.",
+    targets: ["Gratis", "Betaald", "Werkaccount"],
+    items: [
+      ["Ik wil AI eerst eens proberen.", "Gratis"],
+      ["Ik gebruik het privé elke dag en loop steeds tegen de limiet aan.", "Betaald"],
+      [werk, "Werkaccount"],
+    ],
+    why: "kies op wat je echt gebruikt en wat er al geregeld is.",
+  });
+
+const welkAccount = (situatie: string) =>
+  checkEerst({
+    question: "Wat check je eerst?",
+    context: situatie,
+    options: [
+      "Kan ik de namen en adressen er eerst uit halen?",
+      "In welk account zit ik nu, en past dat hierbij?",
+      "Welke stand geeft hier het beste antwoord?",
+    ],
+    correct: "b",
+    why: "de regels verschillen per account. Daarna haal je namen weg.",
+  });
+
+const minder = "ongeveer dezelfde hulp, minder gegevens. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
+
+export default level({
+  id: "0.10",
+  title: "Abonnementen, limieten en veilig gebruiken",
+  learn: "welk account je hebt, hoe je met je limiet omgaat en wat je vraagt voor je iets deelt.",
+  cards: [
+    card(
+      0,
+      "**Drie soorten:**\n- **Gratis:** om te beginnen, met limieten.\n- **Betaald:** vaak zo'n 20 euro per maand, soms is er een goedkopere versie.\n- **Werk of school:** geregeld en beheerd door de organisatie.\n\nEen **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult.",
+      { asOf: "21-12-2026" },
+    ),
+    card(2, "**Vier vragen vóór je plakt:**\n1. Welk account gebruik ik?\n2. Staan er persoonsgegevens in?\n3. Kan ik die weghalen?\n4. Wat mag van mijn werk of opleiding?"),
+    card(3, "**Training:** soms worden je gesprekken gebruikt om de modellen te verbeteren. Bij werkaccounts staat dat meestal standaard uit, bijvoorbeeld bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team. Privé verschilt het per dienst. Kijk bij de privacy-instellingen.\nOude gesprekken kun je vaak **verwijderen**. Soms is er ook een **tijdelijk gesprek**, dat niet in je lijst komt. In beide gevallen kan de dienst het nog een tijd bewaren."),
+  ],
+  puzzles: [
+    per(
+      account("Bureau Noord geeft alle collega's een account met een beheerder."),
+      account("Op je bijbaan krijgt iedereen een account met een beheerder."),
+    ),
+    per(
+      beter({
+        question: "Welke is beter?",
+        options: [
+          "Beantwoord de klacht van [naam, adres, klantnummer] over de late levering.",
+          "Beantwoord de klacht van 'klant A' over de late levering van vorige week.",
+        ],
+        correct: "b",
+        why: minder,
+      }),
+      beter({
+        question: "Welke is beter?",
+        options: [
+          "Vat samen wat 'deelnemer 1' in het interview over bezorgen zei.",
+          "Vat samen wat [naam, leeftijd, opleiding] in het interview zei.",
+        ],
+        correct: "a",
+        why: minder,
+      }),
+    ),
+    per(
+      welkAccount("Je hebt een privé-account en een werkaccount. Je wilt antwoord op een klantmail laten schrijven."),
+      welkAccount("Je hebt een eigen account en een account van je bijbaan. Je wilt hulp met interviews voor je studie."),
+    ),
+    waarNietWaar([
+      ["Met een betaald abonnement heb je geen limiet meer.", false, "ook betaalde abonnementen hebben limieten."],
+      ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "kijk het na bij jouw dienst."],
+      ["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."],
+      ["Haal je de namen weg, dan is een tekst anoniem.", false, "een functie of verhaal kan iemand nog verraden."],
+      ["Verwijder je een gesprek, dan is het meteen overal weg.", false, "de dienst kan het nog een tijd bewaren."],
+      ["Een tijdelijk gesprek komt meestal niet in je lijst met eerdere gesprekken.", true, "bewaard kan het nog wel even worden."],
+    ]),
+    kloptDit({
+      question: "Klopt dit?",
+      source: "Bij werkaccount X wordt standaard niet op jullie data getraind. Privé kies je zelf.",
+      tool: "Copilot",
+      sentences: [
+        "Het werkaccount traint standaard niet op jullie data.",
+        "Daarom mag je op je werk alles delen.",
+        "Privé maak je zelf de keuze.",
+      ],
+      correct: 2,
+      why: "wat mag, bepaalt ook je organisatie.",
+    }),
+  ],
+  yourTurn: jouwBeurt(
+    "Kijk in ChatGPT, Gemini, Copilot of Claude welk account en abonnement je hebt, en wat bij privacy aan staat. Plak daarna:",
+    "Maak een checklist van 4 vragen die ik stel voordat ik werkinformatie met een AI-assistent deel.",
+    "Maak een checklist van 4 vragen die ik stel voordat ik studie- of onderzoeksgegevens met een AI-assistent deel.",
+  ),
+  verify: [
+    "Kaart 1: prijs van betaalde abonnementen.",
+    "Kaart 3: training standaard uit bij werkaccounts, verwijderen en tijdelijk gesprek.",
+    "Verify EUR prices, limits and reset times per tool, and training defaults for every named work and consumer product. Never present any data type as always forbidden; it depends on tool, plan, settings and employer/school.",
+    "Puzzel 4, stelling 5: verwijderen en bewaren.",
+    "Puzzel 4, stelling 6: tijdelijk gesprek.",
+  ],
+});

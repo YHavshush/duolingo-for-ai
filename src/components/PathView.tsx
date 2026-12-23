@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { levels } from "@/content/levels";
+import { levels } from "@/content/legacy";
 import { brand } from "@/config/brand";
 import { useProgress } from "@/lib/use-progress";
 import { isUnlocked, visibleStreak } from "@/lib/progress";

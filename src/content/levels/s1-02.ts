@@ -1,0 +1,119 @@
+import { beter, card, jouwBeurt, level, per, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
+
+const doeWoord = "een duidelijk doe-woord met een duidelijk doel levert meteen iets bruikbaars op.";
+
+const vul = (template: string) =>
+  vulAan({
+    question: "Kies het beste doe-woord.",
+    template,
+    chips: ["Noem", "Vergelijk", "Controleer", "Herschrijf", "Bedenk"],
+    answers: ["Noem", "Vergelijk", "Controleer"],
+    why: '"Herschrijf" verandert je tekst, "Controleer" kijkt hem na.',
+  });
+
+const geenTaak = (prompt: string) =>
+  watMist({
+    question: "Wat mist er vooral?",
+    prompt,
+    options: ["Wat de assistent moet doen", "Een vriendelijke begroeting", "Hoeveel woorden", "Een voorbeeld"],
+    correct: ["Wat de assistent moet doen"],
+    why: "er staat veel informatie, maar geen taak.",
+  });
+
+const tips = "Je vroeg om hulp en ChatGPT gaf algemene tips over mails schrijven. Wat stuur je nu?";
+const cWint = "C zegt wat de assistent moet maken, met de juiste informatie. A blijft bij tips, B geeft iets anders door dan je wilt.";
+
+export default level({
+  id: "1.2",
+  title: "Zeg wat je wilt",
+  learn: "je taak duidelijk te zeggen: wat moet de assistent precies maken of doen?",
+  cards: [
+    card(0, 'Vergelijk: "Iets met deze notulen." en "Maak uit deze notulen een lijst van wie wat moet doen."\nBij de eerste moet de assistent raden. Bij de tweede niet.'),
+    card(1, 'Dit heet de **Taak**: wat moet de assistent doen? Begin met een doe-woord, zoals: schrijf, vat samen, vergelijk, leg uit, controleer, bedenk. "Kun je … samenvatten?" mag ook: het doe-woord staat er dan in. Eén duidelijke taak werkt beter dan "kijk hier even naar".'),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: "Je wilt zien wie wat moet doen. Welke is beter?",
+        context: "Je hebt notulen van het overleg over project Zuid.",
+        source: "Mark belt de leverancier. Pieter past de planning aan. Fatima informeert de klant.",
+        options: [
+          "Zet uit deze notulen op een rij wie wat moet doen. [notulen]",
+          "Lees deze notulen van project Zuid en zeg wat je ervan vindt. [notulen]",
+        ],
+        correct: "a",
+        outputs: [
+          '"• Mark: leverancier bellen. • Pieter: planning aanpassen. • Fatima: klant informeren."',
+          '"Het zijn duidelijke notulen over de leverancier, de planning en de klant. Wil je ergens meer over weten?"',
+        ],
+        why: doeWoord,
+      }),
+      beter({
+        question: "Je wilt jezelf testen. Welke is beter?",
+        context: "Je hebt aantekeningen van het college Marketing.",
+        source: "De 4 P's: product, prijs, plaats, promotie. Doelgroep: wie je wilt bereiken.",
+        options: [
+          "Maak van deze aantekeningen 3 oefenvragen. [aantekeningen]",
+          "Lees deze aantekeningen en doe er iets mee voor mijn toets. [aantekeningen]",
+        ],
+        correct: "a",
+        outputs: [
+          "\"1. Wat zijn de 4 P's? 2. Wat is een doelgroep? 3. Geef een voorbeeld van 'plaats'.\"",
+          "\"Je aantekeningen gaan over de 4 P's en de doelgroep. Zal ik ze samenvatten of uitleggen?\"",
+        ],
+        why: doeWoord,
+      }),
+    ),
+    per(
+      vul("___ de 3 hoofdpunten uit deze lange mail van de klant.\n___ deze twee offertes op prijs en levertijd.\n___ de spelling in mijn tekst, verander verder niets."),
+      vul("___ de 3 hoofdpunten uit deze lange mail van mijn docent.\n___ deze twee onderwerpen voor ons groepsproject.\n___ de spelling in mijn verslag, verander verder niets."),
+    ),
+    per(
+      geenTaak("Het is voor project Noord. De klant is erg precies en het moet snel."),
+      geenTaak("Het is voor Statistiek. De docent is erg precies en het moet snel."),
+    ),
+    per(
+      stuurBij({
+        question: tips,
+        context: "Je vroeg `Help me met de klantmail.` De mail van de klant staat in het gesprek. De klant vraagt of de levering een week later mag. Dat is goed.",
+        options: [
+          "Maak deze tips korter en zet de belangrijkste tip bovenaan.",
+          "Schrijf het antwoord aan de klant: een week later lukt ons niet.",
+          "Kun je het antwoord schrijven? Een week later leveren is goed.",
+        ],
+        correct: "c",
+        results: [
+          '"1. Begin met het antwoord. 2. Wees vriendelijk. 3. Sluit duidelijk af."',
+          '"Beste klant, helaas kunnen we de levering niet een week later doen. Groet, [naam]"',
+          '"Beste klant, geen probleem: we schuiven de levering een week op. Met vriendelijke groet, [naam]"',
+        ],
+        why: cWint,
+      }),
+      stuurBij({
+        question: tips,
+        context: "Je vroeg `Help me met de mail aan mijn docent.` Je wilt vragen of je je verslag een week later mag inleveren.",
+        options: [
+          "Maak deze tips korter en zet de belangrijkste tip bovenaan.",
+          "Kun je de mail aan mijn docent schrijven? Ik vraag een maand uitstel.",
+          "Schrijf de mail: ik vraag of ik een week later mag inleveren.",
+        ],
+        correct: "c",
+        results: [
+          '"1. Noem je vak. 2. Wees beleefd. 3. Stel één duidelijke vraag."',
+          '"Beste [naam docent], zou ik mijn verslag een maand later mogen inleveren? Groet, [naam]"',
+          '"Beste [naam docent], zou ik mijn verslag een week later mogen inleveren? Met vriendelijke groet, [naam]"',
+        ],
+        why: cWint,
+      }),
+    ),
+    waarNietWaar([
+      ["'Iets met een planning' is een duidelijke taak.", false, "Maken, controleren of uitleggen?"],
+      ["Je kunt in één bericht ook twee taken geven, als je ze duidelijk noemt.", true, "Zet ze bijvoorbeeld als 1 en 2."],
+    ]),
+  ],
+  yourTurn: jouwBeurt(
+    "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
+    "Vat deze tekst samen in 3 punten. Zet daaronder wat ik zelf moet doen.\n[plak een oefentekst; haal weg wat niet nodig is]",
+    "Maak van deze aantekeningen 5 oefenvragen. Geef de antwoorden pas als ik erom vraag.\n[plak hier je aantekeningen]",
+  ),
+});

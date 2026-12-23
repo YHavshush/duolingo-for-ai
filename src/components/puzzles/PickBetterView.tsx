@@ -1,6 +1,6 @@
 "use client";
 
-import type { Answer, PickBetter } from "@/content/types";
+import type { Answer, PickBetter } from "@/content/legacy/types";
 import { ChipButton } from "../ui";
 
 export function PickBetterView({

@@ -1,27 +1,92 @@
-import type { Answer, Puzzle } from "@/content/types";
+import type { Level, Persona, Puzzle, PuzzleSlot } from "@/content/types";
 
 export const XP_PER_CORRECT = 10;
 export const PERFECT_BONUS = 20;
 
+export function puzzleFor(slot: PuzzleSlot, persona: Persona): Puzzle {
+  return slot[persona];
+}
+
+/** What the player filled in. The type follows the puzzle type. */
+export type Answer =
+  | { type: "welke-is-beter" | "wat-check-je-eerst" | "stuur-bij" | "klopt-dit" | "waar-tik-je"; choiceId: string }
+  | { type: "wat-mist-er"; choiceIds: string[] }
+  | { type: "vul-aan"; chipIds: string[] }
+  | { type: "waar-of-niet-waar"; values: Record<string, boolean> }
+  | { type: "wat-is-dit-stuk" | "koppel" | "sorteer" | "welke-functie"; mapping: Record<string, string> };
+
 export function checkAnswer(puzzle: Puzzle, answer: Answer): boolean {
-  switch (puzzle.kind) {
-    case "pick-better":
-      return answer.kind === "pick-better" && answer.chosenId === puzzle.correctId;
-    case "spot-flaw":
-      return answer.kind === "spot-flaw" && answer.chosenId === puzzle.correctId;
-    case "order":
+  if (answer.type !== puzzle.type) return false;
+  switch (puzzle.type) {
+    case "welke-is-beter":
+    case "wat-check-je-eerst":
+    case "stuur-bij":
+    case "klopt-dit":
+    case "waar-tik-je":
+      return "choiceId" in answer && answer.choiceId === puzzle.correctId;
+    case "wat-mist-er": {
+      if (!("choiceIds" in answer)) return false;
+      const chosen = new Set(answer.choiceIds);
+      return chosen.size === puzzle.correctIds.length && puzzle.correctIds.every((id) => chosen.has(id));
+    }
+    case "vul-aan":
       return (
-        answer.kind === "order" &&
-        answer.orderedIds.length === puzzle.blocks.length &&
-        puzzle.blocks.every((b, i) => answer.orderedIds[i] === b.id)
+        "chipIds" in answer &&
+        answer.chipIds.length === puzzle.answerIds.length &&
+        puzzle.answerIds.every((id, i) => answer.chipIds[i] === id)
       );
-    case "fill":
-      return (
-        answer.kind === "fill" &&
-        answer.chosenIds.length === puzzle.answerIds.length &&
-        puzzle.answerIds.every((id, i) => answer.chosenIds[i] === id)
-      );
+    case "waar-of-niet-waar":
+      return "values" in answer && puzzle.statements.every((s) => answer.values[s.id] === s.isTrue);
+    case "wat-is-dit-stuk":
+    case "koppel":
+    case "sorteer":
+    case "welke-functie":
+      return "mapping" in answer && puzzle.items.every((i) => answer.mapping[i.id] === i.targetId);
   }
+}
+
+/** True when the player has given a full answer and may press "Controleer". */
+export function isComplete(puzzle: Puzzle, answer: Answer | null): boolean {
+  if (!answer || answer.type !== puzzle.type) return false;
+  switch (puzzle.type) {
+    case "wat-mist-er":
+      return "choiceIds" in answer && answer.choiceIds.length > 0;
+    case "vul-aan":
+      return "chipIds" in answer && answer.chipIds.length === puzzle.answerIds.length;
+    case "waar-of-niet-waar":
+      return "values" in answer && puzzle.statements.every((s) => answer.values[s.id] !== undefined);
+    case "wat-is-dit-stuk":
+    case "koppel":
+    case "sorteer":
+    case "welke-functie":
+      return "mapping" in answer && puzzle.items.every((i) => answer.mapping[i.id] !== undefined);
+    default:
+      return "choiceId" in answer;
+  }
+}
+
+/** A run through one level. Wrong answers come back at the end. */
+export type LessonRun = {
+  /** Puzzle slot ids still to answer; the first one is current. */
+  queue: string[];
+  correct: number;
+  mistakes: number;
+};
+
+export function startRun(level: Level): LessonRun {
+  return { queue: level.puzzles.map((p) => p.id), correct: 0, mistakes: 0 };
+}
+
+export function recordAnswer(run: LessonRun, ok: boolean): LessonRun {
+  const [current, ...rest] = run.queue;
+  if (current === undefined) return run;
+  return ok
+    ? { queue: rest, correct: run.correct + 1, mistakes: run.mistakes }
+    : { queue: [...rest, current], correct: run.correct, mistakes: run.mistakes + 1 };
+}
+
+export function isFinished(run: LessonRun): boolean {
+  return run.queue.length === 0;
 }
 
 export function lessonXp(correct: number, mistakes: number): number {
@@ -59,12 +124,4 @@ export function shuffled<T>(items: T[], seed: number): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
-}
-
-/** True when the player has given a full answer and may press "Controleer". */
-export function isComplete(puzzle: Puzzle, answer: Answer | null): boolean {
-  if (!answer || answer.kind !== puzzle.kind) return false;
-  if (answer.kind === "order") return answer.orderedIds.length === (puzzle as { blocks: unknown[] }).blocks.length;
-  if (answer.kind === "fill") return answer.chosenIds.length === (puzzle as { answerIds: unknown[] }).answerIds.length;
-  return true;
 }

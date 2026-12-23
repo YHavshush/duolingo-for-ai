@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getLevel, levels } from "@/content/levels";
+import { getLevel, levels } from "@/content/legacy";
 import { LessonPlayer } from "@/components/LessonPlayer";
 
 export function generateStaticParams() {

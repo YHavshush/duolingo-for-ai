@@ -1,0 +1,30 @@
+{
+  "asOf": "december 2026",
+  "families": [
+    {
+      "id": "anthropic",
+      "maker": "Anthropic (Claude)",
+      "line": "**Claude (Anthropic):** Haiku (snel), Sonnet (midden), Opus en Fable (zwaarst).",
+      "models": ["Haiku", "Sonnet", "Opus", "Fable"]
+    },
+    {
+      "id": "google",
+      "maker": "Google (Gemini)",
+      "line": "**Gemini (Google):** Flash (snel), Pro en zwaardere versies.",
+      "models": ["Flash", "Pro"]
+    },
+    {
+      "id": "openai",
+      "maker": "OpenAI (ChatGPT)",
+      "line": "**ChatGPT (OpenAI):** GPT-modellen, met een snelle en een denkende stand.",
+      "models": ["GPT"]
+    },
+    {
+      "id": "microsoft",
+      "maker": "Microsoft (Copilot)",
+      "line": "**Copilot (Microsoft):** gebruikt vaak modellen van OpenAI en kiest meestal zelf.",
+      "models": []
+    }
+  ],
+  "matchPuzzle": ["Haiku", "Flash", "GPT", "Opus"]
+}

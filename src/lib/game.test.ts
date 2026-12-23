@@ -1,72 +1,138 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer, isComplete, lessonXp, nextStreak, XP_PER_CORRECT, PERFECT_BONUS } from "./game";
-import type { FillBlank, OrderPrompt, PickBetter, SpotFlaw } from "@/content/types";
+import {
+  checkAnswer,
+  isComplete,
+  isFinished,
+  lessonXp,
+  nextStreak,
+  recordAnswer,
+  startRun,
+  XP_PER_CORRECT,
+  PERFECT_BONUS,
+  type Answer,
+} from "./game";
+import { levels } from "@/content/levels";
+import type { Puzzle } from "@/content/types";
 
-const pick: PickBetter = {
-  kind: "pick-better",
-  question: "q",
-  options: [
-    { id: "a", text: "A" },
-    { id: "b", text: "B" },
-  ],
-  correctId: "b",
-  outputs: { a: "", b: "" },
-  why: "",
-};
-const order: OrderPrompt = {
-  kind: "order",
-  question: "q",
-  blocks: [
-    { id: "1", text: "x" },
-    { id: "2", text: "y" },
-    { id: "3", text: "z" },
-  ],
-  why: "",
-};
-const fill: FillBlank = {
-  kind: "fill",
-  question: "q",
-  template: "a ___ b ___",
-  chips: [
-    { id: "c1", text: "" },
-    { id: "c2", text: "" },
-    { id: "c3", text: "" },
-  ],
-  answerIds: ["c1", "c3"],
-  why: "",
-};
-const flaw: SpotFlaw = {
-  kind: "spot-flaw",
-  question: "q",
-  prompt: "p",
-  options: [
-    { id: "x", text: "" },
-    { id: "y", text: "" },
-  ],
-  correctId: "y",
-  why: "",
-};
+const allPuzzles = levels.flatMap((l) => l.puzzles.flatMap((s) => [s.kantoor, s.student]));
+
+/** The right answer, read from the content. */
+function solve(p: Puzzle): Answer {
+  switch (p.type) {
+    case "wat-mist-er":
+      return { type: p.type, choiceIds: [...p.correctIds] };
+    case "vul-aan":
+      return { type: p.type, chipIds: [...p.answerIds] };
+    case "waar-of-niet-waar":
+      return { type: p.type, values: Object.fromEntries(p.statements.map((s) => [s.id, s.isTrue])) };
+    case "wat-is-dit-stuk":
+    case "koppel":
+    case "sorteer":
+    case "welke-functie":
+      return { type: p.type, mapping: Object.fromEntries(p.items.map((i) => [i.id, i.targetId])) };
+    default:
+      return { type: p.type, choiceId: p.correctId };
+  }
+}
+
+/** Every answer that differs from the right one in one place. */
+function mistakes(p: Puzzle): Answer[] {
+  switch (p.type) {
+    case "wat-mist-er": {
+      const wrong = p.options.filter((o) => !p.correctIds.includes(o.id)).map((o) => o.id);
+      return [
+        { type: p.type, choiceIds: p.correctIds.slice(1) },
+        ...wrong.map((id): Answer => ({ type: p.type, choiceIds: [...p.correctIds, id] })),
+      ];
+    }
+    case "vul-aan":
+      return p.answerIds.flatMap((right, i) =>
+        p.chips
+          .filter((c) => c.id !== right)
+          .map((c): Answer => ({ type: p.type, chipIds: p.answerIds.map((id, j) => (i === j ? c.id : id)) })),
+      );
+    case "waar-of-niet-waar":
+      return p.statements.map((s): Answer => ({
+        type: p.type,
+        values: Object.fromEntries(p.statements.map((x) => [x.id, x.id === s.id ? !x.isTrue : x.isTrue])),
+      }));
+    case "wat-is-dit-stuk":
+    case "koppel":
+    case "sorteer":
+    case "welke-functie":
+      return p.items.flatMap((item) =>
+        p.targets
+          .filter((t) => t.id !== item.targetId)
+          .map((t): Answer => ({
+            type: p.type,
+            mapping: Object.fromEntries(p.items.map((i) => [i.id, i.id === item.id ? t.id : i.targetId])),
+          })),
+      );
+    default:
+      return p.options.filter((o) => o.id !== p.correctId).map((o): Answer => ({ type: p.type, choiceId: o.id }));
+  }
+}
 
 describe("checkAnswer", () => {
-  it("grades pick-better", () => {
-    expect(checkAnswer(pick, { kind: "pick-better", chosenId: "b" })).toBe(true);
-    expect(checkAnswer(pick, { kind: "pick-better", chosenId: "a" })).toBe(false);
+  it("covers all twelve puzzle types in the content", () => {
+    expect(new Set(allPuzzles.map((p) => p.type)).size).toBe(12);
   });
-  it("grades order by exact sequence", () => {
-    expect(checkAnswer(order, { kind: "order", orderedIds: ["1", "2", "3"] })).toBe(true);
-    expect(checkAnswer(order, { kind: "order", orderedIds: ["2", "1", "3"] })).toBe(false);
-    expect(checkAnswer(order, { kind: "order", orderedIds: ["1", "2"] })).toBe(false);
+  it("accepts the right answer and rejects every near miss, for every puzzle", () => {
+    for (const p of allPuzzles) {
+      const label = `${p.type}: ${p.question}`;
+      expect(checkAnswer(p, solve(p)), label).toBe(true);
+      expect(isComplete(p, solve(p)), label).toBe(true);
+      expect(mistakes(p).length, label).toBeGreaterThan(0);
+      for (const wrong of mistakes(p)) expect(checkAnswer(p, wrong), label).toBe(false);
+    }
   });
-  it("grades fill per blank", () => {
-    expect(checkAnswer(fill, { kind: "fill", chosenIds: ["c1", "c3"] })).toBe(true);
-    expect(checkAnswer(fill, { kind: "fill", chosenIds: ["c3", "c1"] })).toBe(false);
+  it("ignores the order of picks in wat-mist-er, and duplicates do not count", () => {
+    const p = allPuzzles.find((x) => x.type === "wat-mist-er" && x.multiple);
+    if (p?.type !== "wat-mist-er") throw new Error("no multi puzzle");
+    expect(checkAnswer(p, { type: "wat-mist-er", choiceIds: [...p.correctIds].reverse() })).toBe(true);
+    const [first] = p.correctIds;
+    expect(checkAnswer(p, { type: "wat-mist-er", choiceIds: [first, first, first] })).toBe(false);
   });
-  it("grades spot-flaw", () => {
-    expect(checkAnswer(flaw, { kind: "spot-flaw", chosenId: "y" })).toBe(true);
-    expect(checkAnswer(flaw, { kind: "spot-flaw", chosenId: "x" })).toBe(false);
+  it("rejects an answer of another type", () => {
+    const p = allPuzzles.find((x) => x.type === "stuur-bij");
+    if (p?.type !== "stuur-bij") throw new Error("no stuur-bij");
+    expect(checkAnswer(p, { type: "welke-is-beter", choiceId: p.correctId })).toBe(false);
   });
-  it("rejects an answer of the wrong kind", () => {
-    expect(checkAnswer(flaw, { kind: "pick-better", chosenId: "y" })).toBe(false);
+});
+
+describe("isComplete", () => {
+  it("needs every part filled in", () => {
+    for (const p of allPuzzles) {
+      expect(isComplete(p, null)).toBe(false);
+      if (p.type === "vul-aan") expect(isComplete(p, { type: p.type, chipIds: p.answerIds.slice(1) })).toBe(false);
+      if (p.type === "waar-of-niet-waar") expect(isComplete(p, { type: p.type, values: {} })).toBe(false);
+      if (p.type === "koppel" || p.type === "sorteer") expect(isComplete(p, { type: p.type, mapping: {} })).toBe(false);
+      if (p.type === "wat-mist-er") expect(isComplete(p, { type: p.type, choiceIds: [] })).toBe(false);
+    }
+  });
+});
+
+describe("lesson run", () => {
+  const level = levels[0];
+  const ids = level.puzzles.map((p) => p.id);
+
+  it("puts a wrong answer back at the end", () => {
+    const run = recordAnswer(startRun(level), false);
+    expect(run.queue).toEqual([...ids.slice(1), ids[0]]);
+    expect(run.mistakes).toBe(1);
+    expect(run.correct).toBe(0);
+  });
+  it("finishes only when every puzzle has been answered right", () => {
+    let run = recordAnswer(startRun(level), false);
+    for (let i = 0; i < ids.length - 1; i++) run = recordAnswer(run, true);
+    expect(isFinished(run)).toBe(false);
+    expect(run.queue).toEqual([ids[0]]);
+    run = recordAnswer(run, false);
+    expect(run.queue).toEqual([ids[0]]);
+    run = recordAnswer(run, true);
+    expect(isFinished(run)).toBe(true);
+    expect(run).toEqual({ queue: [], correct: ids.length, mistakes: 2 });
+    expect(recordAnswer(run, true)).toBe(run);
   });
 });
 
@@ -89,15 +155,5 @@ describe("nextStreak", () => {
   });
   it("resets after a missed day", () => {
     expect(nextStreak(5, "2026-12-19", "2026-12-21")).toBe(1);
-  });
-});
-
-describe("isComplete", () => {
-  it("needs every block placed and every blank filled", () => {
-    expect(isComplete(order, { kind: "order", orderedIds: ["1", "2"] })).toBe(false);
-    expect(isComplete(order, { kind: "order", orderedIds: ["2", "1", "3"] })).toBe(true);
-    expect(isComplete(fill, { kind: "fill", chosenIds: ["c2"] })).toBe(false);
-    expect(isComplete(pick, null)).toBe(false);
-    expect(isComplete(pick, { kind: "pick-better", chosenId: "a" })).toBe(true);
   });
 });

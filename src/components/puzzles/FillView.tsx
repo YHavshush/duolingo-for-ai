@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { Answer, FillBlank } from "@/content/types";
+import type { Answer, FillBlank } from "@/content/legacy/types";
 import { shuffled } from "@/lib/game";
 import { ChipButton } from "../ui";
 

@@ -1,0 +1,143 @@
+import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, says, stuurBij } from "../builders";
+
+const bronKantoor = [
+  'Berichten van vorige week; "vandaag" = maandag.',
+  'Sanne (ma): "Noord: het ontwerp is af. Ik wil het volgende week donderdag naar de klant sturen."',
+  'Mark (di): "Zuid loopt een week achter. We wachten op cijfers van de leverancier."',
+  'Fatima (wo): "Ik ben volgende week maandag en dinsdag vrij."',
+  'Pieter (do): "Iemand moet maandag de planning van Zuid bijwerken. Mij lukt het niet."',
+  'Joost (vr): "Ik werk maandag thuis."',
+  'Sanne (vr): "De klant van Noord belt maandag om 14:00. Kun jij erbij zijn?"',
+].join("\n");
+
+const bronStudent = [
+  'Aantekeningen Marketing + groepsapp; "vandaag" = dinsdag.',
+  'College: "4 P\'s: product, prijs, plaats, promotie. Doelgroep = mensen die je wilt bereiken. Hoofdstuk 3 lezen voor donderdag."',
+  'Daan: "Ik maak de enquête. Ik wil \'m woensdag rondsturen."',
+  'Noor: "Woensdag kan ik niet."',
+  'Daan: "De inleiding moet vrijdag af. Wie doet die?"',
+  'Noor: "Lisa, kun jij vandaag de vragen van Daan nakijken?"',
+].join("\n");
+
+const nodig = "het goede bericht vraagt precies wat je nodig hebt, niet alles wat er gezegd is.";
+
+const welkAccount = (context: string) =>
+  checkEerst({
+    question: "Welke vraag stel je eerst?",
+    context,
+    options: ["Kan ik de namen vervangen door letters?", "Kan de assistent zoveel berichten in één keer aan?", "In welk account zit ik nu?"],
+    correct: "c",
+    why: "het account bepaalt wie erbij kan en welke regels gelden. Daarna kijk je wat je kunt weghalen.",
+  });
+
+const nietInBron = (source: string, sentences: string[], why: string) =>
+  kloptDit({ question: "Tik de zin die niet uit de bron komt.", source, sentences, correct: 3, why });
+
+const waarHoort = "zeg waar het wél hoort en wat mag blijven.";
+
+export default level({
+  id: "1.10",
+  title: "Alles samen",
+  learn: "met alles wat je nu kunt in een paar minuten een echt overzicht te maken en te checken.",
+  source: per(bronKantoor, bronStudent),
+  cards: [
+    card(
+      0,
+      per(
+        "Het is maandagochtend. Vorige week kwamen er veel teamberichten. Wie is er weg? Hoe staan de projecten? Wat moet jij vandaag doen?",
+        "Jij bent Lisa. Na college heb je losse aantekeningen en een volle groepsapp. Wat was de les? En wat moet jij doen?",
+      ),
+    ),
+    card(1, "Zet de bouwstenen bij elkaar: **Taak**, **Context** en **Vorm**, en als het helpt een **Rol**, toon of voorbeeld. Daarna: **bijsturen** en **checken**. De volgorde is vrij."),
+  ],
+  puzzles: [
+    per(
+      beter({
+        question: "Je wilt weten wie er niet is, hoe de projecten staan en wat jij moet doen.",
+        options: [
+          "Maak een maandagoverzicht in punten: wat elke collega meldde. Verzin niets. [berichten]",
+          "Maak een maandagoverzicht in punten: wie er niet is, stand per project, mijn taken. Verzin niets. [berichten]",
+        ],
+        correct: "b",
+        outputs: [
+          '"• Sanne: ontwerp Noord af; klant belt ma 14:00. • Mark: Zuid week achter. • Fatima: ma en di vrij. • Pieter: … • Joost: thuis."',
+          '"**Niet aanwezig:** Fatima (ma en di). **Thuis:** Joost (ma). **Noord:** ontwerp af; Sanne wil het deze week donderdag versturen. **Zuid:** week achter, wacht op cijfers. **Voor jou vandaag:** 14:00 aansluiten als klant Noord belt (vraag van Sanne). **Open:** wie werkt de planning van Zuid bij?"',
+        ],
+        why: nodig,
+      }),
+      beter({
+        question: "Je wilt weten wat de les was en wat jij moet doen.",
+        options: [
+          "Geef de les in 5 punten en mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
+          "Geef de les in 5 punten en alle appjes op volgorde. Ik ben Lisa. Verzin niets. [tekst]",
+        ],
+        correct: "a",
+        outputs: [
+          "\"**Les:** 4 P's: product, prijs, plaats, promotie. Doelgroep: wie je wilt bereiken. **Jouw to-do's:** vandaag de vragen van Daan nakijken; voor donderdag hoofdstuk 3 lezen. **Open:** wie schrijft de inleiding (vrijdag af)?\"",
+          "\"**Les:** 4 P's en doelgroep. **Appjes:** Daan maakt de enquête… Noor kan woensdag niet… Daan vraagt wie de inleiding doet… Noor vraagt of jij…\"",
+        ],
+        why: nodig,
+      }),
+    ),
+    per(
+      welkAccount("Op je laptop staan een privé-account en een werkaccount van ChatGPT. Je wilt echte teamberichten plakken."),
+      welkAccount("Op je laptop staan je eigen account en een account van je bijbaan. Je wilt de echte groepsapp plakken."),
+    ),
+    per(
+      nietInBron(
+        bronKantoor,
+        ["Fatima is maandag en dinsdag vrij.", "Zuid wacht op cijfers van de leverancier.", "Het ontwerp van Noord is naar de klant gestuurd.", "Om 14:00 belt de klant van Noord."],
+        "Sanne wil het deze week donderdag sturen. Het is pas maandag.",
+      ),
+      nietInBron(
+        bronStudent,
+        ["Lees hoofdstuk 3 voor donderdag.", "Noor kan woensdag niet.", "Daan heeft de enquête rondgestuurd.", "De inleiding moet vrijdag af."],
+        "Daan wil de enquête woensdag sturen. Dat is nog niet gebeurd.",
+      ),
+    ),
+    per(
+      stuurBij({
+        question: 'Claude zet Joost bij "niet aanwezig". Je wilt wel zien dat Joost thuiswerkt. Wat stuur je?',
+        options: [
+          'Kun je Joost onder "thuis" zetten en de rest laten staan?',
+          "Haal Joost uit het overzicht en laat de rest zo staan.",
+          'Zet Joost onder "vrij" en laat de rest zo staan.',
+        ],
+        correct: "a",
+        results: [
+          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). **Thuis:** Joost (ma). …rest gelijk."'),
+          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). …rest gelijk." (Joost is verdwenen)'),
+          says("Claude", '"**Vrij:** Joost (ma). …rest gelijk."'),
+        ],
+        why: waarHoort,
+      }),
+      stuurBij({
+        question: 'Gemini zet "enquête maken" bij jouw to-do\'s, maar Daan doet die. Je wilt wel zien dat Daan ermee bezig is. Wat stuur je?',
+        options: [
+          'Zet de enquête bij "anderen", met Daan erbij.',
+          "Haal de enquête uit het overzicht en laat de rest zo staan.",
+          "Kun je de enquête bij Noor zetten en de rest zo laten?",
+        ],
+        correct: "a",
+        results: [
+          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Anderen:** Daan maakt de enquête. …rest gelijk."'),
+          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. …rest gelijk." (de enquête is verdwenen)'),
+          says("Gemini", '"**Anderen:** Noor maakt de enquête. …rest gelijk."'),
+        ],
+        why: waarHoort,
+      }),
+    ),
+    beter({
+      question: "Je wilt dit volgende week weer doen. Wat kun je het best bewaren?",
+      options: ["Je goede prompt, zonder de berichten", "Het overzicht van deze week, als basis voor volgende week"],
+      correct: "a",
+      why: "met een bewaarde prompt maak je volgende week snel een nieuw overzicht. Het oude overzicht is dan verouderd. Je vaste context (zoals je rol en stijl) kun je ook in een project bewaren, zoals in level 0.8.",
+    }),
+  ],
+  yourTurn: jouwBeurt(
+    "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
+    'Ik begin mijn werkweek. Maak uit de berichten hieronder een maandagoverzicht met drie kopjes:\n1. Wie is er niet (alleen wie en wanneer, niet waarom)\n2. Stand per project\n3. Wat moet ik vandaag doen\nKort, in punten. Verzin niets. Zet bij twijfel "navragen".\n[plak berichten; check eerst wat mag op je werk, vervang namen door letters (A, B) en haal gevoelige informatie weg]',
+    'Maak uit mijn aantekeningen en onze groepsapp:\n1. De les in maximaal 5 punten\n2. Mijn to-dolijst met deadlines\n3. Wat anderen doen en wat nog open staat\nIk ben A. Verzin niets. Zet bij twijfel "navragen".\n[plak tekst; vervang namen door letters (jij bent A, de anderen B en C) en haal privé-dingen weg]',
+  ),
+  verify: ["Puzzel 5 (waarom): some tools have memory, but don't rely on it: verify per tool."],
+});
