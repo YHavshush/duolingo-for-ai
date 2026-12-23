@@ -30,8 +30,8 @@ export default level({
     card(2, '**Tussen gesprekken.** Sommige assistenten onthouden iets uit eerdere gesprekken (*geheugen*, in het Engels *memory*). Vaak kun je ook **vaste instructies** instellen, zoals: "Antwoord kort." Kijk in de instellingen wat aan staat. Reken niet op het geheugen: geef belangrijke dingen zelf mee.'),
     card(
       3,
-      "**Een project** bewaart vaste instructies, bestanden en gesprekken bij elkaar. ChatGPT en Claude: *Projects*. Copilot: *Notebooks*. Gemini: *Skills* (zonder map met gesprekken). Niet elk account heeft dit. Bewaar je achtergrond dan als tekst en plak die in een nieuw gesprek. Deel je een project? Vraag: wie kan erbij, en wat mag van werk of opleiding?",
-      { asOf: "21-12-2026" },
+      "**Een project** bewaart vaste instructies, bestanden en gesprekken bij elkaar. ChatGPT en Claude: *Projects*. Copilot: *Workspaces* (soms nog *Notebooks*). Gemini: *Notebooks*. Niet elk account heeft dit. Bewaar je achtergrond dan als tekst en plak die in een nieuw gesprek. Deel je een project? Vraag: wie kan erbij, en wat mag van werk of opleiding?",
+      { asOf: "23-12-2026" },
     ),
   ],
   puzzles: [
@@ -127,9 +127,8 @@ export default level({
     "Maak van dit een korte vaste achtergrond die ik kan hergebruiken. Ik studeer: [opleiding en jaar]. Mijn project gaat over: [onderwerp, zonder namen]. Zo wil ik uitleg: [stijl]. Verzin niets.",
   ),
   verify: [
-    "Tool facts checked 21-12-2026; feature names, plans and accounts change. ChatGPT: which plans have Projects is not confirmed. Gemini: Gems are removed for personal accounts from 17-12-2026 and replaced by Skills (saved instructions and files, not a folder for chats); plans and work/school availability not confirmed. Copilot Notebooks: needs certain licences or subscriptions; free consumer use not confirmed. Claude Projects: also on the free plan, with a limited number. Verify memory and account-wide instructions per tool and plan.",
-    "Kaart 2: geheugen en vaste instructies.",
-    "Kaart 3: projecten per assistent.",
-    "Puzzel 3, stelling 4: projecten bewaren instructies en bestanden.",
+    "Checked 23-12-2026, sources in docs/fact-check.md: ChatGPT Projects on all plans; Claude Projects on all plans (free: up to 5); Gemini Notebooks hold instructions, sources and chats; Copilot Notebooks are being renamed to Workspaces, so some accounts still show the old name.",
+    "Still to verify: Gemini Notebooks and Copilot Workspaces on free accounts in the Netherlands, and Gemini Notebooks on work and school accounts.",
+    "Kaart 2: memory checked for Claude and ChatGPT (also free). Still to verify: memory in Gemini and Copilot, and account-wide instructions per tool and plan.",
   ],
 });

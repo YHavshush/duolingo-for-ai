@@ -75,6 +75,6 @@ export default level({
   ),
   verify: [
     "Kaart 1: bestanden, foto's en spraakinvoer.",
-    "Verify file types, size limits, image reading and voice input per tool, app and plan. Spec.md does not confirm voice input; check it before release.",
+    "Checked 23-12-2026, sources in docs/fact-check.md: voice input exists in ChatGPT, Claude and Copilot. Still to verify: voice in Gemini, image reading, file types and size limits per plan.",
   ],
 });

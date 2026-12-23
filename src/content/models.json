@@ -10,8 +10,8 @@
     {
       "id": "google",
       "maker": "Google (Gemini)",
-      "line": "**Gemini (Google):** Flash (snel), Pro en zwaardere versies.",
-      "models": ["Flash", "Pro"]
+      "line": "**Gemini (Google):** Helium (snel), Neon (zwaarder), Carbon (zwaarst).",
+      "models": ["Helium", "Neon", "Carbon"]
     },
     {
       "id": "openai",
@@ -22,9 +22,9 @@
     {
       "id": "microsoft",
       "maker": "Microsoft (Copilot)",
-      "line": "**Copilot (Microsoft):** gebruikt vaak modellen van OpenAI en kiest meestal zelf.",
+      "line": "**Copilot (Microsoft):** gebruikt modellen van onder andere OpenAI en Anthropic. Copilot kiest vaak zelf.",
       "models": []
     }
   ],
-  "matchPuzzle": ["Haiku", "Flash", "GPT", "Opus"]
+  "matchPuzzle": ["Haiku", "Helium", "GPT", "Opus"]
 }

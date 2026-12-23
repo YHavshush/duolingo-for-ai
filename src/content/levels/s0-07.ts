@@ -93,10 +93,8 @@ export default level({
     "Ik begin over 4 weken aan een groepsproject met 3 mensen. Welke dingen vergeet men vaak?",
   ),
   verify: [
-    "Kaart 2: modelkeuze, nadenk-stand en namen per account.",
-    "Verify per tool and plan which modes and model choices exist, including the free versions. Show model family names only from models.json, with a date; no version numbers. Check the names before release.",
-    "Kaart 3: modelfamilies per maker (models.json).",
-    "Model names in Kaart 3 and the Koppel puzzle come from models.json. Sources checked 21 Dec 2026 were third-party comparisons; confirm on each vendor's own pages before release.",
-    "Verify per tool that stronger models or thinking use more of the limit.",
+    "Checked 23-12-2026, sources in docs/fact-check.md: model families per maker (models.json), and which plans let you choose. Names change often: check models.json again before release.",
+    "Kaart 2: still to verify per tool and plan: the exact names of modes in the Dutch interface.",
+    "Thinking or heavier models use more of the limit: checked for ChatGPT and Gemini, still to verify for Claude and Copilot.",
   ],
 });

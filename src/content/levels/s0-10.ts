@@ -34,8 +34,8 @@ export default level({
   cards: [
     card(
       0,
-      "**Drie soorten:**\n- **Gratis:** om te beginnen, met limieten.\n- **Betaald:** vaak zo'n 20 euro per maand, soms is er een goedkopere versie.\n- **Werk of school:** geregeld en beheerd door de organisatie.\n\nEen **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult.",
-      { asOf: "21-12-2026" },
+      "**Drie soorten:**\n- **Gratis:** om te beginnen, met limieten.\n- **Betaald:** vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie.\n- **Werk of school:** geregeld en beheerd door de organisatie.\n\nEen **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult.",
+      { asOf: "23-12-2026" },
     ),
     card(2, "**Vier vragen vóór je plakt:**\n1. Welk account gebruik ik?\n2. Staan er persoonsgegevens in?\n3. Kan ik die weghalen?\n4. Wat mag van mijn werk of opleiding?"),
     card(3, "**Training:** soms worden je gesprekken gebruikt om de modellen te verbeteren. Bij werkaccounts staat dat meestal standaard uit, bijvoorbeeld bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team. Privé verschilt het per dienst. Kijk bij de privacy-instellingen.\nOude gesprekken kun je vaak **verwijderen**. Soms is er ook een **tijdelijk gesprek**, dat niet in je lijst komt. In beide gevallen kan de dienst het nog een tijd bewaren."),
@@ -96,10 +96,8 @@ export default level({
     "Maak een checklist van 4 vragen die ik stel voordat ik studie- of onderzoeksgegevens met een AI-assistent deel.",
   ),
   verify: [
-    "Kaart 1: prijs van betaalde abonnementen.",
-    "Kaart 3: training standaard uit bij werkaccounts, verwijderen en tijdelijk gesprek.",
-    "Verify EUR prices, limits and reset times per tool, and training defaults for every named work and consumer product. Never present any data type as always forbidden; it depends on tool, plan, settings and employer/school.",
-    "Puzzel 4, stelling 5: verwijderen en bewaren.",
-    "Puzzel 4, stelling 6: tijdelijk gesprek.",
+    "Checked 23-12-2026, sources in docs/fact-check.md: training is off by default for the four named work products; deleted and temporary chats can be kept for a while; euro prices come from Dutch comparison sites, not from the makers' own pages.",
+    "Still to verify: limits and reset times per tool, and training settings in the new personal Copilot app (Microsoft's pages describe the older app).",
+    "Never present any data type as always forbidden; it depends on tool, plan, settings and employer/school.",
   ],
 });

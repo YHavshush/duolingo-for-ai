@@ -15,8 +15,8 @@ export default level({
   cards: [
     card(
       0,
-      "**Bekende namen:**\n- **ChatGPT** (OpenAI)\n- **Gemini** (Google), ook in Gmail en Docs\n- **Copilot** (Microsoft)\n- **Claude** (Anthropic)\n\nEr zijn er meer. De basis werkt overal ongeveer hetzelfde.",
-      { asOf: "21-12-2026" },
+      "**Bekende namen:**\n- **ChatGPT** (OpenAI)\n- **Gemini** (Google), bij sommige accounts ook in Gmail en Docs\n- **Copilot** (Microsoft)\n- **Claude** (Anthropic)\n\nEr zijn er meer. De basis werkt overal ongeveer hetzelfde.",
+      { asOf: "23-12-2026" },
     ),
     card(1, "**Werk of privé?** Op het werk of op school is er soms een account voor je geregeld, bijvoorbeeld voor *Microsoft 365 Copilot*. Privé kun je zelf gratis beginnen. Een werkaccount heeft een beheerder en andere regels."),
     card(2, "**Waar open je hem?** Op de website of in de app van de maker. Controleer de naam van de maker: er zijn namaak-apps. Je maakt een account. Er geldt een minimumleeftijd, die verschilt per dienst."),
@@ -85,10 +85,7 @@ export default level({
     "Ik studeer bedrijfskunde. Noem 3 dingen waarmee je mij deze week kunt helpen. Kort, in gewone taal.",
   ),
   verify: [
-    "Kaart 1: 'Gemini (Google), ook in Gmail en Docs'.",
-    "Kaart 3: waar je de assistent opent, account en minimumleeftijd.",
-    "Verify which plans include Gemini inside Gmail/Docs, whether school accounts include an assistant, and the age limit per tool.",
-    "Puzzel 5, stelling 1: minimumleeftijd verschilt per assistent.",
-    "Puzzel 5, stelling 3: assistenten op een website, zonder app.",
+    "Checked 23-12-2026, sources in docs/fact-check.md: Gemini in Gmail/Docs depends on account, plan and country; minimum age differs (Claude 18, ChatGPT/Gemini/Copilot from 13).",
+    "Still to verify: which school accounts include an assistant; website and sign-up steps per tool.",
   ],
 });
