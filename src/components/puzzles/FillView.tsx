@@ -30,7 +30,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
               {i < parts.length - 1 && (
                 <button
                   type="button"
-                  className={`mx-1 inline-block min-h-8 min-w-20 rounded-sm px-2 align-baseline font-extrabold ${look}`}
+                  className={`mx-1 inline-block min-h-11 min-w-20 rounded-sm px-2 align-baseline font-extrabold ${look}`}
                   disabled={checked || !id}
                   aria-label={id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
                   onClick={() => set(chosen.slice(0, i))}
@@ -54,7 +54,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
             <button
               key={c.id}
               type="button"
-              className="opt opt-small !w-auto disabled:opacity-40"
+              className="opt opt-small !w-auto min-w-12 disabled:opacity-40"
               disabled={chosen.includes(c.id) || chosen.length >= puzzle.answerIds.length}
               onClick={() => set([...chosen, c.id])}
             >

@@ -173,6 +173,8 @@
     color: var(--color-ink);
     font: 400 var(--text-base) / 1.5 var(--font-body);
     -webkit-font-smoothing: antialiased;
+    /* Long links or typed words wrap instead of widening the page. */
+    overflow-wrap: break-word;
   }
   h1,
   h2,

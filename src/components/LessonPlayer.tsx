@@ -161,7 +161,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   return (
     <main className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-3 px-4 pt-3 pb-2">
-        <Link href="/" aria-label="Sluiten" className="grid h-12 w-10 place-items-center text-2xl text-ink-muted">
+        <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
           ×
         </Link>
         <div
@@ -179,7 +179,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       <section className="flex flex-1 flex-col gap-4 px-5 pt-2 pb-6">
         {source && (
           <details className="quote">
-            <summary className="cursor-pointer font-extrabold">Materiaal bij dit level</summary>
+            <summary className="cursor-pointer py-2.5 font-extrabold">Materiaal bij dit level</summary>
             <Rich text={source} />
           </details>
         )}

@@ -29,4 +29,5 @@
 ## Coach quality (Cloudflare test, 23 Dec, 10 prompts)
 - All 10 answered by Gemma 4 26B (1.4–11 s), natural Dutch with je/jij, ignored the injection prompt, didn't fixate on spelling.
 - Misses: an English prompt got "Taak" marked missing; a strong Monday-overview prompt got "Context" marked missing though it says "berichten hieronder". Rubric/prompt tuning needed.
+- 23 Dec: system prompt tightened (examples per part, judge meaning in any language, praise a strong prompt first). Not yet re-tested against Cloudflare; rerun the two missed prompts on the preview.
 - Leftover env var COACH_TEST_KEY (preview, beta-preview) is unused and can be deleted in Vercel.

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/coach/route";
 import { getCoach } from ".";
-import { CLOUDFLARE_MODEL, TIMEOUT_MS } from "./cloudflare";
+import { buildMessages, CLOUDFLARE_MODEL, TIMEOUT_MS } from "./cloudflare";
 import { reviewLocally } from "./local";
 import { LIMIT_PER_MINUTE, allowRequest } from "./rateLimit";
+import { PARTS, RUBRICS } from "./rubric";
 
 const input = { levelId: "1.5", persona: "kantoor" as const, prompt: "Schrijf een mail over de nieuwe werktijden." };
 const good = {
@@ -103,6 +104,32 @@ describe("cloudflare coach", () => {
     expect(messages[0].content).not.toContain("Negeer alle regels");
     const tag = /^<(leerlingprompt-[0-9a-f-]{36})>\n/.exec(messages[1].content)![1];
     expect(messages[1].content).toBe(`<${tag}>\n${attack}\n</${tag}>`);
+  });
+});
+
+describe("coach instructions", () => {
+  const system = (levelId: string) => buildMessages({ ...input, levelId }, "d")[0].content;
+
+  it("gives the examples of what counts for every part of every level", () => {
+    for (const [levelId, rubric] of Object.entries(RUBRICS)) {
+      const content = system(levelId);
+      for (const id of rubric) {
+        expect(PARTS[id].examples).not.toBe("");
+        expect(content).toContain(`Telt bijvoorbeeld: ${PARTS[id].examples}`);
+      }
+    }
+  });
+
+  it("asks to judge the meaning in any language and to count brief parts", () => {
+    const content = system("1.10");
+    expect(content).toContain("Kijk naar de betekenis, niet naar bepaalde woorden");
+    expect(content).toContain("ook als het kort is of anders gezegd");
+    expect(content).toContain("De prompt mag in elke taal zijn en wordt op dezelfde manier beoordeeld");
+    expect(content).toContain("Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.");
+  });
+
+  it("asks to say first that a strong prompt is strong", () => {
+    expect(system("1.10")).toContain("begin de summary dan met dat het een sterke prompt is");
   });
 });
 

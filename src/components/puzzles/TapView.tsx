@@ -47,10 +47,10 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
   };
 
   const composer = (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       {spot("attach", "text-xl")}
-      <span className="flex min-h-12 min-w-0 flex-1 items-center rounded-full border-2 border-border bg-surface px-3 text-sm text-ink-muted">
-        Typ je vraag…
+      <span className="flex min-h-12 min-w-0 flex-1 items-center rounded-full border-2 border-border bg-surface px-2 text-sm text-ink-muted">
+        Typ…
       </span>
       {spot("send", "text-xl")}
     </div>
