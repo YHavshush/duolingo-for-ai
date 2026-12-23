@@ -70,27 +70,27 @@ export function Chest({ state }: { state: "locked" | "open" | "done" }) {
   );
 }
 
-/** A spot on the path: distance in px from the left edge, or from the right one. */
-export type Spot = { px: number; fromRight: boolean };
+/** Height of the gap between two rows of the path, and of a row, in px. */
+export const PATH_GAP = 60;
+export const PATH_ROW = 68;
+/** Evenly spaced, and clear of both nodes (also of the ring around the current one). */
+const dots = [14, 25, 36, 47];
 
-const left = ({ px, fromRight }: Spot) => (fromRight ? `(100% - ${px}px)` : `${px}px`);
-const steps = [0.08, 0.24, 0.41, 0.59, 0.76, 0.92];
-
-/** Winding dots from one node to the next, kept inside the gap so they never cross a label. */
-export function Trail({ from, to, walked, bend }: { from: Spot; to: Spot; walked: boolean; bend: 1 | -1 }) {
+/**
+ * Dots on the straight line from one node to the next, in the gap under a row.
+ * `from` and `to` are node centres as a share of the width. `rise` is how far above
+ * the gap the line starts: half a row when the node sits right on top of it.
+ */
+export function Trail({ from, to, walked, rise }: { from: number; to: number; walked: boolean; rise: number }) {
   return (
-    <span className="pointer-events-none absolute inset-x-0 top-full h-11" aria-hidden="true">
-      {steps.map((t) => {
-        const x = t * t * (3 - 2 * t);
-        const sway = Math.round(Math.sin(Math.PI * t) * 12) * bend;
+    <span className="pointer-events-none absolute inset-x-0 top-full" style={{ height: PATH_GAP }} aria-hidden="true">
+      {dots.map((y) => {
+        const t = (rise + y) / (rise + PATH_GAP + PATH_ROW / 2);
         return (
           <i
-            key={t}
+            key={y}
             className={`trail-dot ${walked ? "trail-dot-walked" : ""}`}
-            style={{
-              left: `calc(${left(from)} * ${1 - x} + ${left(to)} * ${x} + ${sway}px)`,
-              top: `${t * 100}%`,
-            }}
+            style={{ left: `${(from + (to - from) * t) * 100}%`, top: y }}
           />
         );
       })}

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
 import { PERSONAS, type Persona } from "@/content/types";
+import { afterAuth } from "@/lib/account";
 import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
@@ -38,12 +39,16 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
   const account = useAccount();
   const router = useRouter();
+  const next = afterAuth(useSearchParams().get("next"));
   const device = useDevice();
   const [picked, setPersona] = useState<Persona | null>(null);
   const persona = picked ?? device.persona;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+
+  // Switching between signing up and logging in keeps the lesson to continue with.
+  const withNext = (path: string) => (next === "/" ? path : `${path}?next=${next}`);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,7 +70,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
       }
       // The page stays alive after leaving it, so leave the button usable.
       setBusy(false);
-      router.push("/");
+      router.push(next);
     } catch (e) {
       setError(explain(e));
       setBusy(false);
@@ -81,7 +86,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           We stuurden een link naar {confirm}. Bevestig je adres en log daarna in. Wat je al speelde, blijft op dit
           apparaat staan.
         </p>
-        <Link href="/inloggen" className="btn">
+        <Link href={withNext("/inloggen")} className="btn">
           Inloggen
         </Link>
       </main>
@@ -152,7 +157,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         <button type="submit" className="btn" disabled={busy}>
           {busy ? "Bezig…" : signup ? "Account maken" : "Inloggen"}
         </button>
-        <Link href={signup ? "/inloggen" : "/aanmelden"} className="textlink">
+        <Link href={withNext(signup ? "/inloggen" : "/aanmelden")} className="textlink">
           {signup ? "Ik heb al een account" : "Nog geen account? Maak er een"}
         </Link>
       </form>
