@@ -1,4 +1,4 @@
-import { cloudflareCoach } from "./cloudflare";
+import { cloudflareCoach, type CloudflareConfig } from "./cloudflare";
 import { localCoach } from "./local";
 import type { PromptCoach } from "./types";
 
@@ -21,10 +21,15 @@ function withFallback(primary: PromptCoach, backup: PromptCoach): PromptCoach {
   };
 }
 
-/** The one place to choose a provider. Server-side only. */
-export function getCoach(): PromptCoach {
+/** The model's keys, or null when the deployment has none. Server-side only. */
+export function modelConfig(): CloudflareConfig | null {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const token = process.env.CLOUDFLARE_API_TOKEN;
-  if (!accountId || !token) return localCoach;
-  return withFallback(cloudflareCoach({ accountId, token }), localCoach);
+  return accountId && token ? { accountId, token } : null;
+}
+
+/** The one place to choose a provider. Server-side only. */
+export function getCoach(): PromptCoach {
+  const config = modelConfig();
+  return config ? withFallback(cloudflareCoach(config), localCoach) : localCoach;
 }

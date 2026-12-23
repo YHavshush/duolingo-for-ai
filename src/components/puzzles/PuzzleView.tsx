@@ -1,6 +1,7 @@
 "use client";
 
 import type { Puzzle } from "@/content/types";
+import { BuildView } from "./BuildView";
 import { ChoiceView } from "./ChoiceView";
 import { FillView } from "./FillView";
 import { MappingView } from "./MappingView";
@@ -20,6 +21,8 @@ export function PuzzleView({ puzzle, ...props }: PuzzleViewProps<Puzzle>) {
       return <TapView puzzle={puzzle} {...props} />;
     case "wat-mist-er":
       return <MissingView puzzle={puzzle} {...props} />;
+    case "bouw":
+      return <BuildView puzzle={puzzle} {...props} />;
     case "vul-aan":
       return <FillView puzzle={puzzle} {...props} />;
     case "waar-of-niet-waar":

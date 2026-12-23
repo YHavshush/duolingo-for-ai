@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levels } from "@/content/levels";
 import { PERSONAS } from "@/content/types";
 import { getCoach } from ".";
+import { segments, verbatim } from "./quote";
 import { reviewLocally } from "./local";
 import { RUBRICS } from "./rubric";
 
@@ -10,6 +11,43 @@ const missing = (levelId: string, prompt: string) =>
   review(levelId, prompt)
     .parts.filter((p) => !p.found)
     .map((p) => p.id);
+
+describe("quotes", () => {
+  const prompt = "Vat de tekst samen voor een nieuwe collega, als tabel.";
+
+  it("gives the learner's own words for the parts it finds", () => {
+    const { parts } = review("1.5", "Schrijf een vriendelijke mail aan een klant.");
+    expect(parts.map((p) => p.quote)).toEqual(["Schrijf", "aan een", "vriendelijke"]);
+    const all = review("1.2", "Maak een lijst van deze actiepunten.");
+    expect(all.parts.find((p) => p.id === "taak")?.quote).toBe("Maak");
+    const split = review("1.2", "Vat deze notulen van ons overleg samen.");
+    expect(split.parts.find((p) => p.id === "taak")?.quote).toBe("Vat deze notulen van ons overleg samen");
+    // "Hele zinnen" is about the whole text.
+    expect(all.parts.find((p) => p.id === "zin")).not.toHaveProperty("quote");
+  });
+
+  it("accepts a quote only when it is in the prompt, in the learner's spelling", () => {
+    expect(verbatim(prompt, "vat de TEKST samen")).toBe("Vat de tekst samen");
+    expect(verbatim(prompt, " als tabel. ")).toBe("als tabel.");
+    expect(verbatim(prompt, "vat het samen")).toBeUndefined();
+    expect(verbatim(prompt, "als tabel?")).toBeUndefined();
+    expect(verbatim(prompt, "")).toBeUndefined();
+    expect(verbatim(prompt, 3)).toBeUndefined();
+  });
+
+  it("cuts the prompt at the quotes, also where they overlap, and loses nothing", () => {
+    const found = (id: string, quote: string) => ({ id, label: id, found: true, quote });
+    const cut = segments(prompt, [found("taak", "Vat de tekst samen"), found("context", "tekst"), found("vorm", "als tabel")]);
+    expect(cut.map((s) => s.text).join("")).toBe(prompt);
+    expect(cut.filter((s) => s.ids.length).map((s) => [s.text, s.ids])).toEqual([
+      ["Vat de ", ["taak"]],
+      ["tekst", ["taak", "context"]],
+      [" samen", ["taak"]],
+      ["als tabel", ["vorm"]],
+    ]);
+    expect(segments(prompt, [])).toEqual([{ text: prompt, ids: [] }]);
+  });
+});
 
 describe("local coach", () => {
   it("has a rubric for every level and none left over", () => {

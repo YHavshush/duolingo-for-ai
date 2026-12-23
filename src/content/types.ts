@@ -83,6 +83,15 @@ export type FillPuzzle = Base & {
   why: string;
 };
 
+/** The building blocks a "bouw" gap can hold. */
+export type GapPart = "taak" | "context" | "vorm" | "resultaat";
+
+/** One gap: three options, exactly one of them deliberately vague (`weak`). */
+export type BuildGap = { part: GapPart; options: (Item & { weak?: boolean })[] };
+
+/** Build a prompt: each "___" in the template is a gap, filled with an option or own words. */
+export type BuildPuzzle = Base & { type: "bouw"; template: string; gaps: BuildGap[]; why: string };
+
 export type Statement = Item & { isTrue: boolean; why: string };
 
 export type TrueFalsePuzzle = Base & { type: "waar-of-niet-waar"; statements: Statement[] };
@@ -109,6 +118,7 @@ export type Puzzle =
   | TapPuzzle
   | MissingPuzzle
   | FillPuzzle
+  | BuildPuzzle
   | TrueFalsePuzzle
   | LabelPuzzle
   | MatchPuzzle

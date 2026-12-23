@@ -1,0 +1,117 @@
+"use client";
+
+import { useState } from "react";
+import type { CoachFeedback } from "@/lib/coach";
+import { segments } from "@/lib/coach/quote";
+import { Rich } from "./ui";
+
+/** The route adds `canAnswer` when the model may be asked for an example answer. */
+export type Reviewed = { feedback: CoachFeedback & { canAnswer?: boolean }; prompt: string };
+
+/** Parts whose label reads well after "Je". */
+const OWN = new Set(["taak", "context", "doel", "lezer", "toon", "vorm", "voorbeeld"]);
+
+/** The learner's own prompt with each part marked in its colour, and a line per part. */
+export function FeedbackCard({ feedback, prompt, consent }: Reviewed & { consent: boolean }) {
+  const { parts } = feedback;
+  const found = parts.filter((p) => p.found);
+  const missing = parts.filter((p) => !p.found);
+  const names = (ids: string[]) => ids.map((id) => parts.find((p) => p.id === id)?.label).join(" en ");
+
+  return (
+    <section className="card rise flex flex-col gap-3" aria-live="polite">
+      <h2 className="text-lg">{feedback.summary}</h2>
+      {found.some((p) => p.quote) && (
+        <p className="quote whitespace-pre-wrap leading-loose">
+          {segments(prompt, parts).map(({ text, ids }, i) =>
+            ids.length ? (
+              <mark key={i} className={`mark part-${ids[0]}`} title={names(ids)}>
+                {text}
+              </mark>
+            ) : (
+              text
+            ),
+          )}
+        </p>
+      )}
+      {found.length > 0 && (
+        <ul className="flex flex-col gap-2" aria-label="Zit erin">
+          {found.map((part) => (
+            <li key={part.id} className={`part-${part.id} flex gap-2`}>
+              <span className="swatch" aria-hidden="true" />
+              <span className="min-w-0">
+                <strong>{OWN.has(part.id) ? `Je ${part.label.toLowerCase()}` : part.label}:</strong>{" "}
+                {part.quote ? `“${part.quote}”` : part.id === "zin" ? "je schrijft in hele zinnen." : "zit erin."}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {missing.length > 0 && (
+        <ul className="flex flex-col gap-2" aria-label="Mist nog">
+          {missing.map((part) => (
+            <li key={part.id} className="flex gap-2">
+              <span aria-hidden="true" className="text-ink-muted">
+                ○
+              </span>
+              <span>
+                <strong>{part.label}</strong> mist nog
+                <span className="block text-sm">{part.tip}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {feedback.warnings.map((w) => (
+        <p key={w} className="quote text-sm">
+          {w}
+        </p>
+      ))}
+      {consent && feedback.canAnswer && <ExampleAnswer prompt={prompt} />}
+    </section>
+  );
+}
+
+/** "Wat levert het op?": runs the prompt on the model, only when asked. */
+function ExampleAnswer({ prompt }: { prompt: string }) {
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+
+  async function ask() {
+    setState("busy");
+    try {
+      const response = await fetch("/api/coach/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, aiConsent: true }),
+      });
+      if (!response.ok) throw new Error(`Answer route answered ${response.status}`);
+      setAnswer(((await response.json()) as { answer: string }).answer);
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  }
+
+  if (answer) {
+    return (
+      <div className="quote flex flex-col gap-1">
+        <p className="eyebrow">Voorbeeld van een AI-antwoord</p>
+        <Rich text={answer} />
+        <p className="text-sm text-ink-muted">Gemaakt door Gemma via Cloudflare. Het kan fouten bevatten.</p>
+      </div>
+    );
+  }
+  return (
+    <>
+      <button type="button" className="btn btn-sec" disabled={state === "busy"} onClick={() => void ask()}>
+        {state === "busy" ? "De AI is bezig…" : "Laat zien wat de AI antwoordt"}
+      </button>
+      {state === "error" && (
+        <p role="alert" className="text-sm">
+          Een antwoord ophalen lukt nu niet. Probeer het zo nog eens.
+        </p>
+      )}
+    </>
+  );
+}

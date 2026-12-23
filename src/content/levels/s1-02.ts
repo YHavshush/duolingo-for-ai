@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
+import { beter, bouw, card, jouwBeurt, level, per, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
 
 const doeWoord = "een duidelijk doe-woord met een duidelijk doel levert meteen iets bruikbaars op.";
 
@@ -110,6 +110,30 @@ export default level({
       ["'Iets met een planning' is een duidelijke taak.", false, "Maken, controleren of uitleggen?"],
       ["Je kunt in één bericht ook twee taken geven, als je ze duidelijk noemt.", true, "Zet ze bijvoorbeeld als 1 en 2."],
     ]),
+    per(
+      bouw({
+        question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
+        context: "Na een lang overleg wil je weten wie wat moet doen.",
+        template: "___ uit deze notulen.\n___.\nZet het ___.\n[plak notulen]",
+        gaps: [
+          ["taak", "Doe iets met de actiepunten", "Zet op een rij wie wat moet doen", "Haal de actiepunten"],
+          ["context", "Het is voor werk", "Ik moet morgen mijn team bijpraten", "Ik was er zelf niet bij"],
+          ["vorm", "een beetje netjes neer", "in een tabel met naam, taak en datum", "in korte punten, per persoon"],
+        ],
+        why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
+      }),
+      bouw({
+        question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
+        context: "Je hebt aantekeningen van een college en over een week is de toets.",
+        template: "___ van deze aantekeningen.\n___.\nZet ___.\n[plak aantekeningen]",
+        gaps: [
+          ["taak", "Doe iets", "Maak 5 oefenvragen", "Maak een korte samenvatting"],
+          ["context", "Het is voor school", "Ik heb over een week een toets Marketing", "Ik was niet bij het college"],
+          ["vorm", "het een beetje handig neer", "de antwoorden pas onderaan", "alles in korte punten"],
+        ],
+        why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
+      }),
+    ),
   ],
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",

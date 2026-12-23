@@ -1,4 +1,4 @@
-import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, says, stuurBij } from "../builders";
+import { beter, bouw, card, checkEerst, jouwBeurt, kloptDit, level, per, says, stuurBij } from "../builders";
 
 const bronKantoor = [
   'Berichten van vorige week; "vandaag" = maandag.',
@@ -133,6 +133,30 @@ export default level({
       correct: "a",
       why: "met een bewaarde prompt maak je volgende week snel een nieuw overzicht. De oude berichten heb je daar niet voor nodig. Je vaste achtergrond (zoals je rol en stijl) kun je ook in een project bewaren, zoals in level 0.8.",
     }),
+    per(
+      bouw({
+        question: "Bouw je maandagprompt. Kies bij elk vak het sterkste stuk.",
+        context: "Een nieuwe week, een volle teamchat.",
+        template: "___.\nMaak uit de berichten hieronder ___.\n___\n[plak berichten; check eerst wat mag op je werk]",
+        gaps: [
+          ["context", "Ik heb het druk", "Ik begin mijn werkweek en heb de teamchat niet gelezen", "Ik kom terug van vakantie en wil snel bij zijn"],
+          ["vorm", "iets overzichtelijks", "een overzicht in punten, per project", "drie kopjes: afwezig, projecten, mijn taken"],
+          ["resultaat", "Doe je best.", "Na het lezen weet ik wat ik vandaag moet doen.", "Verzin niets en zet bij twijfel \"navragen\"."],
+        ],
+        why: "zeg wat er speelt, hoe het eruit moet zien en waar het goed genoeg voor moet zijn.",
+      }),
+      bouw({
+        question: "Bouw je studieprompt. Kies bij elk vak het sterkste stuk.",
+        context: "Losse aantekeningen en een volle groepsapp.",
+        template: "___.\nMaak uit mijn aantekeningen en onze groepsapp ___.\n___\n[plak tekst; vervang namen door letters]",
+        gaps: [
+          ["context", "Ik heb het druk", "Ik ben A en werk met B en C aan een groepsproject", "Ik ben A en heb de groepsapp niet bijgehouden"],
+          ["vorm", "iets overzichtelijks", "de les in 5 punten en mijn to-dolijst", "drie kopjes: les, mijn taken, open vragen"],
+          ["resultaat", "Doe je best.", "Na het lezen weet ik wat ik vandaag moet doen.", "Verzin niets en zet bij twijfel \"navragen\"."],
+        ],
+        why: "zeg wat er speelt, hoe het eruit moet zien en waar het goed genoeg voor moet zijn.",
+      }),
+    ),
   ],
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",

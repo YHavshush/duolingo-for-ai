@@ -49,6 +49,18 @@ function checkPuzzle(p: Puzzle, where: string) {
       for (const id of p.answerIds) expect(ids, where).toContain(id);
       break;
     }
+    case "bouw":
+      expect(p.gaps.length, where).toBeGreaterThanOrEqual(2);
+      expect(p.gaps.length, where).toBeLessThanOrEqual(3);
+      expect(p.template.split("___"), where).toHaveLength(p.gaps.length + 1);
+      for (const gap of p.gaps) {
+        expect(gap.options, where).toHaveLength(3);
+        expect(gap.options.filter((o) => o.weak), where).toHaveLength(1);
+        expect(unique(gap.options.map((o) => o.id)), where).toBe(true);
+        expect(unique(gap.options.map((o) => o.text)), where).toBe(true);
+      }
+      expect(p.why.trim(), where).not.toBe("");
+      break;
     case "waar-of-niet-waar":
       expect(p.statements.length, where).toBeGreaterThan(0);
       expect(unique(p.statements.map((s) => s.id)), where).toBe(true);

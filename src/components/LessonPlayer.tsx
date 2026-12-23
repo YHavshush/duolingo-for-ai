@@ -154,10 +154,12 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       const xp = lessonXp(after.correct, after.mistakes);
       const accuracy = accuracyPct(total, missed.length);
       onFinished();
-      const before = visibleStreak(readDevice().progress, localDay());
+      const previous = readDevice().progress;
+      const before = visibleStreak(previous, localDay());
       const progress = account.finishLesson(level.id, { xp, accuracy });
       const streak = visibleStreak(progress, localDay());
-      setResult({ xp, accuracy, streak, streakUp: streak > before });
+      const skillXp = progress.completed[level.id].xp - (previous.completed[level.id]?.xp ?? 0);
+      setResult({ xp, accuracy, streak, streakUp: streak > before, skillXp });
       signal("done");
       return;
     }

@@ -19,9 +19,10 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   if (!rubric) throw new Error(`No rubric for level "${levelId}"`);
   const text = prompt.trim();
   const parts = rubric.map((id) => {
-    const { label, tip, test } = PARTS[id];
-    const found = test(text);
-    return { id, label, found, ...(found ? {} : { tip }) };
+    const { label, tip, test, find } = PARTS[id];
+    if (!test(text)) return { id, label, found: false, tip };
+    const quote = find?.(text)?.trim();
+    return { id, label, found: true, ...(quote ? { quote } : {}) };
   });
   const missing = parts.filter((p) => !p.found);
   const summary =
