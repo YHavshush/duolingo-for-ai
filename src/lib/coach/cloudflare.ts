@@ -10,7 +10,7 @@ import { PARTS, RUBRICS } from "./rubric";
 import type { CoachFeedback, CoachInput, CoachPart, PromptCoach } from "./types";
 
 export const CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
-export const TIMEOUT_MS = 12_000;
+export const TIMEOUT_MS = 20_000;
 
 export type CloudflareConfig = { accountId: string; token: string };
 

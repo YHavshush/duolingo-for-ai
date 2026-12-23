@@ -25,3 +25,8 @@
 
 ## Deploys
 - Previews come from branch `beta-preview`. `main` is the production branch on Vercel: pushing it deploys production, which needs the owner's yes.
+
+## Coach quality (Cloudflare test, 23 Dec, 10 prompts)
+- All 10 answered by Gemma 4 26B (1.4–11 s), natural Dutch with je/jij, ignored the injection prompt, didn't fixate on spelling.
+- Misses: an English prompt got "Taak" marked missing; a strong Monday-overview prompt got "Context" marked missing though it says "berichten hieronder". Rubric/prompt tuning needed.
+- Leftover env var COACH_TEST_KEY (preview, beta-preview) is unused and can be deleted in Vercel.
