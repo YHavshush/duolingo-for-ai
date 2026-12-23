@@ -57,6 +57,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           }}
         />
       </label>
+      <p className="text-sm text-ink-muted">
+        Je tekst gaat voor feedback naar een AI-dienst. Typ geen namen of andere persoonsgegevens.
+      </p>
       <button type="button" className="btn" disabled={!prompt.trim() || state === "busy"} onClick={review}>
         {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
       </button>
