@@ -18,3 +18,6 @@
 ## Content to confirm (Yonathan)
 - 2026-12-23 · 0.10 Sorteer has 3 bins; a Waar/niet waar group re-queues as one puzzle. Both are built that way.
 - 2026-12-23 · Coach rubrics per level (`src/lib/coach/rubric.ts`) were derived from each level's "Je leert" and example prompt; they need your sign-off like other content.
+
+## Deploys
+- Previews come from branch `beta-preview`. `main` is the production branch on Vercel: pushing it deploys production, which needs the owner's yes.
