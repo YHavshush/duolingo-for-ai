@@ -1,27 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
+import { TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
 import type { CoachFeedback } from "@/lib/coach";
+import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
+import { ConsentSheet } from "./ConsentSheet";
+import { Mascot } from "./Mascot";
 import { Rich } from "./ui";
 
-/** "Jouw beurt": write your own prompt, get feedback, copy it to your assistant. */
+/** A blank like [onderwerp] that the learner fills in. */
+const hasBlank = (text = "") => /\[[^\]\n]+\]/.test(text);
+
+/** "Jouw beurt": one step (write a prompt, get feedback); the rest is optional. */
 export function YourTurnScreen({ level, persona }: { level: Level; persona: Persona }) {
   const account = useAccount();
+  const router = useRouter();
+  const { consent } = useDevice();
   const turn = level.yourTurn[persona];
   const [prompt, setPrompt] = useState("");
   const [feedback, setFeedback] = useState<CoachFeedback | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const [asking, setAsking] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [showExample, setShowExample] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  async function review() {
+  // Next keeps a left page alive: an open sheet must not come back with it.
+  useLayoutEffect(() => () => setAsking(false), []);
+
+  async function review(aiConsent: boolean) {
     setState("busy");
     try {
       const response = await fetch("/api/coach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ levelId: level.id, persona, prompt }),
+        body: JSON.stringify({ levelId: level.id, persona, prompt, aiConsent }),
       });
       if (!response.ok) throw new Error(`Coach answered ${response.status}`);
       setFeedback((await response.json()) as CoachFeedback);
@@ -29,22 +46,32 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
     } catch {
       setState("error");
     }
+    setTried(true);
   }
+
+  function done() {
+    // A guest has just finished a first lesson: the moment to offer an account.
+    if (account.status === "guest") {
+      setSaving(true);
+      window.scrollTo(0, 0);
+    } else router.push("/");
+  }
+
+  if (saving) return <SaveProgress />;
+
+  const example = showExample || tried;
+  const task = TASKS[level.id][persona];
+  const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6 pb-6">
       <p className="eyebrow">Jouw beurt</p>
-      <h1 className="text-xl">Probeer het zelf</h1>
-      <p>{turn.intro}</p>
-
-      <div className="quote flex flex-col gap-2">
-        <p className="eyebrow">Voorbeeld</p>
-        <Rich text={turn.prompt} />
-        <CopyButton text={turn.prompt} label="Kopieer voorbeeld" />
-      </div>
+      <h1 className="text-xl">Schrijf zelf een prompt voor deze opdracht</h1>
+      <p className="card text-lg">{task}</p>
+      {hasBlank(task) && blankHint}
 
       <label className="field">
-        Schrijf hier je eigen prompt
+        Jouw prompt
         <textarea
           className="input"
           rows={6}
@@ -58,9 +85,16 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         />
       </label>
       <p className="text-sm text-ink-muted">
-        Je tekst gaat voor feedback naar een AI-dienst. Typ geen namen of andere persoonsgegevens.
+        {consent === false
+          ? "De app kijkt zelf naar je tekst; er gaat niets naar een AI-dienst."
+          : "Typ geen namen of andere persoonsgegevens."}
       </p>
-      <button type="button" className="btn" disabled={!prompt.trim() || state === "busy"} onClick={review}>
+      <button
+        type="button"
+        className={feedback ? "btn btn-sec" : "btn"}
+        disabled={!prompt.trim() || state === "busy"}
+        onClick={() => (consent === null ? setAsking(true) : void review(consent))}
+      >
         {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
       </button>
       {state === "error" && (
@@ -70,7 +104,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       )}
 
       {feedback && (
-        <section className="card flex flex-col gap-3" aria-live="polite">
+        <section className="card rise flex flex-col gap-3" aria-live="polite">
           <h2 className="text-lg">{feedback.summary}</h2>
           <ul className="flex flex-col gap-2">
             {feedback.parts.map((part) => (
@@ -94,40 +128,85 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         </section>
       )}
 
-      <CopyButton text={prompt} label="Kopieer" disabled={!prompt.trim()} />
-
-      {turn.then && (
-        <div className="quote flex flex-col gap-2">
-          <p>{turn.then.text}</p>
-          {turn.then.prompt && (
-            <>
-              <Rich text={turn.then.prompt} />
-              <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" />
-            </>
-          )}
+      {example ? (
+        <div className="quote">
+          <p className="eyebrow">Voorbeeld</p>
+          <Rich text={turn.prompt} />
+          {!hasBlank(task) && hasBlank(turn.prompt) && blankHint}
         </div>
+      ) : (
+        <button type="button" className="textlink" onClick={() => setShowExample(true)}>
+          Laat een voorbeeld zien
+        </button>
       )}
 
       <div className="flex-1" />
-      {account.status === "guest" ? (
-        <>
-          <Link href="/aanmelden" className="btn">
-            Account maken en voortgang bewaren
-          </Link>
-          <Link href="/" className="textlink">
-            Later
-          </Link>
-        </>
+      {tried ? (
+        <button type="button" className="btn" onClick={done}>
+          Klaar
+        </button>
       ) : (
-        <Link href="/" className="btn btn-sec">
-          Terug naar het pad
-        </Link>
+        <button type="button" className="textlink" onClick={done}>
+          Overslaan
+        </button>
+      )}
+
+      {example && (
+        <details className="card">
+          <summary className="cursor-pointer py-1 font-extrabold">Extra: probeer het in je eigen AI</summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <p className="text-sm">{turn.intro}</p>
+            {prompt.trim() && <CopyButton text={prompt} label="Kopieer mijn prompt" />}
+            <CopyButton text={turn.prompt} label="Kopieer voorbeeld" />
+            {turn.then && (
+              <>
+                <p className="text-sm">{turn.then.text}</p>
+                {turn.then.prompt && (
+                  <>
+                    <Rich text={turn.then.prompt} className="quote" />
+                    {!hasBlank(task) && !hasBlank(turn.prompt) && hasBlank(turn.then.prompt) && blankHint}
+                    <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" />
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </details>
+      )}
+
+      {asking && (
+        <ConsentSheet
+          onClose={() => setAsking(false)}
+          onChoice={(yes) => {
+            setAsking(false);
+            account.updateSettings({ consent: yes });
+            void review(yes);
+          }}
+        />
       )}
     </main>
   );
 }
 
-function CopyButton({ text, label, disabled }: { text: string; label: string; disabled?: boolean }) {
+function SaveProgress() {
+  return (
+    <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4">
+        <Mascot pose="cheer" className="bounce h-40 w-40" />
+        <h1 className="text-2xl">Bewaar je voortgang</h1>
+        <p>Je eerste les zit erop. Met een gratis account raak je je XP en reeks niet kwijt en speel je verder.</p>
+      </div>
+      <Link href="/aanmelden" className="btn">
+        Account maken
+      </Link>
+      <Link href="/" className="textlink">
+        Nu niet
+      </Link>
+    </main>
+  );
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copy() {
@@ -141,7 +220,7 @@ function CopyButton({ text, label, disabled }: { text: string; label: string; di
   }
 
   return (
-    <button type="button" className="btn btn-sec" disabled={disabled} onClick={copy}>
+    <button type="button" className="btn btn-sec" onClick={copy}>
       {status === "copied" ? "Gekopieerd ✓" : status === "failed" ? "Kopiëren lukt niet, selecteer de tekst" : label}
     </button>
   );

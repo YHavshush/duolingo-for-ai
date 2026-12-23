@@ -1,11 +1,15 @@
 "use client";
 
 import type { TrueFalsePuzzle } from "@/content/types";
+import { gradeItems } from "@/lib/game";
+import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** waar-of-niet-waar: judge every statement; each gets its own "waarom". */
 export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<TrueFalsePuzzle>) {
   const values = answer && "values" in answer ? answer.values : {};
+
+  const grades = checked && answer ? gradeItems(puzzle, answer) : null;
 
   return (
     <ol className="flex flex-col gap-4">
@@ -13,7 +17,14 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
         const value = values[s.id];
         return (
           <li key={s.id} className="card flex flex-col gap-3">
-            <p>{s.text}</p>
+            <p>
+              {grades && (
+                <>
+                  <Mark ok={grades[s.id]} />{" "}
+                </>
+              )}
+              {s.text}
+            </p>
             <div className="grid grid-cols-2 gap-3">
               {[true, false].map((option) => (
                 <button

@@ -1,6 +1,7 @@
 # Known issues
 
 ## Owner actions before the beta (Supabase dashboard)
+- 2026-12-23 · **Migration not applied yet:** `supabase/migrations/20261223120000_settings_and_account_deletion.sql`. The apply call waited for a confirmation that nobody answered. Until it runs, "Account verwijderen" fails with a message, and experience, daily goal and AI consent stay on the device (changing goal or consent while signed in shows "Opslaan lukt niet"). Saving progress keeps working. The function was tested on the real database in a rolled-back block.
 - 2026-12-23 · Turn **Confirm email OFF** (Authentication > Sign In / Providers > Email) for the beta. With it on, a new account has no session until the link is clicked, and the built-in mail service only delivers to members of the Supabase organisation.
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
@@ -10,12 +11,10 @@
 - 2026-12-23 · `next build` on Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). Without them the app builds but runs guest-only.
 
 ## Accepted for the beta
-- 2026-12-23 · With the Cloudflare keys set, what a learner types in "Jouw beurt" is sent to Cloudflare. The app does not tell learners this yet; add that to the screen or a privacy text before the beta.
 - 2026-12-23 · XP, streak and accuracy are written by the browser under RLS, so a player can edit their own numbers. Move to server-side scoring before anything competitive or paid.
 - 2026-12-23 · Without the Cloudflare keys, and on every fallback, the "Jouw beurt" coach is rule-based: it looks for words, so it can miss a good prompt or accept a thin one.
 - 2026-12-23 · Workers AI free allocation is 10,000 Neurons per day, reset at 00:00 UTC (estimate: several hundred reviews). After that Cloudflare answers 429 and learners silently get the rule-based coach until the reset. On Workers Paid, use above the allocation is billed instead. The only sign is a `Coach fallback:` line in the server logs.
 - 2026-12-23 · `/api/coach` allows 10 requests per minute per IP, then answers with the local coach. The counter is in memory, so per server instance only: not a hard cap. A whole office or school behind one IP shares it.
-- 2026-12-23 · Guests always see the office version of level 0.1; the persona is chosen at signup and cannot be changed afterwards.
 - 2026-12-23 · The answer to "Welke assistent ga jij gebruiken?" (level 0.2) stays on the device and is not used yet (0.3 wants a tool-specific line).
 - 2026-12-23 · No password reset flow yet.
 
@@ -32,3 +31,11 @@
 - 23 Dec: system prompt tightened (examples per part, judge meaning in any language, praise a strong prompt first). Not yet re-tested against Cloudflare; rerun the two missed prompts on the preview.
 - Leftover env var COACH_TEST_KEY (preview, beta-preview) is unused and can be deleted in Vercel.
 - Re-test after tuning (23 Dec): both misses fixed. New risk: the vague English quote prompt is now called "sterk" (too lenient; level 1.2's rubric only checks sentence + task).
+
+## Account and settings (23 Dec)
+- Account deletion and the consent choice have only run against a local stand-in; after the migration, delete one real test account on the preview.
+- The daily goal is stored and shown but does not change anything yet.
+- The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
+- With a forced light or dark theme the browser's status bar colour still follows the system.
+- Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.
+- No privacy statement page yet (the App Store asks for one).

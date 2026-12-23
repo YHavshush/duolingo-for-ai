@@ -148,7 +148,7 @@ describe("rate limit", () => {
         new Request("http://test/api/coach", {
           method: "POST",
           headers: { "x-forwarded-for": "203.0.113.9" },
-          body: JSON.stringify(input),
+          body: JSON.stringify({ ...input, aiConsent: true }),
         }),
       );
     for (let i = 0; i < LIMIT_PER_MINUTE; i++) await call();
@@ -156,5 +156,29 @@ describe("rate limit", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(reviewLocally(input));
     expect(fetchMock).toHaveBeenCalledTimes(LIMIT_PER_MINUTE);
+  });
+});
+
+describe("AI consent on /api/coach", () => {
+  const post = (extra: Record<string, unknown>) =>
+    POST(
+      new Request("http://test/api/coach", {
+        method: "POST",
+        headers: { "x-forwarded-for": "198.51.100.7" },
+        body: JSON.stringify({ ...input, ...extra }),
+      }),
+    );
+
+  it.each([{}, { aiConsent: false }, { aiConsent: "true" }])("sends nothing to the model for %j", async (extra) => {
+    const response = await post(extra);
+    expect(await response.json()).toEqual(reviewLocally(input));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the model after a yes", async () => {
+    fetchMock.mockResolvedValue(reply(JSON.stringify(good)));
+    const response = await post({ aiConsent: true });
+    expect((await response.json()).summary).toBe(good.summary);
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 });

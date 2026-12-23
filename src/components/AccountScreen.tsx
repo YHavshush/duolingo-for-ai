@@ -1,0 +1,259 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
+import { PERSONAS } from "@/content/types";
+import { localDay } from "@/lib/game";
+import { usePrefs, writePrefs, type Theme } from "@/lib/prefs";
+import { lastSevenDays, levelStats, visibleStreak } from "@/lib/progress";
+import { useDevice, useHydrated } from "@/lib/store";
+import { GOALS } from "@/lib/sync";
+import { useAccount } from "./AccountProvider";
+import { personaLabels } from "./labels";
+import { Modal } from "./Modal";
+
+const themes: { id: Theme; label: string }[] = [
+  { id: "systeem", label: "Systeem" },
+  { id: "licht", label: "Licht" },
+  { id: "donker", label: "Donker" },
+];
+const weekdays = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+
+export function AccountScreen() {
+  const hydrated = useHydrated();
+  const account = useAccount();
+  const router = useRouter();
+  const device = useDevice();
+  const prefs = usePrefs();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Next keeps a left page alive: a dialog or message must not come back with it.
+  useLayoutEffect(
+    () => () => {
+      setConfirming(false);
+      setError(null);
+    },
+    [],
+  );
+
+  const { progress } = device;
+  const today = hydrated ? localDay() : null;
+  const stats = levelStats(progress);
+  const streak = today ? visibleStreak(progress, today) : 0;
+
+  async function signOut() {
+    setError(null);
+    try {
+      await account.signOut();
+      router.push("/");
+    } catch {
+      setError("Uitloggen lukte niet. Probeer het zo nog eens.");
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await account.deleteAccount();
+      setConfirming(false);
+      router.push("/");
+    } catch {
+      setError("Verwijderen lukte niet, je account bestaat nog. Probeer het zo nog eens.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-5 px-5 pt-3 pb-10">
+      <header className="flex items-center gap-3">
+        <Link href="/" aria-label="Terug naar het pad" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
+          ←
+        </Link>
+        <h1 className="text-xl">Account</h1>
+      </header>
+
+      {account.status === "user" && (
+        <section className="card">
+          {account.name && <p className="text-lg font-extrabold break-words">{account.name}</p>}
+          <p className="break-all text-ink-muted">{account.email}</p>
+        </section>
+      )}
+      {account.status === "guest" && (
+        <section className="card flex flex-col gap-3">
+          <p>Je speelt zonder account. Maak er een om je voortgang te bewaren.</p>
+          <Link href="/aanmelden" className="btn">
+            Account maken
+          </Link>
+          <Link href="/inloggen" className="textlink">
+            Ik heb al een account
+          </Link>
+        </section>
+      )}
+      {account.saveFailed && (
+        <p role="alert" className="card text-sm">
+          Opslaan in je account lukt nu niet. Je wijzigingen staan wel op dit apparaat.
+        </p>
+      )}
+
+      <section aria-label="Statistieken" className="grid grid-cols-2 gap-3">
+        <Stat value={String(progress.xp)} label="XP" />
+        <Stat value={`${streak} ${streak === 1 ? "dag" : "dagen"}`} label="reeks" />
+        <Stat value={String(stats.done)} label="levels klaar" />
+        <Stat value={stats.accuracy === null ? "–" : `${stats.accuracy}%`} label="in één keer goed" />
+      </section>
+
+      {today && (
+        <section className="card flex flex-col gap-2" aria-labelledby="week">
+          <h2 id="week" className="text-lg">
+            Laatste 7 dagen
+          </h2>
+          <ol className="grid grid-cols-7 gap-1 text-center">
+            {lastSevenDays(progress, today).map(({ day, done }) => (
+              <li key={day} className="flex flex-col items-center gap-1">
+                <span className={`day ${done ? "day-done" : ""}`} aria-hidden="true">
+                  {done ? "✓" : ""}
+                </span>
+                <span className={`text-xs font-bold ${day === today ? "text-accent-ink" : "text-ink-muted"}`}>
+                  {weekdays[new Date(`${day}T12:00:00`).getDay()]}
+                </span>
+                <span className="sr-only">{done ? "geoefend" : "niet geoefend"}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <Choice
+        title="Voorbeelden voor"
+        value={device.persona}
+        options={PERSONAS.map((id) => ({ id, label: personaLabels[id] }))}
+        onChange={(persona) => account.updateSettings({ persona })}
+      />
+      <Choice
+        title="Dagdoel"
+        value={device.goal}
+        options={GOALS.map((id) => ({ id, label: `${id} min` }))}
+        onChange={(goal) => account.updateSettings({ goal })}
+      />
+      <Choice title="Thema" value={prefs.theme} options={themes} onChange={(theme) => writePrefs({ theme })} />
+
+      <section className="card flex flex-col gap-1">
+        <Toggle label="Geluid en trillen" on={prefs.sound} onChange={(sound) => writePrefs({ sound })} />
+        <Toggle
+          label="AI-feedback"
+          hint="Bij “Jouw beurt” gaat je prompt naar Cloudflare Workers AI (Gemma van Google). Uit: de app kijkt zelf."
+          on={device.consent === true}
+          onChange={(consent) => account.updateSettings({ consent })}
+        />
+      </section>
+
+      {account.status === "user" && (
+        <>
+          <button type="button" className="btn btn-sec" onClick={() => void signOut()}>
+            Uitloggen
+          </button>
+          <button type="button" className="textlink !text-error-ink" onClick={() => setConfirming(true)}>
+            Account verwijderen
+          </button>
+        </>
+      )}
+      {error && !confirming && (
+        <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
+          {error}
+        </p>
+      )}
+
+      {confirming && (
+        <Modal title="Account verwijderen?" onClose={() => !busy && setConfirming(false)}>
+          <p>
+            Je account en alles wat erbij hoort (e-mailadres, naam, XP, reeks en voortgang) wordt voorgoed verwijderd. Dit
+            kun je niet terugdraaien.
+          </p>
+          {error && (
+            <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
+              {error}
+            </p>
+          )}
+          <button type="button" className="btn btn-err" disabled={busy} onClick={() => void remove()}>
+            {busy ? "Bezig…" : "Ja, verwijder alles"}
+          </button>
+          <button type="button" className="btn btn-sec" disabled={busy} onClick={() => setConfirming(false)}>
+            Annuleren
+          </button>
+        </Modal>
+      )}
+    </main>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="card flex flex-col items-center text-center">
+      <strong className="font-display text-lg font-semibold">{value}</strong>
+      <small className="text-sm font-bold text-ink-muted">{label}</small>
+    </div>
+  );
+}
+
+function Choice<T extends string | number>({
+  title,
+  value,
+  options,
+  onChange,
+}: {
+  title: string;
+  value: T | null;
+  options: { id: T; label: string }[];
+  onChange: (id: T) => void;
+}) {
+  return (
+    <section className="flex flex-col gap-2" role="group" aria-label={title}>
+      <h2 className="text-lg">{title}</h2>
+      <div className={`grid gap-3 ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className="opt opt-small"
+            aria-pressed={value === o.id}
+            onClick={() => onChange(o.id)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Toggle({
+  label,
+  hint,
+  on,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      className="flex min-h-13 cursor-pointer items-center gap-3 py-1 text-left"
+      onClick={() => onChange(!on)}
+    >
+      <span className="flex-1">
+        <span className="block font-extrabold">{label}</span>
+        {hint && <span className="block text-sm text-ink-muted">{hint}</span>}
+      </span>
+      <span className="switch" aria-hidden="true" />
+    </button>
+  );
+}

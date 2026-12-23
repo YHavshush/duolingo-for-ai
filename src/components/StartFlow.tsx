@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLayoutEffect, useState } from "react";
+import { brand } from "@/config/brand";
+import { GUEST_LEVEL_ID } from "@/lib/progress";
+import { EXPERIENCES, GOALS, type Settings } from "@/lib/sync";
+import { readDevice, writeDevice } from "@/lib/store";
+import { Mascot } from "./Mascot";
+import { experienceLabels, goalLabel, personaLabels } from "./labels";
+
+type Answers = Partial<Settings>;
+
+const questions: { title: string; options: { label: string; answer: Answers }[] }[] = [
+  {
+    title: "Wat past bij jou?",
+    options: (["kantoor", "student"] as const).map((persona) => ({
+      label: personaLabels[persona],
+      answer: { persona },
+    })),
+  },
+  {
+    title: "Hoeveel heb je al met AI gewerkt?",
+    options: EXPERIENCES.map((experience) => ({ label: experienceLabels[experience], answer: { experience } })),
+  },
+  {
+    title: "Hoeveel tijd wil je per dag oefenen?",
+    options: GOALS.map((goal) => ({ label: goalLabel(goal), answer: { goal } })),
+  },
+];
+
+/** Welcome, three questions, then straight into the first lesson. No account needed. */
+export function StartFlow({ onLeave }: { onLeave: () => void }) {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Answers>({});
+  useLayoutEffect(() => () => setStep(0), []);
+
+  function choose(answer: Answers) {
+    const all = { ...answers, ...answer };
+    setAnswers(all);
+    if (step < questions.length) return setStep(step + 1);
+    onLeave();
+    writeDevice({ ...readDevice(), ...all, onboarded: true });
+    router.push(`/les/${GUEST_LEVEL_ID}`);
+  }
+
+  if (step === 0) {
+    return (
+      <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4">
+          <Mascot pose="cheer" className="bounce h-56 w-56" />
+          <h1 className="text-3xl">{brand.name}</h1>
+          <p className="text-lg">{brand.tagline}</p>
+        </div>
+        <button type="button" className="btn" onClick={() => setStep(1)}>
+          Begin
+        </button>
+        <Link href="/inloggen" className="textlink">
+          Ik heb al een account
+        </Link>
+      </main>
+    );
+  }
+
+  const question = questions[step - 1];
+  return (
+    <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6">
+      <header className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Terug"
+          className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
+          onClick={() => setStep(step - 1)}
+        >
+          ←
+        </button>
+        <div
+          className="track"
+          role="progressbar"
+          aria-label={`Vraag ${step} van ${questions.length}`}
+          aria-valuenow={step}
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+        >
+          <i style={{ width: `${(step / questions.length) * 100}%` }} />
+        </div>
+      </header>
+      <div key={step} className="rise flex flex-col gap-4">
+        <h1 className="text-2xl">{question.title}</h1>
+        {question.options.map((o) => (
+          <button key={o.label} type="button" className="opt" onClick={() => choose(o.answer)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </main>
+  );
+}

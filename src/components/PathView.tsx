@@ -35,12 +35,17 @@ export function PathView() {
           {streak}
         </span>
         <span className="pill">{progress.xp} XP</span>
+        <Link href="/account" aria-label="Account" className="pill grid h-11 w-11 flex-none place-items-center !px-0 text-accent-ink">
+          <PersonIcon />
+        </Link>
       </header>
 
       <div className="px-4">
         {guest && (
           <div className="card mb-4">
-            <p className="font-extrabold">Probeer level 0.1 zonder account.</p>
+            <p className="font-extrabold">
+              {progress.completed[GUEST_LEVEL_ID] ? "Bewaar je voortgang." : "Probeer level 0.1 zonder account."}
+            </p>
             <p className="text-sm text-ink-muted">Met een account bewaar je je voortgang en speel je verder.</p>
             <div className="mt-1 flex justify-center gap-6">
               <Link href="/aanmelden" className="textlink">
@@ -125,19 +130,17 @@ export function PathView() {
         );
       })}
 
-      {account.status === "user" && (
-        <footer className="px-4 text-center text-sm text-ink-muted">
-          <p className="break-all">Ingelogd als {account.email}</p>
-          <button type="button" className="textlink w-full" onClick={() => void account.signOut()}>
-            Uitloggen
-          </button>
-        </footer>
-      )}
     </main>
   );
 }
 
 const icon = { viewBox: "0 0 24 24", width: 28, height: 28, "aria-hidden": true } as const;
+const PersonIcon = () => (
+  <svg {...icon} width={22} height={22} fill="currentColor">
+    <circle cx="12" cy="7.5" r="4.5" />
+    <path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5Z" />
+  </svg>
+);
 const CheckIcon = () => (
   <svg {...icon} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
     <path d="m5 13 4 4 10-10" />

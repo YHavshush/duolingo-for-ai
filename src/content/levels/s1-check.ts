@@ -16,6 +16,19 @@ const afzeggen = (prompt: string) =>
     why: "toon en lengte staan er al. De situatie niet.",
   });
 
+const stukken = (taak: string, rol: string, context: string) =>
+  watIsDitStuk({
+    question: "Wat is dit stuk?",
+    targets: ["Rol", "Taak", "Context", "Vorm"],
+    items: [
+      [taak, "Taak"],
+      ["In maximaal 4 zinnen.", "Vorm"],
+      [rol, "Rol"],
+      [context, "Context"],
+    ],
+    why: "wie de assistent speelt is de Rol, wat hij doet de Taak, jouw situatie de Context, lengte en opmaak de Vorm.",
+  });
+
 const halvePagina = "Je vroeg om een kort bericht en kreeg een halve pagina.";
 
 const kort = (context: string, results: [string, string, string]) =>
@@ -24,8 +37,8 @@ const kort = (context: string, results: [string, string, string]) =>
     context,
     options: [
       "Schrijf het in 2 zinnen, met dag en tijd in de eerste zin.",
-      "Schrijf het in 2 zinnen, zonder aanhef en groet.",
-      "Maak er 2 zinnen van en laat de dag en de tijd weg.",
+      "Schrijf het in 2 zinnen die nieuwsgierig maken.",
+      "Maak het een stuk korter en houd het vriendelijk.",
     ],
     correct: "a",
     results,
@@ -69,28 +82,24 @@ export default level({
         why: lezer,
       }),
     ),
-    watIsDitStuk({
-      question: "Wat is dit stuk?",
-      targets: ["Rol", "Taak", "Context", "Vorm"],
-      items: [
-        ["Leg uit wat een mediaan is.", "Taak"],
-        ["In maximaal 4 zinnen.", "Vorm"],
-        ["Je bent een geduldige uitlegger.", "Rol"],
-        ["Ik heb al lang geen wiskunde gehad.", "Context"],
-      ],
-      why: "vier bouwstenen, elk met een eigen werk.",
-    }),
+    per(
+      stukken("Leg uit wat een inkooporder is.", "Je bent een geduldige uitlegger.", "Ik werk pas een week met facturen."),
+      stukken("Leg uit wat een mediaan is.", "Je bent een geduldige uitlegger.", "Ik heb al lang geen wiskunde gehad."),
+    ),
+
     per(
       afzeggen("Schrijf een korte, vriendelijke mail om iets af te zeggen."),
       afzeggen("Schrijf een kort, vriendelijk appje om iets af te zeggen."),
     ),
     vulAan({
       question: "Vul aan",
-      template: "Neem de ___ van dit voorbeeld over, maar gebruik mijn nieuwe ___.",
-      chips: ["opbouw", "informatie", "spelfouten", "bestandsnaam"],
-      answers: ["opbouw", "informatie"],
-      why: "het voorbeeld is voor de vorm, de inhoud komt van jou.",
+      context: 'Je plakte een vrolijk oud bericht als voorbeeld. Het antwoord begint toch met "Geachte aanwezigen". Het is voor mensen die je goed kent, en de dag is veranderd.',
+      template: "Dit klinkt te ___. Neem de toon van mijn ___ over en gebruik de nieuwe ___.",
+      chips: ["stijf", "voorbeeld", "dag", "lang", "rol"],
+      answers: ["stijf", "voorbeeld", "dag"],
+      why: "zeg wat er mis is, wat de assistent moet overnemen en wat er nieuw is.",
     }),
+
     per(
       kort("Een bericht voor het prikbord. De borrel is vrijdag om 16:00.", [
         '"Vrijdag om 16:00 is de borrel. Kom je ook?"',
@@ -106,26 +115,26 @@ export default level({
     per(
       kloptDit({
         question: "Klopt dit?",
-        source: "De training is op dinsdag. Aanmelden kan tot vrijdag daarvoor.",
+        source: "De training is dinsdag, als er minstens 8 aanmeldingen zijn. Aanmelden kan tot vrijdag daarvoor.",
         tool: "Claude",
-        sentences: ["De training is op dinsdag.", "Aanmelden is verplicht voor iedereen.", "Je kunt je tot vrijdag daarvoor aanmelden."],
+        sentences: ["Er zijn minstens 8 aanmeldingen nodig.", "De training gaat dinsdag door.", "Je kunt je tot vrijdag daarvoor aanmelden."],
         correct: 2,
-        why: "dat staat nergens in de bron.",
+        why: "er zit een voorwaarde aan. Het staat dus nog niet vast.",
       }),
       kloptDit({
         question: "Klopt dit?",
-        source: "Het tentamen is op dinsdag. Inschrijven kan tot vrijdag daarvoor.",
+        source: "Het oefententamen is dinsdag, als er minstens 8 aanmeldingen zijn. Aanmelden kan tot vrijdag daarvoor.",
         tool: "ChatGPT",
-        sentences: ["Het tentamen is op dinsdag.", "Je wordt automatisch ingeschreven.", "Je kunt je tot vrijdag daarvoor inschrijven."],
+        sentences: ["Er zijn minstens 8 aanmeldingen nodig.", "Het oefententamen gaat dinsdag door.", "Je kunt je tot vrijdag daarvoor aanmelden."],
         correct: 2,
-        why: "dat staat nergens in de bron.",
+        why: "er zit een voorwaarde aan. Het staat dus nog niet vast.",
       }),
     ),
     per(
       checkEerst({
         question: "Welke vraag stel je eerst?",
         context: "Je gebruikt je werkaccount. Voor een rooster wil je de vrije dagen van collega's plakken, mét namen, want die heb je nodig.",
-        options: ["Mag dit van mijn werk in Copilot?", "Staat training uit in dit account?", "Is de lijst niet te lang om te plakken?"],
+        options: ["Mag dit van mijn werk in dit account?", "Staat training uit in dit account?", "Is de lijst niet te lang om te plakken?"],
         correct: "a",
         why: mag,
       }),
@@ -138,9 +147,9 @@ export default level({
       }),
     ),
     waarNietWaar([
-      ["Zet je Context vóór de Taak, dan wordt het antwoord slechter.", false, "De volgorde maakt weinig uit, als de stukken er zijn."],
+      ["Weet je nog niet precies wat je wilt, dan kun je beter nog niets vragen.", false, "Laat de assistent jou eerst vragen stellen."],
       ["Een vervolgbericht is een normaal onderdeel van het werk.", true, "Het eerste antwoord is een concept."],
-      ["Kloppen alle namen en datums, dan kan er niets meer mis zijn.", false, "Een voorstel kan als besluit zijn opgeschreven, of er ontbreekt iets."],
+      ["Kloppen de namen en datums, dan kun je het doorsturen.", false, "Een voorstel kan als besluit zijn opgeschreven, of er ontbreekt iets."],
     ]),
   ],
   yourTurn: jouwBeurt(

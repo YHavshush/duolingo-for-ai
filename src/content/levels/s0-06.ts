@@ -23,7 +23,7 @@ const som = (uitkomst: string) =>
     why: "stappen kun je nakijken.",
   });
 
-const makkelijk = "Welke taak kun je het makkelijkst zelf controleren?";
+const makkelijk = "Welke taak kun je controleren zonder iets op te zoeken?";
 
 export default level({
   id: "0.6",
@@ -39,13 +39,13 @@ export default level({
         question: makkelijk,
         options: ["Noem de belastingregel voor reiskosten, met het juiste bedrag.", "Noem tien titels voor onze nieuwsbrief over de zomer."],
         correct: "b",
-        why: "een zwakke titel zie je meteen. Een fout bedrag of boek moet je opzoeken.",
+        why: "een zwakke titel zie je meteen. Een fout bedrag niet, dat moet je opzoeken.",
       }),
       beter({
         question: makkelijk,
         options: ["Noem tien onderwerpen voor mijn opdracht over marketing.", "Noem drie boeken over marketing, met schrijver en jaartal."],
         correct: "a",
-        why: "een zwakke titel zie je meteen. Een fout bedrag of boek moet je opzoeken.",
+        why: "een zwak onderwerp zie je meteen. Of een boek echt bestaat, zie je niet: dat moet je opzoeken.",
       }),
     ),
     per(

@@ -71,7 +71,7 @@ export default level({
         correct: "b",
         results: [
           says("Gemini", '"Hier is een kortere planning." (5 taken, zonder tijden)'),
-          says("Gemini", '"1. Onderwerp vastleggen (30 min). 2. Vragen voor de enquête (90 min). 3. Taken verdelen (30 min)."'),
+          says("Gemini", '"1. Onderwerp vastleggen (60 min). 2. Vragen voor de enquête (120 min). 3. Taken verdelen (60 min)."'),
           says("Gemini", "6 taken van 1 uur. Samen is dat 6 uur."),
         ],
         why: tijd,

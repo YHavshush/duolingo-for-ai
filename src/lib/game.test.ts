@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkAnswer,
+  gradeItems,
   isComplete,
   isFinished,
   lessonXp,
@@ -155,5 +156,46 @@ describe("nextStreak", () => {
   });
   it("resets after a missed day", () => {
     expect(nextStreak(5, "2026-12-19", "2026-12-21")).toBe(1);
+  });
+});
+
+describe("gradeItems", () => {
+  const multi = allPuzzles.filter((p) => "items" in p || ["wat-mist-er", "vul-aan", "waar-of-niet-waar"].includes(p.type));
+
+  it("marks every item right for the right answer", () => {
+    for (const p of multi) {
+      const grades = Object.values(gradeItems(p, solve(p)));
+      expect(grades.length).toBeGreaterThan(0);
+      expect(grades.every(Boolean)).toBe(true);
+    }
+  });
+
+  it("marks only the misplaced item wrong in a mapping puzzle", () => {
+    for (const p of allPuzzles) {
+      if (!("items" in p)) continue;
+      const [first, ...rest] = p.items;
+      const other = p.targets.find((t) => t.id !== first.targetId)!;
+      const mapping = Object.fromEntries(p.items.map((i) => [i.id, i.targetId]));
+      const grades = gradeItems(p, { type: p.type, mapping: { ...mapping, [first.id]: other.id } });
+      expect(grades[first.id]).toBe(false);
+      expect(rest.every((i) => grades[i.id])).toBe(true);
+    }
+  });
+
+  it("marks a missed and a wrongly tapped option in wat-mist-er", () => {
+    const p = allPuzzles.find((q) => q.type === "wat-mist-er" && q.options.length > q.correctIds.length + 1);
+    if (p?.type !== "wat-mist-er") throw new Error("no wat-mist-er puzzle");
+    const [missed, ...tapped] = p.correctIds;
+    const [extra, left] = p.options.filter((o) => !p.correctIds.includes(o.id));
+    const grades = gradeItems(p, { type: p.type, choiceIds: [...tapped, extra.id] });
+    expect(grades[missed]).toBe(false);
+    expect(grades[extra.id]).toBe(false);
+    expect(grades[left.id]).toBe(true);
+    expect(tapped.every((id) => grades[id])).toBe(true);
+  });
+
+  it("gives no per-item marks for single choice", () => {
+    const p = allPuzzles.find((q) => q.type === "welke-is-beter")!;
+    expect(gradeItems(p, solve(p))).toEqual({});
   });
 });

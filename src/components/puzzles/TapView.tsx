@@ -18,24 +18,25 @@ const faces: Record<HotspotId, string> = {
 export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<TapPuzzle>) {
   const chosen = answer && "choiceId" in answer ? answer.choiceId : null;
 
+  const lookOf = (id: string) =>
+    checked && id === puzzle.correctId
+      ? "border-success bg-success-soft"
+      : checked && chosen === id
+        ? "border-error bg-error-soft"
+        : chosen === id
+          ? "border-accent bg-accent-soft"
+          : "border-border bg-surface";
+
   const spot = (id: HotspotId, extra = "") => {
     const option = puzzle.options.find((o) => o.id === id);
     const base = `min-h-12 min-w-12 rounded-sm px-3 text-sm font-extrabold ${extra}`;
     if (!option) {
       return <span className={`${base} grid place-items-center text-ink-muted`} aria-hidden="true">{faces[id]}</span>;
     }
-    const look =
-      checked && id === puzzle.correctId
-        ? "border-success bg-success-soft"
-        : checked && chosen === id
-          ? "border-error bg-error-soft"
-          : chosen === id
-            ? "border-accent bg-accent-soft"
-            : "border-border bg-surface";
     return (
       <button
         type="button"
-        className={`${base} cursor-pointer border-2 ${look}`}
+        className={`${base} cursor-pointer border-2 ${lookOf(id)}`}
         disabled={checked}
         aria-pressed={chosen === id}
         aria-label={option.text}
@@ -49,9 +50,17 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
   const composer = (
     <div className="flex items-center gap-1">
       {spot("attach", "text-xl")}
-      <span className="flex min-h-12 min-w-0 flex-1 items-center rounded-full border-2 border-border bg-surface px-2 text-sm text-ink-muted">
+      {/* Always tappable, so the text field is a real choice even when it is not listed. */}
+      <button
+        type="button"
+        className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center rounded-full border-2 px-2 text-sm text-ink-muted ${lookOf("input")}`}
+        disabled={checked}
+        aria-pressed={chosen === "input"}
+        aria-label="Tekstvak"
+        onClick={() => onAnswer({ type: "waar-tik-je", choiceId: "input" })}
+      >
         Typ…
-      </span>
+      </button>
       {spot("send", "text-xl")}
     </div>
   );

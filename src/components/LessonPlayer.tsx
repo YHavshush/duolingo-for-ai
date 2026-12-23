@@ -17,7 +17,8 @@ import {
   type Answer,
 } from "@/lib/game";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
-import { useDevice, useHydrated } from "@/lib/store";
+import { signal } from "@/lib/feedback";
+import { readDevice, useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { CardView } from "./CardView";
 import { Mascot } from "./Mascot";
@@ -134,7 +135,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     setChecked({ ok });
     if (!tried.includes(slot.id)) setTried([...tried, slot.id]);
     if (!ok && !missed.includes(slot.id)) setMissed([...missed, slot.id]);
-    navigator.vibrate?.(ok ? 15 : [30, 50, 30]);
+    signal(ok ? "ok" : "wrong");
   }
 
   function next() {
@@ -144,9 +145,11 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       const xp = lessonXp(after.correct, after.mistakes);
       const accuracy = accuracyPct(total, missed.length);
       onFinished();
+      const before = visibleStreak(readDevice().progress, localDay());
       const progress = account.finishLesson(level.id, { xp, accuracy });
-      setResult({ xp, accuracy, streak: visibleStreak(progress, localDay()) });
-      navigator.vibrate?.([20, 40, 20]);
+      const streak = visibleStreak(progress, localDay());
+      setResult({ xp, accuracy, streak, streakUp: streak > before });
+      signal("done");
       return;
     }
     setRun(after);

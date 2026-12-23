@@ -45,13 +45,13 @@ export default level({
         context: 'Je vroeg `Geef ideeën voor een teamuitje met 50 mensen.` en kreeg: "Bowlen, uit eten, een escaperoom." Niet iedereen kan sporten en jullie willen kunnen praten.',
         options: [
           "Geef 3 andere ideeën voor een teamuitje met 50 mensen, met uitleg.",
-          "Kun je 3 ideeën geven voor een uitje waarbij we lekker actief zijn?",
+          "Kun je 3 originelere ideeën geven, die niet iedereen al kent?",
           "Geef 3 ideeën zonder sport, waarbij we goed kunnen praten.",
         ],
         correct: "c",
         results: [
           '"Karten: samen racen. Museum: rondleiding. Kookworkshop: samen koken."',
-          '"Klimmen, bootcamp, een voetbaltoernooi."',
+          '"Boogschieten, een silent disco, suppen."',
           '"1. Proeverij op kantoor. 2. Rustige stadswandeling in kleine groepen. 3. Pubquiz."',
         ],
         why: scherp,
@@ -84,7 +84,7 @@ export default level({
       why: "nog een keer vragen is geen controle. Vraag waar het vandaan komt, en open die bron zelf. Krijg je een bron, kijk dan of die bestaat en het getal echt noemt.",
     }),
     waarNietWaar([
-      ["Eén antwoord kan meer dan één van de vijf fouten tegelijk hebben.", true, "Noem ze allemaal in je vervolgbericht."],
+      ["Is een antwoord te algemeen, dan lost de nadenk-stand dat vanzelf op.", false, "Langer nadenken helpt niet als jouw situatie ontbreekt."],
       ["Een verkeerde toon is vaak op te lossen door te zeggen wie het leest.", true, "Dan past de assistent de woorden aan die lezer aan."],
       ["Met web search (de assistent zoekt dan op internet) hoef ik de bron niet meer te openen.", false, "De assistent kan de pagina verkeerd lezen of een zwakke bron kiezen."],
     ]),

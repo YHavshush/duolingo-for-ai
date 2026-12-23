@@ -26,7 +26,7 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   const missing = parts.filter((p) => !p.found);
   const summary =
     missing.length === 0
-      ? "Mooi, alles uit dit level zit erin. Probeer hem nu in je eigen assistent."
+      ? "Mooi, alles uit dit level zit erin."
       : missing.length === parts.length
         ? "Dit is nog een begin. Voeg de onderdelen hieronder toe."
         : `Goed op weg. Nog toevoegen: ${missing.map((p) => p.label.toLowerCase()).join(", ")}.`;

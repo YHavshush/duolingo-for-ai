@@ -1,12 +1,48 @@
 import { emptyProgress, mergeProgress, type Progress } from "./progress";
 import type { Persona } from "@/content/types";
 
+export const EXPERIENCES = ["nieuw", "soms", "vaak"] as const;
+export type Experience = (typeof EXPERIENCES)[number];
+export const GOALS = [5, 10, 15] as const;
+/** Daily goal in minutes. */
+export type Goal = (typeof GOALS)[number];
+
+/** Choices of the person playing. They leave the device with the progress on sign-out. */
+export type Settings = {
+  persona: Persona;
+  experience: Experience | null;
+  goal: Goal | null;
+  /** May the prompt go to the AI service? Null until asked. */
+  consent: boolean | null;
+};
+
 /** What this device remembers. `owner` is null for progress made as a guest. */
-export type DeviceState = { owner: string | null; persona: Persona; progress: Progress };
+export type DeviceState = Settings & { owner: string | null; progress: Progress; onboarded: boolean };
 
-export const emptyDevice: DeviceState = { owner: null, persona: "kantoor", progress: emptyProgress };
+export const emptyDevice: DeviceState = {
+  owner: null,
+  persona: "kantoor",
+  experience: null,
+  goal: null,
+  consent: null,
+  onboarded: false,
+  progress: emptyProgress,
+};
 
-export type ProfileRow = { persona: Persona; xp: number; streak: number; last_day: string | null };
+/** A first visit: nothing played and the start questions not answered. */
+export function isNewVisitor(device: DeviceState): boolean {
+  return !device.onboarded && Object.keys(device.progress.completed).length === 0;
+}
+
+export type ProfileRow = {
+  persona: Persona;
+  xp: number;
+  streak: number;
+  last_day: string | null;
+  experience: Experience | null;
+  daily_goal: Goal | null;
+  ai_consent: boolean | null;
+};
 export type ProgressRow = {
   user_id: string;
   level_id: string;
@@ -40,16 +76,49 @@ export function toRows(userId: string, p: Progress): ProgressRow[] {
   }));
 }
 
+/** A "no" on either side wins, so consent is never assumed. */
+function mergeConsent(a: boolean | null, b: boolean | null): boolean | null {
+  if (a === false || b === false) return false;
+  return a ?? b ?? null;
+}
+
 /**
  * The new device state after reading the account. Guest progress and the user's own
- * cached progress are merged in; progress cached for another account is dropped.
+ * cached progress and choices are merged in; those cached for another account are dropped.
  */
-export function mergeAccount(
-  device: DeviceState,
-  userId: string,
-  persona: Persona,
-  saved: Progress,
-): DeviceState {
+export function mergeAccount(device: DeviceState, userId: string, profile: ProfileRow, saved: Progress): DeviceState {
   const mine = device.owner === null || device.owner === userId;
-  return { owner: userId, persona, progress: mine ? mergeProgress(saved, device.progress) : saved };
+  const local = mine ? device : emptyDevice;
+  return {
+    owner: userId,
+    onboarded: true,
+    persona: profile.persona,
+    experience: profile.experience ?? local.experience,
+    goal: profile.daily_goal ?? local.goal,
+    consent: mergeConsent(local.consent, profile.ai_consent),
+    progress: mine ? mergeProgress(saved, device.progress) : saved,
+  };
+}
+
+/**
+ * Settings the account does not know yet, filled from this device. Changes go through
+ * toProfile. A column the database does not have is absent from the row and stays out.
+ */
+export function missingSettings(row: ProfileRow, next: Settings): Partial<ProfileRow> {
+  if (!("ai_consent" in row)) return {};
+  return {
+    experience: row.experience ?? next.experience,
+    daily_goal: row.daily_goal ?? next.goal,
+    ai_consent: row.ai_consent ?? next.consent,
+  };
+}
+
+/** The profile columns for changed settings. */
+export function toProfile(patch: Partial<Settings>): Partial<ProfileRow> {
+  const out: Partial<ProfileRow> = {};
+  if (patch.persona !== undefined) out.persona = patch.persona;
+  if (patch.experience !== undefined) out.experience = patch.experience;
+  if (patch.goal !== undefined) out.daily_goal = patch.goal;
+  if (patch.consent !== undefined) out.ai_consent = patch.consent;
+  return out;
 }

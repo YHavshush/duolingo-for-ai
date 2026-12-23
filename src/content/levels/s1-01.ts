@@ -9,8 +9,8 @@ export default level({
   title: "Praat als tegen een nieuwe collega",
   learn: "dat je een AI-assistent gewoon in hele zinnen kunt vragen, zoals je een slimme nieuwe collega iets vraagt.",
   cards: [
-    card(0, 'Stel: er is een nieuwe collega. Die is slim en snel, maar kent jou en je werk nog niet.\nZeg je dan alleen "vergadering mail"? Waarschijnlijk niet. Je zegt: "Kun je een mailtje aan Sanne maken om ons overleg van dinsdag naar donderdag te verzetten?"'),
-    card(1, "Praat tegen je AI-assistent zoals tegen die nieuwe collega. Gebruik hele zinnen. Zeg wat er speelt. Je hoeft geen geheime woorden of trucjes te kennen."),
+    card(0, 'Stel: er is een nieuwe collega. Die is slim en snel, maar kent jou en je werk nog niet.\nZeg je dan alleen "printer stuk"? Waarschijnlijk niet. Je zegt: "De printer op de gang doet het niet. Wil jij een mailtje aan de monteur schrijven?"'),
+    card(1, "Praat tegen je AI-assistent zoals tegen die nieuwe collega. Gebruik hele zinnen. Zeg wat er speelt. Je hoeft geen trucjes te kennen.\nIn een gewone chat schrijft de assistent alleen de tekst. Jij kopieert die, bijvoorbeeld naar je mail, en verstuurt hem zelf."),
   ],
   puzzles: [
     per(
@@ -18,7 +18,7 @@ export default level({
         question: "Je wilt Sanne vragen of jullie overleg van dinsdag naar donderdag kan. Welke vraag werkt beter?",
         options: [
           "Schrijf een korte mail: ons overleg moet naar een andere dag.",
-          "Kun je Sanne mailen of ons overleg van dinsdag naar donderdag kan?",
+          "Schrijf Sanne een mail: kan ons overleg van dinsdag naar donderdag?",
         ],
         correct: "b",
         outputs: [
@@ -42,18 +42,18 @@ export default level({
       }),
     ),
     waarNietWaar([
-      ["Je moet speciale commando's kennen om een AI-assistent iets te vragen.", false, "Gewone taal werkt."],
+      ["Een assistent snapt je beter als je vaste commando's gebruikt.", false, "Gewone taal werkt."],
       ["Een langere vraag met meer uitleg is vaak beter dan drie losse woorden.", true, "De assistent weet dan wat je bedoelt."],
       ["Een AI-assistent weet vanzelf waar jij werkt of wat je studeert.", false, "In een nieuw gesprek weet de assistent vooral wat jij vertelt (tenzij je een functie zoals geheugen of projecten gebruikt)."],
-      ["Met een typfout in je vraag wordt het antwoord onbruikbaar.", false, "De assistent snapt je meestal toch. Namen, getallen en datums kijk je wel even na."],
+      ["Door een typfout snapt de assistent je vraag meestal niet.", false, "De assistent snapt je meestal toch. Namen, getallen en datums kijk je wel even na."],
     ]),
     per(
       vulAan({
         question: "Vul aan",
-        context: "Jullie bedrijf heeft 50 mensen. Morgen is er een teamoverleg over project Noord en jij zet de punten van tevoren op een rij.",
-        template: "Ik werk bij een bedrijf met ___ mensen. Morgen is er een teamoverleg. Kun je me helpen met ___ voor dat overleg? Het gaat over ___.",
-        chips: ["50", "12", "een agenda", "een verslag", "project Noord", "project Zuid"],
-        answers: ["50", "een agenda", "project Noord"],
+        context: "Morgen heb je 30 minuten overleg over project Noord. Je wilt de punten vooraf op een rij.",
+        template: "Morgen heb ik een overleg dat ___ duurt. Kun je me helpen met ___ voor dat overleg? Het gaat over ___.",
+        chips: ["30 minuten", "een uur", "een agenda", "een verslag", "project Noord", "project Zuid"],
+        answers: ["30 minuten", "een agenda", "project Noord"],
         why: "hele zinnen met de juiste details geven de assistent iets om mee te werken.",
       }),
       vulAan({

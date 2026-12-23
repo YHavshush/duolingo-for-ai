@@ -6,18 +6,24 @@ import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
 import { applyLessonResult, type Progress } from "@/lib/progress";
 import { readDevice, writeDevice } from "@/lib/store";
+import { forgetAssistant } from "@/lib/assistant";
 import { createClient } from "@/lib/supabase/client";
-import { emptyDevice, fromRows, mergeAccount, toRows, type ProfileRow } from "@/lib/sync";
+import { deleteAccount } from "@/lib/account";
+import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
 
 type Account = {
   status: "loading" | "guest" | "user";
   email: string | null;
+  name: string | null;
   /** Last save to the account failed; progress is still on this device. */
   saveFailed: boolean;
   finishLesson: (levelId: string, result: { xp: number; accuracy: number }) => Progress;
-  signUp: (email: string, password: string, persona: Persona) => Promise<"signed-in" | "confirm-email">;
+  updateSettings: (patch: Partial<Settings>) => void;
+  signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Removes the account and everything in it, and empties this device. */
+  deleteAccount: () => Promise<void>;
 };
 
 const Context = createContext<Account | null>(null);
@@ -31,32 +37,40 @@ export function useAccount(): Account {
 /** Reads the account, merges what is on this device into it, and writes the result back. */
 async function sync(supabase: SupabaseClient, user: User) {
   const [profile, rows] = await Promise.all([
-    supabase.from("profiles").select("persona, xp, streak, last_day").eq("id", user.id).single<ProfileRow>(),
+    // Every column, so saving progress still works while a newer column is not migrated yet.
+    supabase.from("profiles").select("*").eq("id", user.id).single<ProfileRow>(),
     supabase.from("progress").select("level_id, completed_at, xp, best_accuracy").eq("user_id", user.id),
   ]);
   if (profile.error) throw profile.error;
   if (rows.error) throw rows.error;
 
-  const next = mergeAccount(readDevice(), user.id, profile.data.persona, fromRows(profile.data, rows.data));
+  const next = mergeAccount(readDevice(), user.id, profile.data, fromRows(profile.data, rows.data));
   writeDevice(next);
 
   const { progress } = next;
   const levelRows = toRows(user.id, progress);
-  if (levelRows.length === 0) return;
-  const saved = await supabase.from("progress").upsert(levelRows);
-  if (saved.error) throw saved.error;
+  if (levelRows.length > 0) {
+    const saved = await supabase.from("progress").upsert(levelRows);
+    if (saved.error) throw saved.error;
+  }
   const updated = await supabase
     .from("profiles")
-    .update({ xp: progress.xp, streak: progress.streak, last_day: progress.lastDay })
+    .update({
+      xp: progress.xp,
+      streak: progress.streak,
+      last_day: progress.lastDay,
+      ...missingSettings(profile.data, next),
+    })
     .eq("id", user.id);
   if (updated.error) throw updated.error;
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
-  const [auth, setAuth] = useState<{ status: Account["status"]; email: string | null }>({
+  const [auth, setAuth] = useState<Pick<Account, "status" | "email" | "name">>({
     status: supabase ? "loading" : "guest",
     email: null,
+    name: null,
   });
   const [saveFailed, setSaveFailed] = useState(false);
   const userRef = useRef<User | null>(null);
@@ -85,7 +99,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const changed = user?.id !== userRef.current?.id;
       userRef.current = user;
       if (event === "SIGNED_OUT") writeDevice(emptyDevice);
-      setAuth({ status: user ? "user" : "guest", email: user?.email ?? null });
+      const name: unknown = user?.user_metadata?.name;
+      setAuth({
+        status: user ? "user" : "guest",
+        email: user?.email ?? null,
+        name: typeof name === "string" && name ? name : null,
+      });
       // Supabase calls must not run inside this callback, hence the timeout.
       if (user && changed) setTimeout(save, 0);
     });
@@ -113,11 +132,22 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         void save();
         return progress;
       },
-      async signUp(email, password, persona) {
+      updateSettings(patch) {
+        writeDevice({ ...readDevice(), ...patch });
+        queue.current = queue.current.then(async () => {
+          const user = userRef.current;
+          if (!supabase || !user) return;
+          const { error } = await supabase.from("profiles").update(toProfile(patch)).eq("id", user.id);
+          setSaveFailed(error !== null);
+          // A sync that was already running may have read the old value.
+          writeDevice({ ...readDevice(), ...patch });
+        });
+      },
+      async signUp(email, password, persona, name) {
         const { data, error } = await client().auth.signUp({
           email,
           password,
-          options: { data: { persona }, emailRedirectTo: window.location.origin },
+          options: { data: { persona, name }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
         writeDevice({ ...readDevice(), persona });
@@ -131,6 +161,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         await queue.current;
         const { error } = await client().auth.signOut({ scope: "local" });
         if (error) throw error;
+      },
+      async deleteAccount() {
+        await queue.current;
+        await deleteAccount(client());
+        writeDevice(emptyDevice);
+        forgetAssistant();
       },
     };
   }, [auth, saveFailed, supabase, save]);

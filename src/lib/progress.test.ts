@@ -3,6 +3,8 @@ import {
   applyLessonResult,
   currentLevelId,
   emptyProgress,
+  lastSevenDays,
+  levelStats,
   isUnlocked,
   mergeProgress,
   visibleStreak,
@@ -75,5 +77,20 @@ describe("mergeProgress", () => {
     const guest = play(emptyProgress, "0.1", 60, "2026-12-21");
     expect(mergeProgress(saved, guest).streak).toBe(5);
     expect(mergeProgress(guest, saved).streak).toBe(5);
+  });
+});
+
+describe("account statistics", () => {
+  const finished = (levelId: string, accuracy: number, day: number) =>
+    [levelId, { xp: 10, bestAccuracy: accuracy, completedAt: new Date(2026, 11, day, 12).toISOString() }] as const;
+
+  it("marks the streak days and the days a level was first finished", () => {
+    const p = { xp: 0, streak: 2, lastDay: "2026-12-23", completed: Object.fromEntries([finished("0.1", 100, 18)]) };
+    expect(lastSevenDays(p, "2026-12-23").map((d) => (d.done ? 1 : 0))).toEqual([0, 1, 0, 0, 0, 1, 1]);
+  });
+  it("averages the best score over finished levels", () => {
+    const completed = Object.fromEntries([finished("0.1", 100, 1), finished("0.2", 75, 2)]);
+    expect(levelStats({ ...emptyProgress, completed })).toEqual({ done: 2, accuracy: 88 });
+    expect(levelStats(emptyProgress)).toEqual({ done: 0, accuracy: null });
   });
 });
