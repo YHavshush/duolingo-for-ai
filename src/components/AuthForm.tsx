@@ -4,13 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
-import type { Persona } from "@/content/types";
+import { PERSONAS, type Persona } from "@/content/types";
+import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
-
-const personas: { id: Persona; label: string }[] = [
-  { id: "kantoor", label: "Ik werk op kantoor" },
-  { id: "student", label: "Ik studeer" },
-];
+import { personaLabels } from "./labels";
 
 /** Dutch messages for the errors people actually run into. */
 function explain(error: unknown): string {
@@ -39,7 +36,9 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
   const account = useAccount();
   const router = useRouter();
-  const [persona, setPersona] = useState<Persona>("kantoor");
+  const device = useDevice();
+  const [picked, setPersona] = useState<Persona | null>(null);
+  const persona = picked ?? device.persona;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
@@ -53,7 +52,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     setError(null);
     try {
       if (signup) {
-        const outcome = await account.signUp(email, password, persona);
+        const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim());
         if (outcome === "confirm-email") {
           setConfirm(email);
           setBusy(false);
@@ -96,6 +95,12 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           <p className="eyebrow">{brand.name}</p>
           <h1 className="text-xl">{signup ? "Maak je account" : "Inloggen"}</h1>
         </div>
+        {signup && (
+          <label className="field">
+            Voornaam (mag leeg)
+            <input className="input" type="text" name="name" autoComplete="given-name" maxLength={40} />
+          </label>
+        )}
         <label className="field">
           E-mailadres
           <input className="input" type="email" name="email" autoComplete="email" placeholder="naam@voorbeeld.nl" required />
@@ -112,19 +117,19 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             required
           />
         </label>
-        {signup && (
+        {signup && !device.onboarded && (
           <fieldset>
             <legend className="mb-1 text-sm font-extrabold">Wat past bij jou?</legend>
             <div className="grid grid-cols-2 gap-3">
-              {personas.map((p) => (
+              {PERSONAS.map((id) => (
                 <button
-                  key={p.id}
+                  key={id}
                   type="button"
                   className="opt opt-small flex-col"
-                  aria-pressed={persona === p.id}
-                  onClick={() => setPersona(p.id)}
+                  aria-pressed={persona === id}
+                  onClick={() => setPersona(id)}
                 >
-                  {p.label}
+                  {personaLabels[id]}
                 </button>
               ))}
             </div>

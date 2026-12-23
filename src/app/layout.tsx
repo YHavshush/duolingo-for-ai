@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { AccountProvider } from "@/components/AccountProvider";
 import { brand } from "@/config/brand";
+import { themeScript } from "@/lib/prefs-script";
 import "./globals.css";
 
 const display = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
@@ -22,7 +23,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="nl" data-accent="blauw" className={`${display.variable} ${body.variable} h-full`}>
+    <html
+      lang="nl"
+      data-accent="blauw"
+      className={`${display.variable} ${body.variable} h-full`}
+      // The theme script sets data-theme before React loads.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <AccountProvider>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col">{children}</div>

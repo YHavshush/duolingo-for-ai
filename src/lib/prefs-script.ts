@@ -1,0 +1,2 @@
+/** Runs before the first paint and keeps data-theme on <html> in step with the choice and the system. */
+export const themeScript = `(function(){var q=matchMedia("(prefers-color-scheme: dark)");function a(){var t;try{t=JSON.parse(localStorage.getItem("prefs:v1")).theme}catch(e){}document.documentElement.dataset.theme=t==="donker"||(t!=="licht"&&q.matches)?"dark":"light"}a();q.addEventListener("change",a);addEventListener("themechange",a)})()`;

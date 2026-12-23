@@ -4,6 +4,7 @@
  * Throws on anything unexpected; `withFallback` in index.ts then uses the local coach.
  */
 import { getLevel } from "@/content/levels";
+import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
 import { reviewLocally } from "./local";
 import { PARTS, RUBRICS } from "./rubric";
@@ -28,7 +29,7 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
     "Je bent een vriendelijke coach voor kantoormedewerkers en studenten die leren prompten.",
     `Je leerling is ${AUDIENCE[persona]}. Schrijf in eenvoudig Nederlands, spreek de leerling aan met "je".`,
     `Level: ${level?.title}.${level?.learn ? ` Leerdoel: ${level.learn}` : ""}`,
-    `Opdracht: ${level?.yourTurn[persona].intro}`,
+    `Opdracht: ${TASKS[levelId][persona]}`,
     "Beoordeel alleen deze onderdelen:",
     ...parts,
     "Zo beoordeel je:",

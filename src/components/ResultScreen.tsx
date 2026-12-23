@@ -1,29 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Level } from "@/content/types";
+import { rememberAssistant } from "@/lib/assistant";
 import { Mascot } from "./Mascot";
 import { Confetti, Flame } from "./ui";
 
-export type Result = { xp: number; accuracy: number; streak: number };
+export type Result = { xp: number; accuracy: number; streak: number; streakUp: boolean };
 
 export function ResultScreen({ level, result, onNext }: { level: Level; result: Result; onNext: () => void }) {
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center gap-4 px-5 pt-8 pb-6 text-center">
       <Confetti />
-      <Mascot pose="cheer" className="h-48 w-48" />
+      <Mascot pose="cheer" className="bounce h-48 w-48" />
       <h1 className="text-2xl">{level.kind === "check" ? "Check gehaald!" : "Level klaar!"}</h1>
       <p>{level.title}</p>
-      <p className="font-display text-3xl font-bold text-accent-ink">+{result.xp} XP</p>
+      <p className="font-display text-3xl font-bold text-accent-ink">
+        <span aria-hidden="true">+<CountUp to={result.xp} /> XP</span>
+        <span className="sr-only">+{result.xp} XP</span>
+      </p>
       <div className="grid w-full grid-cols-2 gap-3">
-        <div className="card flex flex-col items-center">
+        <div className="card rise delay-1 relative flex flex-col items-center">
+          {result.streakUp && (
+            <span className="plus-one" aria-label="1 dag erbij">
+              +1
+            </span>
+          )}
           <strong className="flex items-center gap-2 font-display text-lg font-semibold">
-            <Flame size={28} className="flame-pop" />
-            {result.streak} {result.streak === 1 ? "dag" : "dagen"}
+            <Flame size={28} className="flame-flicker" />
+            <span className={result.streakUp ? "tick" : undefined}>
+              {result.streak} {result.streak === 1 ? "dag" : "dagen"}
+            </span>
           </strong>
           <small className="text-sm font-bold text-ink-muted">reeks</small>
         </div>
-        <div className="card flex flex-col items-center">
+        <div className="card rise delay-2 flex flex-col items-center">
           <strong className="font-display text-lg font-semibold">{result.accuracy}%</strong>
           <small className="text-sm font-bold text-ink-muted">in één keer goed</small>
         </div>
@@ -43,14 +54,6 @@ function AppQuestionCard({ question }: { question: NonNullable<Level["appQuestio
   const [first, setFirst] = useState<string | null>(null);
   const [second, setSecond] = useState<string | null>(null);
 
-  function remember(a: string, b: string | null) {
-    try {
-      localStorage.setItem("assistant:v1", JSON.stringify({ assistant: a, via: b }));
-    } catch {
-      // Storage blocked: nothing to remember.
-    }
-  }
-
   const options = (list: string[], chosen: string | null, pick: (o: string) => void) => (
     <div className="grid grid-cols-2 gap-3">
       {list.map((o) => (
@@ -66,17 +69,38 @@ function AppQuestionCard({ question }: { question: NonNullable<Level["appQuestio
       <h2 className="text-lg">{question.question}</h2>
       {options(question.options, first, (o) => {
         setFirst(o);
-        remember(o, second);
+        rememberAssistant(o, second);
       })}
       {first && (
         <>
           <h2 className="text-lg">{question.followUp.question}</h2>
           {options(question.followUp.options, second, (o) => {
             setSecond(o);
-            remember(first, o);
+            rememberAssistant(first, o);
           })}
         </>
       )}
     </section>
   );
+}
+
+/** Counts from 0 to `to` in under a second; at once when motion is reduced. */
+function CountUp({ to }: { to: number }) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let start: number | null = null;
+    const step = (now: number) => {
+      start ??= now;
+      const t = still ? 1 : Math.min((now - start) / 900, 1);
+      setValue(Math.round(to * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+
+  return value;
 }
