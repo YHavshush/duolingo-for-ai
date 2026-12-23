@@ -7,3 +7,8 @@ export async function deleteAccount(supabase: SupabaseClient) {
   // The user no longer exists, so this only has the local session to clear.
   await supabase.auth.signOut({ scope: "local" });
 }
+
+/** Where to go after signing up or in: the lesson in `?next=`, else the path. Nothing else is followed. */
+export function afterAuth(next: string | null): string {
+  return next && /^\/les\/\d+\.(\d+|check)$/.test(next) ? next : "/";
+}

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
-import { deleteAccount } from "./account";
+import { afterAuth, deleteAccount } from "./account";
 
 function client(error: Error | null) {
   const rpc = vi.fn(async () => ({ error }));
@@ -20,5 +20,16 @@ describe("deleting an account", () => {
     const { signOut, supabase } = client(new Error("offline"));
     await expect(deleteAccount(supabase)).rejects.toThrow("offline");
     expect(signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe("after signing up", () => {
+  it("continues to the lesson that was asked for", () => {
+    expect(afterAuth("/les/0.2")).toBe("/les/0.2");
+    expect(afterAuth("/les/1.check")).toBe("/les/1.check");
+  });
+  it("goes to the path for anything else", () => {
+    for (const next of [null, "", "https://example.com", "//example.com", "/les/0.2/../..", "/account"])
+      expect(afterAuth(next), String(next)).toBe("/");
   });
 });

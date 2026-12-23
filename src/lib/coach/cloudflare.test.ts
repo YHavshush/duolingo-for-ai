@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { POST as ANSWER } from "@/app/api/coach/answer/route";
 import { POST } from "@/app/api/coach/route";
 import { getCoach } from ".";
 import { buildMessages, CLOUDFLARE_MODEL, TIMEOUT_MS } from "./cloudflare";
@@ -57,6 +58,18 @@ describe("cloudflare coach", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`https://api.cloudflare.com/client/v4/accounts/acc123/ai/run/${CLOUDFLARE_MODEL}`);
     expect(init?.headers).toMatchObject({ Authorization: "Bearer secret" });
+  });
+
+  it("keeps a quote only when it is in the prompt word for word", async () => {
+    const parts = [
+      { id: "taak", found: true, quote: "schrijf EEN mail" },
+      { id: "lezer", found: true, quote: "aan alle collega's" },
+      { id: "toon", found: false, quote: "de nieuwe werktijden" },
+    ];
+    fetchMock.mockResolvedValue(reply(JSON.stringify({ ...good, parts })));
+    const feedback = await getCoach().review(input);
+    expect(feedback.parts.map((p) => p.quote)).toEqual(["Schrijf een mail", undefined, undefined]);
+    expect(feedback.parts[1]).not.toHaveProperty("quote");
   });
 
   it("keeps the rule-based privacy warning", async () => {
@@ -180,5 +193,82 @@ describe("AI consent on /api/coach", () => {
     const response = await post({ aiConsent: true });
     expect((await response.json()).summary).toBe(good.summary);
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+});
+
+describe("example answer on /api/coach/answer", () => {
+  let n = 0;
+  const post = (body: Record<string, unknown>, ip = `192.0.2.${++n}`) =>
+    ANSWER(
+      new Request("http://test/api/coach/answer", {
+        method: "POST",
+        headers: { "x-forwarded-for": ip },
+        body: JSON.stringify(body),
+      }),
+    );
+  const yes = { prompt: " Maak een overzicht. ", aiConsent: true };
+
+  it("runs the learner's prompt with a short system prompt and limits", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(reply("  Verzonnen voorbeeld: …  "));
+    const response = await post(yes);
+    expect(await response.json()).toEqual({ answer: "Verzonnen voorbeeld: …" });
+    const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+    expect(body.max_completion_tokens).toBe(350);
+    expect(body.messages[0].content).toMatch(/Nederlands.*150 woorden[\s\S]*Verzin geen feiten[\s\S]*\[haakjes\]/);
+    expect(body.messages[1]).toEqual({ role: "user", content: "Maak een overzicht." });
+    expect(timeout).toHaveBeenCalledWith(TIMEOUT_MS);
+  });
+
+  it.each([{ aiConsent: false }, { aiConsent: "true" }, { aiConsent: undefined }])(
+    "sends nothing without a yes (%j)",
+    async (extra) => {
+      expect((await post({ ...yes, ...extra })).status).toBe(403);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("sends nothing without keys, or for an empty or too long prompt", async () => {
+    expect((await post({ ...yes, prompt: "  " })).status).toBe(400);
+    expect((await post({ ...yes, prompt: "a".repeat(4001) })).status).toBe(400);
+    vi.stubEnv("CLOUDFLARE_API_TOKEN", "");
+    expect((await post(yes)).status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an error", () => reply("", 500)],
+    ["an empty answer", () => reply("  ")],
+  ])("answers 502 on %s, without the provider's details", async (_, response) => {
+    fetchMock.mockResolvedValue(response());
+    const result = await post(yes);
+    expect(result.status).toBe(502);
+    expect(await result.json()).toEqual({ error: "Geen antwoord." });
+  });
+
+  it("shares the per-IP limit with the feedback", async () => {
+    fetchMock.mockImplementation(async () => reply("Antwoord."));
+    for (let i = 0; i < LIMIT_PER_MINUTE; i++) expect((await post(yes, "192.0.2.200")).status).toBe(200);
+    expect((await post(yes, "192.0.2.200")).status).toBe(429);
+    expect(allowRequest("192.0.2.200")).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(LIMIT_PER_MINUTE);
+  });
+
+  it("is offered with the feedback only after a yes and with keys", async () => {
+    fetchMock.mockImplementation(async () => reply(JSON.stringify(good)));
+    const review = async (aiConsent: boolean) =>
+      (
+        await POST(
+          new Request("http://test/api/coach", {
+            method: "POST",
+            headers: { "x-forwarded-for": "192.0.2.201" },
+            body: JSON.stringify({ ...input, aiConsent }),
+          }),
+        )
+      ).json();
+    expect((await review(true)).canAnswer).toBe(true);
+    expect(await review(false)).not.toHaveProperty("canAnswer");
+    vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", "");
+    expect(await review(true)).not.toHaveProperty("canAnswer");
   });
 });

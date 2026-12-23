@@ -4,6 +4,7 @@ import {
   gradeItems,
   isComplete,
   isFinished,
+  isVague,
   lessonXp,
   nextStreak,
   recordAnswer,
@@ -31,6 +32,8 @@ function solve(p: Puzzle): Answer {
     case "sorteer":
     case "welke-functie":
       return { type: p.type, mapping: Object.fromEntries(p.items.map((i) => [i.id, i.targetId])) };
+    case "bouw":
+      return { type: p.type, picks: p.gaps.map((g) => ({ optionId: g.options.find((o) => !o.weak)!.id })) };
     default:
       return { type: p.type, choiceId: p.correctId };
   }
@@ -69,14 +72,19 @@ function mistakes(p: Puzzle): Answer[] {
             mapping: Object.fromEntries(p.items.map((i) => [i.id, i.id === item.id ? t.id : i.targetId])),
           })),
       );
+    case "bouw":
+      return p.gaps.map((gap, i): Answer => ({
+        type: p.type,
+        picks: p.gaps.map((g, j) => ({ optionId: g.options.find((o) => (i === j ? o.weak : !o.weak))!.id })),
+      }));
     default:
       return p.options.filter((o) => o.id !== p.correctId).map((o): Answer => ({ type: p.type, choiceId: o.id }));
   }
 }
 
 describe("checkAnswer", () => {
-  it("covers all twelve puzzle types in the content", () => {
-    expect(new Set(allPuzzles.map((p) => p.type)).size).toBe(12);
+  it("covers all thirteen puzzle types in the content", () => {
+    expect(new Set(allPuzzles.map((p) => p.type)).size).toBe(13);
   });
   it("accepts the right answer and rejects every near miss, for every puzzle", () => {
     for (const p of allPuzzles) {
@@ -98,6 +106,30 @@ describe("checkAnswer", () => {
     const p = allPuzzles.find((x) => x.type === "stuur-bij");
     if (p?.type !== "stuur-bij") throw new Error("no stuur-bij");
     expect(checkAnswer(p, { type: "welke-is-beter", choiceId: p.correctId })).toBe(false);
+  });
+});
+
+describe("bouw", () => {
+  const p = allPuzzles.find((x) => x.type === "bouw")!;
+  if (p.type !== "bouw") throw new Error("no bouw puzzle");
+  const good = p.gaps.map((g) => ({ optionId: g.options.find((o) => !o.weak)!.id }));
+  const withOwn = (text: string): Answer => ({ type: "bouw", picks: [{ text }, ...good.slice(1)] });
+
+  it("counts own words as filled, and as strong unless they are vague", () => {
+    expect(checkAnswer(p, withOwn("Zet de afspraken op een rij"))).toBe(true);
+    for (const vague of ["actiepunten", "doe er iets mee", "iets van een lijstje of zo"]) {
+      expect(isComplete(p, withOwn(vague)), vague).toBe(true);
+      expect(checkAnswer(p, withOwn(vague)), vague).toBe(false);
+      expect(gradeItems(p, withOwn(vague)), vague).toMatchObject({ "0": false, "1": true });
+    }
+    expect(isVague("maak er wat je wilt van")).toBe(true);
+    expect(isVague("in een tabel")).toBe(false);
+  });
+
+  it("is not complete with an empty gap, blank text or an unknown option", () => {
+    expect(isComplete(p, { type: "bouw", picks: [null, ...good.slice(1)] })).toBe(false);
+    expect(isComplete(p, withOwn("   "))).toBe(false);
+    expect(isComplete(p, { type: "bouw", picks: [{ optionId: "z" }, ...good.slice(1)] })).toBe(false);
   });
 });
 

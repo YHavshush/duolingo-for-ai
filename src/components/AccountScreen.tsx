@@ -14,6 +14,7 @@ import { personaLabels } from "./labels";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { Modal } from "./Modal";
+import { SkillBars } from "./SkillBars";
 
 const themes: { id: Theme; label: string }[] = [
   { id: "systeem", label: "Systeem" },
@@ -113,6 +114,8 @@ export function AccountScreen() {
         <Stat value={String(stats.done)} label="levels klaar" />
         <Stat value={stats.accuracy === null ? "–" : `${stats.accuracy}%`} label="in één keer goed" />
       </section>
+
+      <SkillBars progress={progress} focus={device.focus} />
 
       {today && (
         <section className="card flex flex-col gap-2" aria-labelledby="week">

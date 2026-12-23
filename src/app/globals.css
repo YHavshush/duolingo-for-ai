@@ -609,6 +609,71 @@
     color: color-mix(in srgb, var(--color-flame) 55%, var(--color-ink));
   }
 
+  /* One fixed colour per prompt part (--part); text stays in the ink colour on a light tint of it. */
+  .part-taak { --part: light-dark(#2348e0, #8aa5ff); }
+  .part-context { --part: light-dark(#7a2fbf, #c9a2ff); }
+  .part-vorm { --part: light-dark(#1c7749, #63d99b); }
+  .part-resultaat, .part-doel { --part: light-dark(#0a7180, #4dcedc); }
+  .part-lezer { --part: light-dark(#a9480a, #ffa56b); }
+  .part-toon { --part: light-dark(#b0237a, #ff8fd0); }
+  .part-voorbeeld { --part: light-dark(#7a5c00, #f0c74a); }
+  .part-overnemen { --part: light-dark(#52701a, #b4d965); }
+  .part-vragen { --part: light-dark(#0c6b9e, #6cc7f5); }
+  .part-eerlijk { --part: light-dark(#b4174a, #ff8cab); }
+  .part-bron { --part: light-dark(#4b3fb5, #aaa2ff); }
+  .part-zin { --part: light-dark(#4a5478, #aab4da); }
+  .mark {
+    background: color-mix(in srgb, var(--part) 18%, var(--color-surface));
+    color: var(--color-ink);
+    border-bottom: 3px solid var(--part);
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .swatch {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 5px;
+    border-radius: 4px;
+    background: var(--part);
+  }
+  .gap {
+    display: inline-block;
+    max-width: calc(100% - 12px);
+    min-height: 44px;
+    margin: 2px;
+    padding: 4px 8px;
+    white-space: normal;
+    text-align: left;
+    vertical-align: middle;
+    border: 2px dashed var(--part);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--part) 14%, var(--color-surface));
+    color: var(--color-ink);
+    font-weight: 800;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .gap-open {
+    border-style: solid;
+  }
+  .gap:disabled {
+    cursor: default;
+  }
+  .partbar {
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-2);
+    overflow: hidden;
+  }
+  .partbar > i {
+    display: block;
+    height: 100%;
+    background: var(--part);
+    transition: width 0.4s ease-out;
+  }
+
   .bot-eyes {
     transform-box: fill-box;
     transform-origin: center;

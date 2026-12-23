@@ -1,5 +1,6 @@
 import { emptyProgress, mergeProgress, type Progress } from "./progress";
 import type { Persona } from "@/content/types";
+import type { Skill } from "./skills";
 
 export const EXPERIENCES = ["nieuw", "soms", "vaak"] as const;
 export type Experience = (typeof EXPERIENCES)[number];
@@ -17,7 +18,13 @@ export type Settings = {
 };
 
 /** What this device remembers. `owner` is null for progress made as a guest. */
-export type DeviceState = Settings & { owner: string | null; progress: Progress; onboarded: boolean };
+export type DeviceState = Settings & {
+  owner: string | null;
+  progress: Progress;
+  onboarded: boolean;
+  /** What the player most wants to learn. Kept on this device only: the database has no column for it. */
+  focus: Skill | null;
+};
 
 export const emptyDevice: DeviceState = {
   owner: null,
@@ -26,6 +33,7 @@ export const emptyDevice: DeviceState = {
   goal: null,
   consent: null,
   onboarded: false,
+  focus: null,
   progress: emptyProgress,
 };
 
@@ -92,6 +100,7 @@ export function mergeAccount(device: DeviceState, userId: string, profile: Profi
   return {
     owner: userId,
     onboarded: true,
+    focus: local.focus,
     persona: profile.persona,
     experience: profile.experience ?? local.experience,
     goal: profile.daily_goal ?? local.goal,

@@ -12,6 +12,7 @@ export const mascotLines = {
   result: ["Weer een stap verder!", "Dat heb je mooi gedaan.", "Knap werk!"],
   perfect: ["Alles in één keer goed!", "Foutloos, wat knap!"],
   streakUp: ["Je reeks groeit!", "Weer een dag erbij!"],
+  signup: "Maak een account om verder te gaan",
   account: ["Hier staat jouw voortgang.", "Fijn dat je er bent.", "Stel het in zoals jij wilt."],
 } as const;
 

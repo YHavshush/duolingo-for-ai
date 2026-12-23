@@ -3,11 +3,19 @@
 import { useEffect, useState } from "react";
 import type { Level } from "@/content/types";
 import { rememberAssistant } from "@/lib/assistant";
+import { LEVEL_SKILL, skillLabels } from "@/lib/skills";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { Confetti, Flame } from "./ui";
 
-export type Result = { xp: number; accuracy: number; streak: number; streakUp: boolean };
+export type Result = {
+  xp: number;
+  accuracy: number;
+  streak: number;
+  streakUp: boolean;
+  /** XP this run added to the level's skill: 0 on a replay that did not beat the best. */
+  skillXp: number;
+};
 
 export function ResultScreen({ level, result, onNext }: { level: Level; result: Result; onNext: () => void }) {
   return (
@@ -30,6 +38,11 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
         <span aria-hidden="true">+<CountUp to={result.xp} /> XP</span>
         <span className="sr-only">+{result.xp} XP</span>
       </p>
+      {result.skillXp > 0 && (
+        <p className="pill text-accent-ink">
+          +{result.skillXp} XP {skillLabels[LEVEL_SKILL[level.id]]}
+        </p>
+      )}
       <div className="grid w-full grid-cols-2 gap-3">
         <div className="card rise delay-1 relative flex flex-col items-center">
           {result.streakUp && (

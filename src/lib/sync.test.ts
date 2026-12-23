@@ -35,6 +35,12 @@ describe("account sync", () => {
     const next = mergeAccount(device, "user-a", { ...profile, persona: "student" }, emptyProgress);
     expect(next).toEqual({ ...device, owner: "user-a", persona: "student", onboarded: true, progress: guestProgress });
   });
+  it("keeps the learning goal on the device through a sync, but not across accounts", () => {
+    const device: DeviceState = { ...emptyDevice, owner: "user-a", focus: "checken" };
+    expect(mergeAccount(device, "user-a", profile, emptyProgress).focus).toBe("checken");
+    expect(mergeAccount(device, "user-b", profile, emptyProgress).focus).toBeNull();
+    expect(toProfile(device)).not.toHaveProperty("focus");
+  });
   it("never leaks one account's cached progress into another", () => {
     const device: DeviceState = { ...emptyDevice, owner: "user-a", goal: 15, consent: true, progress: guestProgress };
     const next = mergeAccount(device, "user-b", profile, emptyProgress);

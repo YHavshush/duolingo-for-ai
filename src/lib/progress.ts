@@ -60,6 +60,11 @@ export function isUnlocked(p: Progress, levelId: string): boolean {
   return i === 0 || p.completed[levelId] !== undefined || p.completed[levels[i - 1].id] !== undefined;
 }
 
+/** Unlocked and allowed: a visitor without an account only gets the guest level. */
+export function canPlay(p: Progress, levelId: string, guest: boolean): boolean {
+  return (!guest || levelId === GUEST_LEVEL_ID) && isUnlocked(p, levelId);
+}
+
 /** First open level that is not finished yet; null when everything is done. */
 export function currentLevelId(p: Progress): string | null {
   return levels.find((l) => p.completed[l.id] === undefined)?.id ?? null;

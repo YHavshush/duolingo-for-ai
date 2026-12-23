@@ -6,11 +6,16 @@
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
 ## Not verified yet
+- 2026-12-23 · The model's quotes and the example answer (`/api/coach/answer`) have never run against Cloudflare; tests mock `fetch`, and the screen was checked with mocked routes. On the preview: check that the marks cover sensible pieces and read one example answer.
 - 2026-12-23 · The Cloudflare coach has never called Cloudflare (no keys in the build sandbox); tests mock `fetch`. After setting the two variables, check one review and the server logs for `Coach fallback:`, and judge the Dutch feedback.
 - 2026-12-23 · Signup, login and saving progress have not run against the real Supabase project: the build sandbox cannot reach supabase.co. Verified instead: RLS and the profile trigger with SQL on the real database (rolled back), and the client flow against a local stand-in. Do one real signup, play a level, reload.
 - 2026-12-23 · `next build` on Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). Without them the app builds but runs guest-only.
 
 ## Accepted for the beta
+- 2026-12-23 · The learning goal ("Wat wil je vooral leren?") stays on the device: the `profiles.experience` column only allows nieuw/soms/vaak, so it is not reused and nothing fills it any more. Keeping the goal in the account needs a new column (migration not made).
+- 2026-12-23 · `/api/coach/answer` lets anyone send their own text to the model and read a free answer (max 350 tokens, same per-IP counter as the feedback). It uses the same daily allocation.
+- 2026-12-23 · Own words in a "bouw" gap are graded by a simple rule (two words or more, no "iets", "of zo" and the like), so nonsense of two words counts as strong.
+- 2026-12-23 · Skill XP counts the best score per level, so replaying a level only adds when you beat it.
 - 2026-12-23 · XP, streak and accuracy are written by the browser under RLS, so a player can edit their own numbers. Move to server-side scoring before anything competitive or paid.
 - 2026-12-23 · Without the Cloudflare keys, and on every fallback, the "Jouw beurt" coach is rule-based: it looks for words, so it can miss a good prompt or accept a thin one.
 - 2026-12-23 · Workers AI free allocation is 10,000 Neurons per day, reset at 00:00 UTC (estimate: several hundred reviews). After that Cloudflare answers 429 and learners silently get the rule-based coach until the reset. On Workers Paid, use above the allocation is billed instead. The only sign is a `Coach fallback:` line in the server logs.
@@ -39,3 +44,4 @@
 - With a forced light or dark theme the browser's status bar colour still follows the system.
 - Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.
 - No privacy statement page yet (the App Store asks for one).
+- Live check 23 Dec 22:47: quotes come back verbatim and sensible; one of two feedback calls timed out at 20 s (falls back to the local coach), so the longer instructions may be slow; watch the logs for "Coach fallback". The example answer invented dates and reasons; the answer instructions now ask for [haakjes] placeholders instead of invented facts (not yet re-tested live).

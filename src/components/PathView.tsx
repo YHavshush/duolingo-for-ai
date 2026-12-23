@@ -3,28 +3,23 @@
 import Link from "next/link";
 import { levels } from "@/content/levels";
 import { brand } from "@/config/brand";
-import { currentLevelId, GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
+import { canPlay, currentLevelId, GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { localDay } from "@/lib/game";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { BonusCards } from "./scene/BonusCards";
+import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
-import { Chest, SectionScene, Trail, type Spot } from "./PathArt";
+import { Chest, PATH_GAP, PATH_ROW, SectionScene, Trail } from "./PathArt";
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
 const sections = ["Kennismaken met AI", "Goed vragen"];
 
-const offsets = [8, 48, 82, 40, 74, 22];
-
-/** Where row `i` sits. The current row moves to the edge to make room for the robot. */
-function place(i: number, isCurrent: boolean): { flip: boolean; offset: number; spot: Spot } {
-  const flip = Math.floor(i / 3) % 2 === 1;
-  const offset = isCurrent ? 4 : offsets[i % offsets.length];
-  const width = isCurrent ? 74 : 62;
-  return { flip, offset, spot: { px: offset + width / 2, fromRight: flip } };
-}
+/** Node centres as a share of the width: a zigzag with the same step on every row. */
+const zigzag = [0.14, 0.3, 0.46, 0.62, 0.78, 0.62, 0.46, 0.3];
+const place = (i: number) => zigzag[i % zigzag.length];
 
 export function PathView() {
   const hydrated = useHydrated();
@@ -36,8 +31,9 @@ export function PathView() {
   const streak = today ? visibleStreak(progress, today) : 0;
   const current = currentLevelId(progress);
   const guest = account.status === "guest";
-  const canPlay = (id: string) => !(guest && id !== GUEST_LEVEL_ID) && isUnlocked(progress, id);
-  const onPath = current !== null && canPlay(current) && progress.completed[current] === undefined;
+  const onPath = current !== null && canPlay(progress, current, guest);
+  // A guest who is ready for the next level: it is the next step, behind an account.
+  const accountStep = guest && current !== null && !onPath && isUnlocked(progress, current) ? current : null;
 
   return (
     <main className="flex min-h-dvh flex-col pb-10">
@@ -56,7 +52,7 @@ export function PathView() {
       <div className="px-4">
         {guest && (
           <div className="card mb-4">
-            {!onPath && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
+            {!onPath && !accountStep && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
             <p className="font-extrabold">
               {progress.completed[GUEST_LEVEL_ID] ? "Bewaar je voortgang." : "Probeer level 0.1 zonder account."}
             </p>
@@ -104,61 +100,90 @@ export function PathView() {
                 <SectionScene section={section} />
               </div>
             </div>
-            <ol className="my-7 flex flex-col gap-11">
+            <ol className="my-7 flex flex-col" style={{ gap: PATH_GAP }}>
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
                 const needsAccount = guest && level.id !== GUEST_LEVEL_ID;
-                const open = canPlay(level.id);
-                const isCurrent = onPath && level.id === current;
-                const { flip, offset, spot } = place(i, isCurrent);
+                const open = canPlay(progress, level.id, guest);
+                const needsSignup = level.id === accountStep;
+                const isCurrent = needsSignup || (onPath && level.id === current);
+                const x = place(i);
+                const labelRight = x < 0.5;
                 const next = inSection[i + 1];
-                const state = done && !needsAccount ? "klaar" : isCurrent ? "nu aan de beurt" : open ? "open" : "op slot";
+                const state =
+                  done && !needsAccount ? "klaar" : needsSignup ? "account nodig" : isCurrent ? "nu aan de beurt" : open ? "open" : "op slot";
                 const name = level.kind === "check" ? "Sectie-check" : `Level ${level.id}`;
                 const node =
                   level.kind === "check" ? (
                     <span className={`chest ${isCurrent ? "node-current" : ""}`}>
-                      <Chest state={done && !needsAccount ? "done" : open ? "open" : "locked"} />
+                      <Chest state={done && !needsAccount ? "done" : open || needsSignup ? "open" : "locked"} />
                     </span>
                   ) : (
-                    <span className={`node ${open ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}>
-                      {done && !needsAccount ? <CheckIcon /> : !open ? <LockIcon /> : "▶"}
+                    <span className={`node ${open || needsSignup ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}>
+                      {done && !needsAccount ? <CheckIcon /> : open || needsSignup ? "▶" : <LockIcon />}
                     </span>
                   );
                 const label = (
-                  <span className={`min-w-0 max-w-40 text-sm font-bold leading-tight ${flip ? "text-right" : ""}`}>
+                  <span className={`min-w-0 max-w-40 text-sm font-bold leading-tight ${labelRight ? "" : "text-right"}`}>
                     <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
-                      {isCurrent ? `Start · ${name}` : name}
+                      {isCurrent && !needsSignup ? `Start · ${name}` : name}
                     </small>
                     {level.title}
+                    {needsSignup && <span className="pill mt-1 inline-flex text-xs text-accent-ink">Account nodig</span>}
                   </span>
                 );
-                const row = `relative flex items-center gap-4 ${flip ? "flex-row-reverse" : ""} ${isCurrent ? (flip ? "pl-20" : "pr-20") : ""}`;
+                // The robot stands behind the current node, or past the label when there is no room there.
+                const robot = isCurrent && !needsSignup;
+                const robotPastLabel = robot && Math.min(x, 1 - x) < 0.35;
+                const robotRight = labelRight === robotPastLabel;
+                const half = isCurrent ? 37 : 31;
+                const row = `flex items-center gap-4 ${labelRight ? "" : "flex-row-reverse"}`;
+                const rowStyle = {
+                  height: PATH_ROW,
+                  [labelRight ? "paddingLeft" : "paddingRight"]: `calc(${(labelRight ? x : 1 - x) * 100}% - ${half}px)`,
+                  [labelRight ? "paddingRight" : "paddingLeft"]: robotPastLabel ? 64 : 0,
+                };
+                const content = (
+                  <>
+                    {node}
+                    {label}
+                  </>
+                );
                 return (
-                  <li key={level.id} className="relative" style={flip ? { paddingRight: offset } : { paddingLeft: offset }}>
+                  <li key={level.id} className="relative">
                     {next && (
                       <Trail
-                        from={spot}
-                        to={place(i + 1, onPath && next.id === current).spot}
+                        from={x}
+                        to={place(i + 1)}
                         walked={done && !needsAccount}
-                        bend={i % 2 ? -1 : 1}
+                        rise={needsSignup ? 0 : PATH_ROW / 2}
                       />
                     )}
-                    {isCurrent && (
+                    {robot && (
                       <Mascot
                         pose="wave"
                         decorative
-                        className={`pointer-events-none absolute top-1/2 h-24 w-20 -translate-y-1/2 ${flip ? "left-0" : "right-0"}`}
+                        className={`pointer-events-none absolute top-1/2 h-20 w-16 -translate-y-1/2 ${robotRight ? "right-0" : "left-0"}`}
                       />
                     )}
-                    {open ? (
-                      <Link href={`/les/${level.id}`} className={row} aria-label={`${name}: ${level.title} (${state})`}>
-                        {node}
-                        {label}
+                    {needsSignup ? (
+                      <Link
+                        href={`/aanmelden?next=/les/${level.id}`}
+                        className="block"
+                        aria-label={`${name}: ${level.title} (${state}). ${mascotLines.signup}`}
+                      >
+                        <span className={row} style={rowStyle}>
+                          {content}
+                        </span>
+                        <MascotSays pose="carry" line={mascotLines.signup} size="h-16 w-16" className="mt-4 justify-center" />
+                      </Link>
+                    ) : open ? (
+                      <Link href={`/les/${level.id}`} className={row} style={rowStyle} aria-label={`${name}: ${level.title} (${state})`}>
+                        {content}
                       </Link>
                     ) : (
-                      <div className={row} data-locked>
-                        {node}
-                        {label}
+                      <div className={row} style={rowStyle} data-locked>
+                        {content}
                         <span className="sr-only">({state})</span>
                       </div>
                     )}

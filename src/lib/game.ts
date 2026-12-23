@@ -1,4 +1,4 @@
-import type { Card, Level, Persona, Puzzle, PuzzleSlot } from "@/content/types";
+import type { BuildGap, Card, Level, Persona, Puzzle, PuzzleSlot } from "@/content/types";
 
 export const XP_PER_CORRECT = 10;
 export const PERFECT_BONUS = 20;
@@ -7,11 +7,33 @@ export function puzzleFor(slot: PuzzleSlot, persona: Persona): Puzzle {
   return slot[persona];
 }
 
+/** What went into one "bouw" gap: an option, or the player's own words. */
+export type GapPick = { optionId: string } | { text: string };
+
+const VAGUE = /\b(iets|of zo|ofzo|zoiets|maakt niet uit|wat dan ook|wat je wilt|doe maar wat)\b/i;
+
+/** A simple check on own words: at least two of them, and none of the usual vague phrases. */
+export function isVague(text: string): boolean {
+  return text.trim().split(/\s+/).filter(Boolean).length < 2 || VAGUE.test(text);
+}
+
+export function isStrongPick(gap: BuildGap, pick: GapPick | null | undefined): boolean {
+  if (!pick) return false;
+  if ("text" in pick) return !isVague(pick.text);
+  return gap.options.some((o) => o.id === pick.optionId && !o.weak);
+}
+
+/** The words a pick puts in the gap. */
+export function pickText(gap: BuildGap, pick: GapPick): string {
+  return "text" in pick ? pick.text.trim() : (gap.options.find((o) => o.id === pick.optionId)?.text ?? "");
+}
+
 /** What the player filled in. The type follows the puzzle type. */
 export type Answer =
   | { type: "welke-is-beter" | "wat-check-je-eerst" | "stuur-bij" | "klopt-dit" | "waar-tik-je"; choiceId: string }
   | { type: "wat-mist-er"; choiceIds: string[] }
   | { type: "vul-aan"; chipIds: string[] }
+  | { type: "bouw"; picks: (GapPick | null)[] }
   | { type: "waar-of-niet-waar"; values: Record<string, boolean> }
   | { type: "wat-is-dit-stuk" | "koppel" | "sorteer" | "welke-functie"; mapping: Record<string, string> };
 
@@ -35,6 +57,8 @@ export function checkAnswer(puzzle: Puzzle, answer: Answer): boolean {
         answer.chipIds.length === puzzle.answerIds.length &&
         puzzle.answerIds.every((id, i) => answer.chipIds[i] === id)
       );
+    case "bouw":
+      return "picks" in answer && puzzle.gaps.every((g, i) => isStrongPick(g, answer.picks[i]));
     case "waar-of-niet-waar":
       return "values" in answer && puzzle.statements.every((s) => answer.values[s.id] === s.isTrue);
     case "wat-is-dit-stuk":
@@ -47,7 +71,7 @@ export function checkAnswer(puzzle: Puzzle, answer: Answer): boolean {
 
 /**
  * Right or wrong per item, for puzzles that ask for more than one thing.
- * Items are statements, mapping items, options (wat-mist-er) or blank numbers from 0 (vul-aan).
+ * Items are statements, mapping items, options (wat-mist-er) or blank numbers from 0 (vul-aan, bouw).
  * Empty for single-choice puzzles.
  */
 export function gradeItems(puzzle: Puzzle, answer: Answer): Record<string, boolean> {
@@ -62,6 +86,10 @@ export function gradeItems(puzzle: Puzzle, answer: Answer): Record<string, boole
     case "vul-aan": {
       const chipIds = "chipIds" in answer ? answer.chipIds : [];
       return grades(puzzle.answerIds, (id, i) => [String(i), chipIds[i] === id]);
+    }
+    case "bouw": {
+      const picks = "picks" in answer ? answer.picks : [];
+      return grades(puzzle.gaps, (g, i) => [String(i), isStrongPick(g, picks[i])]);
     }
     case "waar-of-niet-waar": {
       const values = "values" in answer ? answer.values : {};
@@ -87,6 +115,14 @@ export function isComplete(puzzle: Puzzle, answer: Answer | null): boolean {
       return "choiceIds" in answer && answer.choiceIds.length > 0;
     case "vul-aan":
       return "chipIds" in answer && answer.chipIds.length === puzzle.answerIds.length;
+    case "bouw":
+      return (
+        "picks" in answer &&
+        puzzle.gaps.every((g, i) => {
+          const pick = answer.picks[i];
+          return !!pick && pickText(g, pick) !== "";
+        })
+      );
     case "waar-of-niet-waar":
       return "values" in answer && puzzle.statements.every((s) => answer.values[s.id] !== undefined);
     case "wat-is-dit-stuk":

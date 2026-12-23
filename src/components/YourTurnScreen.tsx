@@ -9,6 +9,7 @@ import type { CoachFeedback } from "@/lib/coach";
 import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { ConsentSheet } from "./ConsentSheet";
+import { FeedbackCard, type Reviewed } from "./FeedbackCard";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import type { Pose } from "./Mascot";
@@ -24,7 +25,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const { consent } = useDevice();
   const turn = level.yourTurn[persona];
   const [prompt, setPrompt] = useState("");
-  const [feedback, setFeedback] = useState<CoachFeedback | null>(null);
+  const [reviewed, setReviewed] = useState<Reviewed | null>(null);
+  const feedback = reviewed?.feedback ?? null;
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const [asking, setAsking] = useState(false);
   const [tried, setTried] = useState(false);
@@ -43,7 +45,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         body: JSON.stringify({ levelId: level.id, persona, prompt, aiConsent }),
       });
       if (!response.ok) throw new Error(`Coach answered ${response.status}`);
-      setFeedback((await response.json()) as CoachFeedback);
+      // Keep the text that was checked with its feedback: the marks refer to it.
+      setReviewed({ feedback: (await response.json()) as Reviewed["feedback"], prompt: prompt.trim() });
       setState("idle");
     } catch {
       setState("error");
@@ -83,7 +86,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           placeholder="Typ je prompt…"
           onChange={(e) => {
             setPrompt(e.target.value);
-            setFeedback(null);
+            setReviewed(null);
           }}
         />
       </label>
@@ -109,30 +112,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         </p>
       )}
 
-      {feedback && (
-        <section className="card rise flex flex-col gap-3" aria-live="polite">
-          <h2 className="text-lg">{feedback.summary}</h2>
-          <ul className="flex flex-col gap-2">
-            {feedback.parts.map((part) => (
-              <li key={part.id} className="flex gap-2">
-                <span aria-hidden="true" className={part.found ? "text-success-ink" : "text-ink-muted"}>
-                  {part.found ? "✓" : "○"}
-                </span>
-                <span>
-                  <strong>{part.label}</strong>
-                  <span className="sr-only">{part.found ? " zit erin" : " ontbreekt"}</span>
-                  {part.tip && <span className="block text-sm">{part.tip}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {feedback.warnings.map((w) => (
-            <p key={w} className="quote text-sm">
-              {w}
-            </p>
-          ))}
-        </section>
-      )}
+      {reviewed && <FeedbackCard {...reviewed} consent={consent === true} />}
 
       {example ? (
         <div className="quote">

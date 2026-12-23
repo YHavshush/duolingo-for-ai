@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { brand } from "@/config/brand";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
-import { EXPERIENCES, GOALS, type Settings } from "@/lib/sync";
+import { SKILLS } from "@/lib/skills";
+import { GOALS, type DeviceState } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { BenefitList } from "./BenefitList";
 import type { Pose } from "./Mascot";
 import { MascotSays } from "./MascotSays";
-import { experienceLabels, goalLabel, personaLabels } from "./labels";
+import { focusLabels, goalLabel, personaLabels } from "./labels";
 
-type Answers = Partial<Settings>;
+type Answers = Partial<DeviceState>;
 
 const questions: { title: string; pose: Pose; line: string; options: { label: string; answer: Answers }[] }[] = [
   {
@@ -25,10 +26,10 @@ const questions: { title: string; pose: Pose; line: string; options: { label: st
     })),
   },
   {
-    title: "Hoeveel heb je al met AI gewerkt?",
+    title: "Wat wil je vooral leren?",
     pose: "think",
-    line: "Alles is goed, ik pas me aan.",
-    options: EXPERIENCES.map((experience) => ({ label: experienceLabels[experience], answer: { experience } })),
+    line: "Alles komt aan bod. Waar ben je het meest benieuwd naar?",
+    options: SKILLS.map((focus) => ({ label: focusLabels[focus], answer: { focus } })),
   },
   {
     title: "Hoeveel tijd wil je per dag oefenen?",

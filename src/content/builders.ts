@@ -1,9 +1,11 @@
 // Small helpers so level files stay close to the curriculum text.
 import type {
   BetterPuzzle,
+  BuildPuzzle,
   Card,
   CheckFirstPuzzle,
   FillPuzzle,
+  GapPart,
   HotspotId,
   Item,
   Level,
@@ -147,6 +149,21 @@ export function vulAan(input: {
   const { chips, answers, ...rest } = input;
   const items = chips.map((text, i) => ({ id: `c${i + 1}`, text }));
   return { type: "vul-aan", ...rest, chips: items, answerIds: answers.map((a) => idOf(items, a)) };
+}
+
+export function bouw(input: {
+  question: string;
+  context?: string;
+  template: string;
+  /** Per gap, in template order: the part, one vague option and two good ones. */
+  gaps: [part: GapPart, weak: string, good: string, alsoGood: string][];
+  why: string;
+}): BuildPuzzle {
+  const gaps = input.gaps.map(([part, weak, ...good]) => ({
+    part,
+    options: [{ id: "a", text: weak, weak: true }, ...good.map((text, i) => ({ id: LETTERS[i + 1], text }))],
+  }));
+  return { ...input, type: "bouw", gaps };
 }
 
 export function waarNietWaar(

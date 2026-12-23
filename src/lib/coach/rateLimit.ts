@@ -15,3 +15,8 @@ export function allowRequest(key: string, now = Date.now()): boolean {
   entry.count += 1;
   return entry.count <= LIMIT_PER_MINUTE;
 }
+
+/** Vercel sets x-forwarded-for. */
+export function clientIp(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+}

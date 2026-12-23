@@ -1,5 +1,7 @@
 import type { Persona } from "@/content/types";
 
+export const MAX_PROMPT_LENGTH = 4000;
+
 export type CoachInput = { levelId: string; persona: Persona; prompt: string };
 
 export type CoachPart = {
@@ -7,6 +9,8 @@ export type CoachPart = {
   id: string;
   label: string;
   found: boolean;
+  /** The exact piece of the learner's prompt that does this part; only for found parts, and not always. */
+  quote?: string;
   /** How to add it; only set when the part is missing. */
   tip?: string;
 };
