@@ -1,0 +1,3 @@
+- 2026-12-23 · `npm run build` fails: PathView.tsx calls new Date() during prerender (cacheComponents). Pre-existing scaffold UI; fix in the UI phase before any Vercel preview.
+- 2026-12-23 · UI still shows the old scaffold lesson (content/legacy); progress.ts keys on numbers while new level ids are strings ("0.1").
+- 2026-12-23 · Content choices to confirm in UI phase: 0.10 Sorteer has 3 bins; Waar/niet waar groups re-queue as one puzzle; tool name on example answers must rotate.
