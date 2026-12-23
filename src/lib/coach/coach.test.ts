@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { levels } from "@/content/levels";
+import { PERSONAS } from "@/content/types";
+import { getCoach } from ".";
+import { reviewLocally } from "./local";
+import { RUBRICS } from "./rubric";
+
+const review = (levelId: string, prompt: string) => reviewLocally({ levelId, persona: "kantoor", prompt });
+const missing = (levelId: string, prompt: string) =>
+  review(levelId, prompt)
+    .parts.filter((p) => !p.found)
+    .map((p) => p.id);
+
+describe("local coach", () => {
+  it("has a rubric for every level and none left over", () => {
+    expect(Object.keys(RUBRICS).sort()).toEqual(levels.map((l) => l.id).sort());
+  });
+
+  it("accepts the example prompt of every level, for both personas", () => {
+    for (const level of levels) {
+      for (const persona of PERSONAS) {
+        const turn = level.yourTurn[persona];
+        // 1.8 starts with a deliberately vague prompt; the good one is the follow-up.
+        const prompt = level.id === "1.8" ? turn.then!.prompt! : turn.prompt;
+        expect(missing(level.id, prompt), `${level.id} ${persona}: ${prompt}`).toEqual([]);
+      }
+    }
+  });
+
+  it("does not accept the deliberately vague first prompt of 1.8", () => {
+    const level = levels.find((l) => l.id === "1.8")!;
+    for (const persona of PERSONAS) {
+      expect(missing("1.8", level.yourTurn[persona].prompt)).toEqual(["context", "vorm"]);
+    }
+  });
+
+  it("finds nothing in two loose words, on every level", () => {
+    for (const level of levels) {
+      const feedback = review(level.id, "vergadering morgen");
+      expect(
+        feedback.parts.filter((p) => p.found),
+        level.id,
+      ).toEqual([]);
+      for (const part of feedback.parts) expect(part.tip, level.id).toBeTruthy();
+    }
+  });
+
+  it("names what is missing", () => {
+    expect(missing("1.5", "Schrijf een mail over de nieuwe werktijden.")).toEqual(["lezer", "toon"]);
+    expect(missing("1.5", "Schrijf een vriendelijke mail aan een klant over de nieuwe werktijden.")).toEqual([]);
+    expect(review("1.5", "Schrijf een mail over de nieuwe werktijden.").summary).toBe(
+      "Goed op weg. Nog toevoegen: lezer, toon.",
+    );
+    expect(missing("1.6", "Schrijf een weekbericht over drie dingen.")).toEqual(["voorbeeld", "overnemen"]);
+    expect(missing("1.9", "Vat deze tekst samen in 5 punten.")).toEqual(["bron"]);
+  });
+
+  it("points out blanks and data that may not belong there, without forbidding", () => {
+    expect(review("1.2", "Vat deze tekst over [onderwerp] voor mij samen.").warnings[0]).toContain("[onderwerp]");
+    const data = review("1.2", "Mail jan@voorbeeld.nl dat het overleg morgen niet doorgaat.").warnings;
+    expect(data).toHaveLength(1);
+    expect(data[0]).toContain("mag het");
+    expect(review("1.2", "Vat deze tekst samen in drie punten voor mij.").warnings).toEqual([]);
+  });
+
+  it("is reachable through the PromptCoach interface", async () => {
+    const input = { levelId: "0.1", persona: "student" as const, prompt: "Leg uit wat jij bent aan een student." };
+    await expect(getCoach().review(input)).resolves.toEqual(reviewLocally(input));
+    await expect(getCoach().review({ ...input, levelId: "7.7" })).rejects.toThrow("No rubric");
+  });
+});
