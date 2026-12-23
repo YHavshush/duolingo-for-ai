@@ -336,21 +336,25 @@ function playWeek(text: string): Outcome {
   };
 }
 
+/** What the robot says after it sees what went wrong. */
 const cakeTips: Record<CakeKey, string> = {
-  Wat: "Zeg eerst wat je wilt hebben. “Iets leuks” kan alles zijn.",
-  Tekst: "Tellen de woorden precies? Geef ze dan letterlijk mee.",
-  Hoeveel: "Noem een getal. “Een taart” zegt niets over hoe groot.",
-  Wanneer: "Zeg de dag én de tijd. De robot kent je agenda niet.",
-  Noten: "Noem ook wat er niet in mag. Dat weet alleen jij.",
+  Wat: "Zeg me eerst wat je wilt hebben. Bij “iets leuks” kan ik alles kiezen.",
+  Tekst: "Tellen de woorden precies? Geef ze me dan letterlijk.",
+  Hoeveel: "Geef me een getal. “Een taart” zegt mij niet hoe groot.",
+  Wanneer: "Zeg me de dag én de tijd. Ik ken je agenda niet.",
+  Noten: "Zeg me ook wat er niet in mag. Dat weet alleen jij.",
 };
 
 const weekTips: Record<WeekKey, string> = {
-  Wat: "Zeg wat voor tekst je wilt: een overzicht, een mail, een lijstje.",
-  Lengte: "Zeg hoe lang het mag zijn. Anders krijg je alles.",
-  Wie: "Vraag om een naam bij elke taak. Anders voelt niemand zich aangesproken.",
-  Vrij: "Vraag wie er weg is. De robot let daar niet vanzelf op.",
-  Geheim: "Zeg wat eruit moet blijven. De robot kent jullie geheimen niet.",
+  Wat: "Zeg me wat voor tekst je wilt: een overzicht, een mail of een lijstje.",
+  Lengte: "Zeg me hoe lang het mag zijn. Anders geef ik je alles.",
+  Wie: "Vraag me om een naam bij elke taak. Anders schrijf ik “iemand”.",
+  Vrij: "Vraag me wie er weg is. Daar let ik niet vanzelf op.",
+  Geheim: "Zeg me wat eruit moet blijven. Ik weet niet wat geheim is.",
 };
+
+/** What the robot says after a flawless attempt. */
+export const FLAWLESS = "Zo duidelijk heb ik het graag! Soms vraagt een assistent zelf door, maar reken daar niet op.";
 
 export const ROUNDS: Record<RoundId, Round> = {
   taart: {

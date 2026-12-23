@@ -15,6 +15,8 @@ const NUMBER_WORDS: Record<string, number> = {
   tien: 10,
   elf: 11,
   twaalf: 12,
+  dertien: 13,
+  veertien: 14,
   vijftien: 15,
   twintig: 20,
   dertig: 30,
@@ -85,7 +87,7 @@ export function readCake(raw: string): CakeOrder {
   const count = counted && toNumber(counted[1]) > 0 ? toNumber(counted[1]) : null;
 
   const noNuts =
-    /(zonder|geen)[^.]{0,18}noten|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}noten|noten[^.]{0,20}(allerg|niet|weglaten)/.test(
+    /(zonder|geen|niet met)[^.]{0,18}(noten|nootjes)|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}noten|noten[^.]{0,20}(allerg|niet|weglaten)/.test(
       rest,
     );
   const has = (word: string) => new RegExp(`(?<!geen |zonder )${word}`).test(rest);
@@ -97,7 +99,7 @@ export function readCake(raw: string): CakeOrder {
     day,
     hour,
     noNuts,
-    wantsNuts: !noNuts && /noten/.test(rest),
+    wantsNuts: !noNuts && /noten|nootjes/.test(rest),
     taste: has("choco") ? "choc" : has("citroen") ? "lemon" : has("aardbei|framboos") ? "berry" : "cream",
   };
 }
@@ -119,7 +121,7 @@ export function readWeek(raw: string): WeekOrder {
   const text = " " + raw.toLowerCase().replace(/\s+/g, " ") + " ";
   const counted = text.match(
     new RegExp(
-      `(?<!\\w)(\\d{1,4}|${ALL_NUMBERS}) ?(?:\\w+ )?(?:punten|puntjes|regels|dingen|zinnen|bullets|taken|onderwerpen)`,
+      `(?<!\\w)(\\d{1,4}|${ALL_NUMBERS}) ?(?:\\w+ )?(?:punten|puntjes|regels|dingen|zinnen|bullets|bullet ?points|taken|onderwerpen)`,
     ),
   );
   const points = counted

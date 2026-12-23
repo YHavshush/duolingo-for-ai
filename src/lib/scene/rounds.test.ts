@@ -60,7 +60,7 @@ describe.each(ROUND_IDS)("round %s", (id) => {
     expect(round.presets.map((p) => round.play(p.text).endings[0])).toEqual(intended[id]);
   });
 
-  it("has a coach tip for every row", () => {
+  it("has a tip from the robot for every row", () => {
     const keys = new Set<RowKey>(Object.values(routes[id]).flatMap((text) => round.play(text).rows.map((r) => r.key)));
     expect(keys.size).toBe(5);
     for (const key of keys) expect(round.tips[key]).toBeTruthy();

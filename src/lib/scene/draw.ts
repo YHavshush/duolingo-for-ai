@@ -273,7 +273,7 @@ export function board(spec: BoardSpec | null) {
     lines.push(
       { text: "O week, o week, zo lang en breed," },
       { text: "de offerte ligt, de klant die weet" },
-      { text: "nog niet dat Noord een dag verschuift." },
+      { text: "nog niet dat Noord iets verschuift." },
       { text: "Het printerpapier is op. Het stuift." },
     );
   } else if (spec) {

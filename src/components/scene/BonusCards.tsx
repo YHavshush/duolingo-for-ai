@@ -17,10 +17,10 @@ export function BonusCards() {
   const guest = account.status === "guest";
 
   return (
-    <section className="flex flex-col gap-3 px-4" aria-labelledby="scene-bonus">
-      <h2 id="scene-bonus" className="text-lg">
+    <section className="mb-8 flex flex-col gap-3" aria-labelledby="scene-bonus">
+      <h3 id="scene-bonus" className="text-lg">
         Bonus: zo gezegd, zo gedaan
-      </h2>
+      </h3>
       {ROUND_IDS.map((id) => (
         <Link key={id} href={guest ? "/aanmelden" : `/bonus/${id}`} className="card flex items-center gap-3">
           <span className="flex flex-1 flex-col">

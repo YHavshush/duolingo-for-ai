@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { addFound, readFound, useFound } from "@/lib/scene/found";
-import { ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
+import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
 import { useAccount } from "../AccountProvider";
-import { Coach } from "./Coach";
+import { MascotSays } from "../MascotSays";
 import { paintRest, part, type Stage } from "./paint";
 import { perform } from "./perform";
 import styles from "./scene.module.css";
@@ -286,7 +286,7 @@ function Scene({ round }: { round: Round }) {
   );
 }
 
-/** What went wrong and right, with Joost's tip. */
+/** What went wrong and right, with the robot's own tip. */
 function Score({ round, report, attempts }: { round: Round; report: Report; attempts: number[] }) {
   const { rows, mistakes } = report.outcome;
   const wrong = rows.filter((r) => !r.ok);
@@ -299,7 +299,7 @@ function Score({ round, report, attempts }: { round: Round; report: Report; atte
         {title}
         {history}
       </h2>
-      <Coach round={round} outcome={report.outcome} />
+      <MascotSays pose={wrong.length ? "oops" : "cheer"} line={wrong.length ? round.tips[wrong[0].key]! : FLAWLESS} />
       <ul className="flex flex-col gap-1.5">
         {wrong.map((row, i) => (
           <li

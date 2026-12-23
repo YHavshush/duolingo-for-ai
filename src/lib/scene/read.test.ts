@@ -27,6 +27,9 @@ describe("cake assignments", () => {
     expect(readCake("Sanne wordt 40 jaar").count).toBeNull();
     expect(readCake("taart zonder noten")).toMatchObject({ noNuts: true, wantsNuts: false });
     expect(readCake("taart met noten")).toMatchObject({ noNuts: false, wantsNuts: true });
+    expect(readCake("taart maar niet met noten").noNuts).toBe(true);
+    expect(readCake("taart, geen nootjes").noNuts).toBe(true);
+    expect(readCake("taart voor dertien mensen").count).toBe(13);
   });
 });
 
@@ -46,6 +49,7 @@ describe("Monday overview assignments", () => {
   it("reads the number of points", () => {
     expect(readWeek("in 200 punten").points).toBe(200);
     expect(readWeek("vijf korte punten").points).toBe(5);
+    expect(readWeek("maximaal vijf bullet points").points).toBe(5);
     expect(readWeek("hou het kort").points).toBe(5);
     expect(readWeek("alles").points).toBeNull();
   });

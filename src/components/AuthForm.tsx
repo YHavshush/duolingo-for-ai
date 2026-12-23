@@ -7,6 +7,8 @@ import { brand } from "@/config/brand";
 import { PERSONAS, type Persona } from "@/content/types";
 import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
+import { Mascot } from "./Mascot";
+import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
 
 /** Dutch messages for the errors people actually run into. */
@@ -73,6 +75,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   if (confirm) {
     return (
       <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
+        <Mascot pose="carry" className="mx-auto h-32 w-32" decorative />
         <h1 className="text-xl">Check je mail</h1>
         <p className="break-words">
           We stuurden een link naar {confirm}. Bevestig je adres en log daarna in. Wat je al speelde, blijft op dit
@@ -95,6 +98,11 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           <p className="eyebrow">{brand.name}</p>
           <h1 className="text-xl">{signup ? "Maak je account" : "Inloggen"}</h1>
         </div>
+        <MascotSays
+          pose={error ? "oops" : signup ? "wave" : "idle"}
+          line={error ? "Oeps, kijk even hieronder." : signup ? "Leuk dat je blijft!" : "Welkom terug!"}
+          size="h-16 w-16"
+        />
         {signup && (
           <label className="field">
             Voornaam (mag leeg)

@@ -9,7 +9,9 @@ import type { CoachFeedback } from "@/lib/coach";
 import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { ConsentSheet } from "./ConsentSheet";
-import { Mascot } from "./Mascot";
+import { mascotLines, pickLine } from "./mascotLines";
+import { MascotSays } from "./MascotSays";
+import type { Pose } from "./Mascot";
 import { Rich } from "./ui";
 
 /** A blank like [onderwerp] that the learner fills in. */
@@ -61,6 +63,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
   const example = showExample || tried;
   const task = TASKS[level.id][persona];
+  const [pose, line] = coachSays(state, feedback, prompt.length);
   const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
   return (
@@ -97,6 +100,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       >
         {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
       </button>
+      <div role="status">
+        <MascotSays pose={pose} line={line} />
+      </div>
       {state === "error" && (
         <p role="alert" className="card text-sm">
           Feedback ophalen lukt nu niet. Probeer het zo nog eens.
@@ -188,11 +194,23 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   );
 }
 
+/** What the robot does while the coach reads and after. */
+function coachSays(state: "idle" | "busy" | "error", feedback: CoachFeedback | null, typed: number): [Pose, string] {
+  if (state === "busy") return ["think", pickLine(mascotLines.reading, typed)];
+  if (state === "error") return ["oops", pickLine(mascotLines.failed, typed)];
+  if (!feedback) return ["idle", mascotLines.typing[0]];
+  return feedback.parts.every((p) => p.found)
+    ? ["proud", pickLine(mascotLines.strong, typed)]
+    : ["think", pickLine(mascotLines.improve, typed)];
+}
+
 function SaveProgress() {
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
-        <Mascot pose="cheer" className="bounce h-40 w-40" />
+        <div className="halo bounce">
+          <MascotSays layout="column" pose="carry" line="Ik bewaar het voor je!" size="h-40 w-40" />
+        </div>
         <h1 className="text-2xl">Bewaar je voortgang</h1>
         <p>Je eerste les zit erop. Met een gratis account raak je je XP en reeks niet kwijt en speel je verder.</p>
       </div>

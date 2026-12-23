@@ -11,6 +11,8 @@ import { useDevice, useHydrated } from "@/lib/store";
 import { GOALS } from "@/lib/sync";
 import { useAccount } from "./AccountProvider";
 import { personaLabels } from "./labels";
+import { mascotLines, pickLine } from "./mascotLines";
+import { MascotSays } from "./MascotSays";
 import { Modal } from "./Modal";
 
 const themes: { id: Theme; label: string }[] = [
@@ -75,6 +77,12 @@ export function AccountScreen() {
         </Link>
         <h1 className="text-xl">Account</h1>
       </header>
+
+      {error && !confirming ? (
+        <MascotSays pose="oops" line={pickLine(mascotLines.failed, stats.done)} />
+      ) : (
+        <MascotSays pose="idle" line={pickLine(mascotLines.account, stats.done)} />
+      )}
 
       {account.status === "user" && (
         <section className="card">
