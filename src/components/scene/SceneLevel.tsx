@@ -1,0 +1,325 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { addFound, readFound, useFound } from "@/lib/scene/found";
+import { ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
+import { useHydrated } from "@/lib/store";
+import { useAccount } from "../AccountProvider";
+import { Coach } from "./Coach";
+import { paintRest, part, type Stage } from "./paint";
+import { perform } from "./perform";
+import styles from "./scene.module.css";
+import { Show } from "./show";
+import { tune } from "./tone";
+
+/** A bonus level. Like every level after 0.1, it needs an account. */
+export function SceneLevel({ roundId }: { roundId: RoundId }) {
+  const hydrated = useHydrated();
+  const account = useAccount();
+
+  if (!hydrated || account.status === "loading") return <Gate title="Even laden…" />;
+  if (account.status === "guest") {
+    return (
+      <Gate title="Maak eerst een account" text="Level 0.1 kun je zonder account proberen. Voor de rest heb je een account nodig.">
+        <Link href="/aanmelden" className="btn">
+          Account maken
+        </Link>
+        <Link href="/inloggen" className="textlink">
+          Ik heb al een account
+        </Link>
+      </Gate>
+    );
+  }
+  return <Scene key={roundId} round={ROUNDS[roundId]} />;
+}
+
+function Gate({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
+  return (
+    <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
+      <h1 className="text-xl">{title}</h1>
+      {text && <p>{text}</p>}
+      {children}
+    </main>
+  );
+}
+
+type Report = { outcome: Outcome; order: string; fresh: string | undefined };
+
+function Scene({ round }: { round: Round }) {
+  const uid = useId().replace(/[^\w-]/g, "");
+  const found = useFound()[round.id];
+  const [text, setText] = useState(round.start);
+  const [say, setSay] = useState({ text: round.ask, thinking: false });
+  const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<Report | null>(null);
+  /** Mistakes per finished attempt. */
+  const [attempts, setAttempts] = useState<number[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  /** The run that is playing now. */
+  const showRef = useRef<Show | null>(null);
+  /** The outcome that the picture shows. */
+  const lastRef = useRef<Outcome | null>(null);
+
+  const stage = (): Stage => ({ frame: frameRef.current!, svg: svgRef.current!, bubble: bubbleRef.current! });
+
+  // Draws the still picture, also when Next shows this page again. Leaving stops a run.
+  useLayoutEffect(() => {
+    paintRest(
+      { frame: frameRef.current!, svg: svgRef.current!, bubble: bubbleRef.current! },
+      round,
+      lastRef.current,
+      uid,
+    );
+    return () => {
+      if (!showRef.current) return;
+      showRef.current.cancel();
+      showRef.current = null;
+      setBusy(false);
+      setSay({ text: round.ask, thinking: false });
+    };
+  }, [round, uid]);
+
+  async function run(value: string) {
+    if (showRef.current) return;
+    const order = value.trim();
+    if (!order) {
+      setSay({ text: "Ik hoor niks. Typ eerst een opdracht.", thinking: false });
+      return;
+    }
+    const show = new Show(matchMedia("(prefers-reduced-motion: reduce)").matches);
+    showRef.current = show;
+    lastRef.current = null;
+    setBusy(true);
+    setReport(null);
+    setCopied(null);
+    const outcome = round.play(order);
+    (document.activeElement as HTMLElement | null)?.blur();
+    frameRef.current?.scrollIntoView({ behavior: show.still ? "auto" : "smooth", block: "start" });
+
+    // Does not return when the run is cancelled.
+    await perform({
+      show,
+      stage: stage(),
+      round,
+      outcome,
+      uid,
+      say: (said, thinking = false) => setSay({ text: said, thinking }),
+    });
+
+    // One new ending per attempt.
+    const known = readFound()[round.id];
+    const fresh = outcome.endings.find((id) => !known.includes(id));
+    if (fresh) addFound(round.id, fresh);
+    showRef.current = null;
+    lastRef.current = outcome;
+    setAttempts((list) => [...list, outcome.mistakes]);
+    setReport({ outcome, order, fresh });
+    setBusy(false);
+  }
+
+  function changeText(next: string) {
+    const news = round.facts.findLast((f) => f.has(next) && !f.has(text));
+    setText(next);
+    if (!news || showRef.current) return;
+    setSay({ text: news.said, thinking: false });
+    tune([660, 880], 0.07, 0.1);
+    if (!lastRef.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      part(svgRef.current!, "bob")?.animate(
+        [{ transform: "none" }, { transform: "translateY(-9px)" }, { transform: "none" }],
+        { duration: 240 },
+      );
+    }
+  }
+
+  async function copy(order: string) {
+    try {
+      await navigator.clipboard.writeText(order);
+      setCopied("Gekopieerd");
+    } catch {
+      setCopied("Kopiëren lukt niet, selecteer de tekst");
+    }
+  }
+
+  const played = attempts.length > 0;
+  const lastMistakes = attempts.at(-1);
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 px-4 pt-3 pb-10">
+      <header className="flex items-center gap-2">
+        <Link href="/" aria-label="Terug naar het pad" className="grid h-12 w-11 flex-none place-items-center text-2xl text-ink-muted">
+          ←
+        </Link>
+        <div>
+          <p className="eyebrow">Bonus · {round.title}</p>
+          <h1 className="text-xl">Zo gezegd, zo gedaan</h1>
+        </div>
+      </header>
+      <p>{round.intro}</p>
+
+      <div ref={frameRef} className={styles.stage} onClick={() => showRef.current?.skip()}>
+        <svg
+          ref={svgRef}
+          className={styles.scene}
+          viewBox={`0 ${-round.up} 400 ${360 + round.up}`}
+          role="img"
+          aria-label="Kantoor met een blauwe robot en een team collega's"
+        />
+        <div className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""}`} role="status">
+          {say.text}
+        </div>
+        <div ref={bubbleRef} className={`${styles.bubble} ${styles.reaction}`} hidden />
+      </div>
+
+      {report && <Score round={round} report={report} attempts={attempts} />}
+
+      {report && !report.outcome.mistakes && (
+        <section className="flex flex-col gap-3 rounded-lg bg-accent p-5 text-on-accent">
+          <h2 className="text-xl">{round.win.title}</h2>
+          <p>{round.win.text}</p>
+          {round.win.next ? (
+            <Link href={`/bonus/${round.win.next}`} className="btn btn-sec">
+              {round.win.button}
+            </Link>
+          ) : (
+            <>
+              <blockquote className="rounded-md bg-surface p-3.5 font-bold text-ink [overflow-wrap:anywhere]">
+                {report.order}
+              </blockquote>
+              <button type="button" className="btn btn-sec" onClick={() => copy(report.order)}>
+                {copied ?? round.win.button}
+              </button>
+              <Link href="/" className="textlink text-on-accent">
+                Terug naar het pad
+              </Link>
+            </>
+          )}
+        </section>
+      )}
+
+      <label className="flex flex-col gap-1.5 font-extrabold">
+        Jouw opdracht
+        <textarea
+          className="input min-h-28 resize-y"
+          maxLength={500}
+          value={text}
+          onChange={(e) => changeText(e.target.value)}
+        />
+      </label>
+      <button type="button" className="btn" disabled={busy} onClick={() => run(text)}>
+        {!played ? "Geef de opdracht" : lastMistakes ? "Probeer opnieuw" : "Nog een keer"}
+      </button>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg">Dit weet jij, maar de robot niet</h2>
+        <div className="flex flex-wrap gap-2">
+          {round.facts.map((fact) => {
+            const done = fact.has(text);
+            return (
+              <button
+                key={fact.label}
+                type="button"
+                className="opt opt-small w-auto disabled:border-transparent disabled:bg-success-soft disabled:text-success-ink disabled:shadow-none"
+                disabled={done}
+                onClick={() => changeText(`${text.trim()} ${fact.add}`.trim())}
+              >
+                {done ? "✓ " : "+ "}
+                {fact.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {played && (
+        <>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-lg">Of probeer iets geks</h2>
+            <div className="flex flex-wrap gap-2">
+              {round.presets.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className="opt opt-small w-auto"
+                  onClick={() => {
+                    if (showRef.current) return;
+                    changeText(preset.text);
+                    void run(preset.text);
+                  }}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-lg">
+              {found.length} van {round.endings.length} aflopen ontdekt
+            </h2>
+            <ul className="grid grid-cols-2 gap-2">
+              {round.endings.map((ending) => {
+                const got = found.includes(ending.id);
+                const look = !got
+                  ? "border-dashed border-border text-ink-muted"
+                  : `bg-surface-2 font-extrabold ${ending.id === report?.fresh ? "border-flame" : "border-transparent"}`;
+                return (
+                  <li key={ending.id} className={`rounded-md border-2 px-3 py-2 text-sm leading-snug ${look}`}>
+                    <span className="sr-only">{got ? "Ontdekt: " : "Nog niet ontdekt: "}</span>
+                    {got ? ending.name : ending.hint}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+
+      <p className="text-xs text-ink-muted">
+        De robot leest je tekst met vaste regels, niet met AI. Een ongewone zin kan hij missen.
+      </p>
+    </main>
+  );
+}
+
+/** What went wrong and right, with Joost's tip. */
+function Score({ round, report, attempts }: { round: Round; report: Report; attempts: number[] }) {
+  const { rows, mistakes } = report.outcome;
+  const wrong = rows.filter((r) => !r.ok);
+  const right = rows.filter((r) => r.ok);
+  const title = mistakes === 0 ? "Precies zoals bedoeld" : mistakes === 1 ? "1 ding ging mis" : `${mistakes} dingen gingen mis`;
+  const history = mistakes && attempts.length > 1 ? `. Per poging: ${attempts.slice(-6).join(", ")}` : "";
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg">
+        {title}
+        {history}
+      </h2>
+      <Coach round={round} outcome={report.outcome} />
+      <ul className="flex flex-col gap-1.5">
+        {wrong.map((row, i) => (
+          <li
+            key={row.key}
+            className={`${styles.row} grid grid-cols-[92px_1fr] gap-2.5 rounded-md bg-error-soft px-3 py-2`}
+            style={{ animationDelay: `${i * 110}ms` }}
+          >
+            <b className="font-extrabold text-error-ink">{row.key}</b>
+            <span>{row.text}</span>
+          </li>
+        ))}
+        {right.length > 0 && (
+          <li
+            className={`${styles.row} rounded-md bg-success-soft px-3 py-2 font-extrabold text-success-ink`}
+            style={{ animationDelay: `${wrong.length * 110}ms` }}
+          >
+            Goed: {right.map((r) => r.key.toLowerCase()).join(", ")}
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}

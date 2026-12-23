@@ -20,3 +20,4 @@
 - 2026-12-23 · AI consent: the prompt goes to the model only when `/api/coach` receives `aiConsent: true`; asked before the first check, changeable under Account. A "no" on the device or in the account wins.
 - 2026-12-23 · Theme (system, light, dark) and sound are device preferences (`prefs:v1`); dark mode is `data-theme="dark"` on `<html>`, set by `src/lib/prefs-script.ts` before first paint.
 - 2026-12-23 · Account deletion is in the app: `delete_my_account()` (SECURITY DEFINER, no arguments, `authenticated` only).
+- 2026-12-23 · Bonus levels `/bonus/taart` and `/bonus/maandag` ("Zo gezegd, zo gedaan") read the assignment with fixed rules, no AI; account needed; no XP or streak yet; discovered endings stay on the device (`scenes:v1`). The colleague Joost is not approved yet (`SHOW_COACH` in `src/components/scene/Coach.tsx`).

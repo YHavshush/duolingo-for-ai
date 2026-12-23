@@ -1,0 +1,495 @@
+/** The two bonus rounds: what the learner reads, and what an assignment leads to. */
+
+import {
+  board,
+  cake,
+  clockFace,
+  FATIMA,
+  JOOST,
+  MARK,
+  office,
+  paperRoll,
+  PIETER,
+  SANNE,
+  sheet,
+  walls,
+  type Mood,
+} from "./draw";
+import { clock, readCake, readWeek } from "./read";
+
+export type RoundId = "taart" | "maandag";
+export const ROUND_IDS: RoundId[] = ["taart", "maandag"];
+
+export type CakeKey = "Wat" | "Tekst" | "Hoeveel" | "Wanneer" | "Noten";
+export type WeekKey = "Wat" | "Lengte" | "Wie" | "Vrij" | "Geheim";
+export type RowKey = CakeKey | WeekKey;
+
+/** One thing that went right or wrong. */
+export type Row = { key: RowKey; ok: boolean; text: string };
+
+/** Who says something: a colleague by number, the robot, the mouse or Pieter on the laptop. */
+export type Reaction = { at: number | "bot" | "mouse" | "pieter"; text: string };
+
+export type Outcome = {
+  rows: Row[];
+  /** What the robot says out loud about everything it has to make up. */
+  guesses: string[];
+  /** Ending ids this attempt reaches, most important first. */
+  endings: string[];
+  reactions: Reaction[];
+  mistakes: number;
+  brag: string;
+  /** False when nobody is in the office at that moment. */
+  there: boolean;
+  dark: boolean;
+  /** A huge cake: the whole stage shakes. */
+  huge: boolean;
+  /** A list so long that it rolls out of the printer. */
+  long: boolean;
+  room: (uid: string) => string;
+  /** What appears on the table or screen. */
+  prop: () => string;
+  mood: (person: number) => Mood;
+};
+
+export type Round = {
+  id: RoundId;
+  title: string;
+  intro: string;
+  /** The assignment the text box starts with. */
+  start: string;
+  ask: string;
+  /** Things the learner knows and the robot does not. */
+  facts: { label: string; add: string; said: string; has: (text: string) => boolean }[];
+  /** "Iets geks". */
+  presets: { label: string; text: string }[];
+  endings: { id: string; name: string; hint: string }[];
+  play: (text: string) => Outcome;
+  /** The room before anything has happened. */
+  emptyRoom: (uid: string) => string;
+  /** Extra height above the scene, for the screen on the wall. */
+  up: number;
+  /** Colleague with a party hat. */
+  hat: number | null;
+  /** Colleague who is not in the office. */
+  gone: number | null;
+  /** `next` is the round the button leads to; without one the button copies the assignment. */
+  win: { title: string; text: string; button: string; next: RoundId | null };
+  tips: Partial<Record<RowKey, string>>;
+};
+
+/** Collects rows and the robot's guesses while a round is played. */
+function tally() {
+  const rows: Row[] = [];
+  const guesses: string[] = [];
+  const add = (key: RowKey, ok: boolean, text: string, guess?: string | false) => {
+    rows.push({ key, ok, text });
+    if (guess) guesses.push(guess);
+  };
+  return { rows, guesses, add };
+}
+
+function playCake(text: string): Outcome {
+  const order = readCake(text);
+  const day = order.day ?? (order.hour !== null ? "maandag" : "dinsdag");
+  const hour = order.hour ?? (order.day ? 6 : 23);
+  const count = order.count ?? 2;
+  const label = order.text ?? "Taart";
+  const there = day === "vrijdag" && hour >= 9.5 && hour <= 10.5;
+  const dark = hour < 7 || hour >= 19;
+  const when = `${day} ${clock(hour)}`;
+  const namesSanne = /sanne/i.test(order.text ?? "");
+  const { rows, guesses, add } = tally();
+
+  add(
+    "Wat",
+    order.cake,
+    order.cake ? "Taart, zoals je zei." : "Je noemde geen taart. Ik gokte: een cactus.",
+    !order.cake && "Wat precies? Zeg je niet. Een cactus is ook leuk.",
+  );
+  if (order.cake) {
+    add(
+      "Tekst",
+      namesSanne,
+      namesSanne
+        ? `“${label}” staat erop.`
+        : order.text
+          ? `“${label}” staat erop, precies zoals je zei. Sanne zoekt haar naam.`
+          : "Je zei niet wat erop moest. Ik schreef: “Taart”.",
+      !order.text && "Welke tekst? Ik schrijf gewoon “Taart”. Duidelijk.",
+    );
+    add(
+      "Hoeveel",
+      order.count !== null && order.count >= 12 && order.count <= 18,
+      order.count === null
+        ? "Je zei geen aantal. Ik gokte: 2 personen."
+        : count < 12
+          ? `Voor ${count}, zoals je zei. Maar jullie zijn met 12.`
+          : count <= 18
+            ? `Voor ${count}. Genoeg voor iedereen.`
+            : `Voor ${count}, zoals je zei. Jullie zijn met 12.`,
+      order.count === null && "Voor hoeveel mensen? Twee lijkt me gezellig.",
+    );
+  }
+  add(
+    "Wanneer",
+    there,
+    there
+      ? `Op ${when}. Iedereen is er.`
+      : order.day && order.hour !== null
+        ? `Op ${when}, zoals je zei. Er is niemand.`
+        : order.day
+          ? `Je zei geen tijd. Ik gokte: ${clock(hour)}. Er is niemand.`
+          : order.hour !== null
+            ? `Je zei geen dag. Ik gokte: ${day}. Er is niemand.`
+            : `Je zei niet wanneer. Ik gokte: ${when}. Er is niemand.`,
+    order.day
+      ? order.hour === null && "Hoe laat? Zes uur ’s ochtends, lekker vroeg."
+      : order.hour !== null
+        ? "Welke dag? Maandag. Mensen houden van maandag."
+        : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
+  );
+  if (order.cake) {
+    add(
+      "Noten",
+      order.noNuts,
+      order.noNuts
+        ? "Zonder noten. Mark kan ook mee-eten."
+        : order.wantsNuts
+          ? "Met noten, zoals je zei. Mark is allergisch."
+          : "Je zei niets over noten. Er zitten er 14 op, en Mark is allergisch.",
+      !order.noNuts && !order.wantsNuts && "Iets over noten? Nee. Dan extra veel noten!",
+    );
+  }
+
+  const endings: string[] = [];
+  const reactions: Reaction[] = [];
+  const react = (at: Reaction["at"], said: string) => reactions.push({ at, text: said });
+  if (!there) {
+    endings.push(dark ? "nacht" : "leeg");
+    if (dark && order.cake) react("mouse", "Is dit voor mij?");
+    else
+      react(
+        "bot",
+        dark
+          ? "Hallo? Is daar iemand?"
+          : /za|zo/.test(day.slice(0, 2))
+            ? "Wat is het hier rustig in het weekend."
+            : "Gek. De stoelen zijn nog leeg.",
+      );
+    if (!order.cake) endings.unshift("cactus");
+  } else if (!order.cake) {
+    endings.push("cactus");
+    react(SANNE, "Een… cactus?");
+  } else {
+    if (count > 18) {
+      endings.push("toren");
+      react(MARK, "Wie gaat dit opeten?");
+    }
+    if (count < 12) {
+      endings.push("klein");
+      react(11, "En wij dan?");
+    }
+    if (!order.noNuts) {
+      endings.push("nies");
+      react(MARK, "Hatsjoe! Noten!");
+    }
+    if (!namesSanne) {
+      endings.push("tekst");
+      react(SANNE, order.text ? `“${label}”? Is dat voor mij?` : "“Taart”. Ja, dat zie ik.");
+    }
+    if (!endings.length) {
+      endings.push("goed");
+      react(SANNE, "Precies goed!");
+    }
+  }
+
+  const spec = { cake: order.cake, taste: order.taste, count, text: label, noNuts: order.noNuts };
+  const huge = order.cake && count > 40;
+  return {
+    rows,
+    guesses,
+    endings,
+    reactions,
+    mistakes: rows.filter((r) => !r.ok).length,
+    brag: !order.cake
+      ? "Ta-daa! Eén prachtige cactus."
+      : count > 40
+        ? "Ta-daa! Ik heb extra ovens gehuurd."
+        : "Ta-daa! Al zeg ik het zelf.",
+    there,
+    dark,
+    huge,
+    long: false,
+    room: (uid) => office(day, hour, dark, uid),
+    prop: () => `<g class="${huge ? "scene-sway" : ""}">${cake(spec)}</g>`,
+    mood: (i) =>
+      !order.cake || i >= count
+        ? "meh"
+        : i === MARK && !order.noNuts
+          ? "sneeze"
+          : i === SANNE && !/sanne/i.test(label)
+            ? "meh"
+            : "yay",
+  };
+}
+
+const weekRoom = () => walls + sheet(12, 92, "maandag") + clockFace(62, 166, 9 + 1 / 15) + board(null);
+
+function playWeek(text: string): Outcome {
+  const order = readWeek(text);
+  const { overview, who, away, secret, points } = order;
+  const long = overview && (!points || points > 10);
+  const { rows, guesses, add } = tally();
+  const endings: string[] = [];
+  const reactions: Reaction[] = [];
+  const react = (at: Reaction["at"], said: string) => reactions.push({ at, text: said });
+
+  add(
+    "Wat",
+    overview,
+    overview ? "Een overzicht, zoals je zei." : "Je zei niet wat het moest worden. Ik gokte: een gedicht.",
+    !overview && "Iets met de week? Ik voel een gedicht opkomen.",
+  );
+  if (overview) {
+    add(
+      "Lengte",
+      !long,
+      !long
+        ? "Kort genoeg om te lezen."
+        : points
+          ? `${points} punten, zoals je zei. Niemand leest verder dan punt 6.`
+          : "Je zei niet hoe lang. Ik gokte: alles, dus 214 punten.",
+      long && !points && "Hoe lang? Gewoon alles. Dan mis je niets.",
+    );
+    add(
+      "Wie",
+      who,
+      who ? "Bij elke taak staat een naam." : "Je vroeg niet om namen. Er staat nu: “Iemand”.",
+      !who && "Wie wat doet? Iemand. Er is vast iemand.",
+    );
+    add(
+      "Vrij",
+      away,
+      away
+        ? "Pieter is vrij, dus Joost belt de klant."
+        : "Je zei niets over vakanties. Pieter moet vandaag een klant bellen, vanaf het strand.",
+      !away && "Is iedereen er? Vast wel. Pieter belt de klant.",
+    );
+    add(
+      "Geheim",
+      secret,
+      secret
+        ? "Het feest blijft geheim."
+        : "Je zei niet dat het geheim was. Fatima leest nu mee over haar verrassingsfeest.",
+      !secret && "Een verrassingsfeest! Leuk, dat zet ik er groot op.",
+    );
+    if (!secret) {
+      endings.push("feest");
+      react(FATIMA, "Een feest? Voor mij?!");
+    }
+    if (!away) {
+      endings.push("spanje");
+      react("pieter", "Groetjes uit Spanje!");
+    }
+    if (!who) {
+      endings.push("iemand");
+      react(JOOST, "Ik niet, hoor.");
+    }
+    if (long) {
+      endings.push("rol");
+      react(MARK, "Ik ben pas bij punt 6…");
+    }
+    if (!endings.length) {
+      endings.push("goed");
+      react(SANNE, "Duidelijk. Aan de slag!");
+    }
+  } else {
+    endings.push("ode");
+    react(MARK, "Mooi. Maar wat moet ik doen?");
+  }
+
+  const spec = { overview, who, away, secret, long };
+  return {
+    rows,
+    guesses,
+    endings,
+    reactions,
+    mistakes: rows.filter((r) => !r.ok).length,
+    brag: !overview
+      ? "Ahum. Een gedicht."
+      : long
+        ? "Ta-daa! Echt álles staat erop."
+        : "Ta-daa! Kijk maar op het scherm.",
+    there: true,
+    dark: false,
+    huge: false,
+    long,
+    room: weekRoom,
+    prop: () => `<g>${board(spec)}${long ? paperRoll : ""}</g>`,
+    mood: (i) => {
+      if (!overview) return "meh";
+      if (!secret) return i === FATIMA || i === SANNE || i === MARK ? "shock" : "meh";
+      if (!who) return "point";
+      return long || !away ? "meh" : "yay";
+    },
+  };
+}
+
+const cakeTips: Record<CakeKey, string> = {
+  Wat: "Zeg eerst wat je wilt hebben. “Iets leuks” kan alles zijn.",
+  Tekst: "Tellen de woorden precies? Geef ze dan letterlijk mee.",
+  Hoeveel: "Noem een getal. “Een taart” zegt niets over hoe groot.",
+  Wanneer: "Zeg de dag én de tijd. De robot kent je agenda niet.",
+  Noten: "Noem ook wat er niet in mag. Dat weet alleen jij.",
+};
+
+const weekTips: Record<WeekKey, string> = {
+  Wat: "Zeg wat voor tekst je wilt: een overzicht, een mail, een lijstje.",
+  Lengte: "Zeg hoe lang het mag zijn. Anders krijg je alles.",
+  Wie: "Vraag om een naam bij elke taak. Anders voelt niemand zich aangesproken.",
+  Vrij: "Vraag wie er weg is. De robot let daar niet vanzelf op.",
+  Geheim: "Zeg wat eruit moet blijven. De robot kent jullie geheimen niet.",
+};
+
+export const ROUNDS: Record<RoundId, Round> = {
+  taart: {
+    id: "taart",
+    title: "Ronde 1: de taart",
+    intro: "Sanne is jarig en jij regelt de taart. De robot doet precies wat jij zegt. Wat je niet zegt, gokt hij.",
+    start: "Regel een taart voor Sanne.",
+    ask: "Zeg het maar, baas!",
+    facts: [
+      {
+        label: "Sanne is vrijdag jarig, taart om 10 uur",
+        add: "Zorg dat hij er vrijdag om 10 uur is.",
+        said: "Vrijdag, 10 uur. Genoteerd!",
+        has: (text) => {
+          const order = readCake(text);
+          return order.day === "vrijdag" && order.hour === 10;
+        },
+      },
+      {
+        label: "Jullie zijn met 12 collega’s",
+        add: "We zijn met 12 mensen.",
+        said: "Twaalf mensen. Genoteerd!",
+        has: (text) => readCake(text).count === 12,
+      },
+      {
+        label: "Mark is allergisch voor noten",
+        add: "Zonder noten graag.",
+        said: "Geen noten. Genoteerd!",
+        has: (text) => readCake(text).noNuts,
+      },
+      {
+        label: "Op de taart: Gefeliciteerd Sanne",
+        add: "Zet erop: “Gefeliciteerd Sanne”.",
+        said: "Die tekst zet ik erop!",
+        has: (text) => /sanne/i.test(readCake(text).text ?? ""),
+      },
+    ],
+    presets: [
+      {
+        label: "Taart voor 100 man",
+        text: "Regel een taart voor 100 mensen, vrijdag om 10 uur, met de tekst “Hap slik weg”. Zonder noten.",
+      },
+      {
+        label: "Zondag om 3 uur ’s nachts",
+        text: "Regel een chocoladetaart voor 12 mensen, zondag om 3 uur, met de tekst “Hallo?”. Zonder noten.",
+      },
+      { label: "Zeg niet dat het taart is", text: "Regel iets leuks voor Sanne, vrijdag om 10 uur." },
+    ],
+    endings: [
+      { id: "cactus", name: "Au, een cactus", hint: "Vergeet te zeggen wat je wilt" },
+      { id: "nacht", name: "De nachtmuis", hint: "Kies een vreemd uur" },
+      { id: "leeg", name: "Niemand thuis", hint: "Kies de verkeerde dag, overdag" },
+      { id: "toren", name: "De taarttoren", hint: "Nodig veel te veel mensen uit" },
+      { id: "klein", name: "Vechten om een punt", hint: "Bestel te weinig" },
+      { id: "nies", name: "De niesbui", hint: "Vergeet Mark" },
+      { id: "tekst", name: "Wie is er jarig?", hint: "Vergeet de tekst" },
+      { id: "goed", name: "Zo gezegd, zo gedaan", hint: "Laat niets te gokken over" },
+    ],
+    play: playCake,
+    emptyRoom: (uid) => office("vrijdag", 9, false, uid),
+    up: 0,
+    hat: SANNE,
+    gone: null,
+    win: {
+      title: "Nul gokjes!",
+      text: "De robot werd niet slimmer. Jij vertelde meer. Een AI-assistent weet ook niet wat jij weet, dus dit werkt net zo bij echt werk.",
+      button: "Probeer het met je maandagoverzicht",
+      next: "maandag",
+    },
+    tips: cakeTips,
+  },
+  maandag: {
+    id: "maandag",
+    title: "Ronde 2: het maandagoverzicht",
+    intro:
+      "Maandag, 9 uur. De robot heeft alle berichten van je team gelezen en zet een overzicht op het scherm. Wat moet erop?",
+    start: "Maak een overzicht van deze week.",
+    ask: "Ik heb 214 berichten gelezen. Wat wil je zien?",
+    facts: [
+      {
+        label: "Je team leest hooguit 5 punten",
+        add: "Maximaal 5 punten.",
+        said: "Kort houden. Genoteerd!",
+        has: (text) => {
+          const { points } = readWeek(text);
+          return points !== null && points > 0 && points <= 10;
+        },
+      },
+      {
+        label: "Iedereen wil weten wie wat doet",
+        add: "Zet erbij wie wat doet.",
+        said: "Met namen erbij. Genoteerd!",
+        has: (text) => readWeek(text).who,
+      },
+      {
+        label: "Pieter is op vakantie",
+        add: "Houd rekening met wie er vrij of ziek is.",
+        said: "Ik check wie er weg is!",
+        has: (text) => readWeek(text).away,
+      },
+      {
+        label: "Fatima weet niets van haar verrassingsfeest",
+        add: "Laat het verrassingsfeest weg.",
+        said: "Mijn mond is dicht!",
+        has: (text) => readWeek(text).secret,
+      },
+    ],
+    presets: [
+      { label: "Zeg niet wat je wilt", text: "Doe iets met deze week." },
+      {
+        label: "Vraag 200 punten",
+        text: "Maak een overzicht van deze week in 200 punten. Zet erbij wie wat doet en wie er vrij is. Laat het verrassingsfeest weg.",
+      },
+      {
+        label: "Vergeet het feest",
+        text: "Maak een overzicht van deze week in 5 punten. Zet erbij wie wat doet en wie er vrij is.",
+      },
+    ],
+    endings: [
+      { id: "ode", name: "Een gedicht", hint: "Zeg niet wat voor tekst je wilt" },
+      { id: "rol", name: "De papierrol", hint: "Zeg niet hoe lang het mag zijn" },
+      { id: "iemand", name: "Iemand doet het", hint: "Vergeet wie wat doet" },
+      { id: "spanje", name: "Groetjes uit Spanje", hint: "Vergeet wie er vrij is" },
+      { id: "feest", name: "Weg verrassing", hint: "Vergeet het geheim" },
+      { id: "goed", name: "Klaar om 9.04 uur", hint: "Laat niets te gokken over" },
+    ],
+    play: playWeek,
+    emptyRoom: weekRoom,
+    up: 72,
+    hat: null,
+    gone: PIETER,
+    win: {
+      title: "Dit kun je morgen echt gebruiken",
+      text: "Dit is jouw opdracht. Plak hem in je eigen AI-assistent, met de berichten van je team eronder. Kijk eerst of je die van je werk mag delen.",
+      button: "Kopieer mijn opdracht",
+      next: null,
+    },
+    tips: weekTips,
+  },
+};
+
+export const isRoundId = (id: string): id is RoundId => (ROUND_IDS as string[]).includes(id);

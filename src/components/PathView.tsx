@@ -8,6 +8,7 @@ import { localDay } from "@/lib/game";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
+import { BonusCards } from "./scene/BonusCards";
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
@@ -130,6 +131,7 @@ export function PathView() {
         );
       })}
 
+      <BonusCards />
     </main>
   );
 }
