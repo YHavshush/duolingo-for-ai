@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
+import { levels } from "@/content/levels";
 import type { Level, Persona, Puzzle } from "@/content/types";
 import {
   accuracyPct,
@@ -22,12 +23,12 @@ import { readDevice, useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { CardView } from "./CardView";
 import { Mascot } from "./Mascot";
+import { mascotLines, pickLine } from "./mascotLines";
+import { MascotSays } from "./MascotSays";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { Rich } from "./ui";
 import { YourTurnScreen } from "./YourTurnScreen";
-
-const praise = ["Goed zo!", "Precies!", "Top!", "Helemaal goed!"];
 
 /** Keeps out visitors without an account and levels that are still locked. */
 export function LessonPlayer({ level }: { level: Level }) {
@@ -82,6 +83,7 @@ export function LessonPlayer({ level }: { level: Level }) {
 function Gate({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
+      <Mascot pose={children ? "oops" : "idle"} className="mx-auto h-32 w-32" decorative />
       <h1 className="text-xl">{title}</h1>
       {text && <p>{text}</p>}
       {children}
@@ -95,10 +97,17 @@ function Intro({ level, onStart }: { level: Level; onStart: () => void }) {
       <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
         ×
       </Link>
-      <div className="flex flex-1 flex-col justify-center gap-4">
-        <p className="eyebrow">{level.kind === "check" ? `Sectie ${level.section}` : `Level ${level.id}`}</p>
-        <h1 className="text-2xl">{level.title}</h1>
-        {level.learn && <p className="text-lg">Je leert {level.learn}</p>}
+      <div className="flex flex-1 flex-col justify-center gap-5">
+        <MascotSays
+          pose={level.kind === "check" ? "proud" : "wave"}
+          line={pickLine(mascotLines.intro, levels.findIndex((l) => l.id === level.id))}
+          size="h-32 w-32"
+        />
+        <div className="card flex flex-col gap-2">
+          <p className="eyebrow">{level.kind === "check" ? `Sectie ${level.section}` : `Level ${level.id}`}</p>
+          <h1 className="text-2xl">{level.title}</h1>
+          {level.learn && <p className="text-lg">Je leert {level.learn}</p>}
+        </div>
       </div>
       <button type="button" className="btn" onClick={onStart}>
         Start
@@ -213,7 +222,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
           </button>
         </Footer>
       ) : checked ? (
-        <FeedbackSheet ok={checked.ok} why={whyOf(puzzle, answer)} title={praise[turn % praise.length]} onNext={next} />
+        <FeedbackSheet ok={checked.ok} why={whyOf(puzzle, answer)} turn={turn} onNext={next} />
       ) : (
         <Footer>
           <button type="button" className="btn" disabled={!isComplete(puzzle, answer)} onClick={check}>
@@ -233,18 +242,23 @@ function Footer({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FeedbackSheet({ ok, why, title, onNext }: { ok: boolean; why: string; title: string; onNext: () => void }) {
+function FeedbackSheet({ ok, why, turn, onNext }: { ok: boolean; why: string; turn: number; onNext: () => void }) {
+  // The robot joins a right answer now and then, and every wrong one.
+  const cheer = ok && turn % 3 === 0;
   return (
     <footer className={`sheet sticky bottom-0 ${ok ? "sheet-ok" : "sheet-err"}`}>
-      <div className="flex items-start gap-3" role="status">
-        {!ok && <Mascot pose="think" className="h-24 w-20 flex-none" />}
-        <div className="flex flex-col gap-1">
-          <h2 className="text-xl">{ok ? `✓ ${title}` : "Nog niet helemaal"}</h2>
-          <p>
-            <strong>Waarom:</strong> {why}
-          </p>
-          {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
-        </div>
+      <div className="flex flex-col gap-1" role="status">
+        {cheer && (
+          <MascotSays as="h2" pose="cheer" line={`✓ ${pickLine(mascotLines.cheer, turn / 3)}`} size="h-16 w-16" />
+        )}
+        {ok && !cheer && <h2 className="text-xl">✓ {pickLine(mascotLines.praise, turn)}</h2>}
+        {!ok && (
+          <MascotSays as="h2" pose={turn % 2 ? "oops" : "think"} line={pickLine(mascotLines.wrong, turn)} size="h-20 w-20" />
+        )}
+        <p>
+          <strong>Waarom:</strong> {why}
+        </p>
+        {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
       </div>
       <button type="button" className={`btn ${ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
         Ga door

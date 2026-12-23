@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Level } from "@/content/types";
 import { rememberAssistant } from "@/lib/assistant";
-import { Mascot } from "./Mascot";
+import { mascotLines, pickLine } from "./mascotLines";
+import { MascotSays } from "./MascotSays";
 import { Confetti, Flame } from "./ui";
 
 export type Result = { xp: number; accuracy: number; streak: number; streakUp: boolean };
@@ -12,7 +13,17 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center gap-4 px-5 pt-8 pb-6 text-center">
       <Confetti />
-      <Mascot pose="cheer" className="bounce h-48 w-48" />
+      <div className="halo bounce">
+        <MascotSays
+          layout="column"
+          pose={result.accuracy === 100 ? "proud" : "cheer"}
+          line={pickLine(
+            result.streakUp ? mascotLines.streakUp : result.accuracy === 100 ? mascotLines.perfect : mascotLines.result,
+            result.xp + result.streak,
+          )}
+          size="h-40 w-40"
+        />
+      </div>
       <h1 className="text-2xl">{level.kind === "check" ? "Check gehaald!" : "Level klaar!"}</h1>
       <p>{level.title}</p>
       <p className="font-display text-3xl font-bold text-accent-ink">

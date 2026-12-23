@@ -8,12 +8,22 @@ import { localDay } from "@/lib/game";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
+import { MascotSays } from "./MascotSays";
+import { Chest, SectionScene, Trail, type Spot } from "./PathArt";
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
 const sections = ["Kennismaken met AI", "Goed vragen"];
 
 const offsets = [8, 48, 82, 40, 74, 22];
+
+/** Where row `i` sits. The current row moves to the edge to make room for the robot. */
+function place(i: number, isCurrent: boolean): { flip: boolean; offset: number; spot: Spot } {
+  const flip = Math.floor(i / 3) % 2 === 1;
+  const offset = isCurrent ? 4 : offsets[i % offsets.length];
+  const width = isCurrent ? 74 : 62;
+  return { flip, offset, spot: { px: offset + width / 2, fromRight: flip } };
+}
 
 export function PathView() {
   const hydrated = useHydrated();
@@ -25,6 +35,8 @@ export function PathView() {
   const streak = today ? visibleStreak(progress, today) : 0;
   const current = currentLevelId(progress);
   const guest = account.status === "guest";
+  const canPlay = (id: string) => !(guest && id !== GUEST_LEVEL_ID) && isUnlocked(progress, id);
+  const onPath = current !== null && canPlay(current) && progress.completed[current] === undefined;
 
   return (
     <main className="flex min-h-dvh flex-col pb-10">
@@ -43,6 +55,7 @@ export function PathView() {
       <div className="px-4">
         {guest && (
           <div className="card mb-4">
+            {!onPath && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
             <p className="font-extrabold">
               {progress.completed[GUEST_LEVEL_ID] ? "Bewaar je voortgang." : "Probeer level 0.1 zonder account."}
             </p>
@@ -58,13 +71,14 @@ export function PathView() {
           </div>
         )}
         {account.saveFailed && (
-          <p role="alert" className="card mb-4 text-sm">
-            Opslaan in je account lukt nu niet. Je voortgang staat wel op dit apparaat.
-          </p>
+          <div role="alert" className="card mb-4 flex items-center gap-3 text-sm">
+            <Mascot pose="oops" className="h-16 w-16 flex-none" decorative />
+            <p>Opslaan in je account lukt nu niet. Je voortgang staat wel op dit apparaat.</p>
+          </div>
         )}
         {streak > 0 && (
           <div className="card mb-4 flex items-center gap-3">
-            <Mascot pose="neutral" className="h-16 w-16 flex-none" />
+            <Flame size={32} className="flex-none" />
             <p className="font-extrabold">
               {progress.lastDay === today
                 ? "Je reeks is veilig voor vandaag."
@@ -78,38 +92,63 @@ export function PathView() {
         const inSection = levels.filter((l) => l.section === section);
         return (
           <section key={title} className="px-4" aria-labelledby={`sectie-${section}`}>
-            <div className="mt-2 rounded-md bg-accent px-4 py-3 text-on-accent shadow-[0_var(--lip)_0_var(--color-accent-strong)]">
-              <p className="text-xs font-extrabold">Sectie {section}</p>
-              <h2 id={`sectie-${section}`} className="text-lg">
-                {title}
-              </h2>
+            <div className="halo halo-wide mt-2">
+              <div className="banner">
+                <div className="mr-auto">
+                  <p className="text-xs font-extrabold">Sectie {section}</p>
+                  <h2 id={`sectie-${section}`} className="text-lg">
+                    {title}
+                  </h2>
+                </div>
+                <SectionScene section={section} />
+              </div>
             </div>
-            <ol className="my-7 flex flex-col gap-6">
+            <ol className="my-7 flex flex-col gap-11">
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
                 const needsAccount = guest && level.id !== GUEST_LEVEL_ID;
-                const open = !needsAccount && isUnlocked(progress, level.id);
-                const isCurrent = open && level.id === current;
-                const flip = Math.floor(i / 3) % 2 === 1;
-                const offset = offsets[i % offsets.length];
+                const open = canPlay(level.id);
+                const isCurrent = onPath && level.id === current;
+                const { flip, offset, spot } = place(i, isCurrent);
+                const next = inSection[i + 1];
                 const state = done && !needsAccount ? "klaar" : isCurrent ? "nu aan de beurt" : open ? "open" : "op slot";
                 const name = level.kind === "check" ? "Sectie-check" : `Level ${level.id}`;
-                const node = (
-                  <span className={`node ${open ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}>
-                    {done && !needsAccount ? <CheckIcon /> : !open ? <LockIcon /> : level.kind === "check" ? <StarIcon /> : "▶"}
-                  </span>
-                );
+                const node =
+                  level.kind === "check" ? (
+                    <span className={`chest ${isCurrent ? "node-current" : ""}`}>
+                      <Chest state={done && !needsAccount ? "done" : open ? "open" : "locked"} />
+                    </span>
+                  ) : (
+                    <span className={`node ${open ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}>
+                      {done && !needsAccount ? <CheckIcon /> : !open ? <LockIcon /> : "▶"}
+                    </span>
+                  );
                 const label = (
-                  <span className={`max-w-40 text-sm font-bold leading-tight ${flip ? "text-right" : ""}`}>
+                  <span className={`min-w-0 max-w-40 text-sm font-bold leading-tight ${flip ? "text-right" : ""}`}>
                     <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
                       {isCurrent ? `Start · ${name}` : name}
                     </small>
                     {level.title}
                   </span>
                 );
-                const row = `flex items-center gap-4 ${flip ? "flex-row-reverse" : ""}`;
+                const row = `relative flex items-center gap-4 ${flip ? "flex-row-reverse" : ""} ${isCurrent ? (flip ? "pl-20" : "pr-20") : ""}`;
                 return (
-                  <li key={level.id} style={flip ? { paddingRight: offset } : { paddingLeft: offset }}>
+                  <li key={level.id} className="relative" style={flip ? { paddingRight: offset } : { paddingLeft: offset }}>
+                    {next && (
+                      <Trail
+                        from={spot}
+                        to={place(i + 1, onPath && next.id === current).spot}
+                        walked={done && !needsAccount}
+                        bend={i % 2 ? -1 : 1}
+                      />
+                    )}
+                    {isCurrent && (
+                      <Mascot
+                        pose="wave"
+                        decorative
+                        className={`pointer-events-none absolute top-1/2 h-24 w-20 -translate-y-1/2 ${flip ? "left-0" : "right-0"}`}
+                      />
+                    )}
                     {open ? (
                       <Link href={`/les/${level.id}`} className={row} aria-label={`${name}: ${level.title} (${state})`}>
                         {node}
@@ -130,6 +169,9 @@ export function PathView() {
         );
       })}
 
+      {levels.every((l) => progress.completed[l.id] !== undefined) && (
+        <MascotSays layout="column" pose="proud" line="Alle levels gehaald!" size="h-32 w-32" />
+      )}
     </main>
   );
 }
@@ -150,10 +192,5 @@ const LockIcon = () => (
   <svg {...icon} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
     <rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor" />
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-  </svg>
-);
-const StarIcon = () => (
-  <svg {...icon} fill="currentColor">
-    <path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5 5.8 21l1.4-7L2 9.3l7-.8z" />
   </svg>
 );

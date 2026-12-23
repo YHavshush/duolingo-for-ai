@@ -7,14 +7,18 @@ import { brand } from "@/config/brand";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import { EXPERIENCES, GOALS, type Settings } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
-import { Mascot } from "./Mascot";
+import { BenefitList } from "./BenefitList";
+import type { Pose } from "./Mascot";
+import { MascotSays } from "./MascotSays";
 import { experienceLabels, goalLabel, personaLabels } from "./labels";
 
 type Answers = Partial<Settings>;
 
-const questions: { title: string; options: { label: string; answer: Answers }[] }[] = [
+const questions: { title: string; pose: Pose; line: string; options: { label: string; answer: Answers }[] }[] = [
   {
     title: "Wat past bij jou?",
+    pose: "wave",
+    line: "Eerst even kennismaken.",
     options: (["kantoor", "student"] as const).map((persona) => ({
       label: personaLabels[persona],
       answer: { persona },
@@ -22,10 +26,14 @@ const questions: { title: string; options: { label: string; answer: Answers }[] 
   },
   {
     title: "Hoeveel heb je al met AI gewerkt?",
+    pose: "think",
+    line: "Alles is goed, ik pas me aan.",
     options: EXPERIENCES.map((experience) => ({ label: experienceLabels[experience], answer: { experience } })),
   },
   {
     title: "Hoeveel tijd wil je per dag oefenen?",
+    pose: "proud",
+    line: "Een klein beetje telt al!",
     options: GOALS.map((goal) => ({ label: goalLabel(goal), answer: { goal } })),
   },
 ];
@@ -50,9 +58,12 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     return (
       <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
-          <Mascot pose="cheer" className="bounce h-56 w-56" />
+          <div className="halo bounce">
+            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40" />
+          </div>
           <h1 className="text-3xl">{brand.name}</h1>
           <p className="text-lg">{brand.tagline}</p>
+          <BenefitList />
         </div>
         <button type="button" className="btn" onClick={() => setStep(1)}>
           Begin
@@ -88,6 +99,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
         </div>
       </header>
       <div key={step} className="rise flex flex-col gap-4">
+        <MascotSays pose={question.pose} line={question.line} size="h-24 w-24" />
         <h1 className="text-2xl">{question.title}</h1>
         {question.options.map((o) => (
           <button key={o.label} type="button" className="opt" onClick={() => choose(o.answer)}>
