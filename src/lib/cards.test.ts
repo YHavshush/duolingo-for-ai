@@ -24,4 +24,13 @@ describe("explanation cards", () => {
     }
     expect(all.some((text) => cardPages(text).length > 1)).toBe(true);
   });
+
+  it("keeps a paragraph that fits on one page together", () => {
+    for (const text of all) {
+      const pages = cardPages(text);
+      for (const line of text.split("\n").filter((l) => l && l.split(/\s+/).length <= 40)) {
+        expect(pages.some((page) => page.includes(line)), line).toBe(true);
+      }
+    }
+  });
 });

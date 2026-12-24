@@ -8,7 +8,7 @@ const zoeken = (items: [string, string][]) =>
     why: "voor informatie van nu moet de assistent zoeken.",
   });
 
-const eigen = "Je vraagt iets over je eigen organisatie of opleiding.";
+const eigen = "Je vraagt iets over je eigen organisatie of opleiding. Welke vraag werkt beter?";
 
 export default level({
   id: "0.5",
@@ -68,7 +68,7 @@ export default level({
     ),
     per(
       kloptDit({
-        question: "Eén zin kun je niet uit de bron halen.",
+        question: "Eén zin staat niet in de bron. Tik die aan.",
         source: "Project Zuid start in maart. Joost is projectleider en Sanne doet de planning.",
         tool: "Gemini",
         sentences: ["Zuid start in maart.", "Het budget is al goedgekeurd.", "Joost leidt het project.", "Sanne doet de planning."],
@@ -76,7 +76,7 @@ export default level({
         why: "over budget zegt de bron niets.",
       }),
       kloptDit({
-        question: "Eén zin kun je niet uit de bron halen.",
+        question: "Eén zin staat niet in de bron. Tik die aan.",
         source: "Maak een marketingplan, groep van 3, inleveren als pdf.",
         tool: "Claude",
         sentences: ["Je plan mag maximaal 10 pagina's zijn.", "Je maakt een marketingplan.", "Jullie zijn met z'n drieën.", "Je levert een pdf in."],

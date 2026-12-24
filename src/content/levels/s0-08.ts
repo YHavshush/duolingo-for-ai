@@ -1,6 +1,6 @@
 import { beter, card, checkEerst, jouwBeurt, level, per, says, sorteer, stuurBij, waarNietWaar } from "../builders";
 
-const nieuwGesprek = "Je was bezig met een klus. Nu wil je iets heel anders.";
+const nieuwGesprek = "Je was bezig met een klus. Nu wil je iets heel anders. Waar begin je?";
 
 const [vast, los] = ["Vaste achtergrond", "Per gesprek"];
 
@@ -15,7 +15,7 @@ const context = (items: [string, string][]) =>
 
 const delen = (situatie: string) =>
   checkEerst({
-    question: "Je wilt een bestand met je eigen notities toevoegen aan een gedeeld project.",
+    question: "Je wilt een bestand met je eigen notities toevoegen aan een gedeeld project. Wat check je eerst?",
     context: situatie,
     options: ["Heb ik deze notities zelf getypt?", "Wie kan dit bestand hier straks lezen?", "Staat het project op de juiste naam?"],
     correct: "b",
@@ -39,7 +39,7 @@ export default level({
     per(
       beter({
         question: nieuwGesprek,
-        context: "een uitje plannen na een klantmail",
+        context: "Je werkte aan een klantmail en wilt nu een uitje plannen.",
         options: [
           "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
           "In een nieuw gesprek, zodat de klantmail niet meespeelt bij het uitje.",
@@ -49,7 +49,7 @@ export default level({
       }),
       beter({
         question: nieuwGesprek,
-        context: "een recept na je Statistiek-uitleg",
+        context: "Je vroeg uitleg over Statistiek en wilt nu een recept.",
         options: [
           "In een nieuw gesprek, zodat Statistiek niet meespeelt bij het recept.",
           "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
@@ -118,8 +118,8 @@ export default level({
       }),
     ),
     per(
-      delen("collega's kunnen het project openen, de notities gaan over klanten"),
-      delen("Daan en Noor kunnen het openen, de notities gaan over je groepsgenoten"),
+      delen("Collega's kunnen het project openen. De notities gaan over klanten."),
+      delen("Daan en Noor kunnen het openen. De notities gaan over je groepsgenoten."),
     ),
   ],
   yourTurn: jouwBeurt(

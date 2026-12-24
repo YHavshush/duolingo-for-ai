@@ -25,6 +25,7 @@ import { planScroll } from "@/lib/scroll";
 import { LEVEL_SKILL, skillXp } from "@/lib/skills";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
+import { asSentence, capital } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
 import { CardView } from "./CardView";
@@ -133,11 +134,11 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
       <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
         ×
       </Link>
-      <div className="flex flex-1 flex-col justify-center gap-5">
+      <div className="flex flex-1 flex-col justify-center gap-5 pb-5">
         <MascotSays
           pose={check ? "proud" : "wave"}
           line={check ? mascotLines.check : pickLine(mascotLines.intro, levels.findIndex((l) => l.id === level.id))}
-          size="h-40 w-40 short:h-32 short:w-32"
+          size="h-40 w-40 short:h-28 short:w-28"
           layout="column"
         />
         <div className="card flex flex-col gap-2">
@@ -483,7 +484,7 @@ function FeedbackSheet({
       </div>
       {why && (!folded || open) && (
         <p className="sheet-text text-sm">
-          <strong>Waarom:</strong> {why}
+          <strong>Waarom:</strong> {capital(why)}
         </p>
       )}
       {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
@@ -497,12 +498,6 @@ function FeedbackSheet({
 /** The one-line "waarom". True/false explains every statement in the list itself. */
 function whyOf(puzzle: Puzzle): string | null {
   return puzzle.type === "waar-of-niet-waar" ? null : puzzle.why;
-}
-
-/** A situation written as a fragment still reads as a sentence. */
-function asSentence(text: string): string {
-  const out = text.charAt(0).toUpperCase() + text.slice(1);
-  return /[.?!"”`)]$/.test(out) ? out : `${out}.`;
 }
 
 function seedOf(id: string): number {

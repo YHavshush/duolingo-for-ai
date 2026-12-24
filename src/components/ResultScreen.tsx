@@ -44,7 +44,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   return (
     <main
       // A section finish holds more (chest and four skills), so it is tighter at every height.
-      className={`relative isolate flex min-h-dvh flex-col items-center px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8"}`}
+      className={`relative isolate flex min-h-dvh overflow-x-clip flex-col items-center px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8"}`}
     >
       <Confetti />
       {check ? (

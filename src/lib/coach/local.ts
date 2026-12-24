@@ -40,6 +40,8 @@ function warnings(prompt: string): string[] {
   return out;
 }
 
+const listed = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " en $1");
+
 export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   const rubric = RUBRICS[levelId];
   if (!rubric) throw new Error(`No rubric for level "${levelId}"`);
@@ -59,10 +61,10 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   const missing = parts.filter((p) => !p.found);
   const summary =
     missing.length === 0
-      ? "Mooi, alles uit dit level zit erin."
+      ? "Alle onderdelen van dit level staan erin. Kijk zelf nog: past je prompt bij de opdracht?"
       : missing.length === parts.length
         ? "Dit is nog een begin. Voeg de onderdelen hieronder toe."
-        : `Goed op weg. Nog toevoegen: ${missing.map((p) => p.label.toLowerCase()).join(", ")}.`;
+        : `Dit mist nog: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.`;
   return { summary, parts, warnings: warnings(text) };
 }
 

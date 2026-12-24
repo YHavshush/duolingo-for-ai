@@ -9,6 +9,7 @@ import { readDevice, writeDevice } from "@/lib/store";
 import { forgetVisitor, newLink } from "@/lib/analytics";
 import { readLink, type StatsLink } from "@/lib/analytics/visitor";
 import { forgetAssistant } from "@/lib/assistant";
+import { forgetFound } from "@/lib/scene/found";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
 import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
@@ -42,6 +43,13 @@ export function useAccount(): Account {
   const value = useContext(Context);
   if (!value) throw new Error("useAccount needs <AccountProvider>");
   return value;
+}
+
+/** Leaves nothing of this person behind for the next one on this device. */
+function clearDevice() {
+  writeDevice(emptyDevice);
+  forgetAssistant();
+  forgetFound();
 }
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
@@ -110,7 +118,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const changed = user?.id !== userRef.current?.id;
       userRef.current = user;
       if (event === "SIGNED_OUT") {
-        writeDevice(emptyDevice);
+        clearDevice();
         // The next person on this device gets a number of their own.
         forgetVisitor();
       }
@@ -175,6 +183,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await queue.current;
+        // Signing out empties this device, so try once more to save what did not get through.
+        if (saveFailed) await save();
         const { error } = await client().auth.signOut({ scope: "local" });
         if (error) throw error;
       },
@@ -202,8 +212,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       async deleteAccount() {
         await queue.current;
         await deleteAccount(client());
-        writeDevice(emptyDevice);
-        forgetAssistant();
+        clearDevice();
       },
     };
   }, [auth, saveFailed, supabase, save]);

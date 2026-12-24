@@ -15,6 +15,9 @@ export type CoachPart = {
   tip?: string;
 };
 
+/** How a summary starts when the prompt asks for something else than the task. */
+export const OFF_TASK = "Dit past nog niet bij de opdracht:";
+
 export type CoachFeedback = {
   /** One or two short Dutch sentences. */
   summary: string;

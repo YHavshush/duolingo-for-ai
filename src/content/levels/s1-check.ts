@@ -29,7 +29,7 @@ const stukken = (taak: string, rol: string, context: string) =>
     why: "wie de assistent speelt is de Rol, wat hij doet de Taak, jouw situatie de Context, lengte en opmaak de Vorm.",
   });
 
-const halvePagina = "Je vroeg om een kort bericht en kreeg een halve pagina.";
+const halvePagina = "Je vroeg om een kort bericht en kreeg een halve pagina. Wat stuur je?";
 
 const kort = (context: string, results: [string, string, string]) =>
   stuurBij({
@@ -114,7 +114,7 @@ export default level({
     ),
     per(
       kloptDit({
-        question: "Klopt dit?",
+        question: "Eén zin klopt niet met de bron. Tik die aan.",
         source: "De training is dinsdag, als er minstens 8 aanmeldingen zijn. Aanmelden kan tot vrijdag daarvoor.",
         tool: "Claude",
         sentences: ["Er zijn minstens 8 aanmeldingen nodig.", "De training gaat dinsdag door.", "Je kunt je tot vrijdag daarvoor aanmelden."],
@@ -122,7 +122,7 @@ export default level({
         why: "er zit een voorwaarde aan. Het staat dus nog niet vast.",
       }),
       kloptDit({
-        question: "Klopt dit?",
+        question: "Eén zin klopt niet met de bron. Tik die aan.",
         source: "Het oefententamen is dinsdag, als er minstens 8 aanmeldingen zijn. Aanmelden kan tot vrijdag daarvoor.",
         tool: "ChatGPT",
         sentences: ["Er zijn minstens 8 aanmeldingen nodig.", "Het oefententamen gaat dinsdag door.", "Je kunt je tot vrijdag daarvoor aanmelden."],

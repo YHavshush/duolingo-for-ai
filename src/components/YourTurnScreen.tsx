@@ -7,6 +7,7 @@ import { EXAMPLE_IS_FOLLOW_UP, TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
 import { track } from "@/lib/analytics";
 import type { CoachFeedback } from "@/lib/coach";
+import { OFF_TASK } from "@/lib/coach/types";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
 import { useDevice } from "@/lib/store";
@@ -156,7 +157,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
       {tried ? (
         <details className="quote">
-          <summary className="cursor-pointer py-1 font-extrabold">Voorbeeld bekijken</summary>
+          <summary className="cursor-pointer py-2 font-extrabold">Voorbeeld bekijken</summary>
           <Rich text={examplePrompt} />
           {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}
         </details>
@@ -174,7 +175,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
       {example && (
         <details className="card">
-          <summary className="cursor-pointer py-1 font-extrabold">Extra: probeer het in je eigen AI</summary>
+          <summary className="cursor-pointer py-2 font-extrabold">Extra: probeer het in je eigen AI</summary>
           <div className="mt-3 flex flex-col gap-3">
             <p className="text-sm">{turn.intro}</p>
             {prompt.trim() && <CopyButton text={prompt} label="Kopieer mijn prompt" />}
@@ -229,7 +230,7 @@ function coachSays(state: "idle" | "busy" | "error", feedback: CoachFeedback | n
   if (state === "busy") return ["think", pickLine(mascotLines.reading, typed)];
   if (state === "error") return ["oops", pickLine(mascotLines.failed, typed)];
   if (!feedback) return ["idle", mascotLines.typing[0]];
-  return feedback.parts.every((p) => p.found)
+  return feedback.parts.every((p) => p.found) && !feedback.summary.startsWith(OFF_TASK)
     ? ["proud", pickLine(mascotLines.strong, typed)]
     : ["think", pickLine(mascotLines.improve, typed)];
 }
@@ -238,10 +239,10 @@ function SaveProgress() {
   const { progress, goal, today } = useDevice();
   const minutes = goal ? goalProgress(today, goal, localDay()) : null;
   return (
-    <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
-      <div className="flex flex-1 flex-col items-center justify-center gap-4">
+    <main className="flex min-h-dvh flex-col overflow-x-clip px-5 pt-8 pb-6 text-center short:pt-4">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-5">
         <div className="halo bounce">
-          <MascotSays layout="column" pose="carry" line="Ik bewaar het voor je!" size="h-40 w-40" />
+          <MascotSays layout="column" pose="carry" line="Ik bewaar het voor je!" size="h-40 w-40 short:h-28 short:w-28" />
         </div>
         <h1 className="text-2xl">Bewaar je voortgang</h1>
         <p>Je eerste les zit erop. Met een gratis account raak je dit niet kwijt en speel je verder.</p>

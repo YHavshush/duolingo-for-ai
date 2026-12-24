@@ -1,0 +1,113 @@
+import { expect, test } from "vitest";
+import { ROUND_IDS } from "@/lib/scene/rounds";
+import { BASE, OUT, Player, signUp, start } from "./player";
+
+/** What happens around the levels: leaving halfway, the next day, a missed day, no internet, the bonus levels. */
+test.concurrent("the days after the first", async () => {
+  const p = await Player.open({ name: "dagen-360-beweging", width: 360, height: 600, motion: true });
+  const { page } = p;
+  const day = 86_400_000;
+  const begin = Date.now();
+  const streak = () => page.locator(".pill:visible").first().innerText();
+  const nextLevel = () => page.getByRole("link", { name: /nu aan de beurt/ });
+  /** Plays the level that is next on the path and comes back to the path. */
+  const play = async (id: string) => {
+    await nextLevel().click();
+    await p.level(id, "kantoor", false);
+    await page.locator("main button.btn:visible").last().click();
+    await p.button("Overslaan").click();
+    await nextLevel().waitFor();
+  };
+  try {
+    await page.clock.install({ time: begin });
+    await start(p, "kantoor");
+    await p.level("0.1", "kantoor", false);
+    await page.locator("main button.btn:visible").last().click();
+    await p.button("Overslaan").click();
+    await signUp(p, `dagen-${begin}@example.test`);
+
+    // Halfway: a reload and the back button never leave an empty or broken screen.
+    await p.button("Start").click();
+    await p.button("Verder").click();
+    await page.reload();
+    await p.button("Start").waitFor();
+    await p.look("reload-halfway");
+    await page.goBack();
+    await nextLevel().waitFor();
+    expect(await nextLevel().getAttribute("href")).toBe("/les/0.2");
+
+    // Closing a level asks nothing and loses nothing that was finished.
+    await page.goto(`${BASE}/`);
+    await nextLevel().waitFor();
+    expect(await streak()).toContain("1");
+
+    await page.clock.setSystemTime(begin + day);
+    await page.goto(`${BASE}/`);
+    await nextLevel().waitFor();
+    await p.look("day-2");
+    await page.goto(`${BASE}/les/0.2`);
+    await p.level("0.2", "kantoor", false);
+    await p.look("day-2-result");
+    await page.goto(`${BASE}/`);
+    await nextLevel().waitFor();
+    expect(await streak()).toContain("2");
+
+    // A level finished without internet is kept, and saved as soon as there is internet.
+    await nextLevel().click();
+    await p.button("Start").waitFor();
+    await p.setOffline(true);
+    await p.level("0.3", "kantoor", false);
+    await p.look("offline-result");
+    await p.setOffline(false);
+    await page.goto(`${BASE}/`);
+    await nextLevel().waitFor();
+    expect(await nextLevel().getAttribute("href")).toBe("/les/0.4");
+
+    // Four days later the streak starts again, without blame.
+    await page.clock.setSystemTime(begin + 5 * day);
+    await page.goto(`${BASE}/`);
+    await nextLevel().waitFor();
+    await p.look("after-missed-days");
+    await play("0.4");
+    await p.look("path-after-restart");
+    expect(await streak()).toContain("1");
+
+    for (const round of ["taart", "maandag"]) {
+      await page.goto(`${BASE}/bonus/${round}`);
+      await page.getByRole("heading", { name: "Zo gezegd, zo gedaan" }).waitFor();
+      await p.look(`bonus-${round}-open`);
+      const send = page.locator("main button.btn:visible").last();
+      await send.click();
+      for (let i = 0; i < 6; i++) {
+        await page.waitForTimeout(500);
+        await p.look(`bonus-${round}-plays${i}`);
+      }
+      await page.getByText("Vul je opdracht aan").waitFor({ timeout: 60_000 });
+      await p.look(`bonus-${round}-mistakes`);
+      // Every fact added: the robot has nothing left to guess.
+      for (;;) {
+        const fact = page.locator("button.opt-small:enabled:visible", { hasText: "+" }).first();
+        if (!(await fact.count())) break;
+        await fact.click();
+      }
+      await p.look(`bonus-${round}-complete`);
+      await page.locator("textarea:visible").evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.locator("main button.btn:not(.btn-sec):visible").last().click();
+      await page.getByText("Hiermee hoefde de robot niets te gokken.").waitFor({ timeout: 60_000 });
+      await p.look(`bonus-${round}-win`);
+    }
+
+    await page.goto(`${BASE}/les/9.9`);
+    await p.look("unknown-level");
+    await page.goto(`${BASE}/bestaat-niet`);
+    await p.look("unknown-page");
+  } catch (error) {
+    await p.look("STUCK").catch(() => {});
+    throw error;
+  } finally {
+    await p.close();
+  }
+  const bonus = p.events.filter((e) => e.event === "bonus_played" && e.props.mistakes === 0).map((e) => e.props.round);
+  expect(new Set(bonus)).toEqual(new Set(ROUND_IDS));
+  expect(p.problems.filter((x) => !/status of 404|ERR_INTERNET_DISCONNECTED/.test(x)), `see ${OUT}/${p.setup.name}`).toEqual([]);
+});

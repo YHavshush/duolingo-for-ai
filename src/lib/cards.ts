@@ -28,8 +28,8 @@ function sentences(line: string): string[] {
 }
 
 /**
- * Splits a long text into pages of at most about 40 words, at line breaks first and
- * sentence ends second. A list stays together with the line that introduces it.
+ * Splits a long text into pages of at most about 40 words, at line breaks. Only a longer
+ * paragraph is split, at sentence ends. A list stays together with the line that introduces it.
  */
 export function cardPages(text: string): string[] {
   if (words(text) <= PAGE_WORDS + 5) return [text];
@@ -41,6 +41,9 @@ export function cardPages(text: string): string[] {
       const group = [lines[i]];
       while (isItem(lines[i + 1])) group.push(lines[++i]);
       blocks.push({ text: group.join("\n"), joinWith: "\n" });
+    } else if (words(lines[i]) <= PAGE_WORDS) {
+      // A paragraph is one thought: it moves to the next page as a whole.
+      if (lines[i].trim()) blocks.push({ text: lines[i].trim(), joinWith: "\n" });
     } else {
       sentences(lines[i]).forEach((s, n) => blocks.push({ text: s, joinWith: n ? " " : "\n" }));
     }

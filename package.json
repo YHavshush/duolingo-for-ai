@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "play:up": "bash e2e/up.sh",
+    "play": "vitest run --config e2e/vitest.config.mts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -1,8 +1,47 @@
 import { Fragment, type ReactNode } from "react";
+import { splitTable } from "@/lib/text";
 
-/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines. */
+/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines, and a table. */
 export function Rich({ text, className = "" }: { text: string; className?: string }) {
+  const split = splitTable(text);
+  if (split) {
+    return (
+      <>
+        {split.before && <Rich text={split.before} className={className} />}
+        <Table {...split.table} className={className} />
+        {split.after && <Rich text={split.after} className={className} />}
+      </>
+    );
+  }
   return <p className={`whitespace-pre-line ${className}`}>{inline(text.replace(/^- /gm, "• "))}</p>;
+}
+
+function Table({ head, rows, className }: { head: string[]; rows: string[][]; className: string }) {
+  return (
+    // Too wide for a phone: the table scrolls, not the page.
+    <div className="overflow-x-auto">
+      <table className={`answer-table ${className}`}>
+        <thead>
+          <tr>
+            {head.map((cell) => (
+              <th key={cell} scope="col">
+                {inline(cell)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, i) => (
+                <td key={i}>{inline(cell)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 function inline(text: string): ReactNode[] {
