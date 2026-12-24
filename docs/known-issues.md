@@ -51,7 +51,7 @@
 - The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
 - With a forced light or dark theme the browser's status bar colour still follows the system.
 - Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.
-- `/privacy` needs the owner's name and address (`owner` in `src/config/brand.ts`) and a mailbox that somebody reads.
+- `/privacy` needs an e-mail address that somebody reads (`owner` in `src/config/brand.ts`). Before the app is public or paid, a business site must also show the visiting address from the KvK register (unless shielded), a phone number and the btw-id.
 - Live check 23 Dec 22:47: quotes come back verbatim and sensible; one of two feedback calls timed out at 20 s (falls back to the local coach), so the longer instructions may be slow; watch the logs for "Coach fallback". The example answer invented dates and reasons; the answer instructions now ask for [haakjes] placeholders instead of invented facts (not yet re-tested live).
 
 ## Analytics (24 Dec)

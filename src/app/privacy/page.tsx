@@ -28,7 +28,8 @@ export default function PrivacyPage() {
 
       <Part title="Wie zijn wij?">
         <p>
-          {brand.name} is van {owner.name}. Vragen over je gegevens? Mail naar {owner.email}.
+          {brand.name} is van {owner.name} (handelsnaam {owner.tradeName}, KvK-nummer {owner.kvk}). {owner.name} is
+          verantwoordelijk voor je gegevens. Vragen? Mail naar {owner.email}.
         </p>
       </Part>
 
