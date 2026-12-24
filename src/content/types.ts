@@ -60,6 +60,8 @@ export type HotspotId = "new-chat" | "history-item" | "history" | "attach" | "mo
 export type TapPuzzle = SingleChoice & {
   type: "waar-tik-je";
   screen: "desktop" | "phone";
+  /** Name of the earlier chat in the list. */
+  historyTitle: string;
   options: (Item & { id: HotspotId })[];
 };
 

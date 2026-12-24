@@ -12,7 +12,7 @@ const risico = (items: [string, string][]) =>
 
 const som = (uitkomst: string) =>
   stuurBij({
-    question: `Je wilt zelf kunnen nagaan of een ${uitkomst} klopt.`,
+    question: `Je wilt zelf kunnen nagaan of een ${uitkomst} klopt. Wat stuur je?`,
     options: ["Reken dit nog eens na en geef de uitkomst.", "Controleer zelf of jouw uitkomst klopt.", "Laat de som stap voor stap zien."],
     correct: "c",
     results: [
@@ -20,7 +20,7 @@ const som = (uitkomst: string) =>
       '"Ja, het klopt" of een nieuw getal. Nakijken kun je het niet.',
       "de getallen staan onder elkaar. Jij rekent mee.",
     ],
-    why: "stappen kun je nakijken.",
+    why: "nog een keer vragen geeft weer alleen een uitkomst. Met de stappen erbij kun jij meerekenen.",
   });
 
 const makkelijk = "Welke taak kun je controleren zonder iets op te zoeken?";
@@ -64,7 +64,7 @@ export default level({
     ),
     per(
       kloptDit({
-        question: "Reken mee. Eén zin is fout.",
+        question: "Reken mee. Eén zin is fout. Tik die aan.",
         source: "Zaal 200 euro, lunch 150 euro, drukwerk 50 euro.",
         tool: "ChatGPT",
         sentences: ["Samen is het 450 euro.", "Er zijn drie kostenposten.", "De zaal is de grootste post."],
@@ -72,7 +72,7 @@ export default level({
         why: "het is 400 euro.",
       }),
       kloptDit({
-        question: "Reken mee. Eén zin is fout.",
+        question: "Reken mee. Eén zin is fout. Tik die aan.",
         source: "Cijfers: 6, 7 en 8, alle even zwaar.",
         tool: "Gemini",
         sentences: ["Er zijn drie cijfers.", "Het hoogste is een 8.", "Het gemiddelde is 7,5."],

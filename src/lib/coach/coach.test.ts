@@ -84,11 +84,18 @@ describe("local coach", () => {
     }
   });
 
+  it("never calls a prompt good when it cannot tell whether it fits the task", () => {
+    // Every block of 0.1 is there, but the task was something else entirely.
+    const { summary } = review("0.1", "Vat deze berichten samen in 3 punten voor mijn team, met wie wat moet doen.");
+    expect(summary).not.toMatch(/mooi|goed/i);
+    expect(summary).toMatch(/past .* bij de opdracht\?/);
+  });
+
   it("names what is missing", () => {
     expect(missing("1.5", "Schrijf een mail over de nieuwe werktijden.")).toEqual(["lezer", "toon"]);
     expect(missing("1.5", "Schrijf een vriendelijke mail aan een klant over de nieuwe werktijden.")).toEqual([]);
     expect(review("1.5", "Schrijf een mail over de nieuwe werktijden.").summary).toBe(
-      "Goed op weg. Nog toevoegen: lezer, toon.",
+      "Goed op weg. Dit mist nog: “Lezer” en “Toon”.",
     );
     expect(missing("1.6", "Schrijf een weekbericht over drie dingen.")).toEqual(["voorbeeld", "overnemen"]);
     expect(missing("1.9", "Vat deze tekst samen in 5 punten.")).toEqual(["bron"]);

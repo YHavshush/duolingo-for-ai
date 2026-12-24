@@ -46,7 +46,7 @@ export function PathView() {
 
   return (
     <main className="flex min-h-dvh flex-col pb-10">
-      <header className={`sticky top-0 z-10 bg-bg px-4 py-3 ${scrolled ? "border-b-2 border-border shadow-md" : "border-b-2 border-transparent"}`}>
+      <header className={`sticky top-0 z-20 bg-bg px-4 py-3 ${scrolled ? "border-b-2 border-border shadow-md" : "border-b-2 border-transparent"}`}>
         <div className="flex items-center gap-2">
           <h1 className="mr-auto text-lg">{brand.name}</h1>
           <span className="pill" aria-label={`Reeks: ${streak} ${streak === 1 ? "dag" : "dagen"}`}>

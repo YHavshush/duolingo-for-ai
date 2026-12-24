@@ -1,0 +1,11 @@
+# De app naspelen
+
+`npm run play:up` bouwt de app en start hem op poort 3100, met een eigen login en database in Docker. De echte Supabase wordt niet gebruikt. `npm run play` speelt daarna de hele app na in Chromium, alleen via wat er op het scherm staat (ongeveer 2 minuten).
+
+- `journey.play.ts`: drie leerlingen (kantoor en student, licht en donker, 360 en 390 px, alles goed en alles eerst fout) van het startscherm tot het laatste level: account maken, uitloggen, fout wachtwoord, inloggen op een ander toestel, account verwijderen.
+- `days.play.ts`: halverwege verversen, de volgende dag, gemiste dagen, zonder internet, de bonuslevels, onbekende pagina's. Met animaties aan, op een klein scherm (360 x 600).
+- `player.ts`: de speler. Op elk scherm kijkt hij naar tekst of knoppen buiten beeld, te kleine knoppen, kapotte tekens en fouten in de console.
+
+Elk scherm wordt bewaard in `/tmp/play/<naam>/` (of `PLAY_OUT`), met `problems.txt`. Groen betekent dat alles werkt, niet dat het er goed uitziet of dat de les klopt: **bekijk na een wijziging ook de schermen zelf**.
+
+Nodig: Docker en Playwright met Chromium (beide staan al klaar in een cloudsessie van Claude). Niet getest: Safari en een echte iPhone, geluid, en de AI-feedback van Cloudflare.

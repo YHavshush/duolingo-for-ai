@@ -7,6 +7,7 @@ import { localDay } from "@/lib/game";
 import { applyLessonResult, type Progress } from "@/lib/progress";
 import { readDevice, writeDevice } from "@/lib/store";
 import { forgetAssistant } from "@/lib/assistant";
+import { forgetFound } from "@/lib/scene/found";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
 import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
@@ -35,6 +36,13 @@ export function useAccount(): Account {
   const value = useContext(Context);
   if (!value) throw new Error("useAccount needs <AccountProvider>");
   return value;
+}
+
+/** Leaves nothing of this person behind for the next one on this device. */
+function clearDevice() {
+  writeDevice(emptyDevice);
+  forgetAssistant();
+  forgetFound();
 }
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
@@ -101,7 +109,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const user = session?.user ?? null;
       const changed = user?.id !== userRef.current?.id;
       userRef.current = user;
-      if (event === "SIGNED_OUT") writeDevice(emptyDevice);
+      if (event === "SIGNED_OUT") clearDevice();
       const name: unknown = user?.user_metadata?.name;
       setAuth({
         status: user ? "user" : "guest",
@@ -178,8 +186,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       async deleteAccount() {
         await queue.current;
         await deleteAccount(client());
-        writeDevice(emptyDevice);
-        forgetAssistant();
+        clearDevice();
       },
     };
   }, [auth, saveFailed, supabase, save]);

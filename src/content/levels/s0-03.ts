@@ -13,10 +13,11 @@ const foto = (context: string) =>
     why: "zo geef je bestanden en foto's mee.",
   });
 
-const gisteren = (context: string) =>
+const gisteren = (historyTitle: string) =>
   waarTikJe({
     question: "Waar tik je?",
-    context,
+    context: `Je zoekt het gesprek van gisteren over ${historyTitle}.`,
+    historyTitle,
     hotspots: [
       ["history-item", 'De titel onder "Eerdere gesprekken"'],
       ["new-chat", "Nieuwe chat"],
@@ -55,8 +56,8 @@ export default level({
     }),
     per(foto("Je wilt een foto van een flip-over toevoegen."), foto("Je wilt een foto van het whiteboard toevoegen.")),
     per(
-      gisteren("Je zoekt het gesprek van gisteren over project Noord."),
-      gisteren("Je zoekt het gesprek van gisteren over Statistiek."),
+      gisteren("Project Noord"),
+      gisteren("Statistiek"),
     ),
     waarTikJe({
       question: "Waar tik je?",

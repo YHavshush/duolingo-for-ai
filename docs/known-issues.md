@@ -1,7 +1,6 @@
 # Known issues
 
 ## Owner actions before the beta (Supabase dashboard)
-- 2026-12-23 · **Migration not applied yet:** `supabase/migrations/20261223120000_settings_and_account_deletion.sql`. The apply call waited for a confirmation that nobody answered. Until it runs, "Account verwijderen" fails with a message, and experience, daily goal and AI consent stay on the device (changing goal or consent while signed in shows "Opslaan lukt niet"). Saving progress keeps working. The function was tested on the real database in a rolled-back block.
 - 2026-12-23 · Turn **Confirm email OFF** (Authentication > Sign In / Providers > Email) for the beta. With it on, a new account has no session until the link is clicked, and the built-in mail service only delivers to members of the Supabase organisation.
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
@@ -39,7 +38,8 @@
 - Re-test after tuning (23 Dec): both misses fixed. New risk: the vague English quote prompt is now called "sterk" (too lenient; level 1.2's rubric only checks sentence + task).
 
 ## Account and settings (23 Dec)
-- Account deletion and the consent choice have only run against a local stand-in; after the migration, delete one real test account on the preview.
+- 2026-12-24 · Sign-up, login, sync to a second device, sign-out and account deletion run in `npm run play` against a real Supabase login and database in Docker, with the repo's migrations. Not yet done with an account on the live project.
+- Not tested: Safari or a real iPhone (no WebKit in the cloud session), sound by ear.
 - The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
 - With a forced light or dark theme the browser's status bar colour still follows the system.
 - Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.

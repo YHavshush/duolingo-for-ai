@@ -20,7 +20,7 @@ export default level({
   learn: "vijf veelvoorkomende fouten te herkennen en te herstellen.",
   cards: [
     card(0, "Vijf dingen gaan vaak mis: **te algemeen**, **verkeerde lengte**, **verkeerde vorm**, **verkeerde toon**, en **klinkt zeker, maar fout**."),
-    card(1, "Te algemeen → geef context. Lengte → noem een aantal. Vorm → zeg welke. Toon → zeg wie leest. Klinkt zeker, maar fout → geef de bron mee, vraag wat onzeker is en check zelf."),
+    card(1, "**Zo los je ze op:**\n- Te algemeen? Geef context.\n- Verkeerde lengte? Noem een aantal.\n- Verkeerde vorm? Zeg welke je wilt.\n- Verkeerde toon? Zeg wie het leest.\n- Klinkt zeker, maar fout? Geef de bron mee, vraag wat onzeker is en check zelf."),
   ],
   puzzles: [
     per(

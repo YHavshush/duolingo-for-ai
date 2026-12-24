@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { answerLines, asSentence, capital, parseTable } from "./text";
+
+describe("text", () => {
+  it("starts with a capital, also behind a quote mark or bold", () => {
+    expect(capital("zeg ook wat moet blijven.")).toBe("Zeg ook wat moet blijven.");
+    expect(capital('"weet je het zeker?" levert geen bewijs op.')).toBe('"Weet je het zeker?" levert geen bewijs op.');
+    expect(capital("één zin")).toBe("Eén zin");
+    expect(capital('"…[zelfde opening]… Laat"')).toBe('"…[zelfde opening]… Laat"');
+  });
+
+  it("closes a fragment, but adds nothing after a colon", () => {
+    expect(asSentence("begrippen van college 3")).toBe("Begrippen van college 3.");
+    expect(asSentence("Jij antwoordt:")).toBe("Jij antwoordt:");
+    expect(asSentence("Klaar?")).toBe("Klaar?");
+  });
+
+  it("puts bullets, numbers and bold labels of an answer on their own lines", () => {
+    expect(answerLines('"• Mark: bellen. • Pieter: plannen."')).toBe('"• Mark: bellen.\n• Pieter: plannen."');
+    expect(answerLines('"1. Zuid (15 min). 2. Noord (10 min)."')).toBe('"1. Zuid (15 min).\n2. Noord (10 min)."');
+    expect(answerLines('"**Thuis:** Joost. **Noord:** af."')).toBe('"**Thuis:** Joost.\n**Noord:** af."');
+    expect(answerLines("De levering is op 21 mei. Klaar.")).toBe("De levering is op 21 mei. Klaar.");
+  });
+
+  it("reads a markdown table and leaves other text alone", () => {
+    expect(parseTable("| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |")).toEqual({ head: ["A", "B"], rows: [["1", "2"], ["3", "4"]] });
+    expect(parseTable("gewone tekst | met streep")).toBeNull();
+  });
+});

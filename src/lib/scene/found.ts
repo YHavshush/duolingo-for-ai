@@ -55,6 +55,17 @@ export function addFound(round: RoundId, id: string) {
   listeners.forEach((l) => l());
 }
 
+/** For the next person on this device: after signing out or deleting the account. */
+export function forgetFound() {
+  try {
+    localStorage.removeItem(FOUND_KEY);
+  } catch {
+    // Storage blocked: nothing was stored.
+  }
+  cache = { raw: null, value: nothing };
+  listeners.forEach((l) => l());
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => {

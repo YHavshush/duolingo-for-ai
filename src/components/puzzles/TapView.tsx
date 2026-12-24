@@ -4,10 +4,9 @@ import type { HotspotId, TapPuzzle } from "@/content/types";
 import type { PuzzleViewProps } from "./types";
 
 /** What each element looks like on the mock screen. */
-const faces: Record<HotspotId, string> = {
+const faces: Record<Exclude<HotspotId, "history-item">, string> = {
   "new-chat": "✎ Nieuwe chat",
   history: "Eerdere gesprekken",
-  "history-item": "Project Noord",
   attach: "+",
   "model-picker": "Snel ▾",
   send: "↑",
@@ -29,9 +28,10 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
 
   const spot = (id: HotspotId, extra = "") => {
     const option = puzzle.options.find((o) => o.id === id);
+    const face = id === "history-item" ? puzzle.historyTitle : faces[id];
     const base = `min-h-12 min-w-12 rounded-sm px-3 text-sm font-extrabold ${extra}`;
     if (!option) {
-      return <span className={`${base} grid place-items-center text-ink-muted`} aria-hidden="true">{faces[id]}</span>;
+      return <span className={`${base} grid place-items-center text-ink-muted`} aria-hidden="true">{face}</span>;
     }
     return (
       <button
@@ -44,7 +44,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         data-wrong={checked && chosen === id && id !== puzzle.correctId ? "" : undefined}
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: id })}
       >
-        {faces[id]}
+        {face}
       </button>
     );
   };

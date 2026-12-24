@@ -14,6 +14,9 @@ function memory(initial: string | null = null) {
     setItem: (_: string, next: string) => {
       value = next;
     },
+    removeItem: () => {
+      value = null;
+    },
   };
 }
 
@@ -45,6 +48,15 @@ describe("discovered endings", () => {
       expect(readFound().taart).toEqual(["goed"]);
     },
   );
+
+  it("are gone for the next person on this device", async () => {
+    const storage = memory('{"taart":["goed"],"maandag":[]}');
+    const { forgetFound, readFound } = await load(storage);
+    expect(readFound().taart).toEqual(["goed"]);
+    forgetFound();
+    expect(storage.getItem()).toBeNull();
+    expect(readFound()).toEqual({ taart: [], maandag: [] });
+  });
 
   it("ignore unknown ids", async () => {
     const { addFound, readFound } = await load(memory('{"taart":["goed","hack",4,"goed"],"other":["x"]}'));

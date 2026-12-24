@@ -110,14 +110,16 @@ export function waarTikJe(input: {
   question: string;
   context: string;
   screen?: "desktop" | "phone";
+  historyTitle?: string;
   /** Tappable elements; the first one is the right one. */
   hotspots: [HotspotId, string][];
   why: string;
 }): TapPuzzle {
-  const { hotspots, screen = "desktop", ...rest } = input;
+  const { hotspots, screen = "desktop", historyTitle = "Project Noord", ...rest } = input;
   return {
     type: "waar-tik-je",
     screen,
+    historyTitle,
     ...rest,
     options: hotspots.map(([id, text]) => ({ id, text })),
     correctId: hotspots[0][0],

@@ -22,7 +22,7 @@ const functie = (eerste: string, laatste: string) =>
       ["Iets heel anders vragen dan net.", "Nieuw gesprek"],
       [laatste, "Nadenk-stand"],
     ],
-    why: "kies wat de taak nodig heeft.",
+    why: "voor nieuws van nu moet de assistent zoeken. Een ander onderwerp begint schoon in een nieuw gesprek. Veel stappen vragen om nadenken.",
   });
 
 const elkeKeer = (context: string) =>
@@ -40,7 +40,7 @@ const elkeKeer = (context: string) =>
 
 const foto = (context: string) =>
   checkEerst({
-    question: "Je wilt met een foto van een lijst een tabel laten maken. Er staan namen en e-mailadressen op.",
+    question: "Je wilt met een foto van een lijst een tabel laten maken. Er staan namen en e-mailadressen op. Wat check je eerst?",
     context,
     options: [
       "Is de foto scherp genoeg om alles te lezen?",
@@ -66,7 +66,7 @@ export default level({
     ),
     per(
       kloptDit({
-        question: "Klopt dit?",
+        question: "Eén zin staat niet in de bron. Tik die aan.",
         source: "Pieter: de presentatie is woensdag, Sanne maakt de slides.",
         tool: "Gemini",
         sentences: ["Pieter geeft de presentatie.", "De presentatie is woensdag.", "Sanne maakt de slides."],
@@ -74,7 +74,7 @@ export default level({
         why: "wie presenteert staat er niet.",
       }),
       kloptDit({
-        question: "Klopt dit?",
+        question: "Eén zin staat niet in de bron. Tik die aan.",
         source: "Daan: we leveren woensdag in, Noor doet de inleiding en jij de enquête.",
         tool: "Claude",
         sentences: ["Inleveren is woensdag.", "Noor doet de inleiding.", "Jij doet de enquête.", "Daan doet de conclusie."],
@@ -105,10 +105,10 @@ export default level({
       ["Stel je twee keer dezelfde vraag, dan krijg je precies hetzelfde antwoord.", false, "de assistent maakt het antwoord steeds opnieuw. Het kan dus anders zijn."],
     ]),
     per(
-      elkeKeer("je typt elke maandag dezelfde uitleg over je team"),
-      elkeKeer("je typt elke week dezelfde uitleg over je opleiding"),
+      elkeKeer("Je typt elke maandag dezelfde uitleg over je team."),
+      elkeKeer("Je typt elke week dezelfde uitleg over je opleiding."),
     ),
-    per(foto("de aanwezigheidslijst van een klantdag"), foto("de intekenlijst voor je onderzoek")),
+    per(foto("Het is de aanwezigheidslijst van een klantdag."), foto("Het is de intekenlijst voor je onderzoek.")),
   ],
   yourTurn: jouwBeurt(
     "Plak in ChatGPT, Gemini, Copilot of Claude:",

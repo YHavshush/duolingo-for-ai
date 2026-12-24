@@ -1,8 +1,36 @@
 import { Fragment, type ReactNode } from "react";
+import { parseTable } from "@/lib/text";
 
-/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines. */
+/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines, or one table. */
 export function Rich({ text, className = "" }: { text: string; className?: string }) {
+  const table = parseTable(text);
+  if (table) return <Table {...table} className={className} />;
   return <p className={`whitespace-pre-line ${className}`}>{inline(text.replace(/^- /gm, "• "))}</p>;
+}
+
+function Table({ head, rows, className }: { head: string[]; rows: string[][]; className: string }) {
+  return (
+    <table className={`answer-table ${className}`}>
+      <thead>
+        <tr>
+          {head.map((cell) => (
+            <th key={cell} scope="col">
+              {inline(cell)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row[0]}>
+            {row.map((cell, i) => (
+              <td key={i}>{inline(cell)}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 function inline(text: string): ReactNode[] {
