@@ -4,10 +4,15 @@ import { useSyncExternalStore } from "react";
 
 /** Preferences of this device, not of the account: they survive signing out. */
 export type Theme = "systeem" | "licht" | "donker";
-export type Prefs = { theme: Theme; sound: boolean };
+export type Prefs = {
+  theme: Theme;
+  sound: boolean;
+  /** May we measure how the app is used? Null until chosen (see statsOn). */
+  stats: boolean | null;
+};
 
 export const PREFS_KEY = "prefs:v1";
-const defaults: Prefs = { theme: "systeem", sound: true };
+const defaults: Prefs = { theme: "systeem", sound: true, stats: null };
 
 let cache: { raw: string | null; value: Prefs } = { raw: null, value: defaults };
 const listeners = new Set<() => void>();

@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { levels } from "@/content/levels";
 import type { Persona, Puzzle } from "@/content/types";
+import { cleanEvent } from "@/lib/analytics/events";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
@@ -16,6 +17,8 @@ export type Setup = { name: string; width: number; height: number; dark?: boolea
 
 export class Player {
   readonly problems: string[] = [];
+  /** What the app would have measured. Nothing leaves this machine. */
+  readonly events: { event: string; props: Record<string, unknown> }[] = [];
   private shotCount = 0;
   private where = "start";
 
@@ -48,7 +51,17 @@ export class Player {
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     mkdirSync(`${OUT}/${setup.name}`, { recursive: true });
-    return new Player(browser, context, page, setup);
+    const player = new Player(browser, context, page, setup);
+    // The app does not count browsers driven by a test, so pose as a person and catch the events.
+    await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+    await context.route("**/api/stats", async (route) => {
+      const { event, props } = route.request().postDataJSON();
+      const clean = cleanEvent(event, props);
+      if (clean) player.events.push(clean);
+      else player.problem(`event the server would refuse: ${event} ${JSON.stringify(props)}`);
+      await route.fulfill({ status: 204 });
+    });
+    return player;
   }
 
   async close() {
@@ -218,11 +231,16 @@ function screenProblems(): string[] {
 }
 
 /** The welcome screen and its three questions, up to the intro of level 0.1. */
-export async function start(p: Player, persona: Persona) {
+export async function start(p: Player, persona: Persona, measure = true) {
   const { page } = p;
   await page.goto(`${BASE}/`);
   await p.button("Begin").waitFor();
   await p.look("start");
+  await p.button("Wat precies?").click();
+  await p.look("start-measuring");
+  await page.locator("dialog[open]").getByRole("button", { name: measure ? "Prima" : "Liever niet" }).click();
+  if (!measure) await page.getByText("We meten niet hoe jij de app gebruikt.").waitFor();
+  const before = p.events.length;
   await p.button("Begin").click();
   for (const [i, choice] of [persona === "kantoor" ? /kantoor/i : /stud/i, 1, 0].entries()) {
     const options = page.locator("button.opt:visible");
@@ -230,6 +248,7 @@ export async function start(p: Player, persona: Persona) {
     await p.look(`vraag${i + 1}`);
     await (typeof choice === "number" ? options.nth(choice) : options.filter({ hasText: choice })).click();
   }
+  if (!measure && p.events.length !== before) p.problem("measured after \"Liever niet\"");
 }
 
 /** From "Bewaar je voortgang" to level 0.2 on the path. */

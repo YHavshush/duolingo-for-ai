@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { ROUND_IDS } from "@/lib/scene/rounds";
 import { BASE, OUT, Player, signUp, start } from "./player";
 
 /** What happens around the levels: leaving halfway, the next day, a missed day, no internet, the bonus levels. */
@@ -106,5 +107,7 @@ test.concurrent("the days after the first", async () => {
   } finally {
     await p.close();
   }
+  const bonus = p.events.filter((e) => e.event === "bonus_played" && e.props.mistakes === 0).map((e) => e.props.round);
+  expect(new Set(bonus)).toEqual(new Set(ROUND_IDS));
   expect(p.problems.filter((x) => !/status of 404|ERR_INTERNET_DISCONNECTED/.test(x)), `see ${OUT}/${p.setup.name}`).toEqual([]);
 });

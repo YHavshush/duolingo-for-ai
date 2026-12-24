@@ -6,6 +6,7 @@ import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
 import { applyLessonResult, type Progress } from "@/lib/progress";
 import { readDevice, writeDevice } from "@/lib/store";
+import { forgetVisitor } from "@/lib/analytics";
 import { forgetAssistant } from "@/lib/assistant";
 import { forgetFound } from "@/lib/scene/found";
 import { createClient } from "@/lib/supabase/client";
@@ -187,6 +188,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         await queue.current;
         await deleteAccount(client());
         clearDevice();
+        forgetVisitor();
       },
     };
   }, [auth, saveFailed, supabase, save]);

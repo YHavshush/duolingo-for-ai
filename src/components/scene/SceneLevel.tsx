@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { addFound, readFound, useFound } from "@/lib/scene/found";
 import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
@@ -118,6 +119,7 @@ function Scene({ round }: { round: Round }) {
     showRef.current = null;
     lastRef.current = outcome;
     setLastMistakes(outcome.mistakes);
+    track("bonus_played", { round: round.id, mistakes: outcome.mistakes });
     setReport({ outcome, order, fresh });
     setBusy(false);
   }

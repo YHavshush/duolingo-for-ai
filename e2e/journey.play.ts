@@ -7,19 +7,19 @@ import { BASE, OUT, PASSWORD, Player, signUp, start, type Setup } from "./player
  * A new learner from the first screen to the last level, by the buttons on the screen:
  * three start questions, level 0.1 as a guest, account, every level, log out, log in elsewhere.
  */
-const journeys: { setup: Setup; persona: Persona; wrongFirst: boolean }[] = [
-  { setup: { name: "kantoor-goed-390-licht", width: 390, height: 844 }, persona: "kantoor", wrongFirst: false },
-  { setup: { name: "kantoor-fout-360-licht", width: 360, height: 740 }, persona: "kantoor", wrongFirst: true },
-  { setup: { name: "student-fout-390-donker", width: 390, height: 844, dark: true }, persona: "student", wrongFirst: true },
+const journeys: { setup: Setup; persona: Persona; wrongFirst: boolean; measure: boolean }[] = [
+  { setup: { name: "kantoor-goed-390-licht", width: 390, height: 844 }, persona: "kantoor", wrongFirst: false, measure: true },
+  { setup: { name: "kantoor-fout-360-licht", width: 360, height: 740 }, persona: "kantoor", wrongFirst: true, measure: true },
+  { setup: { name: "student-fout-390-donker", width: 390, height: 844, dark: true }, persona: "student", wrongFirst: true, measure: false },
 ];
 
-for (const { setup, persona, wrongFirst } of journeys) {
+for (const { setup, persona, wrongFirst, measure } of journeys) {
   test.concurrent(setup.name, async () => {
     const p = await Player.open(setup);
     const { page } = p;
     const email = `${setup.name}-${Date.now()}@example.test`;
     try {
-      await start(p, persona);
+      await start(p, persona, measure);
 
       for (const [i, level] of levels.entries()) {
         await p.level(level.id, persona, wrongFirst);
@@ -57,6 +57,9 @@ for (const { setup, persona, wrongFirst } of journeys) {
       const left = await page.evaluate(() => JSON.stringify({ ...localStorage }));
       expect(left).not.toMatch(/scenes:v1|assistant:v1|"0\.1"/);
 
+      // "Liever niet" holds for this device, also after signing out.
+      if (!measure) expect(p.events.map((e) => e.event)).toEqual(["day_active", "start_viewed"]);
+
       // Another device: nothing stored, only the account.
       await page.evaluate(() => localStorage.clear());
       await page.reload();
@@ -89,6 +92,12 @@ for (const { setup, persona, wrongFirst } of journeys) {
       throw error;
     } finally {
       await p.close();
+    }
+    const seen = (event: string) => p.events.filter((e) => e.event === event);
+    if (measure) {
+      expect(seen("lesson_finished").map((e) => e.props.level)).toEqual(levels.map((l) => l.id));
+      expect(seen("lesson_finished").map((e) => e.props.signed_in)).toEqual(levels.map((_, i) => i > 0));
+      expect([seen("signup_done").length, seen("login_done").length, seen("login_failed").length]).toEqual([1, 1, 2]);
     }
     // Two refused log-ins, and the log-out of an account that is already gone.
     expect(p.problems.filter((x) => !/status of 40[03]/.test(x)), `see ${OUT}/${setup.name}`).toEqual([]);
