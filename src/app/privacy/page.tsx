@@ -38,7 +38,7 @@ export default function PrivacyPage() {
           Je e-mailadres, je wachtwoord (versleuteld, wij kunnen het niet lezen), je voornaam als je die invult, je keuzes in de app, je XP, je reeks, en per level wanneer je het deed en hoe goed het ging. Ook je keuze over de dagelijkse herinnering en wanneer we die stuurden. En als je ja zegt: de koppeling voor onze metingen. Supabase, waar je account staat, bewaart ook je IP-adres en het type browser waarmee je inlogt.
         </p>
         <p>
-          Dat is nodig om je account te laten werken. We bewaren het tot je je account verwijdert. Dat kan onder Account.
+          Dat is nodig om je account te laten werken. We bewaren het tot je je account verwijdert. Dat kan bij Instellingen.
           Je e-mailadres en wachtwoord zijn verplicht voor een account. Zonder account kun je alleen het eerste level doen.
         </p>
       </Part>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           Wij bewaren hem ook niet.
         </p>
         <p>Zeg je nee, dan kijkt onze eigen server je tekst na, zonder AI. Ook dan bewaren we hem niet.</p>
-        <p>Typ zelf liever geen namen of andere persoonsgegevens. AI-feedback uitzetten kan altijd onder Account.</p>
+        <p>Typ zelf liever geen namen of andere persoonsgegevens. AI-feedback uitzetten kan altijd bij Instellingen.</p>
       </Part>
 
       <Part title="Meten hoe de app gebruikt wordt">
@@ -63,10 +63,10 @@ export default function PrivacyPage() {
           We meten welke levels je doet, wat je goed hebt, wat je kiest, of je terugkomt, of aanmelden en inloggen lukt en of er iets stukgaat. Dat doen we omdat we de app willen verbeteren (ons gerechtvaardigd belang). We meten nooit wat je typt, je naam of je e-mailadres.
         </p>
         <p>
-          Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. Alleen als je onder Account “Help {brand.name} beter maken” aanzet, koppelen we het aan je account. Dan tellen we je op al je apparaten als één persoon, ook met wat je op dit apparaat al deed. Het nummer blijft dan bestaan tot je de koppeling uitzet of je account verwijdert. De metingen zelf worden na ongeveer een jaar gewist. Stop je met de koppeling, dan blijft wat al gemeten is tot die tijd staan, zonder link met je account.
+          Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. Alleen als je bij Instellingen “Help {brand.name} beter maken” aanzet, koppelen we het aan je account. Dan tellen we je op al je apparaten als één persoon, ook met wat je op dit apparaat al deed. Het nummer blijft dan bestaan tot je de koppeling uitzet of je account verwijdert. De metingen zelf worden na ongeveer een jaar gewist. Stop je met de koppeling, dan blijft wat al gemeten is tot die tijd staan, zonder link met je account.
         </p>
         <p>
-          Je kunt het meten uitzetten onder Account, op elk apparaat apart. Storingen op onze server en hoe goed de AI-feedback werkt, tellen we
+          Je kunt het meten uitzetten bij Instellingen, op elk apparaat apart. Storingen op onze server en hoe goed de AI-feedback werkt, tellen we
           altijd, zonder nummer of tekst.
         </p>
       </Part>

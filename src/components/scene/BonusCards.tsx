@@ -37,7 +37,7 @@ export function BonusCards() {
         <Link key={id} href={guest ? "/aanmelden" : `/bonus/${id}`} className="card flex items-center gap-3">
           <svg
             viewBox={cards[id].view}
-            className="h-14 w-20 flex-none rounded-md bg-surface-2"
+            className="h-12 w-17 flex-none rounded-md bg-surface-2"
             aria-hidden="true"
             // Our own drawing, without anything a learner typed.
             dangerouslySetInnerHTML={{ __html: cards[id].art }}

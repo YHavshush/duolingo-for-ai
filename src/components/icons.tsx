@@ -1,0 +1,49 @@
+/** Line icons for rows and headers. They take the text colour. */
+const shapes = {
+  back: <path d="M15 5l-7 7 7 7" />,
+  next: <path d="M9 5l7 7-7 7" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="3.5" />
+    </>
+  ),
+  bag: <path d="M6.5 8h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3ZM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />,
+  bell: <path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 21h4" />,
+  moon: <path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" />,
+  sound: <path d="M4 10v4h4l5 4V6L8 10ZM16.5 9q2 3 0 6" />,
+  spark: <path d="M12 3c1.5 6 3 7.5 9 9-6 1.5-7.5 3-9 9-1.5-6-3-7.5-9-9 6-1.5 7.5-3 9-9Z" />,
+  chart: <path d="M5 20v-7M12 20V5M19 20v-10" />,
+  shield: <path d="M12 3l7.5 3v5.500c0 4.5-3 7.5-7.5 9.5-4.5-2-7.5-5-7.5-9.500V6Z" />,
+  heart: <path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11Z" />,
+} as const;
+
+export type IconName = keyof typeof shapes | "gear";
+
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="flex-none"
+      aria-hidden="true"
+    >
+      {name === "gear" ? (
+        <>
+          {[0, 45, 90, 135].map((turn) => (
+            <path key={turn} d="M12 3v18" strokeWidth="4.4" transform={`rotate(${turn} 12 12)`} strokeDasharray="3.6 10.8" />
+          ))}
+          <circle cx="12" cy="12" r="5.6" strokeWidth="4.4" />
+        </>
+      ) : (
+        shapes[name]
+      )}
+    </svg>
+  );
+}

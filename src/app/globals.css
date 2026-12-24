@@ -42,6 +42,8 @@
   --color-error-ink: #8e1039;
   --color-flame: #f5820a;
   --color-flame-core: #ffd23f;
+  --color-warm-soft: #ffeccf;
+  --color-warm-ink: #a34d00;
 
   --color-bg: #f3f6ff;
   --color-surface: #ffffff;
@@ -111,6 +113,8 @@
   --color-error-ink: #ffb3c7;
   --color-flame: #ff9a2e;
   --color-flame-core: #ffdc5c;
+  --color-warm-soft: #40280f;
+  --color-warm-ink: #ffb35c;
 
   --color-bg: #0c1022;
   --color-surface: #151b33;
@@ -561,6 +565,65 @@
     color: var(--color-on-accent);
   }
 
+  /* The top of the account screen; the streak lies over its lower edge. */
+  .hero {
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :root[data-theme="dark"] .hero {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .hero-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.16);
+  }
+  /* The same yellow in light and dark. */
+  .streak {
+    position: relative;
+    margin: -76px 16px 0;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: #ffd23f;
+    color: #3b2100;
+    box-shadow: 0 5px 0 #e0a800;
+  }
+  .streak .day {
+    background: #fff3c4;
+  }
+  .streak .day-done {
+    background: #a34d00;
+    color: #ffffff;
+  }
+
+  /* Short rows in one block. */
+  .rows {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 0 var(--color-border);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 14px;
+    text-align: left;
+  }
+  :is(a, button).row {
+    cursor: pointer;
+  }
+  .row + .row {
+    background: linear-gradient(var(--color-surface-2), var(--color-surface-2)) right top / calc(100% - 62px) 2px no-repeat;
+  }
+
   /* Path nodes */
   .node {
     position: relative;
@@ -639,18 +702,6 @@
   }
   .chest.node-current ellipse {
     display: none;
-  }
-
-  .trail-dot {
-    position: absolute;
-    width: 9px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-accent-border);
-    transform: translate(-50%, -50%);
-  }
-  .trail-dot-walked {
-    background: var(--color-accent);
   }
 
   .banner {

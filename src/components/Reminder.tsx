@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { countOffer, hourLabel, hourOptions, loadReminder, mayOffer, offerHour, saveReminder, type Reminder } from "@/lib/reminder";
 import { createClient } from "@/lib/supabase/client";
+import { Modal } from "./Modal";
+import { Row } from "./Rows";
 import { Toggle } from "./ui";
 
 /**
@@ -33,9 +35,10 @@ export function useReminder(owner: string | null) {
   return { ...state, setRow: (row: Reminder | null) => setState({ ...state, row }) };
 }
 
-/** The card under Account, Instellingen. */
-export function ReminderSettings({ reminder }: { reminder: NonNullable<ReturnType<typeof useReminder>> }) {
+/** The row in the settings, with its choices in a sheet. */
+export function ReminderRow({ reminder }: { reminder: NonNullable<ReturnType<typeof useReminder>> }) {
   const { userId, row, setRow } = reminder;
+  const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   // Saves run one after the other; only the newest one may put the old value back.
   const queue = useRef(Promise.resolve());
@@ -44,8 +47,14 @@ export function ReminderSettings({ reminder }: { reminder: NonNullable<ReturnTyp
   const stored = useRef(row);
   const hour = row?.at_hour ?? offerHour(new Date());
 
-  // Next keeps a left page alive: a message must not come back with it.
-  useLayoutEffect(() => () => setFailed(false), []);
+  // Next keeps a left page alive: a sheet or message must not come back with it.
+  useLayoutEffect(
+    () => () => {
+      setOpen(false);
+      setFailed(false);
+    },
+    [],
+  );
 
   function change(next: Reminder) {
     const supabase = createClient();
@@ -69,36 +78,53 @@ export function ReminderSettings({ reminder }: { reminder: NonNullable<ReturnTyp
     });
   }
 
+  const problem = failed && (
+    <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
+      Opslaan lukte niet. Probeer het zo nog eens.
+    </p>
+  );
+
   return (
-    <section className="card flex flex-col gap-3">
-      <Toggle
-        label="Dagelijkse herinnering"
-        hint="Eén mailtje per dag, alleen als je nog niet geoefend hebt."
-        on={row?.enabled === true}
-        onChange={(enabled) => change({ enabled, at_hour: hour })}
+    <>
+      <Row
+        icon="bell"
+        tint="orange"
+        label="Herinnering"
+        value={row?.enabled ? `Elke dag, ${hourLabel(hour)}` : "Uit"}
+        onClick={() => setOpen(true)}
       />
-      {row?.enabled && (
-        <label className="field">
-          Hoe laat?
-          <select
-            className="input"
-            value={hour}
-            onChange={(event) => change({ enabled: true, at_hour: Number(event.target.value) })}
-          >
-            {hourOptions(hour).map((h) => (
-              <option key={h} value={h}>
-                {hourLabel(h)}
-              </option>
-            ))}
-          </select>
-        </label>
+      {!open && problem}
+      {open && (
+        <Modal title="Herinnering" onClose={() => setOpen(false)}>
+          <Toggle
+            label="Dagelijkse herinnering"
+            hint="Eén mailtje per dag, alleen als je nog niet geoefend hebt."
+            on={row?.enabled === true}
+            onChange={(enabled) => change({ enabled, at_hour: hour })}
+          />
+          {row?.enabled && (
+            <label className="field">
+              Hoe laat?
+              <select
+                className="input"
+                value={hour}
+                onChange={(event) => change({ enabled: true, at_hour: Number(event.target.value) })}
+              >
+                {hourOptions(hour).map((h) => (
+                  <option key={h} value={h}>
+                    {hourLabel(h)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {problem}
+          <button type="button" className="btn" onClick={() => setOpen(false)}>
+            Klaar
+          </button>
+        </Modal>
       )}
-      {failed && (
-        <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
-          Opslaan lukte niet. Probeer het zo nog eens.
-        </p>
-      )}
-    </section>
+    </>
   );
 }
 
@@ -142,7 +168,7 @@ export function ReminderOffer({ owner }: { owner: string | null }) {
   if (answer === "yes") {
     return (
       <p role="status" className="card w-full font-extrabold">
-        Doe ik! Aanpassen kan bij Account.
+        Doe ik! Aanpassen kan bij Instellingen.
       </p>
     );
   }

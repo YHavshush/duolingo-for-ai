@@ -11,8 +11,8 @@ export function StopReminderScreen() {
   const token = useSearchParams().get("stop");
   if (!isStopToken(token)) {
     return (
-      <Message pose="idle" title="Herinneringen uitzetten?" text="Dat kan bij Account, onder Instellingen.">
-        <Link href="/account" className="btn">
+      <Message pose="idle" title="Herinneringen uitzetten?" text="Dat kan bij Instellingen.">
+        <Link href="/instellingen" className="btn">
           Naar Account
         </Link>
       </Message>
@@ -40,7 +40,7 @@ function Stop({ token }: { token: string }) {
       <Message
         pose="wave"
         title="Gelukt, je krijgt geen herinneringen meer."
-        text="Toch weer aanzetten? Dat kan bij Account, onder Instellingen."
+        text="Toch weer aanzetten? Dat kan bij Instellingen."
       >
         <Link href="/" className="btn">
           Naar het pad
