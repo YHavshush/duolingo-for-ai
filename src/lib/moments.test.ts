@@ -56,7 +56,7 @@ describe("streak copy", () => {
     const p = play(emptyProgress, "0.1", "2026-12-20");
     expect(pathStreak(emptyProgress, "2026-12-20")).toBeNull();
     expect(pathStreak(p, "2026-12-20")?.kind).toBe("safe");
-    expect(pathStreak(p, "2026-12-21")?.text).toBe("Nog één level en je reeks staat op 2.");
+    expect(pathStreak(p, "2026-12-21")?.text).toBe("Oefen vandaag en je reeks staat op 2.");
     expect(pathStreak(p, "2026-12-22")?.kind).toBe("comeback");
   });
 });

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLayoutEffect } from "react";
-import { streakLine, type StreakChange } from "@/lib/moments";
+import { MILESTONES, streakLine, type StreakChange } from "@/lib/moments";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
 import { Confetti, Flame } from "./ui";
@@ -14,7 +14,7 @@ export function ReviewDone({ result }: { result: ReviewResult }) {
     window.scrollTo(0, 0);
   }, []);
   const { xp, missed, streak, change } = result;
-  const line = streakLine(change, streak) ?? pickLine(missed ? mascotLines.result : mascotLines.perfect, xp + streak);
+  const line = (change === "up" && MILESTONES[streak]) || (streakLine(change, streak) ?? pickLine(missed ? mascotLines.result : mascotLines.perfect, xp + streak));
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center gap-4 overflow-x-clip px-5 pb-6 text-center">
       <Confetti />

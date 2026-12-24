@@ -150,7 +150,7 @@ export function pathStreak(p: Progress, day: string): PathStreak | null {
   if (!p.lastDay) return null;
   const gap = daysBetween(p.lastDay, day);
   if (gap <= 0) return { kind: "safe", text: "Je reeks is veilig voor vandaag." };
-  if (gap === 1) return { kind: "continue", text: `Nog één level en je reeks staat op ${p.streak + 1}.` };
+  if (gap === 1) return { kind: "continue", text: `Oefen vandaag en je reeks staat op ${p.streak + 1}.` };
   return { kind: "comeback", text: "Fijn dat je er weer bent. Je reeks begint opnieuw, je XP en levels staan er nog." };
 }
 

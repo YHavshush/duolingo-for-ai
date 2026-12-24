@@ -141,12 +141,13 @@ export class Player {
     await this.button("Start").waitFor();
     await this.look("herhaling-intro");
     await this.button("Start").click();
-    await this.questions(reviewLevel(slots), persona, wrongFirst);
+    const sheets = await this.questions(reviewLevel(slots), persona, wrongFirst);
     await this.page.getByRole("heading", { name: "Herhaling klaar!" }).waitFor();
     await this.look("herhaling-result");
+    return sheets;
   }
 
-  /** Answers every question, until the last one is right. */
+  /** Answers every question, until the last one is right. Returns how often material opened by itself. */
   private async questions(level: Level, persona: Persona, wrongFirst: boolean | "last") {
     const { page } = this;
     const { id } = level;
@@ -155,11 +156,13 @@ export class Player {
     let previous = "";
     const missed = new Set<string>();
     let cards = 0;
+    let sheets = 0;
     for (let guard = 0; !isFinished(run); guard++) {
       if (guard > 80) throw new Error(`${id}: the lesson does not end`);
       // Material opens by itself once.
       const sheet = page.locator("dialog[open]");
       if (await sheet.count()) {
+        sheets++;
         await this.look(`${id}-material`);
         await sheet.getByRole("button", { name: "Sluiten" }).click();
       }
@@ -194,6 +197,7 @@ export class Player {
       run = recordAnswer(run, !wrong);
       await this.button("Verder").click();
     }
+    return sheets;
   }
 
   private async answer(puzzle: Puzzle, wrong: boolean) {

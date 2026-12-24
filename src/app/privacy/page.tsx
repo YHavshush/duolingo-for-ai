@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
       <Part title="Wat op je apparaat blijft">
         <p>
-          Je voortgang, je leerdoel, je oefentijd van vandaag, welke AI-hulp je koos, de extra eindes die je vond, je instellingen en het nummer voor onze metingen. En een cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
+          Je voortgang, je leerdoel, je oefentijd van vandaag, de vragen die je nog herhaalt, welke AI-hulp je koos, de extra eindes die je vond, je instellingen en het nummer voor onze metingen. En een cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
         </p>
       </Part>
 

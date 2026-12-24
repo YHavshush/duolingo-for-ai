@@ -14,7 +14,7 @@ export function ReviewPlayer() {
   const hydrated = useHydrated();
   const device = useDevice();
   // Fixed once started: finishing changes what is due.
-  const [started, setStarted] = useState<{ level: Level; persona: Persona } | null>(null);
+  const [started, setStarted] = useState<{ level: Level; persona: Persona; owner: string | null } | null>(null);
 
   // Next keeps a left page alive (hidden). A finished review must not come back on the next visit.
   const finished = useRef(false);
@@ -27,7 +27,9 @@ export function ReviewPlayer() {
     [],
   );
 
-  if (started) return <Run level={started.level} persona={started.persona} review onFinished={() => (finished.current = true)} />;
+  // Somebody who signs out halfway leaves nothing for the next person on this device.
+  const mine = started && (started.owner === null || started.owner === device.owner);
+  if (mine) return <Run level={started.level} persona={started.persona} review onFinished={() => (finished.current = true)} />;
   if (!hydrated) return <Gate title="Even laden…" />;
 
   const slots = reviewSlots(device.review, localDay());
@@ -56,7 +58,7 @@ export function ReviewPlayer() {
           </p>
         </div>
       </div>
-      <button type="button" className="btn" onClick={() => setStarted({ level: reviewLevel(slots), persona: device.persona })}>
+      <button type="button" className="btn" onClick={() => setStarted({ level: reviewLevel(slots), persona: device.persona, owner: device.owner })}>
         Start
       </button>
     </main>

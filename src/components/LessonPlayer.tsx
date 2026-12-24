@@ -189,9 +189,9 @@ export function Run({
   const [reviewed, setReviewed] = useState<ReviewResult | null>(null);
   const [step, setStep] = useState<"remember" | "result" | "question" | "yourTurn">(level.remember ? "remember" : "result");
   const section = useRef<HTMLElement>(null);
-  const [material, setMaterial] = useState<"unseen" | "open" | "closed">("unseen");
-  /** The level whose material is meant; in a review it changes between questions. */
-  const [materialOf, setMaterialOf] = useState(level.id);
+  const [materialOpen, setMaterialOpen] = useState(false);
+  /** The levels whose material was read: a review can hold questions from more than one. */
+  const [materialRead, setMaterialRead] = useState<string[]>([]);
   // The explanation folds away when the answer does not fit above the sheet.
   const [folded, setFolded] = useState(false);
   const lastAction = useRef(0);
@@ -201,7 +201,7 @@ export function Run({
   }, []);
 
   // Next keeps a left page alive: an open sheet must not come back with it.
-  useLayoutEffect(() => () => setMaterial((m) => (m === "open" ? "closed" : m)), []);
+  useLayoutEffect(() => () => setMaterialOpen(false), []);
 
   // After checking, the mistake and the right answer must sit above the sheet.
   useEffect(() => {
@@ -353,9 +353,9 @@ export function Run({
   // A question in a review brings the material of its own level.
   const owner = (review && levelOf(slot.id)) || level;
   const source = owner.source?.[persona];
-  if (owner.id !== materialOf) {
-    setMaterialOf(owner.id);
-    setMaterial("unseen");
+  function closeMaterial() {
+    setMaterialOpen(false);
+    setMaterialRead([...materialRead, owner.id]);
   }
 
   return (
@@ -376,7 +376,7 @@ export function Run({
         </div>
         {source && (
           // In the header, so the material costs no room on the screen.
-          <button type="button" className="pill min-h-11 flex-none cursor-pointer text-sm" onClick={() => setMaterial("open")}>
+          <button type="button" className="pill min-h-11 flex-none cursor-pointer text-sm" onClick={() => setMaterialOpen(true)}>
             <span aria-hidden="true">📄</span> Materiaal
           </button>
         )}
@@ -437,10 +437,10 @@ export function Run({
       </section>
 
       {/* Shown once by itself at the first question, so nobody plays past the material. */}
-      {source && (material === "open" || (material === "unseen" && !card)) && (
-        <Modal title="Materiaal bij dit level" onClose={() => setMaterial("closed")}>
+      {source && (materialOpen || (!materialRead.includes(owner.id) && !card)) && (
+        <Modal title="Materiaal bij dit level" onClose={closeMaterial}>
           <Rich text={source} className="quote" />
-          <button type="button" className="btn" onClick={() => setMaterial("closed")}>
+          <button type="button" className="btn" onClick={closeMaterial}>
             Sluiten
           </button>
         </Modal>
