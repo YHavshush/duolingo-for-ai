@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, says, stuurBij, vulAan, watIsDitStuk } from "../builders";
+import { beter, card, jouwBeurt, level, per, same, says, stuurBij, vulAan, watIsDitStuk } from "../builders";
 
 const tabel = "een tabel lees je in één keer.";
 
@@ -31,8 +31,15 @@ export default level({
   title: "Kies de vorm",
   learn: "te zeggen hoe het antwoord eruit moet zien: lengte en opmaak.",
   cards: [
-    card(0, "Dezelfde inhoud kan een lap tekst zijn, of een lijstje van 5 regels, of een tabel. Als je niets zegt, kiest de assistent zelf."),
-    card(1, 'Dit heet **Vorm**. Zeg wat je wilt: een lijst, tabel, mail of stappenplan. En hoe lang: "maximaal 5 punten", "ongeveer 100 woorden". Denk aan waar je het gaat gebruiken: op je telefoon, in een mail, op papier.'),
+    card(0, "Dit is de **vorm**: hoe het antwoord eruitziet. Zeg je niets, dan kiest de assistent zelf.", {
+      example: same({
+        part: "vorm",
+        talk: [
+          { label: "Zonder vorm", ask: "Wat neem ik mee naar de camping?", answer: "Je hebt een tent en een slaapzak nodig. Handig is ook een lamp, en vergeet je kussen niet." },
+          { label: "Met vorm", ask: "Wat neem ik mee naar de camping? **Een lijstje van 4.**", answer: "• Tent • Slaapzak • Lamp • Kussen", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -112,6 +119,15 @@ export default level({
       stukken("In een appje van maximaal 40 woorden.", "Niet iedereen is er vrijdag.", "Vraag wie er donderdag kan werken."),
     ),
   ],
+  remember: {
+    title: "Vorm",
+    part: "vorm",
+    points: [
+      { icon: "list", text: "De **vorm** is hoe het antwoord eruitziet, zoals een lijst, tabel, mail of stappenplan." },
+      { icon: "ruler", text: 'Zeg ook hoe **lang**: "maximaal 5 punten" of "ongeveer 100 woorden".' },
+      { icon: "phone", text: "Denk aan **waar** je het gebruikt: op je telefoon, in een mail of op papier." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Ik moet dit uitleggen aan mijn team: [onderwerp].\nGeef me maximaal 5 punten, elk op één regel. Ik lees het voor in een overleg.",

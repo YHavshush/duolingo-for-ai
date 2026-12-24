@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, kloptDit, level, per, says, vulAan, waarNietWaar, welkeFunctie } from "../builders";
+import { beter, card, jouwBeurt, kloptDit, level, per, same, says, vulAan, waarNietWaar, welkeFunctie } from "../builders";
 
 const zoeken = (items: [string, string][]) =>
   welkeFunctie({
@@ -15,7 +15,14 @@ export default level({
   title: "Hoe werkt het eigenlijk?",
   learn: "waarom AI vlot schrijft en toch dingen fout kan hebben.",
   cards: [
-    card(0, '**Tekst voorspellen.** Een taalmodel heeft patronen geleerd uit enorm veel tekst. Het bouwt een antwoord door steeds te voorspellen wat er logisch volgt. Na "Goedemorgen, hoe gaat ..." verwacht jij ook "het".'),
+    card(0, "Jij vult dit vast ook zo in. Een **taalmodel** doet hetzelfde: het leerde patronen uit enorm veel tekst en voorspelt steeds wat er logisch volgt.", {
+      example: same({
+        title: "Wat komt er nu?",
+        talk: [
+          { label: "Maak de zin af", ask: "Goedemorgen, hoe gaat …", answer: "… **het** met je?" },
+        ],
+      }),
+    }),
     card(2, "**Geen zoekmachine.** De geleerde kennis stopt op een datum. Nieuwer nieuws kent het model niet, tenzij de assistent op internet zoekt (in apps soms *web search* genoemd). Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet hallucineren: de assistent verzint iets."),
   ],
   puzzles: [
@@ -93,6 +100,14 @@ export default level({
       ["De assistent weet vanzelf wat vanochtend in jouw overleg is gezegd.", false, "hij moet het van jou of een koppeling krijgen."],
     ]),
   ],
+  remember: {
+    title: "Voorspellen",
+    points: [
+      { icon: "chat", text: "Een taalmodel **voorspelt** steeds wat er logisch volgt, met patronen uit enorm veel tekst. Het is geen zoekmachine." },
+      { icon: "search", text: "Zijn kennis stopt op een datum. Voor nieuws van nu moet de assistent **op internet zoeken** (web search)." },
+      { icon: "alert", text: "Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet **hallucineren**." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak in ChatGPT, Gemini, Copilot of Claude:",
     "Wat weet je over mijn organisatie en mijn team? Zeg eerlijk wat je niet weet en wat ik je moet vertellen.",

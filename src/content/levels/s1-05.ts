@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, says, stuurBij, waarNietWaar, watIsDitStuk } from "../builders";
+import { beter, card, jouwBeurt, level, per, says, stuurBij, waarNietWaar, watIsDitStuk, withTip } from "../builders";
 
 const stukken = (context: string, rol: string, taak: string, vorm: string) =>
   watIsDitStuk({
@@ -32,8 +32,24 @@ export default level({
   title: "Toon en lezer",
   learn: "te zeggen wie het leest, hoe het moet klinken en welke rol de assistent speelt.",
   cards: [
-    card(0, 'Zelfde boodschap, andere lezer:\n"Hoi Mark, schuiven we even?" of "Geachte heer, zou het mogelijk zijn de afspraak te verplaatsen?"\nDe assistent kan allebei, maar weet niet vanzelf wie jouw lezer is.'),
-    card(1, 'Zeg de **lezer** (een klant, je docent) en de **toon** (kort, vriendelijk, formeel). Je kunt de assistent ook een **Rol** geven: "Kijk mee als een strenge docent." Een rol helpt, maar is niet altijd nodig.'),
+    card(0, "Zelfde boodschap, andere **lezer**. De assistent kan allebei, maar weet niet vanzelf wie jouw lezer is.", {
+      example: per(
+        {
+          part: "lezer",
+          talk: [
+            { label: "Voor je collega", ask: "Vraag of onze afspraak later kan. **Voor Mark, mijn collega.**", answer: "Hoi Mark, schuiven we even?" },
+            { label: "Voor een nieuwe klant", ask: "Vraag of onze afspraak later kan. **Voor een nieuwe klant, formeel.**", answer: "Geachte heer, zou het mogelijk zijn de afspraak te verplaatsen?" },
+          ],
+        },
+        {
+          part: "lezer",
+          talk: [
+            { label: "Voor je groepsgenoot", ask: "Vraag of onze afspraak later kan. **Voor Daan, uit mijn groepje.**", answer: "Hoi Daan, schuiven we even?" },
+            { label: "Voor je docent", ask: "Vraag of onze afspraak later kan. **Voor mijn docent, beleefd.**", answer: "Beste docent, zou het mogelijk zijn de afspraak te verplaatsen?" },
+          ],
+        },
+      ),
+    }),
   ],
   puzzles: [
     per(
@@ -70,9 +86,12 @@ export default level({
         why: "los met emoji's past meestal niet bij een docent. En bij 'wat extra tijd' weet je docent niet dat het om 3 dagen gaat.",
       }),
     ),
-    per(
-      stukken("We willen ons voorstel voor project Zuid donderdag versturen.", "Je bent een kritische klant.", "Lees het voorstel en stel je grootste vragen.", "In maximaal 3 punten."),
-      stukken("We moeten onze inleiding vrijdag inleveren.", "Je bent een strenge docent.", "Lees de inleiding en stel je grootste vragen.", "In maximaal 3 punten."),
+    withTip(
+      "Een **rol** is wie de assistent speelt, bijvoorbeeld een reisgids.",
+      per(
+        stukken("We willen ons voorstel voor project Zuid donderdag versturen.", "Je bent een kritische klant.", "Lees het voorstel en stel je grootste vragen.", "In maximaal 3 punten."),
+        stukken("We moeten onze inleiding vrijdag inleveren.", "Je bent een strenge docent.", "Lees de inleiding en stel je grootste vragen.", "In maximaal 3 punten."),
+      ),
     ),
     per(
       stijf(
@@ -94,6 +113,15 @@ export default level({
       ["Vraag je om een formele toon, dan weet de assistent ook voor wie het is.", false, '"Formeel" zegt hoe het klinkt, niet wie leest of wat die al weet.'],
     ]),
   ],
+  remember: {
+    title: "Lezer en toon",
+    part: "lezer",
+    points: [
+      { icon: "person", text: "Noem de **lezer**, zoals een klant, een collega of je docent." },
+      { icon: "chat", text: "Noem de **toon**: kort, vriendelijk, los of formeel." },
+      { icon: "star", text: 'Je kunt ook een **rol** geven: "Kijk mee als een strenge docent." Dat helpt, maar is niet altijd nodig.' },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Kijk naar deze tekst als een klant die weinig tijd heeft. Wat snap je niet en wat mis je? Geef daarna een vriendelijke, korte versie.\n[plak je tekst, zonder namen]",

@@ -20,7 +20,6 @@ export default level({
   learn: "vijf veelvoorkomende fouten te herkennen en te herstellen.",
   cards: [
     card(0, "Vijf dingen gaan vaak mis: **te algemeen**, **verkeerde lengte**, **verkeerde vorm**, **verkeerde toon**, en **klinkt zeker, maar fout**."),
-    card(1, "**Zo los je ze op:**\n- Te algemeen? Geef context.\n- Verkeerde lengte? Noem een aantal.\n- Verkeerde vorm? Zeg welke je wilt.\n- Verkeerde toon? Zeg wie het leest.\n- Klinkt zeker, maar fout? Geef de bron mee, vraag wat onzeker is en check zelf."),
   ],
   puzzles: [
     per(
@@ -90,6 +89,14 @@ export default level({
       ["Als de assistent op internet zoekt, hoef ik de bron niet meer te openen.", false, "De assistent kan de pagina verkeerd lezen of een zwakke bron kiezen."],
     ]),
   ],
+  remember: {
+    title: "Vijf fouten",
+    points: [
+      { icon: "target", text: "**Te algemeen?** Geef context. **Verkeerde lengte?** Noem een aantal." },
+      { icon: "list", text: "**Verkeerde vorm?** Zeg welke je wilt. **Verkeerde toon?** Zeg wie het leest." },
+      { icon: "alert", text: "**Klinkt zeker, maar fout?** Geef de bron mee, vraag wat onzeker is en check zelf." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Geef me tips voor [werksituatie].",

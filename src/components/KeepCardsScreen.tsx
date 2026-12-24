@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useLayoutEffect, useState } from "react";
+import { levels } from "@/content/levels";
+import type { Level } from "@/content/types";
+import { keepColour } from "@/lib/keep";
+import { useDevice, useHydrated } from "@/lib/store";
+import { KeepCard } from "./KeepCard";
+import { KeepIcon } from "./KeepIcon";
+import { MascotSays } from "./MascotSays";
+import { Modal } from "./Modal";
+
+/** All cards of the finished levels, to read again. */
+export function KeepCardsScreen() {
+  const hydrated = useHydrated();
+  const { progress } = useDevice();
+  const [open, setOpen] = useState<Level | null>(null);
+  // Next keeps a left page alive: an open card must not come back with it.
+  useLayoutEffect(() => () => setOpen(null), []);
+
+  const all = levels.filter((l) => l.remember);
+  const mine = hydrated ? all.filter((l) => progress.completed[l.id] !== undefined) : [];
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-4 pb-8">
+      <Link href="/" aria-label="Terug" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+        ←
+      </Link>
+      <div>
+        <h1 className="text-2xl">Mijn kaarten</h1>
+        {hydrated && (
+          <p className="font-bold text-ink-muted">
+            {mine.length} van {all.length} verzameld
+          </p>
+        )}
+      </div>
+      {hydrated && mine.length === 0 && (
+        <MascotSays layout="column" pose="wave" line="Na elk level krijg je een kaart." size="h-36 w-36" />
+      )}
+      <ul className="grid grid-cols-2 gap-3">
+        {mine.map((level) => (
+          <li key={level.id}>
+            <button
+              type="button"
+              className={`light-island keep-card part-${keepColour(level)} flex h-full min-h-32 w-full cursor-pointer flex-col items-start justify-between gap-3 p-4 text-left`}
+              onClick={() => setOpen(level)}
+            >
+              <KeepIcon name={level.remember!.points[0].icon} className="h-9 w-9 text-white" />
+              <span className="text-white">
+                <span className="block text-sm font-bold">Level {level.id}</span>
+                <span className="block font-display text-lg leading-tight font-semibold">{level.remember!.title}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open?.remember && (
+        <Modal title={`Level ${open.id}`} onClose={() => setOpen(null)}>
+          <KeepCard level={open} card={open.remember} />
+          <button type="button" className="btn" onClick={() => setOpen(null)}>
+            Sluiten
+          </button>
+        </Modal>
+      )}
+    </main>
+  );
+}

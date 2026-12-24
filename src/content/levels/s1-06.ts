@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, says, stuurBij, vulAan, watMist } from "../builders";
+import { beter, card, jouwBeurt, level, per, same, says, stuurBij, vulAan, watMist } from "../builders";
 
 const gewoonte = "de assistent kan jouw gewoonte niet raden, maar wel zien in een voorbeeld.";
 
@@ -19,8 +19,15 @@ export default level({
   title: "Geef een voorbeeld",
   learn: "met een voorbeeld te laten zien wat je bedoelt.",
   cards: [
-    card(0, "Probeer je eigen schrijfstijl eens uit te leggen. Lastig, hè?\nLaten zien is vaak makkelijker."),
-    card(1, 'Een **Voorbeeld** laat zien wat moeilijk uit te leggen is: je stijl, je indeling. Zeg wat de assistent moet overnemen: "Neem de opbouw en de toon over, niet de inhoud." Haal eerst namen en privé-dingen weg.'),
+    card(0, "Je eigen stijl uitleggen is lastig. Laten zien is vaak makkelijker, met een **voorbeeld**.", {
+      example: same({
+        part: "voorbeeld",
+        talk: [
+          { label: "Zonder voorbeeld", ask: "Schrijf in mijn stijl dat ik later ben.", answer: "Beste allemaal, ik ben helaas iets later aanwezig." },
+          { label: "Met voorbeeld", ask: 'Schrijf dat ik later ben, zoals dit: **"Hoi! Bus gemist, tot zo 👋"**', answer: "Hoi! Ben iets later, tot zo 👋", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -104,6 +111,15 @@ export default level({
       }),
     ),
   ],
+  remember: {
+    title: "Voorbeeld",
+    part: "voorbeeld",
+    points: [
+      { icon: "eye", text: "Een **voorbeeld** laat zien wat lastig uit te leggen is, zoals je stijl of je indeling." },
+      { icon: "layers", text: 'Zeg wat de assistent **overneemt**: "Neem de opbouw en de toon over, niet de inhoud."' },
+      { icon: "pencil", text: "Geef de **nieuwe informatie** zelf. Haal eerst namen en privé-dingen uit je voorbeeld." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Hieronder staat een bericht dat ik eerder schreef (namen weggehaald). Neem de opbouw en toon over, niet de inhoud.\nVoorbeeld: [plak]\nNieuwe inhoud: [3 punten]",

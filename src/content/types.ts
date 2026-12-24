@@ -136,14 +136,29 @@ export type PuzzleSlot = {
   tip?: string;
 } & PerPersona<Puzzle>;
 
-/** One question without and with what the level teaches. `added` is what makes the difference. */
+/** The building blocks and other prompt parts that have a fixed colour in the app. */
+export type PartName = "taak" | "context" | "vorm" | "voorbeeld" | "lezer";
+
+/** One message and its answer. ** ** marks the words that make the difference. */
+export type Exchange = { label: string; ask: string; answer: string; good?: boolean };
+
+/** Opens a level: what the level teaches, seen in one or two short chats. */
 export type Example = {
-  /** Colours the difference like this part everywhere else in the app. */
-  part: "taak" | "context" | "vorm" | "voorbeeld" | "lezer";
-  question: string;
-  without: { label: string; answer: string };
-  with: { label: string; added: string; answer: string };
+  /** Colours the marked words like this part everywhere else in the app. */
+  part?: PartName;
+  /** Heading; without one it asks to spot the difference. */
+  title?: string;
+  talk: Exchange[];
 };
+
+export const KEEP_ICONS = [
+  "alert", "bolt", "chat", "check", "clock", "doc", "eye", "folder", "grid", "layers", "list", "lock", "motor",
+  "pencil", "person", "phone", "plus", "question", "refresh", "ruler", "search", "send", "shield", "star", "target", "work",
+] as const;
+export type KeepIconName = (typeof KEEP_ICONS)[number];
+
+/** The card a learner earns with a level: what everyone reads after the last question, also without a mistake. */
+export type KeepCard = { title: string; part?: PartName; points: { icon: KeepIconName; text: string }[] };
 
 /** Description of the generic assistant screen drawn on a card. */
 export type MockScreen = {
@@ -159,7 +174,7 @@ export type Card = {
   text: PerPersona<string>;
   /** Date of the product facts on this card (DD-MM-YYYY). */
   asOf?: string;
-  /** The same question asked twice, so the difference shows. `text` is then the one line under it. */
+  /** Shows it before telling it. `text` is then the short explanation under it. */
   example?: PerPersona<Example>;
   screen?: MockScreen;
 };
@@ -188,8 +203,7 @@ export type Level = {
   learn?: string;
   cards: Card[];
   puzzles: PuzzleSlot[];
-  /** "Dit onthoud je": what everyone reads after the last question, also without a mistake. */
-  remember?: string[];
+  remember?: KeepCard;
   yourTurn: PerPersona<YourTurn>;
   /** Editor notes on facts to check before release. Never shown to learners. */
   verify: string[];

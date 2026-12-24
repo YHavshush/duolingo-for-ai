@@ -12,8 +12,6 @@ export const mascotLines = {
   strong: ["Alle onderdelen zitten erin!", "Compleet! Lees hieronder verder."],
   improve: ["Kijk hieronder even mee.", "Nog een paar dingen."],
   failed: ["Oeps, dat ging mis.", "Hè, er haperde iets."],
-  result: ["Weer een stap verder!", "Dat heb je mooi gedaan.", "Knap werk!"],
-  perfect: ["Alles in één keer goed!", "Foutloos, wat knap!"],
   signup: "Maak een account om verder te gaan",
   account: ["Hier staat jouw voortgang.", "Fijn dat je er bent."],
   settings: "Stel het in zoals jij wilt.",

@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, kloptDit, level, per, says, stuurBij, vulAan, waarNietWaar } from "../builders";
+import { beter, card, jouwBeurt, kloptDit, level, per, same, says, stuurBij, vulAan, waarNietWaar } from "../builders";
 
 const berichten =
   "Sanne: kun je de offerte voor Zuid vrijdag nakijken?\nMark: overleg Noord is verplaatst naar donderdag 10.00.\nFatima: ik mis nog jouw uren.";
@@ -17,8 +17,15 @@ export default level({
   title: "Je eerste gesprek",
   learn: "iets nuttigs vragen en daarna doorvragen.",
   cards: [
-    card(0, "**Je eerste vraag.** Typ in het tekstvak wat je wilt. Zo'n vraag of opdracht heet een **prompt**. Heb je een tekst, plak die eronder. Oefen nu met verzonnen of onschuldige tekst. In 0.10 leer je wat je kunt delen."),
-    card(2, "**Een gesprek, geen formulier.** De assistent leest mee wat eerder in dit gesprek staat. Niet goed genoeg? Zeg wat er anders moet. Tikfout of iets vergeten? In veel apps kun je **je bericht aanpassen** (vaak via een potloodje) en krijg je een nieuw antwoord."),
+    card(0, "Wat jij typt heet een **prompt**. Gaat het over een tekst? Plak die eronder. Oefen nu met verzonnen of onschuldige tekst.", {
+      example: same({
+        title: "Zo gaat een gesprek",
+        talk: [
+          { label: "Je eerste vraag", ask: "Schrijf een appje: ik kom een kwartier later eten.", answer: "Ik ben er een kwartier later. Begin gerust zonder mij." },
+          { label: "Je vraagt door", ask: "Zeg ook dat ik het toetje meeneem.", answer: "Ik ben er een kwartier later, met het toetje! Begin gerust zonder mij." },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -125,6 +132,14 @@ export default level({
       ["Zit er een fout in je eerste vraag, dan moet je een nieuw gesprek beginnen.", false, "pas je bericht aan, of verbeter het in een volgend bericht."],
     ]),
   ],
+  remember: {
+    title: "De prompt",
+    points: [
+      { icon: "pencil", text: "Wat je typt heet een **prompt**. Gaat het over een tekst, plak die eronder." },
+      { icon: "refresh", text: "De assistent leest mee wat eerder in het gesprek staat. Zeg dus wat er anders moet, of **pas je bericht aan** (vaak een potloodje)." },
+      { icon: "shield", text: "Oefen nu met **verzonnen of onschuldige** tekst. In level 0.10 leer je wat je kunt delen." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude. De namen zijn verzonnen.",
     "Maak een lijstje: wie vraagt wat, en voor wanneer? Sanne: kun je de offerte voor Zuid vrijdag nakijken? Mark: overleg Noord is verplaatst naar donderdag 10.00. Fatima: ik mis nog jouw uren.",
@@ -136,7 +151,7 @@ export default level({
     },
   ),
   verify: [
-    "Kaart 2: een verstuurd bericht aanpassen (potloodje).",
+    "Onthouden: een verstuurd bericht aanpassen (potloodje).",
     "Checked 23-12-2026, sources in docs/fact-check.md: Gemini on the web can edit a sent prompt. The other tools are not confirmed.",
     "Verify per tool, app and plan whether a sent message can be edited, and what the button looks like.",
     "Puzzel 5, stelling 1: verstuurd bericht aanpassen.",

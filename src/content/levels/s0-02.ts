@@ -18,8 +18,6 @@ export default level({
       "**Bekende namen:**\n- **ChatGPT** (OpenAI)\n- **Gemini** (Google), bij sommige accounts ook in Gmail en Docs\n- **Copilot** (Microsoft)\n- **Claude** (Anthropic)\n\nEr zijn er meer. De basis werkt overal ongeveer hetzelfde.",
       { asOf: "23-12-2026" },
     ),
-    card(1, "**Werk of privé?** Op het werk of op school is er soms een account voor je geregeld, bijvoorbeeld voor *Microsoft 365 Copilot*. Privé kun je zelf gratis beginnen. Een werkaccount heeft een beheerder en andere regels."),
-    card(2, "**Waar open je hem?** Op de website of in de app van de maker. Controleer de naam van de maker: er zijn namaak-apps. Je maakt een account. Er geldt een minimumleeftijd, die verschilt per dienst."),
   ],
   puzzles: [
     per(
@@ -66,7 +64,7 @@ export default level({
       ]),
     ),
     waarNietWaar([
-      ["Een werkaccount wordt beheerd door je werkgever.", true, "daarom kunnen de regels anders zijn."],
+      ["Een werkaccount wordt beheerd door je werkgever.", true, "bijvoorbeeld bij Microsoft 365 Copilot. Daarom kunnen de regels anders zijn."],
       ["Je moet betalen voordat je AI kunt proberen.", false, "de bekende assistenten hebben een gratis versie, met limieten."],
       ["Wat je in ChatGPT leert, kun je ook in Gemini gebruiken.", true, "typen, doorvragen en controleren werken overal."],
     ]),
@@ -80,6 +78,14 @@ export default level({
     question: "Welke assistent ga jij gebruiken?",
     options: ["ChatGPT", "Gemini", "Copilot", "Claude", "Anders", "Weet ik nog niet"],
     followUp: { question: "Via werk/school of privé?", options: ["Werk/school", "Privé"] },
+  },
+  remember: {
+    title: "Jouw assistent kiezen",
+    points: [
+      { icon: "work", text: "Kijk eerst of je **werk of school** een account regelt. Dat heeft een beheerder en eigen regels. Privé kun je gratis beginnen." },
+      { icon: "shield", text: "Open je assistent op de website of in de app van de **maker**. Controleer de naam, want er zijn namaak-apps." },
+      { icon: "person", text: "Je maakt een account. De **minimumleeftijd** verschilt per assistent." },
+    ],
   },
   yourTurn: jouwBeurt(
     "Zoek uit welke assistent je hebt. Open ChatGPT, Gemini, Copilot of Claude, kijk met welk e-mailadres je bent ingelogd en plak:",

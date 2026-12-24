@@ -23,7 +23,7 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
 
       for (const [i, level] of levels.entries()) {
         await p.level(level.id, persona, wrongFirst);
-        await page.locator("main button.btn:visible").last().click();
+        await p.takeCard(level.id);
         if (level.appQuestion) await appQuestion(p);
         await yourTurn(p, level.id, i);
         if (i === 0) await signUp(p, email);
@@ -41,6 +41,14 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await page.getByText("Je hebt alles gehaald").first().waitFor();
       await p.look("path-all-done");
       const xp = await page.locator(".pill:visible", { hasText: "XP" }).innerText();
+
+      await page.goto(`${BASE}/kaarten`);
+      await page.getByText("20 van 20 verzameld").waitFor();
+      await p.look("cards");
+      await page.getByRole("button", { name: /Level 1.3/ }).click();
+      await p.look("cards-open");
+      await p.button("Sluiten").click();
+      await p.link("Terug").click();
 
       await page.getByRole("link", { name: "Account", exact: true }).click();
       await page.getByText("levels klaar").waitFor();

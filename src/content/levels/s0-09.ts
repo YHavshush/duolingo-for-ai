@@ -1,4 +1,4 @@
-import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watMist, welkeFunctie } from "../builders";
+import { beter, card, checkEerst, jouwBeurt, level, per, same, waarNietWaar, watMist, welkeFunctie } from "../builders";
 
 const welkDeel = (bord: string) =>
   watMist({
@@ -27,8 +27,14 @@ export default level({
   title: "Bestanden, foto's en spraak",
   learn: "iets anders dan getypte tekst meegeven en kiezen wat je deelt.",
   cards: [
-    card(0, "**Laat het zien.** Met **+** of de paperclip voeg je een document of foto toe, bijvoorbeeld een foto van aantekeningen. In veel apps kun je ook **praten** in plaats van typen, via een microfoon."),
-    card(1, "**Deel wat nodig is.** Kies het juiste bestand. Haal namen of privégegevens weg als dat kan. Controleer daarna wat de assistent heeft gelezen of verstaan."),
+    card(0, "Met **+** of de paperclip voeg je een document of foto toe. In veel apps kun je ook **praten** in plaats van typen, via de microfoon.", {
+      example: same({
+        talk: [
+          { label: "Zonder foto", ask: "Zet de afspraken van het bord in een lijst.", answer: "Ik zie geen bord. Kun je typen wat erop staat?" },
+          { label: "Met foto", ask: "Zet de afspraken van het bord in een lijst. **+ foto van het bord**", answer: "1. Zaal boeken. 2. Vrijdag bellen. 3. Taart halen.", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -70,6 +76,14 @@ export default level({
       ["Een lang bestand leest de assistent van begin tot eind even goed.", false, "er kan iets wegvallen. Vraag ook naar iets achterin en kijk het na."],
     ]),
   ],
+  remember: {
+    title: "Laat het zien",
+    points: [
+      { icon: "plus", text: "Voeg een document of foto toe met **+** of de paperclip. Of praat, via de microfoon." },
+      { icon: "doc", text: "**Deel wat nodig is.** Kies het juiste bestand en haal namen of privégegevens weg als dat kan." },
+      { icon: "check", text: "**Controleer** wat de assistent heeft gelezen of verstaan." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Maak een foto van een zelfbedachte notitie. Voeg die toe in ChatGPT, Gemini, Copilot of Claude en plak:",
     "Typ deze notitie uit en maak er een actielijstje van. Zeg erbij wat je niet goed kon lezen.",

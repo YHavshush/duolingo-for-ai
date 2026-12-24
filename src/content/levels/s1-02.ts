@@ -1,4 +1,4 @@
-import { beter, bouw, card, jouwBeurt, level, per, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
+import { beter, bouw, card, jouwBeurt, level, per, same, stuurBij, vulAan, waarNietWaar, watMist, withTip } from "../builders";
 
 const doeWoord = "een duidelijk doe-woord met jouw doel levert meteen iets bruikbaars op. Een samenvatting is ook duidelijk, maar daarmee test je jezelf niet.";
 
@@ -28,8 +28,15 @@ export default level({
   title: "Zeg wat je wilt",
   learn: "je taak duidelijk te zeggen: wat moet de assistent precies maken of doen?",
   cards: [
-    card(0, 'Vergelijk: "Iets met deze recepten." en "Maak van deze recepten één boodschappenlijst."\nBij de eerste moet de assistent raden. Bij de tweede niet.\nTussen [haakjes] staat in deze cursus wat je zelf invult of plakt.'),
-    card(1, 'Dit heet de **Taak**: wat moet de assistent doen? Begin met een doe-woord, zoals: schrijf, vat samen, vergelijk, leg uit, controleer, bedenk. "Kun je … samenvatten?" mag ook: het doe-woord staat er dan in. Eén duidelijke taak werkt beter dan "kijk hier even naar".'),
+    card(0, "Dit is de **taak**: wat moet de assistent doen? Tussen [haakjes] staat in deze cursus wat je zelf invult of plakt.", {
+      example: same({
+        part: "taak",
+        talk: [
+          { label: "Zonder taak", ask: "Iets met deze recepten. [recepten]", answer: "Lekkere recepten! Wil je een weekmenu, een samenvatting of iets anders?" },
+          { label: "Met taak", ask: "**Maak** van deze recepten **één boodschappenlijst**. [recepten]", answer: "Pasta, tomaten, uien, kaas en twee citroenen.", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -68,9 +75,12 @@ export default level({
         why: doeWoord,
       }),
     ),
-    per(
-      vul("___ de 3 hoofdpunten uit deze lange mail van de klant.\n___ deze twee offertes op prijs en levertijd.\n___ de spelling in mijn tekst, verander verder niets."),
-      vul("___ de 3 hoofdpunten uit deze lange mail van mijn docent.\n___ deze twee onderwerpen voor ons groepsproject.\n___ de spelling in mijn verslag, verander verder niets."),
+    withTip(
+      "Een **doe-woord** zegt wat de assistent moet doen, zoals schrijf, vat samen of leg uit.",
+      per(
+        vul("___ de 3 hoofdpunten uit deze lange mail van de klant.\n___ deze twee offertes op prijs en levertijd.\n___ de spelling in mijn tekst, verander verder niets."),
+        vul("___ de 3 hoofdpunten uit deze lange mail van mijn docent.\n___ deze twee onderwerpen voor ons groepsproject.\n___ de spelling in mijn verslag, verander verder niets."),
+      ),
     ),
     per(
       geenTaak("Het is voor project Noord. De klant is erg precies en het moet snel."),
@@ -139,6 +149,15 @@ export default level({
       }),
     ),
   ],
+  remember: {
+    title: "Taak",
+    part: "taak",
+    points: [
+      { icon: "pencil", text: "De **taak** zegt wat de assistent moet doen. Begin met een doe-woord: schrijf, vergelijk, controleer of bedenk." },
+      { icon: "chat", text: '"Kun je dit samenvatten?" mag ook. Het **doe-woord** staat er dan in.' },
+      { icon: "target", text: '**Eén duidelijke taak** werkt beter dan "kijk hier even naar".' },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Vat deze tekst samen in 3 punten. Zet daaronder wat ik zelf moet doen.\n[plak een oefentekst; haal weg wat niet nodig is]",

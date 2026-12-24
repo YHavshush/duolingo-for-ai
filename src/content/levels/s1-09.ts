@@ -1,4 +1,4 @@
-import { beter, card, kloptDit, level, per, says, waarNietWaar } from "../builders";
+import { beter, card, kloptDit, level, per, same, says, waarNietWaar } from "../builders";
 import type { Tool } from "../types";
 
 const check = (source: string, tool: Tool, sentences: string[], correct: number, why: string) =>
@@ -32,8 +32,13 @@ export default level({
   title: "Checken: klopt het?",
   learn: "een antwoord naast de bron te leggen en kleine fouten te vinden.",
   cards: [
-    card(0, 'De assistent kan fouten maken die er heel normaal uitzien. Een dag, een getal of een naam is dan net anders.'),
-    card(1, "Check vooral: **namen, getallen, datums, wie wat doet**, en of iets **echt besloten** is. Jij stuurt het door, dus jij bent verantwoordelijk. Hoe groter het gevolg, hoe beter je kijkt."),
+    card(0, "Zo'n fout ziet er heel normaal uit. Een dag, een getal of een naam is dan **net anders**.", {
+      example: same({
+        talk: [
+          { label: "De assistent vat iets samen", ask: 'Vat samen: "Het feest is zaterdag om **14:00**. Lisa haalt de taart, Tim de drankjes."', answer: "Zaterdag om **16:00** is het feest. Lisa zorgt voor de taart en Tim voor de drankjes." },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -95,6 +100,14 @@ export default level({
       ["Bij belangrijke cijfers kijk ik zelf in de bron.", true, "Jij stuurt ze door, dus jij bent verantwoordelijk."],
     ]),
   ],
+  remember: {
+    title: "Checken",
+    points: [
+      { icon: "search", text: "Leg het antwoord naast de **bron**. Check namen, getallen, datums en wie wat doet." },
+      { icon: "question", text: "Kijk ook of iets echt **besloten** is, of alleen voorgesteld." },
+      { icon: "check", text: "Jij stuurt het door, dus jij bent **verantwoordelijk**. Hoe groter het gevolg, hoe beter je kijkt." },
+    ],
+  },
   yourTurn: {
     kantoor: {
       intro: "Plak dit in ChatGPT, Gemini, Copilot of Claude.",

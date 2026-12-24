@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, kloptDit, level, per, sorteer, stuurBij, waarNietWaar } from "../builders";
+import { beter, card, jouwBeurt, kloptDit, level, per, same, sorteer, stuurBij, waarNietWaar } from "../builders";
 
 const [nalezen, opzoeken] = ["Weinig risico: even nalezen", "Opzoeken in de bron"];
 
@@ -30,8 +30,14 @@ export default level({
   title: "Wat kan AI goed, en wat niet?",
   learn: "kiezen welke taken je aan AI geeft en wat je zelf controleert.",
   cards: [
-    card(0, "**Sterk in taal en meedenken:** schrijven, herschrijven, samenvatten, uitleggen, ideeën bedenken en structuur maken. Bijvoorbeeld: van losse steekwoorden een nette mail."),
-    card(1, '**Let op bij** feiten, cijfers, rekenen, heel recent nieuws en dingen die alleen jij weet. Jij blijft verantwoordelijk. Vraag jezelf: "Als dit fout is, wat gebeurt er dan? Kan ik het checken?"'),
+    card(0, "AI is sterk in **taal en meedenken**: schrijven, herschrijven, samenvatten, uitleggen, ideeën bedenken en structuur maken.", {
+      example: same({
+        title: "Hier is AI goed in",
+        talk: [
+          { label: "Van steekwoorden naar een mail", ask: "Maak hier een nette mail van: vrijdag later, trein, begin zonder mij.", answer: "Hoi allemaal, vrijdag kom ik iets later door de trein. Begin gerust zonder mij. Tot dan!" },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -87,6 +93,14 @@ export default level({
       ["Een samenvatting van een assistent kan iets weglaten dat jij belangrijk vindt.", true, "vergelijk met de bron."],
     ]),
   ],
+  remember: {
+    title: "Waar AI goed in is",
+    points: [
+      { icon: "pencil", text: "AI is sterk in **taal en meedenken**: schrijven, samenvatten, uitleggen en ideeën bedenken." },
+      { icon: "alert", text: "**Let op** bij feiten, cijfers, rekenen, heel recent nieuws en dingen die alleen jij weet." },
+      { icon: "check", text: "Jij blijft **verantwoordelijk**. Vraag jezelf: als dit fout is, wat gebeurt er dan? En kan ik het checken?" },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak in ChatGPT, Gemini, Copilot of Claude:",
     "Hier zijn 3 taken uit mijn week: [taken]. Zeg per taak waarmee je kunt helpen en wat ik zelf moet controleren.",
