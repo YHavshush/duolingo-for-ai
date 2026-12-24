@@ -8,13 +8,17 @@ mkdir -p "$log"
 
 docker info >/dev/null 2>&1 || { nohup dockerd >"$log/dockerd.log" 2>&1 & for _ in $(seq 30); do docker info >/dev/null 2>&1 && break; sleep 1; done; }
 
-if ! docker ps --format '{{.Names}}' | grep -qx luktie-auth; then
-  docker rm -f luktie-db luktie-auth luktie-rest luktie-mail >/dev/null 2>&1 || true
+# The schedule only makes the live database call the live mail function, so it stays out.
+migrations=$(ls supabase/migrations/*.sql | grep -v _reminder_schedule)
+version=$(cat $migrations supabase/templates/* e2e/up.sh | sha256sum | cut -c1-12)
+if ! docker ps --filter "label=luktie=$version" --format '{{.Names}}' | grep -qx luktie-rest; then
+  docker rm -f luktie-db luktie-auth luktie-rest luktie-mail luktie-templates >/dev/null 2>&1 || true
   docker network create luktie >/dev/null 2>&1 || true
   # Made up on the spot: these only open a throwaway database on this machine.
   db=$(openssl rand -hex 16) jwt=$(openssl rand -hex 32)
   docker run -d --name luktie-db --network luktie -e POSTGRES_PASSWORD="$db" -e JWT_SECRET="$jwt" supabase/postgres:17.6.1.063 >/dev/null
   docker run -d --name luktie-mail --network luktie -p 127.0.0.1:8025:8025 axllent/mailpit >/dev/null
+  docker run -d --name luktie-templates --network luktie -v "$PWD/supabase/templates:/www:ro" busybox httpd -f -h /www >/dev/null
   sql() { docker exec -i -e PGPASSWORD="$db" luktie-db psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
   for _ in $(seq 60); do sql -c "select 1" >/dev/null 2>&1 && break; sleep 1; done
   sql -c "alter role supabase_auth_admin password '$db'; alter role authenticator password '$db';"
@@ -26,10 +30,11 @@ if ! docker ps --format '{{.Names}}' | grep -qx luktie-auth; then
     -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_ADMIN_ROLES=service_role \
     -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 \
     -e GOTRUE_SMTP_HOST=luktie-mail -e GOTRUE_SMTP_PORT=1025 -e GOTRUE_SMTP_ADMIN_EMAIL=app@example.test \
-    -e GOTRUE_SMTP_SENDER_NAME=Luktie supabase/gotrue:v2.186.0 >/dev/null
+    -e GOTRUE_SMTP_SENDER_NAME=Luktie -e GOTRUE_MAILER_TEMPLATES_RECOVERY=http://luktie-templates/recovery.html \
+    supabase/gotrue:v2.186.0 >/dev/null
   for _ in $(seq 60); do curl -sf localhost:9999/health >/dev/null && break; sleep 1; done
-  cat supabase/migrations/*.sql | sql
-  docker run -d --name luktie-rest --network luktie -p 127.0.0.1:3001:3000 \
+  cat $migrations | sql
+  docker run -d --name luktie-rest --label "luktie=$version" --network luktie -p 127.0.0.1:3001:3000 \
     -e PGRST_DB_URI="postgres://authenticator:$db@luktie-db:5432/postgres" -e PGRST_DB_SCHEMAS=public \
     -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$jwt" postgrest/postgrest:v14.1 >/dev/null
 fi
