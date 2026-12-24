@@ -16,7 +16,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="card whitespace-pre-line leading-loose">
+      <p className="card whitespace-pre-line leading-[2.2]" data-wrong={wrong ? "" : undefined}>
         {parts.map((part, i) => {
           const id = chosen[i];
           const look = !id
@@ -32,7 +32,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
               {i < parts.length - 1 && (
                 <button
                   type="button"
-                  className={`mx-1 inline-block min-h-11 min-w-20 rounded-sm px-2 align-baseline font-extrabold ${look}`}
+                  className={`mx-1 inline-block min-h-8 min-w-20 rounded-sm px-2 align-baseline leading-8 font-extrabold ${look}`}
                   disabled={checked || !id}
                   // After checking, the content (mark and word) is the name.
                   aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
@@ -51,10 +51,13 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
         })}
       </p>
       {wrong && (
-        <p className="quote whitespace-pre-line">
+        <p className="quote whitespace-pre-line" data-right="">
           <strong>Goed: </strong>
           {parts.map((part, i) => part + (i < parts.length - 1 ? text(puzzle.answerIds[i]) : "")).join("")}
         </p>
+      )}
+      {!checked && chosen.length > 0 && (
+        <p className="text-sm font-bold text-ink-muted">Tik op een woord in de zin om het weg te halen.</p>
       )}
       {!checked && (
         <div className="flex flex-wrap gap-3">
@@ -62,9 +65,11 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
             <button
               key={c.id}
               type="button"
-              className="opt opt-small !w-auto min-w-12 disabled:opacity-40"
-              disabled={chosen.includes(c.id) || chosen.length >= puzzle.answerIds.length}
-              onClick={() => set([...chosen, c.id])}
+              className="opt opt-small !w-auto min-w-12 disabled:border-dashed disabled:opacity-35 disabled:shadow-none"
+              // Only words that are in the sentence fade; the others stay as they are.
+              disabled={chosen.includes(c.id)}
+              aria-disabled={chosen.length >= puzzle.answerIds.length || undefined}
+              onClick={() => chosen.length < puzzle.answerIds.length && set([...chosen, c.id])}
             >
               {c.text}
             </button>

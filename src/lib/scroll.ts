@@ -1,0 +1,38 @@
+/** Where to scroll after "Controleer", so the answer sits in the room above the sheet. */
+export type Box = { top: number; bottom: number };
+
+type Targets = {
+  /** The learner's mistakes, in reading order. */
+  wrong: Box[];
+  /** Right options the learner did not pick. */
+  missed: Box[];
+  right?: Box;
+  /** The example output of the right option. */
+  more?: Box;
+};
+
+const MARGIN = 8;
+
+/**
+ * The first mistake comes first, then what was missed (or the right answer). The other boxes
+ * join while everything still fits. `fits` is false when those first two do not fit together:
+ * then the screen starts at the mistake.
+ */
+export function planScroll({ wrong, missed, right, more }: Targets, room: number): { by: number; fits: boolean } {
+  const answer = missed[0] ?? right;
+  const first = wrong[0] ?? answer;
+  if (!first) return { by: 0, fits: true };
+  const join = (a: Box, b: Box) => ({ top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) });
+  const fitsIn = (b: Box) => b.bottom - b.top + MARGIN <= room;
+
+  let span = join(first, answer ?? first);
+  if (!fitsIn(span)) return { by: first.top - MARGIN, fits: false };
+  for (const box of [...wrong.slice(1), ...missed.slice(1)]) {
+    if (fitsIn(join(span, box))) span = join(span, box);
+  }
+  const top = span.top - MARGIN;
+  // The example output shows as far as it can without pushing the mistake off the screen.
+  const bottom = more ? Math.min(Math.max(span.bottom, more.bottom), top + room) : span.bottom;
+  // Move only as far as needed.
+  return { by: top < 0 ? top : Math.max(0, bottom - room), fits: true };
+}

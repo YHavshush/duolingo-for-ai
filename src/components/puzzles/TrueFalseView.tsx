@@ -16,7 +16,7 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
       {puzzle.statements.map((s) => {
         const value = values[s.id];
         return (
-          <li key={s.id} className="card flex flex-col gap-3">
+          <li key={s.id} className="card flex flex-col gap-3" data-wrong={grades && !grades[s.id] ? "" : undefined}>
             <p>
               {grades && (
                 <>

@@ -3,8 +3,8 @@ import type { PerPersona } from "./types";
 /** The one-sentence assignment on the "Jouw beurt" screen, per level. Matches lib/coach/rubric.ts. */
 export const TASKS: Record<string, PerPersona<string>> = {
   "0.1": {
-    kantoor: "Vraag de assistent om aan een collega die het nog nooit heeft gebruikt uit te leggen wat AI is.",
-    student: "Vraag de assistent om aan een medestudent die het nog nooit heeft gebruikt uit te leggen wat AI is.",
+    kantoor: "Vraag de assistent om in 3 zinnen uit te leggen wat hij is, voor iemand die op kantoor werkt en AI nog nooit heeft gebruikt.",
+    student: "Vraag de assistent om in 3 zinnen uit te leggen wat hij is, voor een student die AI nog nooit heeft gebruikt.",
   },
   "0.2": {
     kantoor: "Vertel wat voor werk je doet en vraag om 3 dingen waarmee de assistent je deze week kan helpen.",
@@ -91,3 +91,9 @@ export const TASKS: Record<string, PerPersona<string>> = {
     student: "Beschrijf een echte studietaak van deze week en vraag de assistent om je eerst de vragen te stellen die hij nodig heeft.",
   },
 };
+
+/**
+ * Levels whose first prompt is weak on purpose: the example on "Jouw beurt" is then the
+ * follow-up, which is the one that does what the assignment asks.
+ */
+export const EXAMPLE_IS_FOLLOW_UP: ReadonlySet<string> = new Set(["1.8"]);

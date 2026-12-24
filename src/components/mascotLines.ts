@@ -1,6 +1,9 @@
 /** What the robot says: one short line each. Interface copy, not lesson content. */
 export const mascotLines = {
   intro: ["Klaar? Daar gaan we!", "Deze is zo gepiept.", "Ik kijk met je mee.", "Even scherp, dan lukt het."],
+  explain: ["Even uitleggen.", "Onthoud deze.", "Dit is handig om te weten.", "Nog eentje."],
+  // Not "laat zien wat je kunt": that is the heading under it.
+  check: "Jij kunt dit!",
   praise: ["Goed zo!", "Precies!", "Top!", "Helemaal goed!"],
   cheer: ["Lekker bezig!", "Zo doe je dat!", "Jij snapt hem!"],
   wrong: ["Nog niet helemaal", "Oei, net niet", "Kijk even mee"],
@@ -11,9 +14,9 @@ export const mascotLines = {
   failed: ["Oeps, dat ging mis.", "Hè, er haperde iets."],
   result: ["Weer een stap verder!", "Dat heb je mooi gedaan.", "Knap werk!"],
   perfect: ["Alles in één keer goed!", "Foutloos, wat knap!"],
-  streakUp: ["Je reeks groeit!", "Weer een dag erbij!"],
   signup: "Maak een account om verder te gaan",
-  account: ["Hier staat jouw voortgang.", "Fijn dat je er bent.", "Stel het in zoals jij wilt."],
+  account: ["Hier staat jouw voortgang.", "Fijn dat je er bent."],
+  settings: "Stel het in zoals jij wilt.",
 } as const;
 
 /** Picks a line from a number that changes between visits, so it does not repeat. */

@@ -12,18 +12,22 @@ import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
 
+const EXISTS = "Dit e-mailadres heeft al een account.";
+
 /** Dutch messages for the errors people actually run into. */
-function explain(error: unknown): string {
+export function explain(error: unknown): string {
   const code = (error as { code?: string })?.code;
   switch (code) {
     case "invalid_credentials":
       return "E-mailadres of wachtwoord klopt niet.";
     case "user_already_exists":
-      return "Er is al een account met dit e-mailadres. Log in.";
+      return EXISTS;
     case "email_not_confirmed":
       return "Bevestig eerst je e-mailadres via de mail die we stuurden.";
     case "weak_password":
       return "Kies een sterker wachtwoord (minstens 8 tekens).";
+    case "same_password":
+      return "Dit is je oude wachtwoord. Kies een nieuw.";
     case "email_address_invalid":
     case "email_address_not_authorized":
       return "Naar dit e-mailadres kunnen we nu geen mail sturen. Probeer een ander adres.";
@@ -80,7 +84,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   if (confirm) {
     return (
       <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
-        <Mascot pose="carry" className="mx-auto h-32 w-32" decorative />
+        <Mascot pose="carry" className="mx-auto h-44 w-44 short:h-32 short:w-32" decorative />
         <h1 className="text-xl">Check je mail</h1>
         <p className="break-words">
           We stuurden een link naar {confirm}. Bevestig je adres en log daarna in. Wat je al speelde, blijft op dit
@@ -118,18 +122,17 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           E-mailadres
           <input className="input" type="email" name="email" autoComplete="email" placeholder="naam@voorbeeld.nl" required />
         </label>
-        <label className="field">
-          Wachtwoord
-          <input
-            className="input"
-            type="password"
-            name="password"
-            autoComplete={signup ? "new-password" : "current-password"}
-            minLength={signup ? 8 : undefined}
-            placeholder={signup ? "Minstens 8 tekens" : ""}
-            required
-          />
-        </label>
+        <PasswordField
+          label="Wachtwoord"
+          autoComplete={signup ? "new-password" : "current-password"}
+          minLength={signup ? 8 : undefined}
+          placeholder={signup ? "Minstens 8 tekens" : ""}
+        />
+        {!signup && (
+          <Link href="/wachtwoord" className="textlink -mt-2 self-start">
+            Wachtwoord vergeten?
+          </Link>
+        )}
         {signup && !device.onboarded && (
           <fieldset>
             <legend className="mb-1 text-sm font-extrabold">Wat past bij jou?</legend>
@@ -151,8 +154,17 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         {error && (
           <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
             {error}
+            {error === EXISTS && (
+              <>
+                {" "}
+                <Link href={withNext("/inloggen")} className="underline">
+                  Inloggen
+                </Link>
+              </>
+            )}
           </p>
         )}
+        {signup && <WhatWeKeep />}
         <div className="flex-1" />
         <button type="submit" className="btn" disabled={busy}>
           {busy ? "Bezig…" : signup ? "Account maken" : "Inloggen"}
@@ -162,5 +174,43 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         </Link>
       </form>
     </main>
+  );
+}
+
+/** A password input with a button that shows what was typed. */
+export function PasswordField({ label, ...input }: { label: string } & React.ComponentProps<"input">) {
+  const [shown, setShown] = useState(false);
+  return (
+    <label className="field">
+      {label}
+      <span className="relative block">
+        <input {...input} className="input pr-24" type={shown ? "text" : "password"} name="password" required />
+        <button
+          type="button"
+          className="absolute inset-y-0 right-0 cursor-pointer px-4 text-sm font-extrabold text-accent-ink"
+          aria-label={shown ? "Verberg wachtwoord" : "Toon wachtwoord"}
+          onClick={() => setShown(!shown)}
+        >
+          {shown ? "Verberg" : "Toon"}
+        </button>
+      </span>
+    </label>
+  );
+}
+
+/** Plain facts about the data, next to where it is asked for. */
+function WhatWeKeep() {
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer py-2 font-extrabold text-accent-ink">Wat we bewaren</summary>
+      <div className="quote flex flex-col gap-2">
+        <p>
+          Je e-mailadres, je voornaam als je die invult, je keuzes (werk of studie, dagdoel, AI-feedback), je XP, reeks en
+          afgeronde levels. Dat staat bij Supabase, in de EU.
+        </p>
+        <p>Een prompt gaat alleen naar een AI-dienst (Cloudflare) als jij daar ja op zegt.</p>
+        <p>Onder Account kun je je account en alles wat erbij hoort verwijderen.</p>
+      </div>
+    </details>
   );
 }

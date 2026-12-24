@@ -1,16 +1,57 @@
 import type { Card, MockScreen, Persona } from "@/content/types";
+import { cardHeading } from "@/lib/cards";
+import { MascotSays } from "./MascotSays";
+import { mascotLines, pickLine } from "./mascotLines";
+import type { Pose } from "./Mascot";
 import { Rich } from "./ui";
 
-export function CardView({ card, persona }: { card: Card; persona: Persona }) {
+// No "think" pose here: its worried face reads as something being wrong.
+const poses: Pose[] = ["wave", "proud", "carry"];
+const months = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+
+/** "23-12-2026" as "december 2026". */
+function checkedMonth(asOf: string) {
+  const [, month, year] = asOf.split("-").map(Number);
+  return `${months[month - 1]} ${year}`;
+}
+
+/** One explanation: the robot introduces it, then a heading and a short text. */
+export function CardView({
+  card,
+  persona,
+  text,
+  turn,
+  title,
+}: {
+  card: Card;
+  persona: Persona;
+  text?: string;
+  turn: number;
+  /** Heading for a card that has none of its own. */
+  title: string;
+}) {
+  const { heading, body } = cardHeading(text ?? card.text[persona]);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="rise flex flex-col gap-4">
+      {!card.screen && (
+        <MascotSays
+          layout="column"
+          pose={poses[turn % poses.length]}
+          line={pickLine(mascotLines.explain, turn)}
+          size="h-36 w-36 short:h-24 short:w-24"
+        />
+      )}
       {card.screen && <ScreenDrawing screen={card.screen} />}
-      {card.text[persona] && <Rich text={card.text[persona]} className="card text-lg" />}
-      {card.asOf && <p className="text-sm text-ink-muted">Stand: {card.asOf}</p>}
+      {body && (
+        <div className="card flex flex-col gap-2">
+          {heading ? <h2 className="text-xl">{heading}</h2> : <p className="eyebrow">{title}</p>}
+          <Rich text={body} className="text-lg" />
+          {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
+        </div>
+      )}
     </div>
   );
 }
-
 /** The generic assistant screen with numbered call-outs. */
 function ScreenDrawing({ screen }: { screen: MockScreen }) {
   const mark = (n: number) => (

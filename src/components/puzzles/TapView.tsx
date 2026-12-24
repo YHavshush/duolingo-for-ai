@@ -40,6 +40,8 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         disabled={checked}
         aria-pressed={chosen === id}
         aria-label={option.text}
+        data-right={checked && id === puzzle.correctId ? "" : undefined}
+        data-wrong={checked && chosen === id && id !== puzzle.correctId ? "" : undefined}
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: id })}
       >
         {faces[id]}
@@ -57,6 +59,8 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         disabled={checked}
         aria-pressed={chosen === "input"}
         aria-label="Tekstvak"
+        data-right={checked && puzzle.correctId === "input" ? "" : undefined}
+        data-wrong={checked && chosen === "input" && puzzle.correctId !== "input" ? "" : undefined}
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: "input" })}
       >
         Typ…
@@ -79,16 +83,20 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
     );
   }
 
+  // Wider than the text column, so the labels of the wide screen stay on one line.
   return (
-    <div className="flex min-h-80 gap-2 rounded-lg border-4 border-border bg-bg p-2">
-      <div className="flex w-32 flex-none flex-col gap-2 rounded-md bg-surface-2 p-2">
-        {spot("new-chat", "text-left")}
-        {spot("history", "text-left text-xs")}
-        {spot("history-item", "text-left")}
+    <div className="-mx-2 flex min-h-96 gap-2 rounded-lg border-4 border-border bg-bg p-2">
+      <div className="flex w-36 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 leading-tight">
+        {spot("new-chat", "text-left !px-2")}
+        {spot("history", "text-left !px-2 text-xs")}
+        {spot("history-item", "text-left !px-2")}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex justify-start">{spot("model-picker")}</div>
-        <div className="flex-1" />
+        <div className="flex flex-1 flex-col justify-center gap-2" aria-hidden="true">
+          <span className="h-8 w-3/4 self-end rounded-md bg-accent-soft" />
+          <span className="h-12 w-5/6 rounded-md bg-surface-2" />
+        </div>
         {composer}
       </div>
     </div>

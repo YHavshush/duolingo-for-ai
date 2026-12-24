@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BuildPuzzle } from "@/content/types";
 import { gradeItems, isStrongPick, pickText, shuffled, type GapPick } from "@/lib/game";
 import { gapLabels } from "../partLabels";
@@ -15,8 +15,17 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
   const grades = checked && answer ? gradeItems(puzzle, answer) : null;
   const text = puzzle.template.split("___");
   const gap = puzzle.gaps[open];
-  const filled = picks.every(Boolean);
+  const step = useRef<HTMLDivElement>(null);
   const strong = puzzle.gaps.filter((g, i) => isStrongPick(g, picks[i])).length;
+
+  // All options of the open step must be in view, also on a small phone. Not before the first
+  // pick: the screen then starts at the question.
+  const started = picks.some((p) => p !== null);
+  useEffect(() => {
+    if (open === 0 && !started) return;
+    const frame = requestAnimationFrame(() => step.current?.scrollIntoView({ block: "nearest" }));
+    return () => cancelAnimationFrame(frame);
+  }, [open, started]);
 
   function show(i: number) {
     setOpen(i);
@@ -27,66 +36,67 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
     const next = picks.map((p, i) => (i === open ? pick : p));
     onAnswer({ type: "bouw", picks: next });
     const empty = next.indexOf(null);
-    // A weak choice stays open, so it can be swapped at once.
-    if (empty >= 0 && isStrongPick(gap, pick)) show(empty);
+    if (empty >= 0) show(empty);
     else setOwn(null);
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="card whitespace-pre-line leading-loose">
-        {text.map((part, i) => {
-          // The punctuation right after a gap stays on the gap's line.
-          const lead = i > 0 ? (/^[.,:;!?]+/.exec(part)?.[0] ?? "") : "";
-          const next = /^[.,:;!?]+/.exec(text[i + 1] ?? "")?.[0] ?? "";
-          return (
-            <span key={i}>
-              {part.slice(lead.length)}
-              {i < puzzle.gaps.length && (
-                <span className="whitespace-nowrap">
-                  <button
-                    type="button"
-                    className={`gap part-${puzzle.gaps[i].part} ${!checked && open === i ? "gap-open" : ""}`}
-                    disabled={checked}
-                    aria-label={
-                      grades ? undefined : `${gapLabels[puzzle.gaps[i].part]}: ${picks[i] ? pickText(puzzle.gaps[i], picks[i]) : "leeg"}`
-                    }
-                    onClick={() => show(i)}
-                  >
-                    {grades && (
-                      <>
-                        <Mark ok={grades[i]} />{" "}
-                      </>
-                    )}
-                    {picks[i] ? pickText(puzzle.gaps[i], picks[i]) : gapLabels[puzzle.gaps[i].part]}
-                  </button>
-                  {next}
-                </span>
-              )}
-            </span>
-          );
-        })}
+    <div className="flex flex-col gap-4 short:gap-2">
+      <p className="card build whitespace-pre-line" data-wrong={grades && strong < puzzle.gaps.length ? "" : undefined}>
+        {text.map((part, i) => (
+          <span key={i}>
+            {part}
+            {i < puzzle.gaps.length && (
+              // A span, not a button: a long choice must wrap with the sentence around it.
+              <span
+                role="button"
+                tabIndex={checked ? -1 : 0}
+                aria-disabled={checked || undefined}
+                className={`gap part-${puzzle.gaps[i].part} ${picks[i] ? "gap-filled" : ""} ${!checked && open === i ? "gap-open" : ""}`}
+                aria-label={
+                  grades ? undefined : `${gapLabels[puzzle.gaps[i].part]}: ${picks[i] ? pickText(puzzle.gaps[i], picks[i]) : "leeg"}`
+                }
+                onClick={() => !checked && show(i)}
+                onKeyDown={(e) => {
+                  if (checked || (e.key !== "Enter" && e.key !== " ")) return;
+                  e.preventDefault();
+                  show(i);
+                }}
+              >
+                {grades && (
+                  <>
+                    <Mark ok={grades[i]} />{" "}
+                  </>
+                )}
+                {picks[i] ? pickText(puzzle.gaps[i], picks[i]) : gapLabels[puzzle.gaps[i].part]}
+              </span>
+            )}
+          </span>
+        ))}
       </p>
 
-      <ul className="flex flex-col gap-2">
-        {puzzle.gaps.map((g, i) => {
-          const good = isStrongPick(g, picks[i]);
-          return (
-            <li key={i} className={`part-${g.part} grid grid-cols-[5.5rem_1fr_4rem] items-center gap-2 text-sm font-extrabold`}>
-              <span>{gapLabels[g.part]}</span>
-              <span className="partbar" aria-hidden="true">
-                <i style={{ width: good ? "100%" : picks[i] ? "18%" : "0%" }} />
-              </span>
-              <span className={good ? "text-success-ink" : "text-ink-muted"}>
-                {good ? "Sterk" : picks[i] ? "Vaag" : ""}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Strength shows after "Controleer"; while building, the step below says where you are. */}
+      {grades && (
+        <ul className="grid gap-2" style={{ gridTemplateColumns: `repeat(${puzzle.gaps.length}, 1fr)` }}>
+          {puzzle.gaps.map((g, i) => {
+            const good = isStrongPick(g, picks[i]);
+            return (
+              <li key={i} className={`part-${g.part} flex flex-col gap-1 text-center text-xs font-extrabold`}>
+                <span className="partbar" aria-hidden="true">
+                  <i style={{ width: good ? "100%" : "18%" }} />
+                </span>
+                <span>
+                  {gapLabels[g.part]}
+                  <span className={good ? "text-success-ink" : "text-error-ink"}>: {good ? "Sterk" : "Vaag"}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {!checked && (
-        <div key={open} className="rise flex flex-col gap-3" role="group" aria-label={`Kies: ${gapLabels[gap.part]}`}>
+        <div ref={step} key={open} className="rise flex scroll-mb-28 flex-col gap-3 short:gap-2" role="group" aria-label={`Kies: ${gapLabels[gap.part]}`}>
           <p className="eyebrow">
             Stap {open + 1} van {puzzle.gaps.length}: {gapLabels[gap.part]}
           </p>
@@ -96,7 +106,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
               <button
                 key={o.id}
                 type="button"
-                className="opt"
+                className="opt opt-step"
                 aria-pressed={!!pick && "optionId" in pick && pick.optionId === o.id}
                 onClick={() => fill({ optionId: o.id })}
               >
@@ -134,10 +144,19 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
         </div>
       )}
 
-      {filled && (
-        <p className="quote font-extrabold" role="status">
-          {strong} van {puzzle.gaps.length} onderdelen sterk
-        </p>
+      {grades && (
+        <div className="quote flex flex-col gap-1" role="status" data-right="">
+          <p className="font-extrabold">
+            {strong} van {puzzle.gaps.length} onderdelen sterk
+          </p>
+          {puzzle.gaps.map((g, i) =>
+            grades[i] ? null : (
+              <p key={i} className="text-sm">
+                <strong>Sterker ({gapLabels[g.part]}):</strong> {g.options.find((o) => !o.weak)?.text}
+              </p>
+            ),
+          )}
+        </div>
       )}
     </div>
   );

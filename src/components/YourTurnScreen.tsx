@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
-import { TASKS } from "@/content/tasks";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { EXAMPLE_IS_FOLLOW_UP, TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
 import type { CoachFeedback } from "@/lib/coach";
+import { goalProgress } from "@/lib/moments";
+import { localDay } from "@/lib/game";
 import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { ConsentSheet } from "./ConsentSheet";
 import { FeedbackCard, type Reviewed } from "./FeedbackCard";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
-import type { Pose } from "./Mascot";
-import { Rich } from "./ui";
+import { MoreBelow } from "./MoreBelow";
+import { Mascot, type Pose } from "./Mascot";
+import { Flame, Rich } from "./ui";
 
 /** A blank like [onderwerp] that the learner fills in. */
 const hasBlank = (text = "") => /\[[^\]\n]+\]/.test(text);
@@ -32,6 +35,16 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const [tried, setTried] = useState(false);
   const [showExample, setShowExample] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const result = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  // The feedback starts below the fold: bring it into view.
+  useEffect(() => {
+    if (reviewed || state === "error") result.current?.scrollIntoView({ block: "start" });
+  }, [reviewed, state]);
 
   // Next keeps a left page alive: an open sheet must not come back with it.
   useLayoutEffect(() => () => setAsking(false), []);
@@ -67,10 +80,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const example = showExample || tried;
   const task = TASKS[level.id][persona];
   const [pose, line] = coachSays(state, feedback, prompt.length);
+  const examplePrompt = (EXAMPLE_IS_FOLLOW_UP.has(level.id) && turn.then?.prompt) || turn.prompt;
+  const check = () => (consent === null ? setAsking(true) : void review(consent));
   const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6 pb-6">
+    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6">
       <p className="eyebrow">Jouw beurt</p>
       <h1 className="text-xl">Schrijf zelf een prompt voor deze opdracht</h1>
       <p className="card text-lg">{task}</p>
@@ -80,7 +95,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         Jouw prompt
         <textarea
           className="input"
-          rows={6}
+          // Smaller once checked, to leave room for the feedback.
+          rows={reviewed ? 4 : 6}
           maxLength={4000}
           value={prompt}
           placeholder="Typ je prompt…"
@@ -95,45 +111,53 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           ? "De app kijkt zelf naar je tekst; er gaat niets naar een AI-dienst."
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
-      <button
-        type="button"
-        className={feedback ? "btn btn-sec" : "btn"}
-        disabled={!prompt.trim() || state === "busy"}
-        onClick={() => (consent === null ? setAsking(true) : void review(consent))}
-      >
-        {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
-      </button>
-      <div role="status">
-        <MascotSays pose={pose} line={line} />
-      </div>
-      {state === "error" && (
-        <p role="alert" className="card text-sm">
-          Feedback ophalen lukt nu niet. Probeer het zo nog eens.
-        </p>
+      {/* Once checked there is nothing to check again until the text changes. */}
+      {state !== "error" && !reviewed && (
+        <button
+          type="button"
+          className="btn"
+          disabled={!prompt.trim() || state === "busy"}
+          onClick={check}
+        >
+          {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
+        </button>
       )}
+      {/* After checking, the feedback card is the one headline. */}
+      {!reviewed && state !== "error" && (
+        <div role="status">
+          <MascotSays pose={pose} line={line} />
+        </div>
+      )}
+      <div ref={result} className="flex scroll-mt-4 scroll-mb-28 flex-col gap-4 empty:hidden">
+        {state === "error" && (
+          <div role="alert" className="card flex flex-col gap-3">
+            <div className="flex items-center gap-3">
+              <Mascot pose="oops" className="h-16 w-16 flex-none" decorative />
+              <p className="font-extrabold">Feedback ophalen lukt nu niet.</p>
+            </div>
+            <button type="button" className="btn" onClick={check}>
+              Opnieuw proberen
+            </button>
+          </div>
+        )}
+        {reviewed && state !== "error" && <FeedbackCard {...reviewed} consent={consent === true} pose={pose} />}
+      </div>
 
-      {reviewed && <FeedbackCard {...reviewed} consent={consent === true} />}
-
-      {example ? (
+      {tried ? (
+        <details className="quote">
+          <summary className="cursor-pointer py-1 font-extrabold">Voorbeeld bekijken</summary>
+          <Rich text={examplePrompt} />
+          {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}
+        </details>
+      ) : showExample ? (
         <div className="quote">
           <p className="eyebrow">Voorbeeld</p>
-          <Rich text={turn.prompt} />
-          {!hasBlank(task) && hasBlank(turn.prompt) && blankHint}
+          <Rich text={examplePrompt} />
+          {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}
         </div>
       ) : (
         <button type="button" className="textlink" onClick={() => setShowExample(true)}>
           Laat een voorbeeld zien
-        </button>
-      )}
-
-      <div className="flex-1" />
-      {tried ? (
-        <button type="button" className="btn" onClick={done}>
-          Klaar
-        </button>
-      ) : (
-        <button type="button" className="textlink" onClick={done}>
-          Overslaan
         </button>
       )}
 
@@ -160,6 +184,21 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         </details>
       )}
 
+      <div className="flex-1" />
+      {/* Only "Verder" sticks: a sticky "Overslaan" would just cover the screen. */}
+      <div className={`-mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${tried ? "sticky bottom-0" : ""}`}>
+        {tried && <MoreBelow />}
+        {tried ? (
+          <button type="button" className="btn" onClick={done}>
+            Verder
+          </button>
+        ) : (
+          <button type="button" className="textlink w-full" onClick={done}>
+            Overslaan
+          </button>
+        )}
+      </div>
+
       {asking && (
         <ConsentSheet
           onClose={() => setAsking(false)}
@@ -185,6 +224,8 @@ function coachSays(state: "idle" | "busy" | "error", feedback: CoachFeedback | n
 }
 
 function SaveProgress() {
+  const { progress, goal, today } = useDevice();
+  const minutes = goal ? goalProgress(today, goal, localDay()) : null;
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
@@ -192,7 +233,21 @@ function SaveProgress() {
           <MascotSays layout="column" pose="carry" line="Ik bewaar het voor je!" size="h-40 w-40" />
         </div>
         <h1 className="text-2xl">Bewaar je voortgang</h1>
-        <p>Je eerste les zit erop. Met een gratis account raak je je XP en reeks niet kwijt en speel je verder.</p>
+        <p>Je eerste les zit erop. Met een gratis account raak je dit niet kwijt en speel je verder.</p>
+        <div className="grid w-full grid-cols-2 gap-3">
+          <div className="card flex flex-col items-center">
+            <strong className="font-display text-lg font-semibold">{progress.xp} XP</strong>
+            <small className="text-sm font-bold text-ink-muted">verdiend</small>
+          </div>
+          <div className="card flex flex-col items-center">
+            <strong className="flex items-center gap-2 font-display text-lg font-semibold">
+              <Flame size={22} />
+              {progress.streak} {progress.streak === 1 ? "dag" : "dagen"}
+            </strong>
+            <small className="text-sm font-bold text-ink-muted">reeks</small>
+          </div>
+        </div>
+        {minutes?.done && <p className="font-extrabold">Dagdoel gehaald ✓</p>}
       </div>
       <Link href="/aanmelden" className="btn">
         Account maken

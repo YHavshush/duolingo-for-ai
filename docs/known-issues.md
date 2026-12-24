@@ -6,6 +6,7 @@
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
 ## Not verified yet
+- 2026-12-24 · Password reset has only run against a mocked Supabase. It needs `<deploy>/wachtwoord` in Supabase Auth > Redirect URLs, and SMTP (the built-in mailer only mails organisation members). The link must be opened in the same browser that asked for it (PKCE).
 - 2026-12-23 · The model's quotes and the example answer (`/api/coach/answer`) have never run against Cloudflare; tests mock `fetch`, and the screen was checked with mocked routes. On the preview: check that the marks cover sensible pieces and read one example answer.
 - 2026-12-23 · The Cloudflare coach has never called Cloudflare (no keys in the build sandbox); tests mock `fetch`. After setting the two variables, check one review and the server logs for `Coach fallback:`, and judge the Dutch feedback.
 - 2026-12-23 · Signup, login and saving progress have not run against the real Supabase project: the build sandbox cannot reach supabase.co. Verified instead: RLS and the profile trigger with SQL on the real database (rolled back), and the client flow against a local stand-in. Do one real signup, play a level, reload.
@@ -21,7 +22,7 @@
 - 2026-12-23 · Workers AI free allocation is 10,000 Neurons per day, reset at 00:00 UTC (estimate: several hundred reviews). After that Cloudflare answers 429 and learners silently get the rule-based coach until the reset. On Workers Paid, use above the allocation is billed instead. The only sign is a `Coach fallback:` line in the server logs.
 - 2026-12-23 · `/api/coach` allows 10 requests per minute per IP, then answers with the local coach. The counter is in memory, so per server instance only: not a hard cap. A whole office or school behind one IP shares it.
 - 2026-12-23 · The answer to "Welke assistent ga jij gebruiken?" (level 0.2) stays on the device and is not used yet (0.3 wants a tool-specific line).
-- 2026-12-23 · No password reset flow yet.
+- 2026-12-24 · Daily goal time and the "shown once" flag are device-only (no database column). Practice time counts lesson steps only (not "Jouw beurt"), at most 60 s per step.
 
 ## Content to confirm (Yonathan)
 - 2026-12-23 · 0.10 Sorteer has 3 bins; a Waar/niet waar group re-queues as one puzzle. Both are built that way.
@@ -39,7 +40,6 @@
 
 ## Account and settings (23 Dec)
 - Account deletion and the consent choice have only run against a local stand-in; after the migration, delete one real test account on the preview.
-- The daily goal is stored and shown but does not change anything yet.
 - The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
 - With a forced light or dark theme the browser's status bar colour still follows the system.
 - Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.

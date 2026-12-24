@@ -6,14 +6,15 @@ import { Modal } from "./Modal";
 export function ConsentSheet({ onChoice, onClose }: { onChoice: (yes: boolean) => void; onClose: () => void }) {
   return (
     <Modal title="Feedback van een AI?" onClose={onClose}>
-      <p>
-        <strong>Wat we versturen:</strong> alleen de tekst van je prompt, samen met de opdracht van het level. Geen naam,
-        e-mailadres of account.
-      </p>
-      <p>
-        <strong>Naar wie:</strong> Cloudflare Workers AI, met het model Gemma van Google.
-      </p>
-      <p>Typ daarom zelf geen namen of andere persoonsgegevens in je prompt.</p>
+      <p>Je tekst gaat naar een AI-dienst (Cloudflare). Geen naam of e-mailadres.</p>
+      <p>Typ daarom zelf ook geen namen of andere persoonsgegevens.</p>
+      <details className="text-sm">
+        <summary className="cursor-pointer py-1 font-extrabold text-accent-ink">Meer weten</summary>
+        <p className="quote mt-1">
+          We versturen alleen de tekst van je prompt, samen met de opdracht van het level. Naar Cloudflare Workers AI, met
+          het model Gemma van Google. Geen naam, e-mailadres of account.
+        </p>
+      </details>
       <p className="text-sm text-ink-muted">
         Liever niet? Dan kijkt de app zelf, op een simpelere manier. Je kunt dit altijd wijzigen bij je account.
       </p>

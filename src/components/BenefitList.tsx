@@ -27,7 +27,7 @@ const benefits = [
 /** Three short reasons on the start screen, each with its own drawn icon. */
 export function BenefitList() {
   return (
-    <ul className="flex w-full flex-col gap-2 text-left">
+    <ul className="card flex w-full flex-col gap-3 p-4 text-left">
       {benefits.map((b) => (
         <li key={b.text} className="flex items-center gap-3 font-bold leading-tight">
           <span className={`chip ${b.chip}`}>

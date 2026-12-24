@@ -4,6 +4,32 @@ import type { CoachFeedback, CoachInput, PromptCoach } from "./types";
 const EMAIL = /[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
 const LONG_NUMBER = /\b(?:\+31|0)[\s-]?\d(?:[\s-]?\d){8}\b|\b\d{9}\b|\bNL\d{2}[A-Z]{4}\d{10}\b/i;
 
+const MIN_QUOTE_WORDS = 3;
+const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * The whole clause (or else sentence) around a match, so a quote reads as the learner's
+ * words and never as a loose fragment or the bare label. Undefined when there is none.
+ */
+export function quoteAround(text: string, match: string, label: string): string | undefined {
+  const at = text.indexOf(match);
+  if (at < 0) return undefined;
+  for (const breaks of [/[.?!;\n]|[,:](?=\s)/g, /[.?!\n]/g]) {
+    let start = 0;
+    let end = text.length;
+    for (const found of text.matchAll(breaks)) {
+      if (found.index < at) start = found.index + 1;
+      else if (found.index >= at + match.length - 1) {
+        end = found.index;
+        break;
+      }
+    }
+    const quote = text.slice(start, end).trim();
+    if (wordCount(quote) >= MIN_QUOTE_WORDS && quote.toLowerCase() !== label.toLowerCase()) return quote;
+  }
+  return undefined;
+}
+
 function warnings(prompt: string): string[] {
   const out: string[] = [];
   const blanks = prompt.match(/\[[^\]]+\]/g);
@@ -18,10 +44,16 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   const rubric = RUBRICS[levelId];
   if (!rubric) throw new Error(`No rubric for level "${levelId}"`);
   const text = prompt.trim();
+  const used = new Set<string>();
   const parts = rubric.map((id) => {
     const { label, tip, test, find } = PARTS[id];
     if (!test(text)) return { id, label, found: false, tip };
-    const quote = find?.(text)?.trim();
+    // The first match with a quotable sentence around it. One sentence is quoted once;
+    // a second part found only there just "zit erin".
+    const quote = find?.(text)
+      .map((match) => quoteAround(text, match.trim(), label))
+      .find((q) => q !== undefined && !used.has(q));
+    if (quote) used.add(quote);
     return { id, label, found: true, ...(quote ? { quote } : {}) };
   });
   const missing = parts.filter((p) => !p.found);

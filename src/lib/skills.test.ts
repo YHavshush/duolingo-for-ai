@@ -23,13 +23,13 @@ describe("skills", () => {
   });
 
   it.each([
-    [0, 1, 50, 0],
-    [49, 1, 50, 98],
-    [50, 2, 150, 0],
-    [100, 2, 150, 50],
-    [500, 5, null, 100],
-    [900, 5, null, 100],
-  ])("turns %i XP into level %i", (xp, level, next, pct) => {
-    expect(skillLevel(xp)).toEqual({ xp, level, next, pct });
+    [0, 1, 0, 50, 0],
+    [49, 1, 0, 50, 98],
+    [50, 2, 50, 150, 0],
+    [100, 2, 50, 150, 50],
+    [500, 5, 500, null, 100],
+    [900, 5, 500, null, 100],
+  ])("turns %i XP into level %i", (xp, level, from, next, pct) => {
+    expect(skillLevel(xp)).toEqual({ xp, level, from, next, pct });
   });
 });

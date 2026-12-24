@@ -22,6 +22,9 @@ type Account = {
   signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   /** Removes the account and everything in it, and empties this device. */
   deleteAccount: () => Promise<void>;
 };
@@ -160,6 +163,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       async signOut() {
         await queue.current;
         const { error } = await client().auth.signOut({ scope: "local" });
+        if (error) throw error;
+      },
+      async requestPasswordReset(email) {
+        const { error } = await client().auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/wachtwoord`,
+        });
+        if (error) throw error;
+      },
+      async updatePassword(password) {
+        const { error } = await client().auth.updateUser({ password });
         if (error) throw error;
       },
       async deleteAccount() {
