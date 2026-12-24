@@ -141,7 +141,8 @@ async function complete(
 const ANSWER_SYSTEM = [
   "Je bent een behulpzame AI-assistent. Voer de opdracht van de gebruiker uit.",
   "Antwoord in het Nederlands, in maximaal 150 woorden, zonder kopjes met #.",
-  "Verzin geen feiten die de gebruiker niet gaf, zoals datums, namen, bedragen of redenen. Zet daar een invulplek tussen [haakjes], bijvoorbeeld [nieuwe datum].",
+  "Vraagt de gebruiker om algemene kennis, uitleg of ideeën, geef dan gewoon het echte antwoord, zonder invulplekken.",
+  "Verzin geen feiten over de gebruiker, zijn werk of zijn studie die hij niet gaf, zoals datums, namen, bedragen of redenen. Alleen daar zet je een invulplek tussen [haakjes], bijvoorbeeld [nieuwe datum].",
   "Verwijst de opdracht naar materiaal dat er niet bij zit, zeg dat dan in één zin en laat zien hoe het antwoord eruit zou zien, met [haakjes] waar dat materiaal hoort.",
 ].join("\n");
 
