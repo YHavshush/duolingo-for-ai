@@ -5,6 +5,7 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import { levels } from "@/content/levels";
 import type { Persona, Puzzle } from "@/content/types";
 import { cleanEvent } from "@/lib/analytics/events";
+import { isFinished, recordAnswer, startRun } from "@/lib/game";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
@@ -100,18 +101,20 @@ export class Player {
     return this.page.getByRole("link", { name, exact: true });
   }
 
-  /** Plays one level from its intro to the result screen, answering `wrongFirst` puzzles wrong once. */
-  async level(id: string, persona: Persona, wrongFirst: boolean) {
+  /** Plays one level from its intro to the result screen, answering every puzzle wrong once (`true`) or only the last one. */
+  async level(id: string, persona: Persona, wrongFirst: boolean | "last") {
     const level = levels.find((l) => l.id === id)!;
     const { page } = this;
     await this.button("Start").waitFor();
     await this.look(`${id}-intro`);
     await this.button("Start").click();
 
-    const queue = level.puzzles.map((p) => p.id);
+    const last = level.puzzles.at(-1)!.id;
+    let run = startRun(level);
+    let previous = "";
     const missed = new Set<string>();
     let cards = 0;
-    for (let guard = 0; queue.length > 0; guard++) {
+    for (let guard = 0; !isFinished(run); guard++) {
       if (guard > 80) throw new Error(`${id}: the lesson does not end`);
       // Material opens by itself once.
       const sheet = page.locator("dialog[open]");
@@ -125,12 +128,16 @@ export class Player {
         await this.button("Verder").click();
         continue;
       }
-      const puzzleId = queue[0];
+      const puzzleId = run.queue[0];
+      if (puzzleId === previous) this.problem(`${puzzleId}: the same question twice in a row`);
+      previous = puzzleId;
+      const repeat = run.done.includes(puzzleId);
       const puzzle = level.puzzles.find((p) => p.id === puzzleId)![persona];
-      const wrong = wrongFirst && !missed.has(puzzleId);
-      const step = `${puzzleId}-${puzzle.type}`;
+      const wrong = !repeat && !missed.has(puzzleId) && (wrongFirst === "last" ? puzzleId === last : wrongFirst);
+      const step = `${puzzleId}-${puzzle.type}${repeat ? "-repeat" : ""}`;
       const heading = (await page.locator("section h1:visible").innerText()).trim();
       if (heading !== plain(puzzle.question)) this.problem(`${step}: expected "${puzzle.question}", saw "${heading}"`);
+      if ((await page.getByText("Even herhalen", { exact: true }).count()) !== (repeat ? 1 : 0)) this.problem(`${step}: "Even herhalen" is ${repeat ? "missing" : "shown"}`);
       if (await check.isEnabled()) this.problem(`${step}: "Controleer" works before there is an answer`);
       if (!missed.has(puzzleId)) await this.look(`${step}-1open`);
       await this.answer(puzzle, wrong);
@@ -142,11 +149,8 @@ export class Player {
       // The scroll to the answer happens in the next frame.
       await page.waitForTimeout(60);
       if (!missed.has(puzzleId) || wrong) await this.look(`${step}-3${wrong ? "wrong" : "right"}`);
-      queue.shift();
-      if (wrong) {
-        missed.add(puzzleId);
-        queue.push(puzzleId);
-      }
+      if (wrong) missed.add(puzzleId);
+      run = recordAnswer(run, !wrong);
       await this.button("Verder").click();
     }
     await page.getByText("+", { exact: false }).first().waitFor();
