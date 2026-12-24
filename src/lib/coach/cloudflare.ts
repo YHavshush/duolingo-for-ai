@@ -10,7 +10,7 @@ import type { Persona } from "@/content/types";
 import { reviewLocally } from "./local";
 import { verbatim } from "./quote";
 import { PARTS, RUBRICS } from "./rubric";
-import type { CoachFeedback, CoachInput, CoachPart, PromptCoach } from "./types";
+import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
 
 export const CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 export const TIMEOUT_MS = 20_000;
@@ -38,7 +38,7 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
     "- Kijk naar de betekenis, niet naar bepaalde woorden. De voorbeelden hierboven zijn niet de enige goede vormen.",
     '- Zet "found" op true als de betekenis van een onderdeel erin zit, ook als het kort is of anders gezegd. Een zin kan meerdere onderdelen tegelijk bevatten.',
     "- De prompt mag in elke taal zijn en wordt op dezelfde manier beoordeeld. Is hij niet in het Nederlands, zeg dan in de summary vriendelijk dat Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.",
-    "- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met \"Dit past nog niet bij de opdracht:\" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.",
+    `- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met "${OFF_TASK}" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.`,
     "- De summary noemt alleen als ontbrekend wat bij de onderdelen op false staat.",
     "- Past de prompt bij de opdracht en is hij sterk, begin de summary dan met dat het een sterke prompt is. Verzin geen verbeterpunten.",
     `De prompt van de leerling staat tussen <${delimiter}> en </${delimiter}>.`,
