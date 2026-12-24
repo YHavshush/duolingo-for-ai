@@ -244,9 +244,18 @@ function screenProblems(): string[] {
   }
   for (const el of document.querySelectorAll("main *, dialog *")) {
     if (!visible(el) || el.closest("svg, canvas, .sr-only, summary, [aria-hidden=true]") || !el.childNodes.length) continue;
-    const flow = getComputedStyle(el);
-    if (/flex|grid/.test(flow.display) && flow.overflowX === "visible" && el.scrollWidth > el.clientWidth + 2) {
-      out.push(`content wider than its row: "${label(el)}"`);
+    // Side by side, a text that does not fit runs over its neighbour or out of its row.
+    if (getComputedStyle(el).display.endsWith("flex") && !getComputedStyle(el).flexDirection.startsWith("column")) {
+      const row = el.getBoundingClientRect();
+      const texts = [...el.children].filter((c) => visible(c) && c.textContent!.trim() && !["absolute", "fixed"].includes(getComputedStyle(c).position));
+      for (const [i, child] of texts.entries()) {
+        const box = child.getBoundingClientRect();
+        const next = texts[i + 1]?.getBoundingClientRect();
+        if (parseFloat(getComputedStyle(child).marginRight) >= 0 && box.right > row.right + 2) out.push(`text runs out of its row: "${label(child)}"`);
+        if (next && next.left >= box.left && box.right > next.left + 2 && box.bottom > next.top + 2 && next.bottom > box.top + 2) {
+          out.push(`text over its neighbour: "${label(child)}"`);
+        }
+      }
     }
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent!));
     if (!own) continue;

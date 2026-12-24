@@ -84,6 +84,19 @@ describe("cloudflare coach", () => {
     expect(feedback.parts.map((p) => p.quote)).toEqual([undefined, prompt, parts[2].quote]);
   });
 
+  it("does not call a prompt strong while a part is missing, or when it is off task", async () => {
+    const answer = async (summary: string, lezer: boolean) => {
+      const parts = [{ id: "zin", found: true }, { id: "taak", found: true }, { id: "lezer", found: lezer }];
+      fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
+      return (await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt: "Kun je uitleggen wat AI is?" })).summary;
+    };
+    expect(await answer("Dit is een sterke prompt.", false)).toBe("Goed begin! Dit mist nog: “Lezer”.");
+    expect(await answer("Dit is een sterke prompt.", true)).toBe("Dit is een sterke prompt.");
+    expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg. Je prompt is wel sterk.", true)).toBe(
+      "Dit past nog niet bij de opdracht: vraag om uitleg.",
+    );
+  });
+
   it("keeps the rule-based privacy warning", async () => {
     fetchMock.mockResolvedValue(reply(JSON.stringify(good)));
     const prompt = "Mail jan@voorbeeld.nl dat het overleg niet doorgaat.";
