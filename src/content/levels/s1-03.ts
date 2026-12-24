@@ -18,7 +18,7 @@ const moetenWeten = (prompt: string) =>
 
 const stukken = (a: string, b: string, c: string) =>
   watIsDitStuk({
-    question: "Label elk stuk met **Taak** of **Context**.",
+    question: "Wat is dit stuk?",
     targets: ["Taak", "Context"],
     items: [
       [a, "Taak"],

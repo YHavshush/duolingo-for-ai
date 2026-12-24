@@ -2,7 +2,7 @@ import { beter, card, jouwBeurt, level, per, says, stuurBij, waarNietWaar, watIs
 
 const stukken = (context: string, rol: string, taak: string, vorm: string) =>
   watIsDitStuk({
-    question: "Label elk stuk met **Rol**, **Taak**, **Context** of **Vorm**.",
+    question: "Wat is dit stuk?",
     targets: ["Rol", "Taak", "Context", "Vorm"],
     items: [
       [context, "Context"],

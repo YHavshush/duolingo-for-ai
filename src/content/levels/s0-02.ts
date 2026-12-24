@@ -2,7 +2,7 @@ import { beter, card, jouwBeurt, koppel, level, per, waarNietWaar } from "../bui
 
 const zelfdeBedrijf = (items: [string, string][]) =>
   koppel({
-    question: "Welke assistent is van hetzelfde bedrijf als deze programma's? Kies Copilot, Gemini, ChatGPT of Claude.",
+    question: "Welke assistent is van hetzelfde bedrijf als deze programma's?",
     targets: ["Copilot", "Gemini", "ChatGPT", "Claude"],
     items,
     why: "kijk eerst waar je al werkt. Of de assistent aan staat, hangt af van je account.",
@@ -51,7 +51,7 @@ export default level({
         ["Copilot", "Microsoft"],
         ["Claude", "Anthropic"],
       ],
-      why: "die bedrijfsnaam controleer je ook als je een app installeert.",
+      why: "elke assistent heeft zijn eigen maker. Staat er bij een app een andere maker, dan kan het namaak zijn.",
     }),
     per(
       zelfdeBedrijf([

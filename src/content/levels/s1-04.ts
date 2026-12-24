@@ -16,7 +16,7 @@ const korter = 'alleen "korter" is niet genoeg. Zeg hoeveel, en wat niet mag weg
 
 const stukken = (vorm: string, context: string, taak: string) =>
   watIsDitStuk({
-    question: "Label elk stuk met **Taak**, **Context** of **Vorm**.",
+    question: "Wat is dit stuk?",
     targets: ["Taak", "Context", "Vorm"],
     items: [
       [vorm, "Vorm"],

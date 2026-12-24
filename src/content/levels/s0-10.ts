@@ -2,7 +2,7 @@ import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, sorteer, waar
 
 const account = (werk: string) =>
   sorteer({
-    question: "Gratis, Betaald of Werkaccount.",
+    question: "Welk account past hierbij?",
     targets: ["Gratis", "Betaald", "Werkaccount"],
     items: [
       ["Ik wil AI eerst eens proberen.", "Gratis"],

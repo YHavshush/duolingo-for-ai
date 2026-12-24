@@ -2,7 +2,7 @@ import { beter, card, jouwBeurt, level, per, sorteer, vulAan, waarNietWaar } fro
 
 const sorteerDit = (items: [string, string][]) =>
   sorteer({
-    question: 'Kan een gewone chat dit voor je doen? Kies "Ja, handig" of "Doe je zelf".',
+    question: "Kan een gewone chat dit voor je doen?",
     targets: ["Ja, handig", "Doe je zelf"],
     items,
     why: "met taal en ideeën helpt de assistent. Wat er nu om je heen gebeurt, ziet hij niet.",

@@ -86,7 +86,7 @@ export default level({
     waarNietWaar([
       ["Is een antwoord te algemeen, dan lost de nadenk-stand dat vanzelf op.", false, "Langer nadenken helpt niet als jouw situatie ontbreekt."],
       ["Een verkeerde toon is vaak op te lossen door te zeggen wie het leest.", true, "Dan past de assistent de woorden aan die lezer aan."],
-      ["Met web search (de assistent zoekt dan op internet) hoef ik de bron niet meer te openen.", false, "De assistent kan de pagina verkeerd lezen of een zwakke bron kiezen."],
+      ["Als de assistent op internet zoekt, hoef ik de bron niet meer te openen.", false, "De assistent kan de pagina verkeerd lezen of een zwakke bron kiezen."],
     ]),
   ],
   yourTurn: jouwBeurt(

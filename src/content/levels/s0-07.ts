@@ -5,7 +5,7 @@ const [snel, nadenken] = ["Snelle stand is genoeg", "Laat nadenken"];
 
 const stand = (items: [string, string][]) =>
   sorteer({
-    question: '"Snelle stand is genoeg" of "Laat nadenken".',
+    question: "Welke stand past bij deze taak?",
     targets: [snel, nadenken],
     items,
     why: "begin snel en laat nadenken als de taak meer stappen heeft.",
@@ -60,7 +60,7 @@ export default level({
       ]),
     ),
     sorteer({
-      question: "Klein en snel, of groot en krachtig?",
+      question: "Wat voor model is dit?",
       targets: [klein, groot],
       items: models.matchPuzzle.map((name): [string, string] => [`${familyOf(name).assistant} ${name}`, isFast(name) ? klein : groot]),
       why: "bijna elke maker heeft kleine, snelle en grote, krachtige modellen. De namen veranderen, dit idee blijft. Je hoeft ze niet te onthouden.",

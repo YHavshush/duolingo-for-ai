@@ -2,8 +2,8 @@ import { beter, card, jouwBeurt, kloptDit, level, per, says, vulAan, waarNietWaa
 
 const zoeken = (items: [string, string][]) =>
   welkeFunctie({
-    question: 'Is *web search* nodig? Kies "Web search" of "Niet nodig".',
-    targets: ["Web search", "Niet nodig"],
+    question: "Moet de assistent hiervoor op internet zoeken?",
+    targets: ["Op internet zoeken", "Niet nodig"],
     items,
     why: "voor informatie van nu moet de assistent zoeken.",
   });
@@ -16,7 +16,7 @@ export default level({
   learn: "waarom AI vlot schrijft en toch dingen fout kan hebben.",
   cards: [
     card(0, '**Tekst voorspellen.** Een taalmodel heeft patronen geleerd uit enorm veel tekst. Het bouwt een antwoord door steeds te voorspellen wat er logisch volgt. Na "Goedemorgen, hoe gaat ..." verwacht jij ook "het".'),
-    card(2, "**Geen zoekmachine.** De geleerde kennis stopt op een datum. Nieuwer nieuws kent het model niet, tenzij de assistent op internet zoekt (*web search*). Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet hallucineren: de assistent verzint iets."),
+    card(2, "**Geen zoekmachine.** De geleerde kennis stopt op een datum. Nieuwer nieuws kent het model niet, tenzij de assistent op internet zoekt (in apps soms *web search* genoemd). Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet hallucineren: de assistent verzint iets."),
   ],
   puzzles: [
     vulAan({
@@ -56,14 +56,14 @@ export default level({
     ),
     per(
       zoeken([
-        ["Het nieuws van vandaag over je branche.", "Web search"],
+        ["Het nieuws van vandaag over je branche.", "Op internet zoeken"],
         ["Een mail eenvoudiger schrijven.", "Niet nodig"],
-        ["De prijs van een treinkaartje van nu.", "Web search"],
+        ["De prijs van een treinkaartje van nu.", "Op internet zoeken"],
       ]),
       zoeken([
-        ["Het nieuws van vandaag over een merk.", "Web search"],
+        ["Het nieuws van vandaag over een merk.", "Op internet zoeken"],
         ["Een uitleg eenvoudiger schrijven.", "Niet nodig"],
-        ["De openingstijden van de bieb deze week.", "Web search"],
+        ["De openingstijden van de bieb deze week.", "Op internet zoeken"],
       ]),
     ),
     per(
