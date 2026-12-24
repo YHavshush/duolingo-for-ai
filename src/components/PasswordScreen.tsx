@@ -7,15 +7,26 @@ import { useAccount } from "./AccountProvider";
 import { explain, PasswordField } from "./AuthForm";
 import { Mascot, type Pose } from "./Mascot";
 
+/** A mailed link that was used or has expired. */
+const DEAD_LINK = ["otp_expired", "otp_disabled", "user_not_found", "user_banned"];
+
 /**
- * Both halves of "Wachtwoord vergeten?": asking for the mail, and (arriving from its link,
- * which signs the visitor in) choosing a new password.
+ * Both halves of "Wachtwoord vergeten?": asking for the mail, and (arriving from its link)
+ * choosing a new password. A `token_hash` link works in any browser and signs in on submit;
+ * an older `code` link has signed the visitor in already.
  */
 export function PasswordScreen() {
   const account = useAccount();
   const params = useSearchParams();
+  const tokenHash = params.get("token_hash");
   // Kept from the first render: the address is cleaned once the link has been used.
-  const [fromLink] = useState(() => params.has("code") || params.has("error") || params.has("error_code"));
+  const [fromLink] = useState(() => {
+    if (params.has("error") || params.has("error_code")) return "error";
+    return params.has("code") ? "code" : null;
+  });
+  const [deadToken, setDeadToken] = useState<string | null>(null);
+  const dead = tokenHash !== null && tokenHash === deadToken;
+  const choosing = tokenHash ? !dead : account.status === "user";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
@@ -28,7 +39,9 @@ export function PasswordScreen() {
       await action();
       then();
     } catch (e) {
-      setError(explain(e));
+      const code = (e as { code?: string }).code;
+      if (tokenHash && code && DEAD_LINK.includes(code)) setDeadToken(tokenHash);
+      else setError(explain(e));
     }
     setBusy(false);
   }
@@ -36,9 +49,9 @@ export function PasswordScreen() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    if (account.status === "user") {
+    if (choosing) {
       void run(
-        () => account.updatePassword(String(form.get("password"))),
+        () => account.updatePassword(String(form.get("password")), tokenHash),
         () => setSaved(true),
       );
     } else {
@@ -53,7 +66,7 @@ export function PasswordScreen() {
   if (account.status === "loading") return <Message pose="idle" title="Even laden…" />;
   if (saved) {
     return (
-      <Message pose="cheer" title="Je wachtwoord is aangepast" text="Je bent al ingelogd.">
+      <Message pose="cheer" title="Je wachtwoord is aangepast" text={account.email ? `Je bent ingelogd als ${account.email}.` : "Je bent al ingelogd."}>
         <Link href="/" className="btn">
           Naar het pad
         </Link>
@@ -65,7 +78,7 @@ export function PasswordScreen() {
       <Message
         pose="carry"
         title="Check je mail"
-        text={`Is er een account met ${sent}, dan staat er een link in je mail. Open die op dit apparaat, in dezelfde browser. Niets gezien? Kijk bij de ongewenste mail.`}
+        text={`Is er een account met ${sent}, dan staat er een link in je mail. Niets gezien? Kijk bij de ongewenste mail.`}
       >
         <Link href="/inloggen" className="btn">
           Terug naar inloggen
@@ -74,7 +87,6 @@ export function PasswordScreen() {
     );
   }
 
-  const choosing = account.status === "user";
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
       <Link href="/inloggen" aria-label="Terug" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
@@ -83,9 +95,11 @@ export function PasswordScreen() {
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
         <Mascot pose={error ? "oops" : "think"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
         <h1 className="text-center text-xl">{choosing ? "Kies een nieuw wachtwoord" : "Wachtwoord vergeten?"}</h1>
-        {!choosing && fromLink && (
+        {!choosing && (dead || fromLink) && (
           <p role="alert" className="card text-sm">
-            Deze link werkt niet meer, of je opende hem in een andere browser. Vraag hieronder een nieuwe aan.
+            {/* Only an older `code` link depends on the browser that asked for it. */}
+            Deze link werkt niet meer{!dead && fromLink === "code" && ", of je opende hem in een andere browser"}. Vraag
+            hieronder een nieuwe aan.
           </p>
         )}
         {choosing ? (
@@ -113,7 +127,8 @@ export function PasswordScreen() {
   );
 }
 
-function Message({ pose, title, text, children }: { pose: Pose; title: string; text?: string; children?: React.ReactNode }) {
+/** The robot, a title and what to do next, centred. */
+export function Message({ pose, title, text, children }: { pose: Pose; title: string; text?: string; children?: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
       <Mascot pose={pose} className="mx-auto h-44 w-44 short:h-32 short:w-32" decorative />

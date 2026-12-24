@@ -26,7 +26,8 @@ type Account = {
   signOut: () => Promise<void>;
   /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
   requestPasswordReset: (email: string) => Promise<void>;
-  updatePassword: (password: string) => Promise<void>;
+  /** With the token from the mailed link, that link's account is signed in first. */
+  updatePassword: (password: string, tokenHash?: string | null) => Promise<void>;
   /** Removes the account and everything in it, and empties this device. */
   deleteAccount: () => Promise<void>;
 };
@@ -180,7 +181,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         });
         if (error) throw error;
       },
-      async updatePassword(password) {
+      async updatePassword(password, tokenHash) {
+        // Only now, on submit: a mail scanner that opens the link must not use it up.
+        if (tokenHash) {
+          const verified = await client().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+          if (verified.error) throw verified.error;
+          // The token works once, so it leaves the address: a second try does not send it again.
+          window.history.replaceState(null, "", window.location.pathname);
+        }
         const { error } = await client().auth.updateUser({ password });
         if (error) throw error;
       },

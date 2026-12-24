@@ -93,3 +93,32 @@ export function Confetti() {
     </div>
   );
 }
+
+/** An on/off row: the whole row is the switch. */
+export function Toggle({
+  label,
+  hint,
+  on,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      className="flex min-h-13 cursor-pointer items-center gap-3 py-1 text-left"
+      onClick={() => onChange(!on)}
+    >
+      <span className="flex-1">
+        <span className="block font-extrabold">{label}</span>
+        {hint && <span className="block text-sm text-ink-muted">{hint}</span>}
+      </span>
+      <span className="switch" aria-hidden="true" />
+    </button>
+  );
+}

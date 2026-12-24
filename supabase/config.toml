@@ -1,0 +1,6 @@
+project_id = "duolingo-for-ai"
+
+# Called by the database schedule. Anyone may call it: it only sends reminders that are due,
+# each once a day, and returns no personal data.
+[functions.daily-reminder]
+verify_jwt = false
