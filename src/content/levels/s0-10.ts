@@ -25,7 +25,7 @@ const welkAccount = (situatie: string) =>
     why: "de regels verschillen per account. Daarna haal je namen weg.",
   });
 
-const minder = "ongeveer dezelfde hulp, minder gegevens. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
+const minder = "ongeveer dezelfde hulp, minder gegevens. Ook een naam alleen wijst iemand aan. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
 
 const stellingen = (regels: [string, boolean, string]) =>
   waarNietWaar([
@@ -57,19 +57,21 @@ export default level({
     ),
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         options: [
           "Beantwoord de klacht van J. de Wit, Kerkstraat 8, klant 4471, over de late levering.",
           "Beantwoord de klacht van 'klant A' over de late levering van vorige week.",
+          "Beantwoord de klacht van J. de Wit over de late levering, zonder adres en klantnummer.",
         ],
         correct: "b",
         why: minder,
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         options: [
           "Vat samen wat 'deelnemer 1' in het interview over bezorgen zei.",
           "Vat samen wat Tim Bos (21, hbo Logistiek) in het interview over bezorgen zei.",
+          "Vat samen wat Tim uit jaar 2 van Logistiek in het interview over bezorgen zei.",
         ],
         correct: "a",
         why: minder,

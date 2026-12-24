@@ -43,9 +43,10 @@ export default level({
         options: [
           "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
           "In een nieuw gesprek, zodat de klantmail niet meespeelt bij het uitje.",
+          "In hetzelfde gesprek, en je typt erbij: vergeet de klantmail.",
         ],
         correct: "b",
-        why: "één onderwerp per gesprek houdt het helder.",
+        why: 'één onderwerp per gesprek houdt het helder. Ook als je "vergeet dat" typt, blijft het oude in het gesprek staan.',
       }),
       beter({
         question: nieuwGesprek,
@@ -53,9 +54,10 @@ export default level({
         options: [
           "In een nieuw gesprek, zodat Statistiek niet meespeelt bij het recept.",
           "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
+          "In hetzelfde gesprek, en je typt erbij: vergeet Statistiek.",
         ],
         correct: "a",
-        why: "één onderwerp per gesprek houdt het helder.",
+        why: 'één onderwerp per gesprek houdt het helder. Ook als je "vergeet dat" typt, blijft het oude in het gesprek staan.',
       }),
     ),
     stuurBij({
@@ -96,25 +98,27 @@ export default level({
     per(
       beter({
         question: "Welke vaste instructie werkt over een maand nog?",
-        options: ["Ons team doet de projecten Noord en Zuid. Antwoord in punten.", "Project Zuid loopt nu een week achter. Antwoord in punten."],
+        options: ["Ons team doet de projecten Noord en Zuid. Antwoord in punten.", "Project Zuid loopt nu een week achter. Antwoord in punten.", "Schrijf net zo kort als gisteren. Antwoord in punten."],
         correct: "a",
         followUp: "Hoe begin ik mijn weekbericht?",
         outputs: [
           says("Claude", '"Maak een kopje voor Noord en een kopje voor Zuid."'),
           says("Claude", '"Begin met Zuid, want dat loopt een week achter." (misschien niet meer waar)'),
+          says("Claude", '"Welk bericht van gisteren bedoel je?"'),
         ],
-        why: "nieuws van deze week geef je in het gesprek zelf.",
+        why: "nieuws van deze week geef je in het gesprek zelf. En 'gisteren' is over een maand een andere dag.",
       }),
       beter({
         question: "Welke vaste instructie werkt over een maand nog?",
-        options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project Marketing. Antwoord in punten."],
+        options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project Marketing. Antwoord in punten.", "Leg het net zo uit als gisteren. Antwoord in punten."],
         correct: "b",
         followUp: "Waar begin ik vandaag mee?",
         outputs: [
           says("Gemini", '"Kijk de enquête na voordat Daan die woensdag verstuurt." (misschien al gebeurd)'),
           says("Gemini", '"Welk deel van jullie project moet het eerst af?"'),
+          says("Gemini", '"Welk gesprek van gisteren bedoel je?"'),
         ],
-        why: "nieuws van deze week geef je in het gesprek zelf.",
+        why: "nieuws van deze week geef je in het gesprek zelf. En 'gisteren' is over een maand een andere dag.",
       }),
     ),
     per(

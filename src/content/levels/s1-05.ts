@@ -38,32 +38,36 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Een vaste klant, met wie je goed omgaat, moet nog gegevens sturen. Je hebt ze vrijdag nodig.",
         options: [
           "Mail onze vaste klant formeel en zakelijk: wij verwachten de gegevens uiterlijk vrijdag.",
           "Mail onze vaste klant los en vriendelijk: lukt het om de gegevens uiterlijk vrijdag te sturen?",
+          "Mail onze vaste klant los en vriendelijk: kun je de gegevens binnenkort sturen?",
         ],
         correct: "b",
         outputs: [
           '"Geachte [naam], wij verwachten de gegevens uiterlijk vrijdag van u te ontvangen."',
           '"Hoi [naam], lukt het om de gegevens uiterlijk vrijdag te sturen? Dan kunnen we door."',
+          '"Hoi [naam], kun je de gegevens binnenkort sturen? Alvast bedankt!"',
         ],
-        why: "beide noemen vrijdag. Maar formeel klinkt afstandelijk bij een klant met wie je goed omgaat.",
+        why: "formeel klinkt afstandelijk bij een klant met wie je goed omgaat. En bij 'binnenkort' weet de klant niet dat je de gegevens vrijdag nodig hebt.",
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je wilt je docent om 3 dagen uitstel vragen.",
         options: [
           "Schrijf mijn docent: ik vraag 3 dagen uitstel. Beleefd en kort.",
           "Schrijf mijn docent: ik vraag 3 dagen uitstel. Los, met emoji's.",
+          "Schrijf mijn docent: ik vraag wat extra tijd. Beleefd en kort.",
         ],
         correct: "a",
         outputs: [
           '"Beste [naam], zou ik de opdracht 3 dagen later mogen inleveren? Ik hoor graag of dat kan. Groet, [naam]"',
           '"Hoi! 👋 Kan ik 3 dagen later inleveren? Thanks! 😊"',
+          '"Beste [naam], zou ik wat meer tijd mogen krijgen voor de opdracht? Groet, [naam]"',
         ],
-        why: "de vraag is gelijk. Maar los met emoji's past meestal niet bij een docent.",
+        why: "los met emoji's past meestal niet bij een docent. En bij 'wat extra tijd' weet je docent niet dat het om 3 dagen gaat.",
       }),
     ),
     per(

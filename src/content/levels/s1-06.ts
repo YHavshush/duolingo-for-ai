@@ -25,32 +25,36 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je schrijft elke vrijdag een weekbericht.",
         source: "Deze week: ontwerp Noord af; Zuid wacht op cijfers; vrijdag borrel.",
         options: [
           "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [3 punten]",
           'Schrijf het weekbericht zoals dit: "Hoi allen! Drie dingetjes: … Fijn weekend!" [3 punten]',
+          "Schrijf het weekbericht in mijn eigen stijl: informeel, met een grapje. [3 punten]",
         ],
         correct: "b",
         outputs: [
           '"Hallo collega\'s! Deze week: het ontwerp van Noord is af, Zuid wacht op cijfers en vrijdag is de borrel. Gezellig!"',
           '"Hoi allen! Drie dingetjes: 1) Noord: ontwerp is af. 2) Zuid: we wachten op cijfers. 3) Vrijdag borrel. Fijn weekend!"',
+          '"Goedemorgen toppers! Het ontwerp van Noord is af, Zuid wacht op cijfers (geduld!) en vrijdag is er borrel."',
         ],
         why: gewoonte,
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je maakt samenvattingen in een vaste vorm.",
         source: "Doelgroep = mensen die je wilt bereiken, bijvoorbeeld studenten die eten bestellen.",
         options: [
           'Vat dit samen als: "BEGRIP – uitleg in 1 zin – voorbeeld". [aantekeningen]',
           "Kun je dit samenvatten zoals ik altijd doe, overzichtelijk? [aantekeningen]",
+          "Vat dit kort en overzichtelijk samen, met kopjes. [aantekeningen]",
         ],
         correct: "a",
         outputs: [
           '"DOELGROEP – de mensen die je wilt bereiken – studenten die eten bestellen."',
           '"**In het kort:** de les ging over de doelgroep: de mensen die je wilt bereiken, zoals studenten die eten bestellen."',
+          '"**Wat is het?** Mensen die je wilt bereiken. **Bijvoorbeeld?** Studenten die eten bestellen."',
         ],
         why: gewoonte,
       }),

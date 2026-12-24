@@ -37,15 +37,15 @@ export default level({
     per(
       beter({
         question: makkelijk,
-        options: ["Noem de belastingregel voor reiskosten, met het juiste bedrag.", "Noem tien titels voor onze nieuwsbrief over de zomer."],
+        options: ["Noem de belastingregel voor reiskosten, met het juiste bedrag.", "Noem tien titels voor onze nieuwsbrief over de zomer.", "Noem drie cijfers over thuiswerken voor in onze nieuwsbrief."],
         correct: "b",
-        why: "een zwakke titel zie je meteen. Een fout bedrag niet, dat moet je opzoeken.",
+        why: "een zwakke titel zie je meteen. Een fout bedrag of cijfer niet, dat moet je opzoeken.",
       }),
       beter({
         question: makkelijk,
-        options: ["Noem tien onderwerpen voor mijn opdracht over marketing.", "Noem drie boeken over marketing, met schrijver en jaartal."],
+        options: ["Noem tien onderwerpen voor mijn opdracht over marketing.", "Noem drie boeken over marketing, met schrijver en jaartal.", "Noem het percentage studenten met een bijbaan, voor mijn inleiding."],
         correct: "a",
-        why: "een zwak onderwerp zie je meteen. Of een boek echt bestaat, zie je niet: dat moet je opzoeken.",
+        why: "een zwak onderwerp zie je meteen. Of een boek bestaat of een percentage klopt, zie je niet: dat moet je opzoeken.",
       }),
     ),
     per(

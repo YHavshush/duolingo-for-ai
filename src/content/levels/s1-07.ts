@@ -4,14 +4,15 @@ const tijd = "zeg hoeveel tijd er is en wat je wilt overhouden, dan hoeft de ass
 
 const einde = (antwoord: string) =>
   beter({
-    question: "De opening van de tekst vind je goed. Het einde klinkt als reclame. Welke vervolgvraag werkt beter?",
+    question: "De opening van de tekst vind je goed. Het einde klinkt als reclame. Welke vervolgvraag werkt het best?",
     options: [
       "Het einde klinkt als reclame. Schrijf de hele tekst wat rustiger.",
       "De opening is goed. Kun je alleen het einde rustiger maken?",
+      "Kun je een nieuwe versie maken met een beter einde?",
     ],
     correct: "b",
-    outputs: ['"Zeker! Hier is een nieuwe versie…" (ook de goede opening is anders)', antwoord],
-    why: "zeg ook wat moet blijven.",
+    outputs: ['"Zeker! Hier is een nieuwe versie…" (ook de goede opening is anders)', antwoord, '"Hier is een nieuwe versie…" (andere opening, en het einde klinkt nog als reclame)'],
+    why: "zeg wat er anders moet en ook wat moet blijven.",
   });
 
 const anders = (schreef: string) =>

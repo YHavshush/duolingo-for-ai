@@ -1,6 +1,6 @@
 import { beter, bouw, card, jouwBeurt, level, per, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
 
-const doeWoord = "een duidelijk doe-woord met een duidelijk doel levert meteen iets bruikbaars op.";
+const doeWoord = "een duidelijk doe-woord met jouw doel levert meteen iets bruikbaars op. Een samenvatting is ook duidelijk, maar daarmee test je jezelf niet.";
 
 const vul = (template: string) =>
   vulAan({
@@ -34,32 +34,36 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt zien wie wat moet doen. Welke is beter?",
+        question: "Je wilt zien wie wat moet doen. Welke is de beste?",
         context: "Je hebt notulen van het overleg over project Zuid.",
         source: "Mark belt de leverancier. Pieter past de planning aan. Fatima informeert de klant.",
         options: [
           "Zet uit deze notulen op een rij wie wat moet doen. [notulen]",
           "Vat deze notulen van project Zuid in één zin samen. [notulen]",
+          "Maak een net verslag van deze notulen, met een inleiding. [notulen]",
         ],
         correct: "a",
         outputs: [
           '"• Mark: leverancier bellen. • Pieter: planning aanpassen. • Fatima: klant informeren."',
           '"Het overleg ging over de leverancier, de planning en de klant."',
+          '"Verslag project Zuid. In dit overleg kwamen de leverancier, de planning en de klant aan bod. …"',
         ],
-        why: "samenvatten is ook een duidelijke taak, maar niet wat je zoekt. Je wilde zien wie wat moet doen: vraag precies dat.",
+        why: "samenvatten of een verslag maken is ook een duidelijke taak, maar niet wat je zoekt. Je wilde zien wie wat moet doen: vraag precies dat.",
       }),
       beter({
-        question: "Je wilt jezelf testen. Welke is beter?",
+        question: "Je wilt jezelf testen. Welke is de beste?",
         context: "Je hebt aantekeningen van het college Marketing.",
         source: "De 4 P's: product, prijs, plaats, promotie. Doelgroep: wie je wilt bereiken.",
         options: [
           "Maak van deze aantekeningen 3 oefenvragen. [aantekeningen]",
           "Lees deze aantekeningen en doe er iets mee voor mijn toets. [aantekeningen]",
+          "Vat deze aantekeningen samen in een paar zinnen. [aantekeningen]",
         ],
         correct: "a",
         outputs: [
           "\"1. Wat zijn de 4 P's? 2. Wat is een doelgroep? 3. Geef een voorbeeld van 'plaats'.\"",
           "\"Je aantekeningen gaan over de 4 P's en de doelgroep. Zal ik ze samenvatten of uitleggen?\"",
+          '"Marketing werkt met de 4 P\'s: product, prijs, plaats en promotie. De doelgroep is wie je wilt bereiken."',
         ],
         why: doeWoord,
       }),

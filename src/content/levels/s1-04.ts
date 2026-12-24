@@ -37,30 +37,34 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke is beter?",
+        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke is de beste?",
         source: "Noord: op schema, volgende stap ontwerp naar klant. Zuid: week achter, wacht op cijfers van de leverancier.",
         options: [
           "Zet Noord en Zuid in een tabel: project, status, volgende stap. [gegevens]",
           "Schrijf over Noord en Zuid een verhaal: status en volgende stap. [gegevens]",
+          "Vat Noord en Zuid samen in één korte alinea. [gegevens]",
         ],
         correct: "a",
         outputs: [
           "| Project | Status | Volgende stap |\n|---|---|---|\n| Noord | op schema | ontwerp naar klant |\n| Zuid | week achter | wachten op cijfers leverancier |",
           '"Project Noord ligt op schema en het ontwerp gaat als volgende naar de klant. Bij Zuid is het beeld anders: …"',
+          '"Noord ligt op schema, het ontwerp gaat naar de klant. Zuid loopt een week achter en wacht op cijfers."',
         ],
         why: tabel,
       }),
       beter({
-        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke is beter?",
+        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke is de beste?",
         source: "Maaltijdbezorging: veel studenten gebruiken het, maar vaak gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
         options: [
           "Kun je deze twee onderwerpen in een lopende tekst vergelijken? [notities]",
           "Kun je deze twee onderwerpen in een tabel zetten: voordeel, nadeel? [notities]",
+          "Kun je deze twee onderwerpen kort samenvatten in vier zinnen? [notities]",
         ],
         correct: "b",
         outputs: [
           '"Maaltijdbezorging heeft als voordeel dat veel studenten het gebruiken. Daar staat tegenover dat…"',
           "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | vaak gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
+          '"Maaltijdbezorging wordt veel gebruikt, maar ook vaak gekozen. Tweedehands kleding is actueel. …"',
         ],
         why: tabel,
       }),

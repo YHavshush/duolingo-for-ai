@@ -41,6 +41,12 @@ describe("account sync", () => {
     expect(mergeAccount(device, "user-b", profile, emptyProgress).focus).toBeNull();
     expect(toProfile(device)).not.toHaveProperty("focus");
   });
+  it("keeps missed questions on the device through a sync, but not across accounts", () => {
+    const review = [{ id: "0.1-p1", due: "2026-12-25" }];
+    const guest: DeviceState = { ...emptyDevice, review };
+    expect(mergeAccount(guest, "user-a", profile, emptyProgress).review).toEqual(review);
+    expect(mergeAccount({ ...guest, owner: "user-a" }, "user-b", profile, emptyProgress).review).toEqual([]);
+  });
   it("never leaks one account's cached progress into another", () => {
     const device: DeviceState = { ...emptyDevice, owner: "user-a", goal: 15, consent: true, progress: guestProgress };
     const next = mergeAccount(device, "user-b", profile, emptyProgress);
