@@ -10,7 +10,7 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 
 ## Privacy
 - PostHog gets a random number per device, renewed after 90 days, and the values below. No name, e-mail address, account id, prompt text, IP address or browser details; no person profiles.
-- **Linked to the account only after a clear yes** (an unticked box at sign-up, or Account > Instellingen): the device's number then becomes the account's number, on every device, without an end date. It is kept in the account's `user_metadata.stats` as `{ id, since, agreed }`, so no table was needed. Events carry `linked`. Taking the yes back, turning measuring off or deleting the account removes the number there: nothing measured leads back to the person any more, and the old events go when PostHog's retention ends (1 year on the free plan). Another device that is still signed in follows within about an hour, when its session renews. Signing out gives the device a new number.
+- **Linked to the account only after a clear yes** (Account > Instellingen > "Help Luktie beter maken", off by default; not asked at sign-up): the device's number then becomes the account's number, on every device, without an end date. It is kept in the account's `user_metadata.stats` as `{ id, since, agreed }`, so no table was needed. Events carry `linked`. Taking the yes back, turning measuring off or deleting the account removes the number there: nothing measured leads back to the person any more, and the old events go when PostHog's retention ends (1 year on the free plan). Another device that is still signed in follows within about an hour, when its session renews. Signing out gives the device a new number.
 - No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The start screen and "Wat we bewaren" at sign-up say so, and the notice or Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
 - This is our reading of the ACM and AP guidance, not legal advice. Linking to the account goes further than that exemption, hence the separate yes. Session recordings or ads would need one too.
 
@@ -50,10 +50,13 @@ There is no "quit" event: phones close apps without warning. Quitting is a `less
 ### Reading crashes
 The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live; a tab that was still open on an older version can be behind it. To find the line, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
 
-## Charts to make in PostHog
-1. **Start to account** (funnel): `start_viewed` → `lesson_started` → `lesson_finished` → `save_offered` → `signup_viewed` → `signup_done`.
-2. **Lessons that people quit** (funnel, breakdown by `level`): `lesson_started` → `lesson_finished`.
-3. **Hard questions** (trend of `question_answered`, `first_try` = true, breakdown by `puzzle`): share with `ok` = false.
-4. **Coming back** (retention, by day and week): `day_active` → `day_active`. One number is one person: without a link, somebody with a phone and a laptop counts twice. Filter on `linked` = true for the exact picture of people who said yes.
-5. **Simple coach takes over** (trend of `coach_used`, breakdown by `coach`, then by `reason`).
-6. **AI speed**: `$ai_generation`, median and 95th percentile of `$ai_latency`.
+## Dashboards in PostHog (EU, project 416025)
+| Dashboard | Shows |
+| --- | --- |
+| [Drop-off](https://eu.posthog.com/project/416025/dashboard/1244110) | start to account, the three start questions, failed sign-ups and logins |
+| [Return visits](https://eu.posthog.com/project/416025/dashboard/1244111) | who comes back per day and week, also for `linked` only |
+| [Lessons](https://eu.posthog.com/project/416025/dashboard/1244112) | started and finished, wrong first tries, "Jouw beurt" |
+| [AI feedback](https://eu.posthog.com/project/416025/dashboard/1244113) | speed, errors, tokens, how often the simple coach takes over |
+| [Crashes](https://eu.posthog.com/project/416025/dashboard/1244114) | app and server crashes |
+
+They use the test-user filter, so they are empty until production has visitors. One number is one person: without a link, somebody with a phone and a laptop counts twice.

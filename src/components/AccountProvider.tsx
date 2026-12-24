@@ -24,9 +24,10 @@ type Account = {
   saveFailed: boolean;
   finishLesson: (levelId: string, result: { xp: number; accuracy: number }) => Progress;
   updateSettings: (patch: Partial<Settings>) => void;
-  signUp: (email: string, password: string, persona: Persona, name: string, linkStats: boolean) => Promise<"signed-in" | "confirm-email">;
+  signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  /** Empties this device. Unless `anyway`, throws UnsavedError when the account does not have everything yet. */
+  signOut: (anyway?: boolean) => Promise<void>;
   /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
   requestPasswordReset: (email: string) => Promise<void>;
   /** With the token from the mailed link, that link's account is signed in first. */
@@ -36,6 +37,11 @@ type Account = {
   /** Removes the account and everything in it, and empties this device. */
   deleteAccount: () => Promise<void>;
 };
+
+const SAVE_WAIT_MS = 10_000;
+
+/** The last progress is only on this device. */
+export class UnsavedError extends Error {}
 
 const Context = createContext<Account | null>(null);
 
@@ -96,19 +102,23 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   // Saves run one after the other, so an older one can never overwrite a newer one.
   const queue = useRef<Promise<void>>(Promise.resolve());
 
+  /** True when the account has everything. */
   const save = useCallback(() => {
-    queue.current = queue.current.then(async () => {
+    const saved = queue.current.then(async () => {
       const user = userRef.current;
-      if (!supabase || !user) return;
+      if (!supabase || !user) return true;
       try {
         await sync(supabase, user);
         setSaveFailed(false);
+        return true;
       } catch (error) {
         console.warn("Saving progress failed", error);
         setSaveFailed(true);
+        return false;
       }
     });
-    return queue.current;
+    queue.current = saved.then(() => {});
+    return saved;
   }, [supabase]);
 
   useEffect(() => {
@@ -119,6 +129,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       userRef.current = user;
       if (event === "SIGNED_OUT") {
         clearDevice();
+        setSaveFailed(false);
         // The next person on this device gets a number of their own.
         forgetVisitor();
       }
@@ -167,11 +178,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           writeDevice({ ...readDevice(), ...patch });
         });
       },
-      async signUp(email, password, persona, name, linkStats) {
+      async signUp(email, password, persona, name) {
         const { data, error } = await client().auth.signUp({
           email,
           password,
-          options: { data: { persona, name, stats: linkStats ? newLink() : null }, emailRedirectTo: window.location.origin },
+          options: { data: { persona, name }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
         writeDevice({ ...readDevice(), persona });
@@ -181,12 +192,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const { error } = await client().auth.signInWithPassword({ email, password });
         if (error) throw error;
       },
-      async signOut() {
-        await queue.current;
-        // Signing out empties this device, so try once more to save what did not get through.
-        if (saveFailed) await save();
+      async signOut(anyway = false) {
+        // On a connection that hangs, do not wait for ever.
+        const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), SAVE_WAIT_MS));
+        if (!(await Promise.race([save(), late])) && !anyway) throw new UnsavedError();
         const { error } = await client().auth.signOut({ scope: "local" });
-        if (error) throw error;
+        // Without internet this device is signed out all the same.
+        if (error && (await client().auth.getSession()).data.session) throw error;
       },
       async requestPasswordReset(email) {
         const { error } = await client().auth.resetPasswordForEmail(email, {
