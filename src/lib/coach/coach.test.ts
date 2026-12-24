@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levels } from "@/content/levels";
 import { PERSONAS } from "@/content/types";
 import { getCoach } from ".";
-import { segments, verbatim } from "./quote";
+import { marks, segments, verbatim } from "./quote";
 import { reviewLocally } from "./local";
 import { RUBRICS } from "./rubric";
 
@@ -47,6 +47,25 @@ describe("quotes", () => {
       ["als tabel", ["vorm"]],
     ]);
     expect(segments(prompt, [])).toEqual([{ text: prompt, ids: [] }]);
+  });
+});
+
+describe("marks", () => {
+  const prompt = "leg in 3 zinnen uit wat ai is voor iemand die er nog nooit gebruikt van heeft gemaakt";
+  const found = (id: string, quote: string) => ({ id, label: id, found: true, quote });
+
+  it("gives an overlap to the shortest quote, so every part keeps its own colour", () => {
+    const out = marks(prompt, [found("taak", prompt), found("lezer", "voor iemand die er nog nooit gebruikt van heeft gemaakt")]);
+    expect(out).toEqual([
+      { text: "leg in 3 zinnen uit wat ai is", id: "taak" },
+      { text: " " },
+      { text: "voor iemand die er nog nooit gebruikt van heeft gemaakt", id: "lezer" },
+    ]);
+  });
+
+  it("marks nothing when one part covers the whole prompt", () => {
+    expect(marks(`${prompt}.`, [found("taak", prompt)])).toEqual([{ text: `${prompt}.` }]);
+    expect(marks(prompt, [])).toEqual([{ text: prompt }]);
   });
 });
 

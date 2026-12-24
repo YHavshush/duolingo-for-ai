@@ -1,7 +1,7 @@
 // A player that knows the answers and uses the app only through what is on the screen.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { Browser, BrowserContext, Page } from "playwright";
+import type { Browser, BrowserContext, Locator, Page } from "playwright";
 import { levels } from "@/content/levels";
 import type { Persona, Puzzle } from "@/content/types";
 import { cleanEvent } from "@/lib/analytics/events";
@@ -50,6 +50,8 @@ export class Player {
       reducedMotion: setup.motion ? "no-preference" : "reduce",
       locale: "nl-NL",
       timezoneId: "Europe/Amsterdam",
+      // At 1x a ring that is 3px off looks fine, so look at what a phone really shows.
+      deviceScaleFactor: 2,
       hasTouch: true,
       isMobile: true,
     });
@@ -90,6 +92,19 @@ export class Player {
     await this.page.waitForTimeout(this.setup.motion ? 700 : 60);
     await this.page.screenshot({ path: `${OUT}/${this.setup.name}/${n}-${name}.jpg`, type: "jpeg", quality: 80 });
     for (const found of await this.page.evaluate(screenProblems)) this.problem(found);
+  }
+
+  /** One element large, to look at closely: spacing, centring, colours. */
+  async closeup(name: string, target: Locator) {
+    mkdirSync(`${OUT}/closeups`, { recursive: true });
+    await target.scrollIntoViewIfNeeded();
+    const box = (await target.boundingBox())!;
+    const { x, y } = await this.page.evaluate(() => ({ x: scrollX, y: scrollY }));
+    // With room around it: a ring or shadow sticks out.
+    const left = Math.max(0, box.x + x - 24);
+    const top = Math.max(0, box.y + y - 24);
+    const clip = { x: left, y: top, width: Math.min(this.setup.width - left, box.width + 48), height: box.y + y + box.height + 24 - top };
+    await this.page.screenshot({ path: `${OUT}/closeups/${name}-${this.setup.name}.png`, fullPage: true, clip });
   }
 
   button(name: string) {
@@ -237,6 +252,28 @@ function screenProblems(): string[] {
     const size = parseFloat(getComputedStyle(el).fontSize);
     if (size < 11.5) out.push(`text of ${size}px: "${label(el)}"`);
   }
+  // The ring around the current level: as much room above as below what is drawn, lip included.
+  for (const el of document.querySelectorAll(".node-current")) {
+    if (!visible(el)) continue;
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const ring = getComputedStyle(el, "::after");
+    const border = parseFloat(style.borderTopWidth);
+    const lip = Math.max(0, ...[...style.boxShadow.matchAll(/0px (\d+)px 0px 0px(?! inset)/g)].map((m) => Number(m[1])));
+    const drawn = [...el.querySelectorAll("svg > path, svg > rect")].map((d) => d.getBoundingClientRect());
+    const chest = el.classList.contains("chest");
+    const top = chest ? Math.min(...drawn.map((d) => d.top)) : box.top;
+    const bottom = chest ? Math.max(...drawn.map((d) => d.bottom)) : box.bottom + lip;
+    const above = top - (box.top + border + parseFloat(ring.top));
+    const below = box.bottom - border - parseFloat(ring.bottom) - bottom;
+    if (Math.abs(above - below) > 1.5) out.push(`ring off centre: ${above.toFixed(1)}px above, ${below.toFixed(1)}px below`);
+  }
+  // Marks show the parts of a prompt: one colour over all of it shows nothing.
+  for (const quote of document.querySelectorAll(".quote:has(> .mark)")) {
+    const colours = new Set([...quote.children].map((m) => m.className));
+    const plain = [...quote.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent!));
+    if (visible(quote) && colours.size === 1 && !plain) out.push("the whole prompt is marked as one part");
+  }
   return [...new Set(out)];
 }
 
@@ -246,6 +283,7 @@ export async function start(p: Player, persona: Persona, measure = true) {
   await page.goto(`${BASE}/`);
   await p.button("Begin").waitFor();
   await p.look("start");
+  await p.closeup("start", page.locator("main:visible"));
   await p.button("Wat precies?").click();
   await p.look("start-measuring");
   await page.locator("dialog[open]").getByRole("button", { name: measure ? "Prima" : "Liever niet" }).click();
@@ -256,6 +294,7 @@ export async function start(p: Player, persona: Persona, measure = true) {
     const options = page.locator("button.opt:visible");
     await page.getByRole("progressbar", { name: `Vraag ${i + 1} van 3` }).waitFor();
     await p.look(`vraag${i + 1}`);
+    await p.closeup(`vraag${i + 1}`, page.locator("main:visible"));
     await (typeof choice === "number" ? options.nth(choice) : options.filter({ hasText: choice })).click();
   }
   if (!measure && p.events.length !== before) p.problem("measured after \"Liever niet\"");
@@ -274,5 +313,6 @@ export async function signUp(p: Player, email: string) {
   const node = page.getByRole("link", { name: /nu aan de beurt/ });
   await node.waitFor();
   await p.look("path-after-sign-up");
+  await p.closeup("current-level", page.locator("li").filter({ has: node }));
   await node.click();
 }

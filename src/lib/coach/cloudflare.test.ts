@@ -72,6 +72,18 @@ describe("cloudflare coach", () => {
     expect(feedback.parts[1]).not.toHaveProperty("quote");
   });
 
+  it("never quotes for whole sentences, and never a lone word as the task", async () => {
+    const prompt = "leg in 3 zinnen uit wat ai is voor iemand die er nog nooit gebruikt van heeft gemaakt";
+    const parts = [
+      { id: "zin", found: true, quote: prompt },
+      { id: "taak", found: true, quote: "leg" },
+      { id: "lezer", found: true, quote: "voor iemand die er nog nooit gebruikt van heeft gemaakt" },
+    ];
+    fetchMock.mockResolvedValue(reply(JSON.stringify({ summary: "Sterk.", parts, warnings: [] })));
+    const feedback = await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt });
+    expect(feedback.parts.map((p) => p.quote)).toEqual([undefined, prompt, parts[2].quote]);
+  });
+
   it("keeps the rule-based privacy warning", async () => {
     fetchMock.mockResolvedValue(reply(JSON.stringify(good)));
     const prompt = "Mail jan@voorbeeld.nl dat het overleg niet doorgaat.";

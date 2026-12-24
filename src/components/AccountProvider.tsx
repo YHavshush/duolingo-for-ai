@@ -60,10 +60,12 @@ function clearDevice() {
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
 async function sync(supabase: SupabaseClient, user: User) {
+  // On a connection that hangs this counts as failed, so the app never waits for ever.
+  const late = AbortSignal.timeout(SAVE_WAIT_MS);
   const [profile, rows] = await Promise.all([
     // Every column, so saving progress still works while a newer column is not migrated yet.
-    supabase.from("profiles").select("*").eq("id", user.id).single<ProfileRow>(),
-    supabase.from("progress").select("level_id, completed_at, xp, best_accuracy").eq("user_id", user.id),
+    supabase.from("profiles").select("*").eq("id", user.id).abortSignal(late).single<ProfileRow>(),
+    supabase.from("progress").select("level_id, completed_at, xp, best_accuracy").eq("user_id", user.id).abortSignal(late),
   ]);
   if (profile.error) throw profile.error;
   if (rows.error) throw rows.error;
@@ -173,7 +175,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           const user = userRef.current;
           if (!supabase || !user) return;
           const { error } = await supabase.from("profiles").update(toProfile(patch)).eq("id", user.id);
-          setSaveFailed(error !== null);
+          if (error) setSaveFailed(true);
+          // Reads and saves the rest too: an earlier failure may have left things behind.
+          else void save();
           // A sync that was already running may have read the old value.
           writeDevice({ ...readDevice(), ...patch });
         });

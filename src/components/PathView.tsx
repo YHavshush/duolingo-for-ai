@@ -7,7 +7,7 @@ import { brand } from "@/config/brand";
 import { canPlay, currentLevelId, GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { localDay } from "@/lib/game";
 import { ALL_DONE, allDone, goalProgress, pathStreak, type Today } from "@/lib/moments";
-import type { Goal } from "@/lib/sync";
+import { isUnread, type Goal } from "@/lib/sync";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
@@ -27,7 +27,8 @@ const place = (i: number) => zigzag[i % zigzag.length];
 
 export function PathView() {
   const hydrated = useHydrated();
-  const { progress, goal, today: practice } = useDevice();
+  const device = useDevice();
+  const { progress, goal, today: practice } = device;
   const account = useAccount();
 
   // "Today" and saved progress only exist in the browser.
@@ -86,7 +87,11 @@ export function PathView() {
         {account.saveFailed && (
           <div role="alert" className="card mt-2 mb-4 flex items-center gap-3 text-sm">
             <Mascot pose="oops" className="h-16 w-16 flex-none" decorative />
-            <p>Opslaan in je account lukt nu niet. Je voortgang staat wel op dit apparaat.</p>
+            <p>
+              {isUnread(device)
+                ? "Je voortgang ophalen lukt nu niet. Hij staat nog in je account. Ververs de pagina om het opnieuw te proberen."
+                : "Opslaan in je account lukt nu niet. Je voortgang staat wel op dit apparaat."}
+            </p>
           </div>
         )}
         {finished && (
@@ -104,8 +109,7 @@ export function PathView() {
         // The outline each node is drawn with, so the trail can keep clear of it.
         const shapeOf = (l: (typeof levels)[number]) => {
           const done = progress.completed[l.id] !== undefined && !(guest && l.id !== GUEST_LEVEL_ID);
-          if (l.id === accountStep) return l.kind === "check" ? SHAPES.current : SHAPES.account;
-          if (onPath && l.id === current) return SHAPES.current;
+          if (l.id === accountStep || (onPath && l.id === current)) return l.kind === "check" ? SHAPES.currentChest : SHAPES.current;
           if (l.kind === "check") return done ? SHAPES.chestDone : SHAPES.chest;
           return SHAPES.node;
         };

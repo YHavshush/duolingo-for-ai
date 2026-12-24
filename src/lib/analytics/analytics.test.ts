@@ -21,7 +21,7 @@ describe("cleanEvent", () => {
 
   it("lets the start answers through one at a time", () => {
     expect(cleanEvent("start_answered", { step: 1, persona: "kantoor" })).not.toBeNull();
-    expect(cleanEvent("start_answered", { step: 2, focus: "vragen" })).not.toBeNull();
+    expect(cleanEvent("start_answered", { step: 2, focus: "mail" })).not.toBeNull();
     expect(cleanEvent("start_answered", { step: 3, goal: 10 })).not.toBeNull();
   });
 

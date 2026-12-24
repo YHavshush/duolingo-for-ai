@@ -1,6 +1,6 @@
 import { emptyProgress, mergeProgress, type Progress } from "./progress";
 import type { Persona } from "@/content/types";
-import type { Skill } from "./skills";
+import type { Focus } from "./focus";
 import type { Today } from "./moments";
 
 export const EXPERIENCES = ["nieuw", "soms", "vaak"] as const;
@@ -24,7 +24,7 @@ export type DeviceState = Settings & {
   progress: Progress;
   onboarded: boolean;
   /** What the player most wants to learn. Kept on this device only: the database has no column for it. */
-  focus: Skill | null;
+  focus: Focus | null;
   /** Today's practice time for the daily goal. Kept on this device only. */
   today: Today | null;
 };
@@ -44,6 +44,11 @@ export const emptyDevice: DeviceState = {
 /** A first visit: nothing played and the start questions not answered. */
 export function isNewVisitor(device: DeviceState): boolean {
   return !device.onboarded && Object.keys(device.progress.completed).length === 0;
+}
+
+/** Nothing here and the account not read yet: an empty path would look as if everything is lost. */
+export function isUnread(device: DeviceState): boolean {
+  return device.owner === null && Object.keys(device.progress.completed).length === 0;
 }
 
 export type ProfileRow = {

@@ -36,8 +36,8 @@ describe("account sync", () => {
     expect(next).toEqual({ ...device, owner: "user-a", persona: "student", onboarded: true, progress: guestProgress });
   });
   it("keeps the learning goal on the device through a sync, but not across accounts", () => {
-    const device: DeviceState = { ...emptyDevice, owner: "user-a", focus: "checken" };
-    expect(mergeAccount(device, "user-a", profile, emptyProgress).focus).toBe("checken");
+    const device: DeviceState = { ...emptyDevice, owner: "user-a", focus: "overzicht" };
+    expect(mergeAccount(device, "user-a", profile, emptyProgress).focus).toBe("overzicht");
     expect(mergeAccount(device, "user-b", profile, emptyProgress).focus).toBeNull();
     expect(toProfile(device)).not.toHaveProperty("focus");
   });

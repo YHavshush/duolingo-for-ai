@@ -3,7 +3,7 @@ const stroke = { stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round
 
 const benefits = [
   {
-    text: "Een les past in je koffiepauze",
+    text: "15 minuten per dag: binnen twee weken maak je je weekoverzicht met AI",
     chip: "chip-accent",
     art: (
       <>
@@ -33,7 +33,7 @@ export function BenefitList() {
           <span className={`chip ${b.chip}`}>
             <svg {...icon}>{b.art}</svg>
           </span>
-          {b.text}
+          <span className="text-pretty">{b.text}</span>
         </li>
       ))}
     </ul>

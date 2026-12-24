@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { PERSONAS } from "@/content/types";
 import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
+import { FOCUS_LEVEL } from "@/lib/focus";
 import { localDay } from "@/lib/game";
 import { usePrefs, writePrefs, type Theme } from "@/lib/prefs";
 import { lastSevenDays, levelStats, visibleStreak } from "@/lib/progress";
 import { useDevice, useHydrated } from "@/lib/store";
 import { GOALS } from "@/lib/sync";
 import { UnsavedError, useAccount } from "./AccountProvider";
-import { personaLabels } from "./labels";
+import { focusLabels, personaLabels } from "./labels";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { Modal } from "./Modal";
@@ -35,6 +36,8 @@ export function AccountScreen() {
   const account = useAccount();
   const router = useRouter();
   const device = useDevice();
+  // Undefined too for a choice from an older version of the start question.
+  const goalLevel = device.focus && FOCUS_LEVEL[device.focus];
   const prefs = usePrefs();
   // Loaded with the screen, so the card is there when Instellingen opens.
   const reminder = useReminder(account.status === "user" ? account.email : null);
@@ -174,7 +177,19 @@ export function AccountScreen() {
         <Stat value={stats.accuracy === null ? "–" : `${stats.accuracy}%`} label="in één keer goed" />
       </section>
 
-      <SkillBars progress={progress} focus={device.focus} />
+      {goalLevel && (
+        <section className="card flex flex-col gap-1" aria-labelledby="doel">
+          <h2 id="doel" className="text-lg">
+            Jouw doel
+          </h2>
+          <p className="font-extrabold">{focusLabels[device.focus!]}</p>
+          <p className="text-sm text-ink-muted">
+            {progress.completed[goalLevel] ? `Gelukt in level ${goalLevel} ✓` : `Dat doe je zelf in level ${goalLevel}.`}
+          </p>
+        </section>
+      )}
+
+      <SkillBars progress={progress} />
 
       {today && (
         <section className="card flex flex-col gap-2" aria-labelledby="week">

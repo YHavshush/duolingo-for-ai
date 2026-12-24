@@ -1,8 +1,8 @@
 import type { Persona } from "@/content/types";
-import type { Skill } from "@/lib/skills";
+import type { Focus } from "@/lib/focus";
 import type { Goal } from "@/lib/sync";
 
-export type OptionIconName = Persona | Skill | `goal-${Goal}`;
+export type OptionIconName = Persona | Focus | `goal-${Goal}`;
 
 const clock = (hand: string) => (
   <>
@@ -15,15 +15,10 @@ const clock = (hand: string) => (
 const art: Record<OptionIconName, React.ReactNode> = {
   kantoor: <path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16" />,
   student: <path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6" />,
-  vragen: <path d="M4 5h16v11H11l-5 4v-4H4zM10 9a2 2 0 1 1 2.5 2c-.5.3-.5.7-.5 1M12 14h.01" />,
-  bijsturen: <path d="M5 8h11l-3-3M19 16H8l3 3M16 8l-3 3M8 16l3-3" />,
-  checken: (
-    <>
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="M15.5 15.5 21 21M7.5 10.5l2.2 2.2 3.8-4" />
-    </>
-  ),
-  kiezen: <path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6-5.4-3-5.4 3 1.2-6L3.4 9.3l6-.7z" />,
+  mail: <path d="M3 6h18v13H3zM3 7l9 7 9-7" />,
+  samenvatten: <path d="M4 5h16M4 9h16M4 13h16M8 18h8" />,
+  overzicht: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2.5L16 13" />,
+  snappen: <path d="M12 3a6 6 0 0 1 3.5 10.9V16h-7v-2.1A6 6 0 0 1 12 3zM9.5 19h5M10.5 21.5h3" />,
   "goal-5": clock("M12 12V5M12 12l3-5"),
   "goal-10": clock("M12 12V5M12 12l7 3"),
   "goal-15": clock("M12 12V5M12 12h7"),
