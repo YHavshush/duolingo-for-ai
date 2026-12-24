@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Level, Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
-import { reviewLevel, reviewSlots } from "@/lib/review";
+import { dayAfter, reviewLevel, reviewSlots } from "@/lib/review";
 import { useDevice, useHydrated } from "@/lib/store";
 import { Gate, Run } from "./LessonPlayer";
 import { MascotSays } from "./MascotSays";
@@ -34,8 +34,17 @@ export function ReviewPlayer() {
 
   const slots = reviewSlots(device.review, localDay());
   if (slots.length === 0) {
+    const later = reviewSlots(device.review, dayAfter(localDay())).length;
     return (
-      <Gate pose="proud" title="Niets te herhalen" text="Vragen die je mist, komen hier een dag later terug.">
+      <Gate
+        pose="proud"
+        title="Vandaag niets te herhalen"
+        text={
+          later === 0
+            ? "Heb je een vraag fout, dan komt die een dag later hier terug."
+            : `Morgen ${later === 1 ? "staat hier 1 vraag" : `staan hier ${later} vragen`} voor je klaar.`
+        }
+      >
         <Link href="/" className="btn">
           Naar het pad
         </Link>
@@ -52,7 +61,7 @@ export function ReviewPlayer() {
         <div className="card flex flex-col gap-2">
           <p className="eyebrow">Herhaling</p>
           <h1 className="text-2xl">Even opfrissen</h1>
-          <p className="text-lg">Vragen uit eerdere levels, vooral die je miste. Zo blijft het hangen.</p>
+          <p className="text-lg">Vragen uit eerdere levels, vooral die je fout had. Zo blijft het hangen.</p>
           <p className="text-sm font-bold text-ink-muted">
             {slots.length} {slots.length === 1 ? "vraag" : "vragen"}, ongeveer 2 minuten
           </p>

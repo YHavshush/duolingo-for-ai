@@ -54,7 +54,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Een vaste klant, met wie je goed omgaat, moet nog gegevens sturen. Je hebt ze vrijdag nodig.",
         options: [
           "Mail onze vaste klant formeel en zakelijk: wij verwachten de gegevens uiterlijk vrijdag.",
@@ -70,7 +70,7 @@ export default level({
         why: "formeel klinkt afstandelijk bij een klant met wie je goed omgaat. En bij 'binnenkort' weet de klant niet dat je de gegevens vrijdag nodig hebt.",
       }),
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je wilt je docent om 3 dagen uitstel vragen.",
         options: [
           "Schrijf mijn docent: ik vraag 3 dagen uitstel. Beleefd en kort.",

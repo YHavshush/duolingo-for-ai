@@ -9,7 +9,7 @@ export type ReviewItem = { id: string; due: string };
 export const REVIEW_MIN = 3;
 export const REVIEW_MAX = 5;
 
-function dayAfter(day: string): string {
+export function dayAfter(day: string): string {
   const [y, m, d] = day.split("-").map(Number);
   return localDay(new Date(y, m - 1, d + 1));
 }

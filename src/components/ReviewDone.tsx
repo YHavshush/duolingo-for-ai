@@ -28,11 +28,11 @@ export function ReviewDone({ result }: { result: ReviewResult }) {
             ? "Alles in één keer goed. Deze vragen heb je onder de knie."
             : `${missed === 1 ? "Eén vraag komt" : `${missed} vragen komen`} morgen nog een keer terug.`}
         </p>
+        <p className="party-pill rise delay-1">
+          <Flame size={20} className="flame-flicker" />
+          <span className={change === "same" ? undefined : "tick"}>{line}</span>
+        </p>
       </div>
-      <p className="party-pill rise delay-1">
-        <Flame size={20} className="flame-flicker" />
-        <span className={change === "same" ? undefined : "tick"}>{line}</span>
-      </p>
       <div className="w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <Link href="/" className="btn">
           Naar het pad

@@ -32,7 +32,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je schrijft elke vrijdag een weekbericht.",
         source: "Deze week: ontwerp Noord af; Zuid wacht op cijfers; vrijdag borrel.",
         options: [
@@ -49,7 +49,7 @@ export default level({
         why: gewoonte,
       }),
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je maakt samenvattingen in een vaste vorm.",
         source: "Doelgroep = mensen die je wilt bereiken, bijvoorbeeld studenten die eten bestellen.",
         options: [

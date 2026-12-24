@@ -60,7 +60,7 @@ test.concurrent("the days after the first", async () => {
     expect(p.events.at(-1)).toEqual({ event: "review_finished", props: { questions: 3, missed: 1 } });
     // Back in the browser: the finished review does not come back.
     await page.goBack();
-    await page.getByRole("heading", { name: "Niets te herhalen" }).waitFor();
+    await page.getByRole("heading", { name: "Vandaag niets te herhalen" }).waitFor();
     await p.look("herhaling-empty");
     await page.goto(`${BASE}/les/0.2`);
     await p.level("0.2", "kantoor", false);

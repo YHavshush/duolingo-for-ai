@@ -41,7 +41,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt zien wie wat moet doen. Welke is de beste?",
+        question: "Je wilt zien wie wat moet doen. Welke prompt is de beste?",
         context: "Je hebt notulen van het overleg over project Zuid.",
         source: "Mark belt de leverancier. Pieter past de planning aan. Fatima informeert de klant.",
         options: [
@@ -58,7 +58,7 @@ export default level({
         why: "samenvatten of een verslag maken is ook een duidelijke taak, maar niet wat je zoekt. Je wilde zien wie wat moet doen: vraag precies dat.",
       }),
       beter({
-        question: "Je wilt jezelf testen. Welke is de beste?",
+        question: "Je wilt jezelf testen. Welke prompt is de beste?",
         context: "Je hebt aantekeningen van het college Marketing.",
         source: "De 4 P's: product, prijs, plaats, promotie. Doelgroep: wie je wilt bereiken.",
         options: [

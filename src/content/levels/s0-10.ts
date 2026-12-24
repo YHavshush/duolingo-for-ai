@@ -56,7 +56,7 @@ export default level({
     ),
     per(
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         options: [
           "Beantwoord de klacht van J. de Wit, Kerkstraat 8, klant 4471, over de late levering.",
           "Beantwoord de klacht van 'klant A' over de late levering van vorige week.",
@@ -66,7 +66,7 @@ export default level({
         why: minder,
       }),
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         options: [
           "Vat samen wat 'deelnemer 1' in het interview over bezorgen zei.",
           "Vat samen wat Tim Bos (21, hbo Logistiek) in het interview over bezorgen zei.",

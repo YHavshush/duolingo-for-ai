@@ -44,7 +44,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke is de beste?",
+        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke prompt is de beste?",
         source: "Noord: op schema, volgende stap ontwerp naar klant. Zuid: week achter, wacht op cijfers van de leverancier.",
         options: [
           "Zet Noord en Zuid in een tabel: project, status, volgende stap. [gegevens]",
@@ -60,7 +60,7 @@ export default level({
         why: tabel,
       }),
       beter({
-        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke is de beste?",
+        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke prompt is de beste?",
         source: "Maaltijdbezorging: veel studenten gebruiken het, maar vaak gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
         options: [
           "Kun je deze twee onderwerpen in een lopende tekst vergelijken? [notities]",
