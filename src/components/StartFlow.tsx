@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { brand } from "@/config/brand";
+import { track } from "@/lib/analytics";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
-import { SKILLS } from "@/lib/skills";
-import { GOALS, type DeviceState } from "@/lib/sync";
+import type { Persona } from "@/content/types";
+import { SKILLS, type Skill } from "@/lib/skills";
+import { GOALS, type Goal } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { BenefitList } from "./BenefitList";
 import type { Pose } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { focusLabels, goalLabel, personaLabels } from "./labels";
 import { OptionIcon, type OptionIconName } from "./OptionIcon";
+import { StatsNotice } from "./StatsNotice";
 
-type Answers = Partial<DeviceState>;
+type Answers = { persona?: Persona; focus?: Skill; goal?: Goal };
 
 const questions: { title: string; pose: Pose; line: string; options: { label: string; icon: OptionIconName; answer: Answers }[] }[] = [
   {
@@ -58,6 +61,8 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     [],
   );
 
+  useEffect(() => track("start_viewed", {}), []);
+
   function pick(label: string, answer: Answers) {
     if (pressed) return;
     setPressed(label);
@@ -70,6 +75,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   function choose(answer: Answers) {
     const all = { ...answers, ...answer };
     setAnswers(all);
+    track("start_answered", { step, ...answer });
     if (step < questions.length) return setStep(step + 1);
     onLeave();
     writeDevice({ ...readDevice(), ...all, onboarded: true });
@@ -81,7 +87,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
       <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
           <div className="halo bounce">
-            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40" />
+            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40 short:h-28 short:w-28" />
           </div>
           <h1 className="text-3xl">{brand.name}</h1>
           <p className="text-lg text-balance">{brand.tagline}</p>
@@ -93,6 +99,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
         <Link href="/inloggen" className="textlink">
           Ik heb al een account
         </Link>
+        <StatsNotice />
       </main>
     );
   }

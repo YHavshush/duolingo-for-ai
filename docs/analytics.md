@@ -1,0 +1,44 @@
+# Analytics (PostHog, EU)
+
+Question it answers: does the beta work? Where do people drop off, which lessons go wrong, do they come back?
+
+## How it works
+- `track()` in `src/lib/analytics/index.ts` posts to our own `/api/stats`, which checks the event and passes it to PostHog EU. No PostHog script in the app, no session recording, no automatic click capture.
+- On only when `NEXT_PUBLIC_POSTHOG_KEY` (project key, `phc_`) is set at build time. Without it nothing is measured or stored, and the notice and switch are hidden.
+- New event or property: add it to `Events` and `CHECKS` in `src/lib/analytics/events.ts`. Unknown names or values get a 400, so typed text cannot leave by accident. A `Stats failed` line in the server logs means that PostHog refused an event.
+- Every event has `environment` (`preview`, `production`, `local`): filter on it. Browsers driven by a test script (`navigator.webdriver`) are not counted; to test measuring itself, override that.
+
+## Privacy
+- PostHog gets a random number per device, renewed after 90 days, and the values below. No name, e-mail address, account id, prompt text, IP address or browser details; no person profiles.
+- No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The start screen and "Wat we bewaren" at sign-up say so, and Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
+- This is our reading of the ACM and AP guidance, not legal advice. Anything heavier (session recordings, linking to the account, ads) needs consent first.
+
+## Events
+| Event | When | Properties |
+| --- | --- | --- |
+| `day_active` | first use on a day, per device | `day` (0 = first day), `signed_in` |
+| `start_viewed`, `start_answered` | start screen, each start question | `step` 1–3 with `persona`, `focus` or `goal` |
+| `lesson_started`, `lesson_finished` | "Start", last question right | `level`, `persona`, `signed_in`, `replay`; finished also `accuracy`, `mistakes` |
+| `question_answered` | each "Controleer" | `level`, `puzzle`, `type`, `ok`, `first_try` |
+| `prompt_checked`, `prompt_failed`, `prompt_skipped` | "Jouw beurt" | `level`; checked also `ai`, `found`, `total` |
+| `save_offered` | "Bewaar je voortgang" after a guest's first lesson | |
+| `signup_viewed`, `signup_done`, `signup_failed` | sign-up form | `confirm_email`; `reason` |
+| `login_done`, `login_failed` | login form | `reason` |
+| `bonus_played` | a bonus run ended | `round`, `mistakes` |
+| `coach_used` (server) | feedback given to somebody who said yes to AI | `level`, `coach` (`model` or `simple`), `reason` |
+| `$ai_generation` (server) | each use of the AI model | speed, tokens, error kind, `$ai_span_name` (`feedback` or `example`), `level` |
+
+The two server events get a new random id each time, so they can't be tied to a device and the switch does not apply to them. They never hold the prompt or the answer. They fill PostHog's AI observability pages. PostHog's own wizard was not used: it adds a package that records prompts and answers by default.
+
+There is no "quit" event: phones close apps without warning. Quitting is a `lesson_started` without a `lesson_finished`; the last `question_answered` shows where.
+
+### Reading AI errors
+`timeout` (over 20 s), `busy` (Cloudflare 429, usually the daily free allowance), `http_error`, `network`, `bad_answer` (answer we could not use), `limit` (over 10 requests a minute from one address).
+
+## Charts to make in PostHog
+1. **Start to account** (funnel): `start_viewed` → `lesson_started` → `lesson_finished` → `save_offered` → `signup_viewed` → `signup_done`.
+2. **Lessons that people quit** (funnel, breakdown by `level`): `lesson_started` → `lesson_finished`.
+3. **Hard questions** (trend of `question_answered`, `first_try` = true, breakdown by `puzzle`): share with `ok` = false.
+4. **Coming back** (retention, by day and week): `day_active` → `day_active`. One device is one person, so somebody with a phone and a laptop counts twice.
+5. **Simple coach takes over** (trend of `coach_used`, breakdown by `coach`, then by `reason`).
+6. **AI speed**: `$ai_generation`, median and 95th percentile of `$ai_latency`.

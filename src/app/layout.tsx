@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { AccountProvider } from "@/components/AccountProvider";
+import { DayCounter } from "@/components/DayCounter";
 import { brand } from "@/config/brand";
 import { themeScript } from "@/lib/prefs-script";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <AccountProvider>
+          <DayCounter />
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col">{children}</div>
         </AccountProvider>
       </body>
