@@ -10,7 +10,7 @@ import { usePrefs, writePrefs, type Theme } from "@/lib/prefs";
 import { lastSevenDays, levelStats, visibleStreak } from "@/lib/progress";
 import { useDevice, useHydrated } from "@/lib/store";
 import { GOALS } from "@/lib/sync";
-import { useAccount } from "./AccountProvider";
+import { UnsavedError, useAccount } from "./AccountProvider";
 import { personaLabels } from "./labels";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
@@ -27,6 +27,9 @@ const themes: { id: Theme; label: string }[] = [
 ];
 const weekdays = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 
+/** While this shows, the button signs out anyway. */
+const UNSAVED = "Je laatste voortgang is nog niet opgeslagen. Log je nu toch uit, dan ben je die kwijt.";
+
 export function AccountScreen() {
   const hydrated = useHydrated();
   const account = useAccount();
@@ -39,6 +42,7 @@ export function AccountScreen() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const unsaved = error === UNSAVED;
 
   // Next keeps a left page alive: a dialog or message must not come back with it.
   useLayoutEffect(
@@ -56,13 +60,15 @@ export function AccountScreen() {
   const streak = today ? visibleStreak(progress, today) : 0;
 
   async function signOut() {
+    setBusy(true);
     setError(null);
     try {
-      await account.signOut();
+      await account.signOut(unsaved);
       router.push("/");
-    } catch {
-      setError("Uitloggen lukte niet. Probeer het zo nog eens.");
+    } catch (e) {
+      setError(e instanceof UnsavedError ? UNSAVED : "Uitloggen lukte niet. Probeer het zo nog eens.");
     }
+    setBusy(false);
   }
 
   async function linkStats(on: boolean) {
@@ -240,20 +246,26 @@ export function AccountScreen() {
         </>
       )}
 
-      {tab === "instellingen" && account.status === "user" && (
-        <>
-          <button type="button" className="btn btn-sec" onClick={() => void signOut()}>
-            Uitloggen
-          </button>
-          <button type="button" className="textlink !text-error-ink" onClick={() => setConfirming(true)}>
-            Account verwijderen
-          </button>
-        </>
-      )}
       {error && !confirming && (
         <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
           {error}
         </p>
+      )}
+      {tab === "instellingen" && account.status === "user" && (
+        <>
+          <button type="button" className="btn btn-sec" disabled={busy} onClick={() => void signOut()}>
+            {busy ? "Bezig…" : unsaved ? "Toch uitloggen" : "Uitloggen"}
+          </button>
+          <button type="button" className="textlink !text-error-ink"
+            disabled={busy}
+            onClick={() => {
+              setError(null);
+              setConfirming(true);
+            }}
+          >
+            Account verwijderen
+          </button>
+        </>
       )}
 
       {confirming && (
