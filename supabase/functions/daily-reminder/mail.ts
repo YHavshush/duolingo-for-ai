@@ -36,7 +36,7 @@ export function reminderMail(r: Reminder) {
 
   const p = (text: string) => `<p style="margin:0 0 16px">${text}</p>`;
   return {
-    from: `${APP_NAME} <herinnering@luktie.nl>`,
+    from: `${APP_NAME} <hoi@mail.luktie.nl>`,
     to: [r.email],
     subject: r.streak > 1 ? `Dag ${r.streak + 1} van je reeks?` : "Een paar minuten oefenen?",
     text: [hello, body, `Verder leren: ${APP_URL}`, last, `${why}\nStoppen: ${stopPage}`].filter(Boolean).join("\n\n"),

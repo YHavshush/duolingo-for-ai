@@ -6,7 +6,7 @@
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
 ## Before e-mail works (in this order)
-1. Resend: verify luktie.nl. Supabase: SMTP from Resend, the "Reset password" template from `supabase/templates/recovery.html`, Site URL, and only the exact `/wachtwoord` addresses under Redirect URLs (no wildcard: the link gives access to the account).
+1. Resend: verify mail.luktie.nl. Supabase: SMTP from Resend, the "Reset password" template from `supabase/templates/recovery.html`, Site URL, and only the exact `/wachtwoord` addresses under Redirect URLs (no wildcard: the link gives access to the account).
 2. Apply `20261224100000_reminders.sql`. Until then every reminder part of the app stays hidden.
 3. Set `RESEND_API_KEY` for Edge Functions and deploy `daily-reminder` with `verify_jwt` off.
 4. Only when luktie.nl serves the app (the mails link to it): apply `20261224100100_reminder_schedule.sql`.
