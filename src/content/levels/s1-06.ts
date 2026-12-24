@@ -33,7 +33,7 @@ export default level({
     per(
       beter({
         question: "Welke prompt is de beste?",
-        context: "Je schrijft elke vrijdag een weekbericht.",
+        context: "Je schrijft elke vrijdag een weekbericht. Het moet klinken zoals altijd.",
         source: "Deze week: ontwerp Noord af; Zuid wacht op cijfers; vrijdag borrel.",
         options: [
           "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [3 punten]",

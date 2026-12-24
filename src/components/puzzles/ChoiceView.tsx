@@ -1,7 +1,7 @@
 "use client";
 
 import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, Tool, TrueToSourcePuzzle } from "@/content/types";
-import { keptTogether, shuffled } from "@/lib/game";
+import { shuffled } from "@/lib/game";
 import { answerLines, capital } from "@/lib/text";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
@@ -20,11 +20,6 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
   const outputs: Record<string, Output> | undefined =
     puzzle.type === "welke-is-beter" ? puzzle.outputs : puzzle.type === "stuur-bij" ? puzzle.results : undefined;
   const letter = (i: number) => (numbered ? options[i].id : LETTERS[i]);
-  // Once checked, an option that was neither picked nor right moves to the end, so that the
-  // mistake, the right answer and what they give back stay together. With keepOrder the
-  // feedback names letters: nothing moves, so they still read A, B, C.
-  const move = checked && outputs && !puzzle.keepOrder;
-  const shown = move ? keptTogether(options, [chosen, puzzle.correctId]) : options;
 
   return (
     <div className="flex flex-col gap-4">
@@ -34,8 +29,8 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
       {checked && puzzle.type === "welke-is-beter" && puzzle.followUp && (
         <Rich text={`Later vraag je: "${puzzle.followUp}"`} />
       )}
-      {shown.map((o) => {
-        const i = options.indexOf(o);
+      {/* The order stays the same after checking, so the letters still read A, B, C. */}
+      {options.map((o, i) => {
         const output = checked ? outputs?.[o.id] : undefined;
         const right = o.id === puzzle.correctId;
         // Examples without a fixed tool rotate the name, so no assistant is "the" one.

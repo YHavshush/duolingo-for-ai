@@ -63,7 +63,10 @@ export function PathView() {
         {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
         {/* In the header, so it stays in view although the path opens further down. */}
         {!finished && streakCard && (
-          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${streakCard.kind === "comeback" ? "rise" : ""}`}>
+          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${
+              // On a low screen the review line takes its place: the pill above still counts the days.
+              streakCard.kind === "comeback" ? "rise" : "short:has-[+a]:hidden"
+            }`}>
             <Flame size={18} className="flex-none" />
             {streakCard.text}
           </p>

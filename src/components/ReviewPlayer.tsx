@@ -34,15 +34,15 @@ export function ReviewPlayer() {
 
   const slots = reviewSlots(device.review, localDay());
   if (slots.length === 0) {
-    const later = reviewSlots(device.review, dayAfter(localDay())).length;
+    const later = reviewSlots(device.review, dayAfter(localDay())).length > 0;
     return (
       <Gate
         pose="proud"
         title="Vandaag niets te herhalen"
         text={
-          later === 0
-            ? "Heb je een vraag fout, dan komt die een dag later hier terug."
-            : `Morgen ${later === 1 ? "staat hier 1 vraag" : `staan hier ${later} vragen`} voor je klaar.`
+          later
+            ? "Morgen staat hier een korte herhaling voor je klaar."
+            : "Heb je een vraag fout, dan komt die een dag later hier terug."
         }
       >
         <Link href="/" className="btn">
@@ -51,6 +51,7 @@ export function ReviewPlayer() {
       </Gate>
     );
   }
+  const minutes = Math.ceil(slots.length / 2);
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
       <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
@@ -63,7 +64,7 @@ export function ReviewPlayer() {
           <h1 className="text-2xl">Even opfrissen</h1>
           <p className="text-lg">Vragen uit eerdere levels, vooral die je fout had. Zo blijft het hangen.</p>
           <p className="text-sm font-bold text-ink-muted">
-            {slots.length} {slots.length === 1 ? "vraag" : "vragen"}, ongeveer 2 minuten
+            {slots.length} {slots.length === 1 ? "vraag" : "vragen"}, ongeveer {minutes} {minutes === 1 ? "minuut" : "minuten"}
           </p>
         </div>
       </div>

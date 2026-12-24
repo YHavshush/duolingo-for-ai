@@ -430,7 +430,7 @@ export function Run({
 
       {/* Shown once by itself at the first question, so nobody plays past the material. */}
       {source && (materialOpen || (!materialRead.includes(owner.id) && !card)) && (
-        <Modal title="Materiaal bij dit level" onClose={closeMaterial}>
+        <Modal title={review ? "Materiaal bij deze vraag" : "Materiaal bij dit level"} onClose={closeMaterial}>
           <Rich text={source} className="quote" />
           <button type="button" className="btn" onClick={closeMaterial}>
             Sluiten

@@ -61,7 +61,7 @@ export default level({
       }),
       beter({
         question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke prompt is de beste?",
-        source: "Maaltijdbezorging: veel studenten gebruiken het, maar vaak gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
+        source: "Maaltijdbezorging: veel studenten gebruiken het, maar al door veel groepen gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
         options: [
           "Kun je deze twee onderwerpen in een lopende tekst vergelijken? [notities]",
           "Kun je deze twee onderwerpen in een tabel zetten: voordeel, nadeel? [notities]",
@@ -70,8 +70,8 @@ export default level({
         correct: "b",
         outputs: [
           '"Maaltijdbezorging heeft als voordeel dat veel studenten het gebruiken. Daar staat tegenover dat…"',
-          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | vaak gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
-          '"Maaltijdbezorging wordt veel gebruikt, maar ook vaak gekozen. Tweedehands kleding is actueel. …"',
+          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | al door veel groepen gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
+          '"Maaltijdbezorging wordt veel gebruikt, maar is al door veel groepen gekozen. Tweedehands kleding is actueel. …"',
         ],
         why: tabel,
       }),

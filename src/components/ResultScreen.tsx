@@ -69,6 +69,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Xp xp={result.xp} className="text-[3.75rem] leading-none short:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
           <div className="mt-2">{pills}</div>
+          {result.accuracy < 100 && <p className="text-sm">Je foute vragen komen morgen terug in een korte herhaling.</p>}
         </div>
       )}
       {check && pills}
