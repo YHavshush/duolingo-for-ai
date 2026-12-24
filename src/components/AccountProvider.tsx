@@ -26,7 +26,8 @@ type Account = {
   updateSettings: (patch: Partial<Settings>) => void;
   signUp: (email: string, password: string, persona: Persona, name: string, linkStats: boolean) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  /** Empties this device. Unless `anyway`, throws UnsavedError when the account does not have everything yet. */
+  signOut: (anyway?: boolean) => Promise<void>;
   /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
   requestPasswordReset: (email: string) => Promise<void>;
   /** With the token from the mailed link, that link's account is signed in first. */
@@ -36,6 +37,9 @@ type Account = {
   /** Removes the account and everything in it, and empties this device. */
   deleteAccount: () => Promise<void>;
 };
+
+/** The last progress is only on this device. */
+export class UnsavedError extends Error {}
 
 const Context = createContext<Account | null>(null);
 
@@ -96,19 +100,23 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   // Saves run one after the other, so an older one can never overwrite a newer one.
   const queue = useRef<Promise<void>>(Promise.resolve());
 
+  /** True when the account has everything. */
   const save = useCallback(() => {
-    queue.current = queue.current.then(async () => {
+    const saved = queue.current.then(async () => {
       const user = userRef.current;
-      if (!supabase || !user) return;
+      if (!supabase || !user) return true;
       try {
         await sync(supabase, user);
         setSaveFailed(false);
+        return true;
       } catch (error) {
         console.warn("Saving progress failed", error);
         setSaveFailed(true);
+        return false;
       }
     });
-    return queue.current;
+    queue.current = saved.then(() => {});
+    return saved;
   }, [supabase]);
 
   useEffect(() => {
@@ -119,6 +127,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       userRef.current = user;
       if (event === "SIGNED_OUT") {
         clearDevice();
+        setSaveFailed(false);
         // The next person on this device gets a number of their own.
         forgetVisitor();
       }
@@ -181,10 +190,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const { error } = await client().auth.signInWithPassword({ email, password });
         if (error) throw error;
       },
-      async signOut() {
-        await queue.current;
-        // Signing out empties this device, so try once more to save what did not get through.
-        if (saveFailed) await save();
+      async signOut(anyway = false) {
+        if (!(await save()) && !anyway) throw new UnsavedError();
         const { error } = await client().auth.signOut({ scope: "local" });
         if (error) throw error;
       },
