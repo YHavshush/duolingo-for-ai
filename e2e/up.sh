@@ -40,12 +40,19 @@ if ! docker ps --filter "label=luktie=$version" --format '{{.Names}}' | grep -qx
 fi
 
 for name in gateway next; do
-  [ -f "$log/$name.pid" ] && kill "$(cat "$log/$name.pid")" 2>/dev/null || true
+  pid=$(cat "$log/$name.pid" 2>/dev/null || true)
+  # Only what this script started: after a restart the number may belong to something else.
+  if [ -n "$pid" ] && ps -p "$pid" -o args= 2>/dev/null | grep -qE 'e2e/gateway|next'; then kill "$pid"; fi
+done
+sleep 1
+for port in 3100 54321; do
+  if curl -s -o /dev/null "localhost:$port"; then echo "Poort $port is al in gebruik door iets anders. Stop dat eerst."; exit 1; fi
 done
 nohup node e2e/gateway.mjs >"$log/gateway.log" 2>&1 & echo $! >"$log/gateway.pid"
 
 # These win over .env.local. No Cloudflare key: feedback comes from the rule-based coach.
 export NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local
+export CLOUDFLARE_ACCOUNT_ID= CLOUDFLARE_API_TOKEN=
 # Shows the notice and the switch. Browsers driven by a test are never counted, and the key is made up.
 export NEXT_PUBLIC_POSTHOG_KEY=phc_local
 npx next build >"$log/build.log" 2>&1 || { tail -30 "$log/build.log"; exit 1; }

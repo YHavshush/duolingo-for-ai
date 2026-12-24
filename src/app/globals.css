@@ -349,15 +349,6 @@
     -webkit-line-clamp: 1;
     overflow: hidden;
   }
-  @variant short {
-    /* Whole lines only, so the right answer and what it gives back come into view. */
-    .output-wrong > p:last-child {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-    }
-  }
   .answer-table {
     width: 100%;
     margin-top: 4px;

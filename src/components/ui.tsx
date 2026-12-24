@@ -1,10 +1,18 @@
 import { Fragment, type ReactNode } from "react";
-import { parseTable } from "@/lib/text";
+import { splitTable } from "@/lib/text";
 
-/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines, or one table. */
+/** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines, and a table. */
 export function Rich({ text, className = "" }: { text: string; className?: string }) {
-  const table = parseTable(text);
-  if (table) return <Table {...table} className={className} />;
+  const split = splitTable(text);
+  if (split) {
+    return (
+      <>
+        {split.before && <Rich text={split.before} className={className} />}
+        <Table {...split.table} className={className} />
+        {split.after && <Rich text={split.after} className={className} />}
+      </>
+    );
+  }
   return <p className={`whitespace-pre-line ${className}`}>{inline(text.replace(/^- /gm, "• "))}</p>;
 }
 

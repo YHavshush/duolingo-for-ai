@@ -64,7 +64,7 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
       ? "Alle onderdelen van dit level staan erin. Kijk zelf nog: past je prompt bij de opdracht?"
       : missing.length === parts.length
         ? "Dit is nog een begin. Voeg de onderdelen hieronder toe."
-        : `Goed op weg. Dit mist nog: ${listed(missing.map((p) => `“${p.label}”`))}.`;
+        : `Dit mist nog: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.`;
   return { summary, parts, warnings: warnings(text) };
 }
 

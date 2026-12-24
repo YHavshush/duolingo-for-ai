@@ -18,6 +18,14 @@ export function answerLines(text: string): string {
   return /^["']?1\. /.test(lines) ? lines.replace(/ (?=\d\. )/g, "\n") : lines;
 }
 
+/** The first table in a text, with what stands before and after it. */
+export function splitTable(text: string): { before: string; table: NonNullable<ReturnType<typeof parseTable>>; after: string } | null {
+  const found = /(?:^\|.*\|[ \t]*(?:\n|$)){3,}/m.exec(text);
+  const table = found && parseTable(found[0].replace(/[ \t]+$/gm, ""));
+  if (!table) return null;
+  return { before: text.slice(0, found.index).trim(), table, after: text.slice(found.index + found[0].length).trim() };
+}
+
 /** "| a | b |" lines with a dashes line under the first; null for any other text. */
 export function parseTable(text: string): { head: string[]; rows: string[][] } | null {
   const lines = text.trim().split("\n");

@@ -100,6 +100,7 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       expect([seen("signup_done").length, seen("login_done").length, seen("login_failed").length]).toEqual([1, 1, 2]);
     }
     // Two refused log-ins, and the log-out of an account that is already gone.
+    expect(p.problems.filter((x) => /status of 40[03]/.test(x)).length).toBeLessThanOrEqual(3);
     expect(p.problems.filter((x) => !/status of 40[03]/.test(x)), `see ${OUT}/${setup.name}`).toEqual([]);
   });
 }

@@ -116,5 +116,6 @@ test.concurrent("the mails", async () => {
     await p.close();
   }
   // One refused log-in.
+  expect(p.problems.filter((x) => /status of 400/.test(x))).toHaveLength(1);
   expect(p.problems.filter((x) => !/status of 400/.test(x)), `see ${OUT}/${p.setup.name}`).toEqual([]);
 });

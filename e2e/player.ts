@@ -9,6 +9,8 @@ import { cleanEvent } from "@/lib/analytics/events";
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
 export const BASE = process.env.PLAY_URL ?? "http://localhost:3100";
+// The test makes accounts, so never on an address that may use the real database.
+if (!["localhost", "127.0.0.1"].includes(new URL(BASE).hostname)) throw new Error(`PLAY_URL must be this machine, not ${BASE}`);
 export const OUT = process.env.PLAY_OUT ?? "/tmp/play";
 
 export const PASSWORD = "oefenen-met-luktie-1";
@@ -21,6 +23,7 @@ export class Player {
   readonly events: { event: string; props: Record<string, unknown> }[] = [];
   private shotCount = 0;
   private where = "start";
+  private offline = false;
 
   private constructor(
     readonly browser: Browser,
@@ -29,6 +32,8 @@ export class Player {
     readonly setup: Setup,
   ) {
     page.on("console", (m) => {
+      // A save that was under way when the internet went is tried again later.
+      if (this.offline && /Saving progress failed/.test(m.text())) return;
       if (m.type() === "error" || /Saving progress failed/.test(m.text())) this.problem(`console: ${m.text().slice(0, 300)}`);
     });
     page.on("pageerror", (e) => this.problem(`page error: ${e.message}`));
@@ -67,6 +72,11 @@ export class Player {
   async close() {
     writeFileSync(`${OUT}/${this.setup.name}/problems.txt`, this.problems.join("\n"));
     await this.browser.close();
+  }
+
+  async setOffline(offline: boolean) {
+    this.offline = offline;
+    await this.context.setOffline(offline);
   }
 
   problem(text: string) {

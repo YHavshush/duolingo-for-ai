@@ -55,10 +55,10 @@ test.concurrent("the days after the first", async () => {
     // A level finished without internet is kept, and saved as soon as there is internet.
     await nextLevel().click();
     await p.button("Start").waitFor();
-    await p.context.setOffline(true);
+    await p.setOffline(true);
     await p.level("0.3", "kantoor", false);
     await p.look("offline-result");
-    await p.context.setOffline(false);
+    await p.setOffline(false);
     await page.goto(`${BASE}/`);
     await nextLevel().waitFor();
     expect(await nextLevel().getAttribute("href")).toBe("/les/0.4");

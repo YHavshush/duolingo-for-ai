@@ -172,6 +172,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       async signOut() {
         await queue.current;
+        // Signing out empties this device, so try once more to save what did not get through.
+        if (saveFailed) await save();
         const { error } = await client().auth.signOut({ scope: "local" });
         if (error) throw error;
       },

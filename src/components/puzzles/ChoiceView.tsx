@@ -58,7 +58,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
             {/* What this option gives back stays with the option, so both are read together. */}
             {output && (
               <div
-                className={`quote output ${right ? "" : chosen === o.id ? "output-wrong" : "output-aside"}`}
+                className={`quote output ${right ? "" : chosen === o.id ? "" : "output-aside"}`}
                 data-more={right ? "" : undefined}
               >
                 <p className="eyebrow">

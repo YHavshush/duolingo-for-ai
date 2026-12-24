@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLines, asSentence, capital, parseTable } from "./text";
+import { answerLines, asSentence, capital, parseTable, splitTable } from "./text";
 
 describe("text", () => {
   it("starts with a capital, also behind a quote mark or bold", () => {
@@ -25,5 +25,11 @@ describe("text", () => {
   it("reads a markdown table and leaves other text alone", () => {
     expect(parseTable("| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |")).toEqual({ head: ["A", "B"], rows: [["1", "2"], ["3", "4"]] });
     expect(parseTable("gewone tekst | met streep")).toBeNull();
+    expect(splitTable("Hier is je tabel:\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\nKlopt dit?")).toEqual({
+      before: "Hier is je tabel:",
+      table: { head: ["A", "B"], rows: [["1", "2"]] },
+      after: "Klopt dit?",
+    });
+    expect(splitTable("Kies a | b.\nOf c.")).toBeNull();
   });
 });

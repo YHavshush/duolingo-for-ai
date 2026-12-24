@@ -19,7 +19,7 @@ const functie = (pdf: string) =>
       [pdf, "Bestand"],
       ["Je loopt buiten en wilt snel een idee vastleggen.", "Spraak"],
     ],
-    why: "wat op papier of een bord staat, geef je met een foto. Wat al een bestand is, voeg je zo toe. Heb je je handen vol, dan praat je.",
+    why: "wat op papier of een bord staat, geef je met een foto. Wat al een bestand is, voeg je zo toe. Ben je onderweg, dan praat je.",
   });
 
 export default level({

@@ -115,7 +115,7 @@ export function waarTikJe(input: {
   hotspots: [HotspotId, string][];
   why: string;
 }): TapPuzzle {
-  const { hotspots, screen = "desktop", historyTitle = "Project Noord", ...rest } = input;
+  const { hotspots, screen = "desktop", historyTitle = "Weekplanning", ...rest } = input;
   return {
     type: "waar-tik-je",
     screen,

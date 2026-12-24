@@ -47,6 +47,7 @@
 
 ## Account and settings (23 Dec)
 - 2026-12-24 · Sign-up, login, sync to a second device, sign-out and account deletion run in `npm run play` against a real Supabase login and database in Docker, with the repo's migrations. Not yet done with an account on the live project.
+- Bonus endings live on the device only, so signing out clears them for good. Keeping them needs a column in the account.
 - Not tested: Safari or a real iPhone (no WebKit in the cloud session), sound by ear.
 - The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
 - With a forced light or dark theme the browser's status bar colour still follows the system.

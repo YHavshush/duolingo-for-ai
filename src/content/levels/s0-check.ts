@@ -22,7 +22,7 @@ const functie = (eerste: string, laatste: string) =>
       ["Iets heel anders vragen dan net.", "Nieuw gesprek"],
       [laatste, "Nadenk-stand"],
     ],
-    why: "voor nieuws van nu moet de assistent zoeken. Een ander onderwerp begint schoon in een nieuw gesprek. Veel stappen vragen om nadenken.",
+    why: "voor informatie van nu moet de assistent zoeken. Een ander onderwerp begint schoon in een nieuw gesprek. Veel stappen vragen om nadenken.",
   });
 
 const elkeKeer = (context: string) =>
