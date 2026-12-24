@@ -108,6 +108,7 @@ function ScreenDrawing({ screen }: { screen: MockScreen }) {
   );
   return (
     <figure className="flex flex-col gap-3">
+      <h1 className="text-xl">Zo ziet zo’n scherm eruit</h1>
       <div className="flex h-56 gap-2 rounded-lg border-4 border-border bg-bg p-2 text-sm font-bold" aria-hidden="true">
         <div className="flex w-32 flex-none flex-col gap-2 rounded-md bg-surface-2 p-2">
           {screen.sidebar.map((item, i) => (

@@ -37,7 +37,7 @@ export default level({
         sidebar: ["Nieuwe chat", "Eerdere gesprekken"],
         modelPicker: "Snel",
         callouts: ["Hier typ je", "Hier voeg je iets toe", "Hier kies je model of stand", "Hier vind je oude gesprekken"],
-        caption: "Soms in het Engels: New chat.",
+        caption: 'De knop "Nieuwe chat" heet soms "New chat".',
       },
     }),
   ],

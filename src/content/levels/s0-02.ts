@@ -22,24 +22,24 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt weten welke assistent je voor je werk of studie mag gebruiken. Wat doe je?",
+        question: "Je wilt weten welke assistent je voor je werk mag gebruiken. Wat doe je?",
         options: [
           "Bij IT of je leidinggevende vragen welke assistent het bedrijf aanbiedt.",
           "De app downloaden die volgens collega Mark het beste werkt en daar beginnen.",
           "De assistent zelf vragen of je hem op je werk mag gebruiken.",
         ],
         correct: "a",
-        why: "wat voor Mark werkt, zegt niet wat jij mag gebruiken. En de assistent kent de regels van je werk niet. Misschien is er al een account geregeld, met eigen regels.",
+        why: "misschien is er al een account geregeld, met eigen regels. Wat voor een collega werkt, zegt niet wat jij mag gebruiken. En de assistent kent de regels van je werk niet.",
       }),
       beter({
-        question: "Je wilt weten welke assistent je voor je werk of studie mag gebruiken. Wat doe je?",
+        question: "Je wilt weten welke assistent je voor je studie mag gebruiken. Wat doe je?",
         options: [
           "De app downloaden die volgens je groepsgenoot Daan het beste werkt en daar beginnen.",
           "Op de site van je opleiding kijken of er een account voor studenten is.",
           "De assistent zelf vragen of je hem voor je opleiding mag gebruiken.",
         ],
         correct: "b",
-        why: "wat voor Daan werkt, zegt niet wat jij mag gebruiken. En de assistent kent de regels van je opleiding niet. Misschien is er al een account geregeld, met eigen regels.",
+        why: "misschien is er al een account geregeld, met eigen regels. Wat voor Daan werkt, zegt niet wat jij mag gebruiken. En de assistent kent de regels van je opleiding niet.",
       }),
     ),
     koppel({
