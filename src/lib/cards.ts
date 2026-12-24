@@ -1,6 +1,6 @@
 /** How an explanation card is laid out: a heading, and short pages instead of one wall of text. */
 
-const PAGE_WORDS = 45;
+const PAGE_WORDS = 40;
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 /** A card that opens with a bold phrase ending in punctuation gets that phrase as its heading. */
@@ -28,11 +28,11 @@ function sentences(line: string): string[] {
 }
 
 /**
- * Splits a long text into pages of at most about 45 words, at line breaks first and
+ * Splits a long text into pages of at most about 40 words, at line breaks first and
  * sentence ends second. A list stays together with the line that introduces it.
  */
 export function cardPages(text: string): string[] {
-  if (words(text) <= PAGE_WORDS + 10) return [text];
+  if (words(text) <= PAGE_WORDS + 5) return [text];
   const lines = text.split("\n");
   const isItem = (line = "") => /^(- |\d+\. )/.test(line);
   const blocks: { text: string; joinWith: string }[] = [];

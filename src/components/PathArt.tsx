@@ -1,3 +1,7 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+
 /** Original inline drawings for the path: section scenes, the trail and the check chest. */
 
 const ink = "var(--color-accent-strong)";
@@ -74,27 +78,133 @@ export function Chest({ state }: { state: "locked" | "open" | "done" }) {
 /** Height of the gap between two rows of the path, and of a row, in px. */
 export const PATH_GAP = 60;
 export const PATH_ROW = 68;
-/** Evenly spaced, and clear of both nodes (also of the ring around the current one). */
-const dots = [14, 25, 36, 47];
+/** Clear space between a node's drawn edge and the first or last dot. */
+const CLEAR = 12;
+/** Roughly the distance between two dot centres. */
+const STEP = 12;
 
 /**
- * Dots on the straight line from one node to the next, in the gap under a row.
- * `from` and `to` are node centres as a share of the width. `rise` is how far above
- * the gap the line starts: half a row when the node sits right on top of it.
+ * The drawn outline of a node around its centre, in px: an ellipse (nodes, and the ring around
+ * the current one) or a box (the chest drawing). The hard lip under a node is part of it.
  */
-export function Trail({ from, to, walked, rise }: { from: number; to: number; walked: boolean; rise: number }) {
+export type NodeShape = { rx: number; ry: number; cy: number; box?: boolean };
+
+export const SHAPES = {
+  node: { rx: 31, ry: 31, cy: 3 },
+  current: { rx: 45, ry: 42, cy: 0 },
+  /** The account step has a border, so its ring sits 4px closer. */
+  account: { rx: 41, ry: 39, cy: 1 },
+  /** The 80x72 drawing scaled to 62px wide: top at the lid, bottom at its ground shadow. */
+  chest: { rx: 26, ry: 24.6, cy: 3.3, box: true },
+  chestDone: { rx: 26, ry: 26.4, cy: 1.6, box: true },
+} satisfies Record<string, NodeShape>;
+
+/** How far the outline reaches from the node's centre in the direction (ux, uy). */
+function reach({ rx, ry, cy, box }: NodeShape, ux: number, uy: number): number {
+  if (box) {
+    const edge = uy > 0 ? cy + ry : ry - cy;
+    return Math.min(rx / Math.abs(ux), edge / Math.abs(uy));
+  }
+  const a = (ux / rx) ** 2 + (uy / ry) ** 2;
+  const b = (-2 * uy * cy) / ry ** 2;
+  const c = (cy / ry) ** 2 - 1;
+  return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+}
+
+/**
+ * Dots on the straight line from one node to the next, with the same clear space at both ends.
+ * `from` and `to` are node centres as a share of the width. A node with a bubble under it
+ * (`fromShape` null) starts the dots under its row.
+ */
+export function Trail({
+  from,
+  to,
+  fromShape,
+  toShape,
+  walked,
+}: {
+  from: number;
+  to: number;
+  fromShape: NodeShape | null;
+  toShape: NodeShape;
+  walked: boolean;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [row, setRow] = useState<{ width: number; height: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const li = ref.current!.parentElement!;
+    const measure = () => {
+      // A hidden page measures 0: keep the last size.
+      if (li.offsetWidth) setRow({ width: li.offsetWidth, height: li.offsetHeight });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(li);
+    return () => observer.disconnect();
+  }, []);
+
+  const dots: { x: number; y: number }[] = [];
+  if (row) {
+    const centre = PATH_ROW / 2;
+    const dx = (to - from) * row.width;
+    const dy = row.height - centre + PATH_GAP + centre;
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
+    // Half of the 9x7 dot, measured along the line.
+    const dot = 1 / Math.hypot(ux / 4.5, uy / 3.5);
+    const start = fromShape ? reach(fromShape, ux, uy) + CLEAR + dot : (row.height - centre + CLEAR + dot) / uy;
+    const end = length - reach(toShape, -ux, -uy) - CLEAR - dot;
+    const count = Math.max(2, Math.round((end - start) / STEP) + 1);
+    for (let i = 0; i < count; i++) {
+      const at = start + ((end - start) * i) / (count - 1);
+      dots.push({ x: from * row.width + ux * at, y: centre + uy * at - row.height });
+    }
+  }
+
   return (
-    <span className="pointer-events-none absolute inset-x-0 top-full" style={{ height: PATH_GAP }} aria-hidden="true">
-      {dots.map((y) => {
-        const t = (rise + y) / (rise + PATH_GAP + PATH_ROW / 2);
-        return (
-          <i
-            key={y}
-            className={`trail-dot ${walked ? "trail-dot-walked" : ""}`}
-            style={{ left: `${(from + (to - from) * t) * 100}%`, top: y }}
-          />
-        );
-      })}
+    <span ref={ref} className="pointer-events-none absolute inset-x-0 top-full" style={{ height: PATH_GAP }} aria-hidden="true">
+      {dots.map((d, i) => (
+        <i key={i} className={`trail-dot ${walked ? "trail-dot-walked" : ""}`} style={{ left: d.x, top: d.y }} />
+      ))}
     </span>
+  );
+}
+
+/** Small drawings in the empty side of the path, so it is not one long row of circles. */
+export function Milestone({ kind }: { kind: number }) {
+  return (
+    <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+      <ellipse cx="32" cy="57" rx="24" ry="5" fill="var(--color-surface-2)" />
+      {kind % 3 === 0 ? (
+        <>
+          <path d="M22 56V10" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+          <path d="M24 12h26l-8 9 8 9H24Z" fill={flame} />
+        </>
+      ) : kind % 3 === 1 ? (
+        <>
+          <path d="M32 40C18 38 14 26 16 18c12 0 18 8 16 22Zm0-4c0-14 6-22 18-22 1 12-6 22-18 22Z" fill="var(--color-success)" />
+          <path d="M20 40h24l-3 16H23Z" fill={gold} />
+          <rect x="17" y="37" width="30" height="7" rx="3" fill={flame} />
+        </>
+      ) : (
+        <>
+          <path d="M32 8a17 17 0 0 1 9 31v7H23v-7a17 17 0 0 1 9-31Z" fill={gold} stroke={flame} strokeWidth="3" />
+          <path d="M24 51h16M27 56h10" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+          <path d="M26 26l6 6 6-6M32 32v10" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Marks a level in which you build a prompt yourself. */
+export function BuildBadge() {
+  return (
+    <svg className="absolute -top-2 -right-3 z-10" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <circle cx="14" cy="14" r="13" fill={gold} stroke={flame} strokeWidth="2" />
+      <path d="M7 14h6v6H7zM15 14h6v6h-6zM11 7h6v6h-6z" fill="#3b2100" />
+    </svg>
   );
 }

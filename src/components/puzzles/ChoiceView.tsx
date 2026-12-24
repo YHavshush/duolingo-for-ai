@@ -19,48 +19,50 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
   const outputs: Record<string, Output> | undefined =
     puzzle.type === "welke-is-beter" ? puzzle.outputs : puzzle.type === "stuur-bij" ? puzzle.results : undefined;
   const letter = (i: number) => (numbered ? options[i].id : LETTERS[i]);
+  // Once checked, an option that was neither picked nor right moves to the end, so that the
+  // mistake, the right answer and what they give back stay together.
+  const aside = (id: string) => (checked && outputs && id !== chosen && id !== puzzle.correctId ? 1 : 0);
+  const shown = [...options].sort((a, b) => aside(a.id) - aside(b.id));
 
   return (
     <div className="flex flex-col gap-4">
       {puzzle.type === "klopt-dit" && puzzle.tool && (
-        <p className="eyebrow">{puzzle.tool} maakte hiervan:</p>
+        <p className="eyebrow mt-3">{puzzle.tool} maakte hiervan:</p>
       )}
-      {options.map((o, i) => (
-        <button
-          key={o.id}
-          type="button"
-          className="opt"
-          disabled={checked}
-          aria-pressed={chosen === o.id}
-          data-state={checked ? (o.id === puzzle.correctId ? "ok" : chosen === o.id ? "err" : undefined) : undefined}
-          data-wrong={checked && chosen === o.id && o.id !== puzzle.correctId ? "" : undefined}
-          onClick={() => onAnswer({ type: puzzle.type, choiceId: o.id })}
-        >
-          <em>{letter(i)}</em>
-          <span>{o.text}</span>
-        </button>
-      ))}
-
-      {checked && outputs && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-lg">{puzzle.type === "stuur-bij" ? "Wat er dan gebeurt" : "Wat de assistent teruggeeft"}</h2>
-          {puzzle.type === "welke-is-beter" && puzzle.followUp && <Rich text={puzzle.followUp} />}
-          {options.map((o, i) => {
-            const output = outputs[o.id];
-            if (!output) return null;
-            // Examples without a fixed tool rotate the name, so no assistant is "the" one.
-            const tool = output.tool ?? TOOLS[(seed + i) % TOOLS.length];
-            return (
-              <div key={o.id} className="quote">
+      {checked && puzzle.type === "welke-is-beter" && puzzle.followUp && <Rich text={puzzle.followUp} />}
+      {shown.map((o) => {
+        const i = options.indexOf(o);
+        const output = checked ? outputs?.[o.id] : undefined;
+        const right = o.id === puzzle.correctId;
+        // Examples without a fixed tool rotate the name, so no assistant is "the" one.
+        const tool = output?.tool ?? TOOLS[(seed + i) % TOOLS.length];
+        return (
+          <div key={o.id} className="flex flex-col gap-2">
+            <button
+              type="button"
+              className="opt"
+              disabled={checked}
+              aria-pressed={chosen === o.id}
+              data-state={checked ? (right ? "ok" : chosen === o.id ? "err" : undefined) : undefined}
+              data-right={checked && right ? "" : undefined}
+              data-wrong={checked && chosen === o.id && !right ? "" : undefined}
+              onClick={() => onAnswer({ type: puzzle.type, choiceId: o.id })}
+            >
+              <em>{letter(i)}</em>
+              <span>{o.text}</span>
+            </button>
+            {/* What this option gives back stays with the option, so both are read together. */}
+            {output && (
+              <div className="quote output" data-more={right ? "" : undefined}>
                 <p className="eyebrow">
-                  {letter(i)} · {tool}
+                  {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {tool}
                 </p>
                 <Rich text={output.text} />
               </div>
-            );
-          })}
-        </div>
-      )}
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

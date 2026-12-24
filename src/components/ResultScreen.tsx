@@ -6,6 +6,7 @@ import { sectionDoneText, streakLine, type Moment, type StreakChange } from "@/l
 import type { Progress } from "@/lib/progress";
 import { LEVEL_SKILL, skillLabels, skillLevel, type Skill } from "@/lib/skills";
 import { MomentList } from "./MomentList";
+import { MoreBelow } from "./MoreBelow";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { Chest } from "./PathArt";
@@ -39,16 +40,19 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   const moments = check ? result.moments.filter((m) => m.id !== "section") : result.moments;
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center gap-4 px-5 pt-8 text-center">
+    <main
+      // A section finish holds more (chest and four skills), so it is tighter at every height.
+      className={`relative isolate flex min-h-dvh flex-col items-center px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8"}`}
+    >
       <Confetti />
       {check ? (
         <>
-          <div className="halo chest-pop h-36 w-40">
+          <div className="halo chest-pop h-20 w-24">
             <Chest state="done" />
           </div>
-          <h1 className="text-2xl">Sectie {level.section} klaar!</h1>
-          <p className="text-lg">{sectionDoneText(level.section).replace(/^Sectie \d+ klaar! /, "")}</p>
-          <MascotSays pose="proud" line={line} />
+          <h1 className="text-xl">Sectie {level.section} klaar!</h1>
+          <p>{sectionDoneText(level.section).replace(/^Sectie \d+ klaar! /, "")}</p>
+          <MascotSays pose="proud" line={line} size="h-14 w-14" />
         </>
       ) : (
         <>
@@ -57,21 +61,21 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
               layout="column"
               pose={result.perfect ? "proud" : result.change === "restart" ? "wave" : "cheer"}
               line={line}
-              size="h-36 w-36"
+              size="h-36 w-36 short:h-20 short:w-20"
             />
           </div>
-          <h1 className="text-2xl">Level klaar!</h1>
+          <h1 className="text-2xl short:text-xl">Level klaar!</h1>
           <p>{level.title}</p>
         </>
       )}
-      <p className="font-display text-3xl font-bold text-accent-ink">
+      <p className={`font-display font-bold text-accent-ink short:text-xl ${check ? "text-xl" : "text-3xl"}`}>
         <span aria-hidden="true">
           +<CountUp to={result.xp} /> XP
         </span>
         <span className="sr-only">+{result.xp} XP</span>
       </p>
       <div className="grid w-full grid-cols-2 gap-3">
-        <div className="card rise delay-1 relative flex flex-col items-center">
+        <div className="card rise delay-1 relative flex flex-col items-center short:!py-1.5">
           {grew && (
             <span className="plus-one" aria-label="1 dag erbij">
               +1
@@ -85,7 +89,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           </strong>
           <small className="text-sm font-bold text-ink-muted">reeks</small>
         </div>
-        <div className="card rise delay-2 flex flex-col items-center">
+        <div className="card rise delay-2 flex flex-col items-center short:!py-1.5">
           {/* A low score after a hard lesson is no reward: show what was achieved instead. */}
           <strong className="font-display text-lg font-semibold">
             {result.accuracy < 50 ? `${result.questions} vragen` : `${result.accuracy}%`}
@@ -98,15 +102,19 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       <MomentList moments={moments} />
       {check ? (
         <div className="w-full text-left">
-          <SkillBars progress={result.progress} focus={null} />
+          <SkillBars progress={result.progress} focus={null} compact />
         </div>
       ) : (
         <SkillGain skill={LEVEL_SKILL[level.id]} before={result.skillBefore} after={result.skillAfter} />
       )}
-      {check && <p className="font-extrabold">{level.section === 0 ? "Op naar Sectie 1." : "Sectie 2 komt eraan."}</p>}
+      {/* One ending: "Je hebt alles gehaald" already says what comes next. */}
+      {check && !moments.some((m) => m.id === "all-done") && (
+        <p className="font-extrabold">{level.section === 0 ? "Op naar Sectie 1." : "Sectie 2 komt eraan."}</p>
+      )}
       {!check && level.outro && <p className="card">{level.outro}</p>}
       <div className="flex-1" />
-      <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
+        <MoreBelow />
         <button type="button" className="btn" onClick={onNext}>
           Verder
         </button>
@@ -119,18 +127,25 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
 function SkillGain({ skill, before, after }: { skill: Skill; before: number; after: number }) {
   const now = skillLevel(after);
   const old = skillLevel(before);
-  const [pct, setPct] = useState(old.level === now.level ? old.pct : 0);
+  // On a level-up the bar fills to the top: an empty bar for the new level would read as a reset.
+  const up = now.level > old.level;
+  const target = up ? 100 : now.pct;
+  const [pct, setPct] = useState(old.pct);
   useEffect(() => {
-    const timer = setTimeout(() => setPct(now.pct), 600);
+    const timer = setTimeout(() => setPct(target), 600);
     return () => clearTimeout(timer);
-  }, [now.pct]);
+  }, [target]);
 
   return (
-    <div className="card flex w-full flex-col gap-2 text-left">
+    <div className="card flex w-full flex-col gap-2 text-left short:!py-2 short:gap-1">
       <p className="flex justify-between gap-2 text-sm font-extrabold">
         <span>{skillLabels[skill]}</span>
         <span className="text-ink-muted">
-          {now.next === null ? "Hoogste niveau" : `${after - now.from}/${now.next - now.from} XP naar niveau ${now.level + 1}`}
+          {up
+            ? `Niveau ${now.level} gehaald`
+            : now.next === null
+              ? "Hoogste niveau"
+              : `${after - now.from}/${now.next - now.from} XP naar niveau ${now.level + 1}`}
         </span>
       </p>
       <div className="flex" aria-hidden="true">

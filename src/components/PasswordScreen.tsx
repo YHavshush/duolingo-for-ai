@@ -81,7 +81,7 @@ export function PasswordScreen() {
         ←
       </Link>
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
-        <Mascot pose={error ? "oops" : "think"} className="mx-auto h-28 w-28" decorative />
+        <Mascot pose={error ? "oops" : "think"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
         <h1 className="text-center text-xl">{choosing ? "Kies een nieuw wachtwoord" : "Wachtwoord vergeten?"}</h1>
         {!choosing && fromLink && (
           <p role="alert" className="card text-sm">
@@ -116,7 +116,7 @@ export function PasswordScreen() {
 function Message({ pose, title, text, children }: { pose: Pose; title: string; text?: string; children?: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
-      <Mascot pose={pose} className="mx-auto h-32 w-32" decorative />
+      <Mascot pose={pose} className="mx-auto h-44 w-44 short:h-32 short:w-32" decorative />
       <h1 className="text-xl">{title}</h1>
       {text && <p className="break-words">{text}</p>}
       {children}

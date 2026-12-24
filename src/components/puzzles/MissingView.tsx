@@ -36,6 +36,7 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
             aria-pressed={picked}
             data-state={checked ? (right ? "ok" : picked ? "err" : undefined) : undefined}
             data-wrong={grades && !grades[o.id] ? "" : undefined}
+            data-right={checked && right ? "" : undefined}
             onClick={() => toggle(o.id)}
           >
             <em aria-hidden="true">{checked ? (right ? "✓" : picked ? "✗" : "") : picked ? "✓" : ""}</em>

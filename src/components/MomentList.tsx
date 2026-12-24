@@ -14,9 +14,9 @@ const art: Record<MomentId, { icon: string; chip: string }> = {
 export function MomentList({ moments }: { moments: Moment[] }) {
   if (moments.length === 0) return null;
   return (
-    <ul className="flex w-full flex-col gap-2 text-left" aria-label="Bereikt">
+    <ul className="flex w-full flex-col gap-2 text-left short:gap-1.5" aria-label="Bereikt">
       {moments.map((m, i) => (
-        <li key={m.text} className="card rise flex items-center gap-3 !py-3" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
+        <li key={m.text} className="card rise flex items-center gap-3 !py-3 short:!py-1.5 short:text-sm" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
           <span className={`chip ${art[m.id].chip} text-lg`} aria-hidden="true">
             {art[m.id].icon}
           </span>

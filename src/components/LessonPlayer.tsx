@@ -30,6 +30,8 @@ import { Mascot, type Pose } from "./Mascot";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
+import { Modal } from "./Modal";
+import { MoreBelow } from "./MoreBelow";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { Rich } from "./ui";
@@ -102,7 +104,7 @@ function Gate({
 }) {
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
-      <Mascot pose={pose} className="mx-auto h-32 w-32" decorative />
+      <Mascot pose={pose} className="mx-auto h-48 w-48" decorative />
       <h1 className="text-xl">{title}</h1>
       {text && <p>{text}</p>}
       {children}
@@ -124,12 +126,16 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
         <MascotSays
           pose={check ? "proud" : "wave"}
           line={check ? mascotLines.check : pickLine(mascotLines.intro, levels.findIndex((l) => l.id === level.id))}
-          size="h-32 w-32"
+          size="h-40 w-40 short:h-32 short:w-32"
+          layout="column"
         />
         <div className="card flex flex-col gap-2">
           <p className="eyebrow">{check ? `Sectie ${level.section}` : `Level ${level.id}`}</p>
-          <h1 className="text-2xl">{check ? pathTitle(level) : level.title}</h1>
-          {level.learn && <p className="text-lg">Je leert {level.learn}</p>}
+          {/* Long titles get a smaller size, so that three balanced lines hold them. */}
+          <h1 className={`line-clamp-3 text-balance ${!check && level.title.length > 34 ? "text-xl" : "text-2xl"}`}>
+            {check ? pathTitle(level) : level.title}
+          </h1>
+          {!check && level.learn && <p className="text-lg">Je leert {level.learn}</p>}
           {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten mag, ze komen terug.</p>}
           <p className="text-sm font-bold text-ink-muted">
             {count} vragen, ongeveer {minutes} minuten
@@ -156,27 +162,32 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const [result, setResult] = useState<Result | null>(null);
   const [step, setStep] = useState<"result" | "question" | "yourTurn">("result");
   const section = useRef<HTMLElement>(null);
+  const [material, setMaterial] = useState<"unseen" | "open" | "closed">("unseen");
+  // The explanation folds away when the answer does not fit above the sheet.
+  const [folded, setFolded] = useState(false);
   const lastAction = useRef(0);
 
   useEffect(() => {
     lastAction.current = Date.now();
   }, []);
 
-  // A mistake must be visible above the sheet: bring the first wrong item into view.
+  // Next keeps a left page alive: an open sheet must not come back with it.
+  useLayoutEffect(() => () => setMaterial((m) => (m === "open" ? "closed" : m)), []);
+
+  // After checking, the mistake and the right answer must sit above the sheet.
   useEffect(() => {
-    if (!checked || checked.ok) return;
+    if (!checked) return;
     const frame = requestAnimationFrame(() => {
-      const wrong = section.current?.querySelector("[data-wrong]");
+      const root = section.current;
       const sheet = document.querySelector("footer.sheet");
-      if (!wrong || !sheet) return;
-      const item = wrong.getBoundingClientRect();
-      const room = window.innerHeight - sheet.getBoundingClientRect().height - 12;
-      // Too tall to fit: show its top. Otherwise move only as far as needed.
-      if (item.top < 76 || item.height > room - 76) window.scrollBy(0, item.top - 76);
-      else if (item.bottom > room) window.scrollBy(0, item.bottom - room);
+      if (!root || !sheet) return;
+      // Room for the "Meer" button on top of the sheet.
+      const room = window.innerHeight - sheet.getBoundingClientRect().height - 40;
+      const fits = showAnswer(root, room);
+      if (!fits && !folded) setFolded(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [checked]);
+  }, [checked, folded]);
 
   if (result) {
     if (step === "yourTurn") return <YourTurnScreen level={level} persona={persona} />;
@@ -224,6 +235,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     }
     setRun(after);
     setTurn(turn + 1);
+    setFolded(false);
     setAnswer(null);
     setChecked(null);
     window.scrollTo(0, 0);
@@ -283,44 +295,59 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
         >
           <i style={{ width: `${Math.max(percent, 8)}%` }} />
         </div>
+        {source && (
+          // In the header, so the material costs no room on the screen.
+          <button type="button" className="pill min-h-11 flex-none cursor-pointer text-sm" onClick={() => setMaterial("open")}>
+            <span aria-hidden="true">📄</span> Materiaal
+          </button>
+        )}
       </header>
 
       <section ref={section} className="flex flex-1 flex-col px-5 pt-2 pb-6">
-        {source && (
-          // Open the first time, so nobody plays past the material without seeing it.
-          <details className="quote mb-4" open={tried.length === 0}>
-            <summary className="cursor-pointer py-2.5 font-extrabold">
-              <span aria-hidden="true">📄 </span>Materiaal bij dit level
-            </summary>
-            <Rich text={source} />
-          </details>
-        )}
-        <div className="my-auto flex flex-col gap-4">
-          {card ? (
-            <CardView key={`${seenCards}-${page}`} card={card} persona={persona} text={pages[page]} turn={seenCards + page} />
-          ) : (
-            <div key={turn} className="flex flex-col gap-4">
-              <h1 className="text-xl">
-                <Rich text={puzzle.question} />
-              </h1>
-              {puzzle.context &&
-                (puzzle.type === "wat-check-je-eerst" || puzzle.type === "stuur-bij" ? (
-                  <Rich text={asSentence(puzzle.context)} className="quote" />
-                ) : (
-                  <Rich text={puzzle.context} />
-                ))}
-              {puzzle.source && <Rich text={puzzle.source} className="quote" />}
-              <PuzzleView
-                puzzle={puzzle}
-                answer={answer}
-                checked={checked !== null}
-                onAnswer={setAnswer}
-                seed={seedOf(slot.id) + turn}
+        {card ? (
+          <div className="my-auto flex flex-col gap-4">
+            <CardView
+              key={`${seenCards}-${page}`}
+              card={card}
+              persona={persona}
+              text={pages[page]}
+              turn={seenCards + page}
+              title={pathTitle(level)}
+            />
+          </div>
+        ) : (
+          // From the top, so the question stays where it is between questions and on checking.
+          <div key={turn} className="flex flex-col gap-4 short:gap-2">
+            <h1 className={puzzle.type === "bouw" ? "text-lg" : "text-xl"}>
+              <Rich text={puzzle.question} />
+            </h1>
+            {puzzle.context && (
+              <Rich
+                text={asSentence(puzzle.context)}
+                className={puzzle.type === "wat-check-je-eerst" || puzzle.type === "stuur-bij" ? "quote" : ""}
               />
-            </div>
-          )}
-        </div>
+            )}
+            {puzzle.source && <Rich text={puzzle.source} className="quote" />}
+            <PuzzleView
+              puzzle={puzzle}
+              answer={answer}
+              checked={checked !== null}
+              onAnswer={setAnswer}
+              seed={seedOf(slot.id) + turn}
+            />
+          </div>
+        )}
       </section>
+
+      {/* Shown once by itself at the first question, so nobody plays past the material. */}
+      {source && (material === "open" || (material === "unseen" && !card)) && (
+        <Modal title="Materiaal bij dit level" onClose={() => setMaterial("closed")}>
+          <Rich text={source} className="quote" />
+          <button type="button" className="btn" onClick={() => setMaterial("closed")}>
+            Sluiten
+          </button>
+        </Modal>
+      )}
 
       {card ? (
         <Footer>
@@ -334,6 +361,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
           comeback={checked.ok && missed.includes(slot.id)}
           why={whyOf(puzzle)}
           turn={turn}
+          folded={folded}
           onNext={next}
         />
       ) : (
@@ -358,9 +386,29 @@ function practise(lastAction: { current: number }) {
 function Footer({ children }: { children: React.ReactNode }) {
   return (
     <footer className="sticky bottom-0 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <MoreBelow />
       {children}
     </footer>
   );
+}
+
+/**
+ * Scrolls the first mistake and the right answer into the room above the sheet, and the
+ * example answer too when it fits. False when mistake and answer do not fit together.
+ */
+function showAnswer(root: HTMLElement, room: number): boolean {
+  const boxes = ["[data-wrong]", "[data-right]", "[data-more]"].map((q) => root.querySelector(q)?.getBoundingClientRect());
+  const [wrong, right, more] = boxes;
+  const need = [wrong, right].filter((b) => b !== undefined);
+  if (need.length === 0) return true;
+  const top = Math.min(...need.map((b) => b.top)) - 8;
+  let bottom = Math.max(...need.map((b) => b.bottom));
+  const fits = bottom - top <= room;
+  if (more && more.bottom - top <= room) bottom = Math.max(bottom, more.bottom);
+  // Move only as far as needed; when it cannot all fit, start at the top of the first one.
+  if (top < 0 || !fits) window.scrollBy(0, top);
+  else if (bottom > room) window.scrollBy(0, bottom - room);
+  return fits;
 }
 
 function FeedbackSheet({
@@ -368,6 +416,7 @@ function FeedbackSheet({
   comeback,
   why,
   turn,
+  folded,
   onNext,
 }: {
   ok: boolean;
@@ -375,8 +424,11 @@ function FeedbackSheet({
   comeback: boolean;
   why: string | null;
   turn: number;
+  /** Too little room: the explanation waits behind a button. */
+  folded: boolean;
   onNext: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   const title = comeback
     ? "Nu heb je hem!"
     : ok
@@ -385,23 +437,25 @@ function FeedbackSheet({
   const pose: Pose = ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
     <footer className={`sheet sticky bottom-0 ${ok ? "sheet-ok" : "sheet-err"}`}>
-      <div className="flex items-start gap-3">
-        <Mascot pose={pose} decorative className="h-14 w-14 flex-none" />
-        <div className="sheet-text flex min-w-0 flex-1 flex-col gap-1" role="status">
-          <h2 className="flex items-center gap-2 text-lg">
-            <span className="sheet-mark" aria-hidden="true">
-              {ok ? "✓" : "✗"}
-            </span>
-            {title}
-          </h2>
-          {why && (
-            <p className="text-sm">
-              <strong>Waarom:</strong> {why}
-            </p>
-          )}
-          {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
-        </div>
+      <MoreBelow />
+      <div className="flex items-center gap-2" role="status">
+        <Mascot pose={pose} decorative className="h-11 w-11 flex-none" />
+        <span className="sheet-mark" aria-hidden="true">
+          {ok ? "✓" : "✗"}
+        </span>
+        <h2 className="mr-auto text-lg">{title}</h2>
+        {why && folded && (
+          <button type="button" className="textlink flex-none text-sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+            Waarom?
+          </button>
+        )}
       </div>
+      {why && (!folded || open) && (
+        <p className="sheet-text text-sm">
+          <strong>Waarom:</strong> {why}
+        </p>
+      )}
+      {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
       <button type="button" className={`btn ${ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
         Verder
       </button>

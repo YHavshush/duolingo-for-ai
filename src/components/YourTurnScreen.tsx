@@ -14,6 +14,7 @@ import { ConsentSheet } from "./ConsentSheet";
 import { FeedbackCard, type Reviewed } from "./FeedbackCard";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
+import { MoreBelow } from "./MoreBelow";
 import { Mascot, type Pose } from "./Mascot";
 import { Flame, Rich } from "./ui";
 
@@ -110,10 +111,11 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           ? "De app kijkt zelf naar je tekst; er gaat niets naar een AI-dienst."
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
-      {state !== "error" && (
+      {/* Once checked there is nothing to check again until the text changes. */}
+      {state !== "error" && !reviewed && (
         <button
           type="button"
-          className={feedback ? "btn btn-sec" : "btn"}
+          className="btn"
           disabled={!prompt.trim() || state === "busy"}
           onClick={check}
         >
@@ -183,11 +185,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       )}
 
       <div className="flex-1" />
-      {/* Only "Klaar" sticks: a sticky "Overslaan" would just cover the screen. */}
+      {/* Only "Verder" sticks: a sticky "Overslaan" would just cover the screen. */}
       <div className={`-mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${tried ? "sticky bottom-0" : ""}`}>
+        {tried && <MoreBelow />}
         {tried ? (
           <button type="button" className="btn" onClick={done}>
-            Klaar
+            Verder
           </button>
         ) : (
           <button type="button" className="textlink w-full" onClick={done}>

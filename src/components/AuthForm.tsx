@@ -84,7 +84,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   if (confirm) {
     return (
       <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
-        <Mascot pose="carry" className="mx-auto h-32 w-32" decorative />
+        <Mascot pose="carry" className="mx-auto h-44 w-44 short:h-32 short:w-32" decorative />
         <h1 className="text-xl">Check je mail</h1>
         <p className="break-words">
           We stuurden een link naar {confirm}. Bevestig je adres en log daarna in. Wat je al speelde, blijft op dit

@@ -84,7 +84,17 @@ export function AccountScreen() {
       {error && !confirming ? (
         <MascotSays pose="oops" line={pickLine(mascotLines.failed, stats.done)} />
       ) : (
-        <MascotSays pose="idle" line={pickLine(mascotLines.account, stats.done)} />
+        <MascotSays
+          pose="idle"
+          line={
+            tab === "instellingen"
+              ? mascotLines.settings
+              : // With nothing done yet, the card below already says that progress will come.
+                stats.done === 0
+                ? mascotLines.account[1]
+                : pickLine(mascotLines.account, stats.done)
+          }
+        />
       )}
 
       {account.status === "user" && (

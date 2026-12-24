@@ -2,7 +2,8 @@
 export const mascotLines = {
   intro: ["Klaar? Daar gaan we!", "Deze is zo gepiept.", "Ik kijk met je mee.", "Even scherp, dan lukt het."],
   explain: ["Even uitleggen.", "Onthoud deze.", "Dit is handig om te weten.", "Nog eentje."],
-  check: "Even laten zien wat je kunt.",
+  // Not "laat zien wat je kunt": that is the heading under it.
+  check: "Jij kunt dit!",
   praise: ["Goed zo!", "Precies!", "Top!", "Helemaal goed!"],
   cheer: ["Lekker bezig!", "Zo doe je dat!", "Jij snapt hem!"],
   wrong: ["Nog niet helemaal", "Oei, net niet", "Kijk even mee"],
@@ -14,7 +15,8 @@ export const mascotLines = {
   result: ["Weer een stap verder!", "Dat heb je mooi gedaan.", "Knap werk!"],
   perfect: ["Alles in één keer goed!", "Foutloos, wat knap!"],
   signup: "Maak een account om verder te gaan",
-  account: ["Hier staat jouw voortgang.", "Fijn dat je er bent.", "Stel het in zoals jij wilt."],
+  account: ["Hier staat jouw voortgang.", "Fijn dat je er bent."],
+  settings: "Stel het in zoals jij wilt.",
 } as const;
 
 /** Picks a line from a number that changes between visits, so it does not repeat. */

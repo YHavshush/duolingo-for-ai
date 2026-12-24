@@ -40,6 +40,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         disabled={checked}
         aria-pressed={chosen === id}
         aria-label={option.text}
+        data-right={checked && id === puzzle.correctId ? "" : undefined}
         data-wrong={checked && chosen === id && id !== puzzle.correctId ? "" : undefined}
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: id })}
       >
@@ -58,6 +59,8 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         disabled={checked}
         aria-pressed={chosen === "input"}
         aria-label="Tekstvak"
+        data-right={checked && puzzle.correctId === "input" ? "" : undefined}
+        data-wrong={checked && chosen === "input" && puzzle.correctId !== "input" ? "" : undefined}
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: "input" })}
       >
         Typ…
@@ -83,7 +86,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
   // Wider than the text column, so the labels of the wide screen stay on one line.
   return (
     <div className="-mx-2 flex min-h-96 gap-2 rounded-lg border-4 border-border bg-bg p-2">
-      <div className="flex w-36 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 whitespace-nowrap">
+      <div className="flex w-36 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 leading-tight">
         {spot("new-chat", "text-left !px-2")}
         {spot("history", "text-left !px-2 text-xs")}
         {spot("history-item", "text-left !px-2")}

@@ -128,7 +128,8 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
         <MascotSays
           pose={pressed ? "cheer" : question.pose}
           line={pressed ? "Goed gekozen!" : question.line}
-          size="h-28 w-28"
+          layout="column"
+          size="h-40 w-40 short:h-28 short:w-28"
         />
         <h1 className="text-2xl">{question.title}</h1>
         {question.options.map((o) => (

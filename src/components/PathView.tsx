@@ -14,7 +14,7 @@ import { Mascot } from "./Mascot";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
-import { Chest, PATH_GAP, PATH_ROW, SectionScene, Trail } from "./PathArt";
+import { BuildBadge, Chest, Milestone, PATH_GAP, PATH_ROW, SectionScene, SHAPES, Trail } from "./PathArt";
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
@@ -58,6 +58,13 @@ export function PathView() {
           </Link>
         </div>
         {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
+        {/* In the header, so it stays in view although the path opens further down. */}
+        {!finished && streakCard && (
+          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${streakCard.kind === "comeback" ? "rise" : ""}`}>
+            <Flame size={18} className="flex-none" />
+            {streakCard.text}
+          </p>
+        )}
       </header>
 
       <div className="px-4">
@@ -81,25 +88,26 @@ export function PathView() {
             <p>Opslaan in je account lukt nu niet. Je voortgang staat wel op dit apparaat.</p>
           </div>
         )}
-        {finished ? (
+        {finished && (
           <div className="card mt-2 mb-4 flex items-center gap-3">
             <span className="chip chip-flame text-lg" aria-hidden="true">
               🏆
             </span>
             <p className="font-extrabold">{ALL_DONE}</p>
           </div>
-        ) : (
-          streakCard && (
-            <div className={`card mt-2 mb-4 flex items-center gap-3 !py-3 ${streakCard.kind === "comeback" ? "rise" : ""}`}>
-              <Flame size={32} className="flex-none" />
-              <p className="font-extrabold">{streakCard.text}</p>
-            </div>
-          )
         )}
       </div>
 
       {sections.map((title, section) => {
         const inSection = levels.filter((l) => l.section === section);
+        // The outline each node is drawn with, so the trail can keep clear of it.
+        const shapeOf = (l: (typeof levels)[number]) => {
+          const done = progress.completed[l.id] !== undefined && !(guest && l.id !== GUEST_LEVEL_ID);
+          if (l.id === accountStep) return l.kind === "check" ? SHAPES.current : SHAPES.account;
+          if (onPath && l.id === current) return SHAPES.current;
+          if (l.kind === "check") return done ? SHAPES.chestDone : SHAPES.chest;
+          return SHAPES.node;
+        };
         return (
           <section key={title} className="px-4" aria-labelledby={`sectie-${section}`}>
             <div className="mt-2">
@@ -126,6 +134,8 @@ export function PathView() {
                 const state =
                   done && !needsAccount ? "klaar" : needsSignup ? "account nodig" : isCurrent ? "nu aan de beurt" : open ? "open" : "op slot";
                 const name = level.kind === "check" ? "Sectie-check" : `Level ${level.id}`;
+                // Shorter on the current node: "Start · Sectie-check" breaks on a small phone.
+                const startName = level.kind === "check" ? "Check" : name;
                 const node =
                   level.kind === "check" ? (
                     <span className={`chest ${isCurrent ? "node-current" : ""}`}>
@@ -141,7 +151,7 @@ export function PathView() {
                 const label = (
                   <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight ${labelRight ? "" : "text-right"}`}>
                     <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
-                      {isCurrent && !needsSignup ? `Start · ${name}` : name}
+                      {isCurrent && !needsSignup ? `Start · ${startName}` : name}
                     </small>
                     <span className="line-clamp-2">{pathTitle(level)}</span>
                     {needsSignup && <span className="pill mt-1 inline-flex text-xs text-accent-ink">Account nodig</span>}
@@ -152,6 +162,9 @@ export function PathView() {
                 const robotPastLabel = robot && Math.min(x, 1 - x) < 0.35;
                 const robotRight = labelRight === robotPastLabel;
                 const half = isCurrent ? 37 : 31;
+                const build = level.puzzles.some((p) => p.kantoor.type === "bouw");
+                // Every fourth row stands in the middle and has room beside it.
+                const milestone = i % 4 === 2 && !robot;
                 const row = `flex items-center gap-4 ${labelRight ? "" : "flex-row-reverse"}`;
                 const rowStyle = {
                   height: PATH_ROW,
@@ -160,7 +173,15 @@ export function PathView() {
                 };
                 const content = (
                   <>
-                    {node}
+                    {build ? (
+                      <span className="relative flex-none">
+                        {node}
+                        <BuildBadge />
+                        <span className="sr-only">Met een bouwpuzzel.</span>
+                      </span>
+                    ) : (
+                      node
+                    )}
                     {label}
                   </>
                 );
@@ -170,9 +191,18 @@ export function PathView() {
                       <Trail
                         from={x}
                         to={place(i + 1)}
+                        // With the account bubble under this node, the dots start below the bubble.
+                        fromShape={needsSignup ? null : shapeOf(level)}
+                        toShape={shapeOf(next)}
                         walked={done && !needsAccount}
-                        rise={needsSignup ? 0 : PATH_ROW / 2}
                       />
+                    )}
+                    {milestone && (
+                      <span
+                        className={`pointer-events-none absolute top-1 ${labelRight ? "left-1" : "right-1"} ${done ? "" : "opacity-60"}`}
+                      >
+                        <Milestone kind={section + (i - 2) / 4} />
+                      </span>
                     )}
                     {robot && (
                       <Mascot
@@ -210,10 +240,11 @@ export function PathView() {
         );
       })}
 
-      {finished && <MascotSays layout="column" pose="proud" line="Alle levels gehaald!" size="h-32 w-32" />}
+      {finished && <MascotSays layout="column" pose="proud" line="Tot de volgende levels!" size="h-32 w-32" />}
 
+      {/* A scrim, so the button does not sit loose on top of nodes and labels. */}
       {away && target && (
-        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md bg-linear-to-t from-bg from-60% to-transparent px-4 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Link href={accountStep ? `/aanmelden?next=/les/${target}` : `/les/${target}`} className="btn rise">
             Verder met {target.endsWith("check") ? "de sectie-check" : `level ${target}`}
           </Link>
@@ -261,7 +292,7 @@ function GoalBar({ goal, today, day }: { goal: Goal; today: Today | null; day: s
     <div className="mt-2 flex items-center gap-2 text-xs font-extrabold">
       <span className={done ? "text-success-ink" : "text-ink-muted"}>{done ? "Dagdoel gehaald ✓" : "Dagdoel"}</span>
       <span className="flex flex-1" aria-hidden="true">
-        <span className={`track !h-2.5 ${done ? "track-ok" : ""}`}>
+        <span className={`track !h-2.5 !bg-border ${done ? "track-ok" : ""}`}>
           <i style={{ width: `${pct}%` }} />
         </span>
       </span>

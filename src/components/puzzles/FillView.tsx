@@ -16,7 +16,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="card whitespace-pre-line leading-loose" data-wrong={wrong ? "" : undefined}>
+      <p className="card whitespace-pre-line leading-[2.2]" data-wrong={wrong ? "" : undefined}>
         {parts.map((part, i) => {
           const id = chosen[i];
           const look = !id
@@ -32,7 +32,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
               {i < parts.length - 1 && (
                 <button
                   type="button"
-                  className={`mx-1 inline-block min-h-11 min-w-20 rounded-sm px-2 align-baseline font-extrabold ${look}`}
+                  className={`mx-1 inline-block min-h-8 min-w-20 rounded-sm px-2 align-baseline leading-8 font-extrabold ${look}`}
                   disabled={checked || !id}
                   // After checking, the content (mark and word) is the name.
                   aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
@@ -51,7 +51,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
         })}
       </p>
       {wrong && (
-        <p className="quote whitespace-pre-line">
+        <p className="quote whitespace-pre-line" data-right="">
           <strong>Goed: </strong>
           {parts.map((part, i) => part + (i < parts.length - 1 ? text(puzzle.answerIds[i]) : "")).join("")}
         </p>
