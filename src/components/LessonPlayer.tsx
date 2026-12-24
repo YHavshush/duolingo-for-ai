@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { levels } from "@/content/levels";
 import type { Level, Persona, Puzzle } from "@/content/types";
+import { track } from "@/lib/analytics";
 import { cardPages } from "@/lib/cards";
 import {
   accuracyPct,
@@ -89,7 +90,16 @@ export function LessonPlayer({ level }: { level: Level }) {
       </Gate>
     );
   }
-  return <Intro level={level} persona={device.persona} onStart={() => setStarted(device.persona)} />;
+  function start() {
+    setStarted(device.persona);
+    track("lesson_started", {
+      level: level.id,
+      persona: device.persona,
+      signed_in: account.status === "user",
+      replay: device.progress.completed[level.id] !== undefined,
+    });
+  }
+  return <Intro level={level} persona={device.persona} onStart={start} />;
 }
 
 function Gate({
@@ -221,6 +231,13 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     practise(lastAction);
     const ok = checkAnswer(puzzle, answer);
     setChecked({ ok });
+    track("question_answered", {
+      level: level.id,
+      puzzle: slot.id,
+      type: puzzle.type,
+      ok,
+      first_try: !tried.includes(slot.id),
+    });
     if (!tried.includes(slot.id)) setTried([...tried, slot.id]);
     if (!ok && !missed.includes(slot.id)) setMissed([...missed, slot.id]);
     signal(ok ? "ok" : "wrong");
@@ -249,6 +266,14 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     const accuracy = accuracyPct(total, missed.length);
     const before = readDevice().progress;
     const progress = account.finishLesson(level.id, { xp, accuracy });
+    track("lesson_finished", {
+      level: level.id,
+      persona,
+      signed_in: account.status === "user",
+      replay: before.completed[level.id] !== undefined,
+      accuracy,
+      mistakes,
+    });
     const device = readDevice();
     const moments = resultMoments({
       before,

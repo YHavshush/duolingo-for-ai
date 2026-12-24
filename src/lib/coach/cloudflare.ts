@@ -3,6 +3,7 @@
  * REST: https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/
  * Throws on anything unexpected; `withFallback` in index.ts then uses the local coach.
  */
+import { measureModel, ModelHttpError, type Usage } from "@/lib/analytics/server";
 import { getLevel } from "@/content/levels";
 import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
@@ -98,11 +99,21 @@ function answerText(body: unknown): string {
   throw new Error("No text in the model response");
 }
 
+/** The token counts, when the model reports them. */
+function readUsage(body: unknown, usage: Usage) {
+  const result = isObject(body) ? body.result : undefined;
+  const counts = isObject(result) ? result.usage : undefined;
+  if (!isObject(counts)) return;
+  if (typeof counts.prompt_tokens === "number") usage.input = counts.prompt_tokens;
+  if (typeof counts.completion_tokens === "number") usage.output = counts.completion_tokens;
+}
+
 /** One chat completion. Throws on a timeout, a non-2xx status or a response without text. */
 async function complete(
   { accountId, token }: CloudflareConfig,
   messages: { role: string; content: string }[],
   options: { max_completion_tokens: number; temperature: number },
+  usage: Usage,
 ): Promise<string> {
   const response = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_MODEL}`,
@@ -119,8 +130,10 @@ async function complete(
       cache: "no-store",
     },
   );
-  if (!response.ok) throw new Error(`Workers AI answered ${response.status}`);
-  return answerText(await response.json());
+  if (!response.ok) throw new ModelHttpError(response.status);
+  const body: unknown = await response.json();
+  readUsage(body, usage);
+  return answerText(body);
 }
 
 const ANSWER_SYSTEM = [
@@ -136,9 +149,11 @@ export async function cloudflareAnswer(config: CloudflareConfig, prompt: string)
     { role: "system", content: ANSWER_SYSTEM },
     { role: "user", content: prompt.trim() },
   ];
-  const text = (await complete(config, messages, { max_completion_tokens: 350, temperature: 0.7 })).trim();
-  if (!text) throw new Error("Empty answer");
-  return text;
+  return measureModel({ model: CLOUDFLARE_MODEL, task: "example" }, async (usage) => {
+    const text = (await complete(config, messages, { max_completion_tokens: 350, temperature: 0.7 }, usage)).trim();
+    if (!text) throw new Error("Empty answer");
+    return text;
+  });
 }
 
 export function cloudflareCoach(config: CloudflareConfig): PromptCoach {
@@ -146,8 +161,11 @@ export function cloudflareCoach(config: CloudflareConfig): PromptCoach {
     async review(input) {
       if (!RUBRICS[input.levelId]) throw new Error(`No rubric for level "${input.levelId}"`);
       const messages = buildMessages(input, `leerlingprompt-${crypto.randomUUID()}`);
-      const text = await complete(config, messages, { max_completion_tokens: 800, temperature: 0.2 });
-      return parseFeedback(text, input);
+      // Checking the answer is inside, so unusable feedback counts as an error too.
+      return measureModel({ model: CLOUDFLARE_MODEL, task: "feedback", level: input.levelId }, async (usage) => {
+        const text = await complete(config, messages, { max_completion_tokens: 800, temperature: 0.2 }, usage);
+        return parseFeedback(text, input);
+      });
     },
   };
 }

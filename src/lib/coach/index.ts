@@ -1,3 +1,4 @@
+import { countCoach, problemOf } from "@/lib/analytics/server";
 import { cloudflareCoach, type CloudflareConfig } from "./cloudflare";
 import { localCoach } from "./local";
 import type { PromptCoach } from "./types";
@@ -9,12 +10,15 @@ function withFallback(primary: PromptCoach, backup: PromptCoach): PromptCoach {
   return {
     async review(input) {
       try {
-        return await primary.review(input);
+        const feedback = await primary.review(input);
+        countCoach(input.levelId, "model", "ok");
+        return feedback;
       } catch (error) {
         // Never log the prompt: it is the learner's text.
         // A SyntaxError message can quote the model's answer, so only its name is logged.
         const { name, message } = error as Error;
         console.warn("Coach fallback:", name === "SyntaxError" ? name : `${name}: ${message}`);
+        countCoach(input.levelId, "simple", problemOf(error));
         return backup.review(input);
       }
     },

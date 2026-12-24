@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EXAMPLE_IS_FOLLOW_UP, TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
+import { track } from "@/lib/analytics";
 import type { CoachFeedback } from "@/lib/coach";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
@@ -59,18 +60,28 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       });
       if (!response.ok) throw new Error(`Coach answered ${response.status}`);
       // Keep the text that was checked with its feedback: the marks refer to it.
-      setReviewed({ feedback: (await response.json()) as Reviewed["feedback"], prompt: prompt.trim() });
+      const feedback = (await response.json()) as Reviewed["feedback"];
+      setReviewed({ feedback, prompt: prompt.trim() });
       setState("idle");
+      track("prompt_checked", {
+        level: level.id,
+        ai: aiConsent,
+        found: feedback.parts.filter((p) => p.found).length,
+        total: feedback.parts.length,
+      });
     } catch {
       setState("error");
+      track("prompt_failed", { level: level.id });
     }
     setTried(true);
   }
 
   function done() {
+    if (!tried && state !== "busy") track("prompt_skipped", { level: level.id });
     // A guest has just finished a first lesson: the moment to offer an account.
     if (account.status === "guest") {
       setSaving(true);
+      track("save_offered", {});
       window.scrollTo(0, 0);
     } else router.push("/");
   }

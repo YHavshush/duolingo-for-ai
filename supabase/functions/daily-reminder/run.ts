@@ -40,7 +40,9 @@ export async function run(
   if (status === 400 || status === 422) {
     // One address it does not accept refuses the whole batch, so send them one by one.
     for (const reminder of due) {
-      if (!ok(await send("emails", reminderMail(reminder)))) refused.push(reminder);
+      // No answer for one must not stop the rest; its claim stays, as above.
+      const single = await send("emails", reminderMail(reminder)).catch(() => 200);
+      if (!ok(single)) refused.push(reminder);
       await pause();
     }
   } else if (!ok(status)) {

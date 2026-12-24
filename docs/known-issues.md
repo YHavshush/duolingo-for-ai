@@ -14,7 +14,7 @@
 ## Not verified yet
 - 2026-12-24 · Reminder and password mail have not run against the real Supabase or Resend. After setup: do one real reset, opening the mail on another device, and receive one real reminder and stop it from the mail.
 - 2026-12-24 · With "Confirm email" off, someone can sign up with another person's address and switch reminders on. That person gets at most 7 mails, each with a stop link.
-- 2026-12-24 · Password reset has only run against a mocked Supabase. It needs `<deploy>/wachtwoord` in Supabase Auth > Redirect URLs, and SMTP (the built-in mailer only mails organisation members). The link must be opened in the same browser that asked for it (PKCE).
+- 2026-12-24 · Password reset has only run against a mocked Supabase. It needs `<deploy>/wachtwoord` in Supabase Auth > Redirect URLs, and SMTP (the built-in mailer only mails organisation members).
 - 2026-12-23 · The model's quotes and the example answer (`/api/coach/answer`) have never run against Cloudflare; tests mock `fetch`, and the screen was checked with mocked routes. On the preview: check that the marks cover sensible pieces and read one example answer.
 - 2026-12-23 · The Cloudflare coach has never called Cloudflare (no keys in the build sandbox); tests mock `fetch`. After setting the two variables, check one review and the server logs for `Coach fallback:`, and judge the Dutch feedback.
 - 2026-12-23 · Signup, login and saving progress have not run against the real Supabase project: the build sandbox cannot reach supabase.co. Verified instead: RLS and the profile trigger with SQL on the real database (rolled back), and the client flow against a local stand-in. Do one real signup, play a level, reload.
@@ -53,3 +53,9 @@
 - Sound, vibration and the animations have not been tried on a real phone. iOS Safari does not vibrate.
 - No privacy statement page yet (the App Store asks for one).
 - Live check 23 Dec 22:47: quotes come back verbatim and sensible; one of two feedback calls timed out at 20 s (falls back to the local coach), so the longer instructions may be slow; watch the logs for "Coach fallback". The example answer invented dates and reasons; the answer instructions now ask for [haakjes] placeholders instead of invented facts (not yet re-tested live).
+
+## Analytics (24 Dec)
+- Before measuring real testers: accept PostHog's data processing agreement (DPA) in the PostHog account, and name PostHog in the privacy statement (there is none yet, see above).
+- Existing accounts and devices past the start screen see the notice only under Account. Nobody outside the project had one on 24 Dec; tell them yourself if that changed.
+- `/api/stats` has no rate limit: somebody could fill the PostHog quota with valid but fake events.
+- Someone who opens a lesson link directly, without the start screen, does not see the notice; it is then only at sign-up and under Account.

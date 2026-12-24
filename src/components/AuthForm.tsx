@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
 import { PERSONAS, type Persona } from "@/content/types";
 import { afterAuth } from "@/lib/account";
+import { analyticsReady, track } from "@/lib/analytics";
+import { AUTH_ERRORS, type AuthError } from "@/lib/analytics/errors";
 import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
+import { STATS_SUMMARY } from "./StatsNotice";
 
 const EXISTS = "Dit e-mailadres heeft al een account.";
 
@@ -39,6 +42,12 @@ export function explain(error: unknown): string {
   }
 }
 
+/** Only a known error code is measured, never the message: that could hold the address. */
+function reasonOf(error: unknown): AuthError {
+  const code = (error as { code?: string })?.code;
+  return AUTH_ERRORS.find((known) => known === code) ?? "other";
+}
+
 export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const signup = mode === "signup";
   const account = useAccount();
@@ -50,6 +59,10 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (signup) track("signup_viewed", {});
+  }, [signup]);
 
   // Switching between signing up and logging in keeps the lesson to continue with.
   const withNext = (path: string) => (next === "/" ? path : `${path}?next=${next}`);
@@ -64,6 +77,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     try {
       if (signup) {
         const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim());
+        track("signup_done", { confirm_email: outcome === "confirm-email" });
         if (outcome === "confirm-email") {
           setConfirm(email);
           setBusy(false);
@@ -71,12 +85,14 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         }
       } else {
         await account.signIn(email, password);
+        track("login_done", {});
       }
       // The page stays alive after leaving it, so leave the button usable.
       setBusy(false);
       router.push(next);
     } catch (e) {
       setError(explain(e));
+      track(signup ? "signup_failed" : "login_failed", { reason: reasonOf(e) });
       setBusy(false);
     }
   }
@@ -213,6 +229,7 @@ function WhatWeKeep() {
           Dat krijgt daarvoor je e-mailadres en voornaam.
         </p>
         <p>Een prompt gaat alleen naar een AI-dienst (Cloudflare) als jij daar ja op zegt.</p>
+        {analyticsReady && <p>{STATS_SUMMARY}</p>}
         <p>Onder Account kun je je account en alles wat erbij hoort verwijderen.</p>
       </div>
     </details>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { PERSONAS } from "@/content/types";
+import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
 import { localDay } from "@/lib/game";
 import { usePrefs, writePrefs, type Theme } from "@/lib/prefs";
 import { lastSevenDays, levelStats, visibleStreak } from "@/lib/progress";
@@ -17,6 +18,7 @@ import { Modal } from "./Modal";
 import { ReminderSettings, useReminder } from "./Reminder";
 import { SkillBars } from "./SkillBars";
 import { Toggle } from "./ui";
+import { STATS_SUMMARY } from "./StatsNotice";
 
 const themes: { id: Theme; label: string }[] = [
   { id: "systeem", label: "Systeem" },
@@ -208,6 +210,14 @@ export function AccountScreen() {
           on={device.consent === true}
           onChange={(consent) => account.updateSettings({ consent })}
         />
+        {analyticsReady && (
+          <Toggle
+            label="Gebruik meten"
+            hint={STATS_SUMMARY}
+            on={hydrated && statsOn(prefs.stats)}
+            onChange={chooseStats}
+          />
+        )}
       </section>
 
         </>
