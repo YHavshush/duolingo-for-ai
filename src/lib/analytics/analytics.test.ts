@@ -3,7 +3,7 @@ import { levels } from "@/content/levels";
 import { kindOf, placeOf, screenOf } from "./crash";
 import { cleanEvent } from "./events";
 import { sendToPostHog } from "./posthog";
-import { currentVisitor, KEEP_DAYS } from "./visitor";
+import { currentVisitor, KEEP_DAYS, readLink } from "./visitor";
 
 const secret = "Jan de Vries is ziek, jan@bedrijf.nl";
 
@@ -103,6 +103,19 @@ describe("currentVisitor", () => {
     expect(currentVisitor(stored(day(KEEP_DAYS)), () => "new", today)).toEqual({ id: "new", since: today, last: null });
   });
 
+  it("keeps an account's number for as long as the yes lasts", () => {
+    const linked = { id: "account", since: "2025-01-01", last: null, linked: true };
+    expect(currentVisitor(JSON.stringify(linked), () => "new", today)).toEqual(linked);
+  });
+
+  it("reads a link from the account only when it is complete", () => {
+    const link = { id: "0b0e7f5c-3c1e-4a49-8f3c-2f5b3f1d9a10", since: "2026-12-01", agreed: today };
+    expect(readLink(link)).toEqual(link);
+    expect(readLink({ ...link, email: secret })).toEqual(link);
+    for (const bad of [null, undefined, "x", {}, { ...link, id: secret }, { ...link, since: 5 }, { ...link, agreed: undefined }])
+      expect(readLink(bad)).toBeNull();
+  });
+
   it("starts again when nothing usable is stored", () => {
     for (const raw of [null, "{oops", "5", "{}"]) expect(currentVisitor(raw, () => "new", today).id).toBe("new");
   });
@@ -192,6 +205,41 @@ describe("track", () => {
     expect(bodies.map((b) => b.event)).toEqual(["day_active", "start_viewed"]);
     expect(bodies[0].props).toEqual({ day: 0, signed_in: true });
     expect(bodies[0].id).toBe(bodies[1].id);
+  });
+
+  it("counts an account with a yes as one person on two devices, until the yes is taken back", async () => {
+    const bodies = () => fetch.mock.calls.map(([, init]) => JSON.parse((init as RequestInit).body as string));
+    const phone = await load();
+    phone.track("start_viewed", {});
+    const link = phone.newLink()!;
+    phone.followAccount(link);
+    phone.track("login_done", {});
+
+    store.clear();
+    vi.resetModules();
+    const laptop = await load();
+    laptop.track("start_viewed", {});
+    laptop.trackDay(false);
+    laptop.followAccount(link);
+    laptop.trackDay(true);
+    laptop.trackDay(true);
+    laptop.followAccount(null);
+    laptop.track("start_viewed", {});
+
+    const [first, linked, guest, guestDay, same, after] = bodies();
+    expect([guestDay.event, same.event, after.event]).toEqual(["day_active", "day_active", "start_viewed"]);
+    expect([first.id, linked.id, same.id]).toEqual([link.id, link.id, link.id]);
+    expect([first.linked, linked.linked, guest.linked, same.linked, after.linked]).toEqual([false, true, false, true, false]);
+    expect(new Set([link.id, guest.id, after.id]).size).toBe(3);
+  });
+
+  it("does not store an account's number while measuring is off", async () => {
+    const { followAccount, newLink, chooseStats } = await load();
+    const link = newLink();
+    chooseStats(false);
+    followAccount(link);
+    expect(newLink()).toBeNull();
+    expect(store.has("stats:v1")).toBe(false);
   });
 
   it("reports each crash once, a few per visit, and nothing after a no", async () => {

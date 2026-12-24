@@ -9,6 +9,10 @@ import { Modal } from "./Modal";
 export const STATS_SUMMARY =
   "We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
 
+export const LINK_LABEL = "Koppel mijn gebruik aan mijn account";
+export const LINK_SUMMARY =
+  "Zo tel je op al je apparaten als één persoon, met een willekeurig nummer. Wat je op dit apparaat al deed, telt mee. Dat blijft zo tot je het uitzet. Je naam en e\u2011mailadres sturen we nooit mee.";
+
 /** Tells a new visitor that use is measured, and lets them say no on the spot. Only render in the browser. */
 export function StatsNotice() {
   const [open, setOpen] = useState(false);
@@ -29,8 +33,8 @@ export function StatsNotice() {
           <Modal title="Wat we meten" onClose={() => setOpen(false)}>
             <p>{STATS_SUMMARY}</p>
             <p>
-              Je apparaat krijgt een willekeurig nummer, zodat we zien of mensen terugkomen. Dat nummer hangt niet aan je
-              account en vervalt na {KEEP_DAYS} dagen. De cijfers staan bij PostHog, in de EU.
+              Je apparaat krijgt een willekeurig nummer, zodat we zien of mensen terugkomen. Dat nummer vervalt na{" "}
+              {KEEP_DAYS} dagen en hangt niet aan je account, tenzij je daar zelf ja op zegt. De cijfers staan bij PostHog, in de EU.
             </p>
             <p className="text-sm text-ink-muted">
               Je kunt dit altijd wijzigen onder Account. Storingen op onze server en hoe snel en hoe vaak AI-feedback
