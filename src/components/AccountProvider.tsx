@@ -6,7 +6,8 @@ import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
 import { applyLessonResult, type Progress } from "@/lib/progress";
 import { readDevice, writeDevice } from "@/lib/store";
-import { forgetVisitor } from "@/lib/analytics";
+import { forgetVisitor, newLink } from "@/lib/analytics";
+import { readLink, type StatsLink } from "@/lib/analytics/visitor";
 import { forgetAssistant } from "@/lib/assistant";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
@@ -16,17 +17,21 @@ type Account = {
   status: "loading" | "guest" | "user";
   email: string | null;
   name: string | null;
+  /** The number we measure this account with; null without a clear yes. */
+  statsLink: StatsLink | null;
   /** Last save to the account failed; progress is still on this device. */
   saveFailed: boolean;
   finishLesson: (levelId: string, result: { xp: number; accuracy: number }) => Progress;
   updateSettings: (patch: Partial<Settings>) => void;
-  signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
+  signUp: (email: string, password: string, persona: Persona, name: string, linkStats: boolean) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
   requestPasswordReset: (email: string) => Promise<void>;
   /** With the token from the mailed link, that link's account is signed in first. */
   updatePassword: (password: string, tokenHash?: string | null) => Promise<void>;
+  /** Yes or no to one number for this account on all devices. A no removes it, so nothing measured leads back here. */
+  linkStats: (on: boolean) => Promise<void>;
   /** Removes the account and everything in it, and empties this device. */
   deleteAccount: () => Promise<void>;
 };
@@ -72,10 +77,11 @@ async function sync(supabase: SupabaseClient, user: User) {
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
-  const [auth, setAuth] = useState<Pick<Account, "status" | "email" | "name">>({
+  const [auth, setAuth] = useState<Pick<Account, "status" | "email" | "name" | "statsLink">>({
     status: supabase ? "loading" : "guest",
     email: null,
     name: null,
+    statsLink: null,
   });
   const [saveFailed, setSaveFailed] = useState(false);
   const userRef = useRef<User | null>(null);
@@ -103,12 +109,17 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const user = session?.user ?? null;
       const changed = user?.id !== userRef.current?.id;
       userRef.current = user;
-      if (event === "SIGNED_OUT") writeDevice(emptyDevice);
+      if (event === "SIGNED_OUT") {
+        writeDevice(emptyDevice);
+        // The next person on this device gets a number of their own.
+        forgetVisitor();
+      }
       const name: unknown = user?.user_metadata?.name;
       setAuth({
         status: user ? "user" : "guest",
         email: user?.email ?? null,
         name: typeof name === "string" && name ? name : null,
+        statsLink: readLink(user?.user_metadata?.stats),
       });
       // Supabase calls must not run inside this callback, hence the timeout.
       if (user && changed) setTimeout(save, 0);
@@ -148,11 +159,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           writeDevice({ ...readDevice(), ...patch });
         });
       },
-      async signUp(email, password, persona, name) {
+      async signUp(email, password, persona, name, linkStats) {
         const { data, error } = await client().auth.signUp({
           email,
           password,
-          options: { data: { persona, name }, emailRedirectTo: window.location.origin },
+          options: { data: { persona, name, stats: linkStats ? newLink() : null }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
         writeDevice({ ...readDevice(), persona });
@@ -182,6 +193,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           window.history.replaceState(null, "", window.location.pathname);
         }
         const { error } = await client().auth.updateUser({ password });
+        if (error) throw error;
+      },
+      async linkStats(on) {
+        const { error } = await client().auth.updateUser({ data: { stats: on ? newLink() : null } });
         if (error) throw error;
       },
       async deleteAccount() {

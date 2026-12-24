@@ -1,7 +1,7 @@
 import { localDay } from "@/lib/game";
 import { readPrefs, writePrefs } from "@/lib/prefs";
 import type { EventName, Events } from "./events";
-import { currentVisitor, daysBetween, type Visitor } from "./visitor";
+import { currentVisitor, daysBetween, type StatsLink, type Visitor } from "./visitor";
 
 const KEY = "stats:v1";
 /** Public project key. Without it nothing is measured, stored or shown about measuring. */
@@ -56,11 +56,31 @@ export function chooseStats(on: boolean) {
   if (!on) forgetVisitor();
 }
 
+/** For an account that says yes: this device's number becomes the account's. Null when nothing may be measured. */
+export function newLink(): StatsLink | null {
+  let link: StatsLink | null = null;
+  quietly(() => {
+    const who = visitor();
+    if (who) link = { id: who.id, since: who.since, agreed: localDay() };
+  });
+  return link;
+}
+
+/** Uses the account's number while signed in with a link; without one, a device never keeps that number. */
+export function followAccount(link: StatsLink | null) {
+  quietly(() => {
+    const who = visitor();
+    if (!who) return;
+    if (link && (who.id !== link.id || !who.linked)) keep({ id: link.id, since: link.since, last: who.last, linked: true });
+    if (!link && who.linked) forgetVisitor();
+  });
+}
+
 /** Sends one event through our own server (/api/stats). Never throws and never holds up the app. */
 export function track<E extends EventName>(event: E, props: Events[E]) {
   quietly(() => {
     const who = visitor();
-    if (who) send(who.id, event, props);
+    if (who) send(who, event, props);
   });
 }
 
@@ -71,7 +91,7 @@ export function trackDay(signedIn: boolean) {
     const today = localDay();
     if (!who || who.last === today) return;
     keep({ ...who, last: today });
-    send(who.id, "day_active", { day: daysBetween(who.since, today), signed_in: signedIn });
+    send(who, "day_active", { day: daysBetween(who.since, today), signed_in: signedIn });
   });
 }
 
@@ -84,11 +104,11 @@ function quietly(measure: () => void) {
   }
 }
 
-function send<E extends EventName>(id: string, event: E, props: Events[E]) {
+function send<E extends EventName>({ id, linked = false }: Visitor, event: E, props: Events[E]) {
   void fetch("/api/stats", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, event, props }),
+    body: JSON.stringify({ id, linked, event, props }),
     // Still arrives when the page closes right after.
     keepalive: true,
   }).catch(() => {});

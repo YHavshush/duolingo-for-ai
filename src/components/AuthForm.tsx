@@ -6,14 +6,15 @@ import { useEffect, useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
 import { PERSONAS, type Persona } from "@/content/types";
 import { afterAuth } from "@/lib/account";
-import { analyticsReady, track } from "@/lib/analytics";
+import { analyticsReady, statsOn, track } from "@/lib/analytics";
 import { AUTH_ERRORS, type AuthError } from "@/lib/analytics/errors";
-import { useDevice } from "@/lib/store";
+import { usePrefs } from "@/lib/prefs";
+import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
-import { STATS_SUMMARY } from "./StatsNotice";
+import { LINK_LABEL, LINK_SUMMARY, STATS_SUMMARY } from "./StatsNotice";
 
 const EXISTS = "Dit e-mailadres heeft al een account.";
 
@@ -54,6 +55,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const router = useRouter();
   const next = afterAuth(useSearchParams().get("next"));
   const device = useDevice();
+  const { stats } = usePrefs();
+  const measuring = useHydrated() && analyticsReady && statsOn(stats);
   const [picked, setPersona] = useState<Persona | null>(null);
   const persona = picked ?? device.persona;
   const [busy, setBusy] = useState(false);
@@ -76,7 +79,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     setError(null);
     try {
       if (signup) {
-        const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim());
+        const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim(), form.has("link"));
         track("signup_done", { confirm_email: outcome === "confirm-email" });
         if (outcome === "confirm-email") {
           setConfirm(email);
@@ -179,6 +182,15 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
               </>
             )}
           </p>
+        )}
+        {signup && measuring && (
+          <label className="flex cursor-pointer items-start gap-3 py-1">
+            <input type="checkbox" name="link" className="mt-1 h-6 w-6 shrink-0 accent-accent-strong" />
+            <span>
+              <span className="block font-extrabold">{LINK_LABEL} (mag, hoeft niet)</span>
+              <span className="block text-sm text-ink-muted">{LINK_SUMMARY} Uitzetten kan altijd onder Account.</span>
+            </span>
+          </label>
         )}
         {signup && <WhatWeKeep />}
         <div className="flex-1" />
