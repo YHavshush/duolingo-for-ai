@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import type { Persona } from "@/content/types";
 import { FOCUS_LEVEL, FOCUSES, type Focus } from "@/lib/focus";
+import { sourceOf } from "@/lib/share";
 import { GOALS, type Goal } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { BenefitList } from "./BenefitList";
@@ -61,7 +62,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     [],
   );
 
-  useEffect(() => track("start_viewed", {}), []);
+  useEffect(() => {
+    const via = sourceOf(window.location.search);
+    track("start_viewed", via ? { via } : {});
+  }, []);
 
   function pick(label: string, answer: Answers) {
     if (pressed) return;
