@@ -95,6 +95,9 @@ describe("cloudflare coach", () => {
     expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg. Je prompt is wel sterk.", true)).toBe(
       "Dit past nog niet bij de opdracht: vraag om uitleg.",
     );
+    expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg, al zijn je zinnen sterk. Noem ook de lezer.", true)).toMatch(
+      /^Dit past nog niet bij de opdracht:/,
+    );
   });
 
   it("keeps the rule-based privacy warning", async () => {

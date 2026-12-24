@@ -118,7 +118,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         return true;
       } catch (error) {
         console.warn("Saving progress failed", error);
-        setSaveFailed(true);
+        // Signed out meanwhile: the next person has nothing to do with it.
+        if (userRef.current?.id === user.id) setSaveFailed(true);
         return false;
       }
     });
@@ -178,10 +179,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           const user = userRef.current;
           if (!supabase || !user) return;
           const { error } = await supabase.from("profiles").update(toProfile(patch)).eq("id", user.id).abortSignal(AbortSignal.timeout(SAVE_WAIT_MS));
+          if (userRef.current?.id !== user.id) return;
           if (error) setSaveFailed(true);
           // Reads and saves the rest too: an earlier failure may have left things behind.
           else void save();
-          if (userRef.current?.id !== user.id) return;
           // A sync that was already running may have read the old value.
           writeDevice({ ...readDevice(), ...patch });
         });

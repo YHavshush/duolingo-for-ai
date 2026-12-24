@@ -60,3 +60,4 @@
 - Existing accounts and devices past the start screen see the notice only under Account. Nobody outside the project had one on 24 Dec; tell them yourself if that changed.
 - `/api/stats` has no rate limit: somebody could fill the PostHog quota with valid but fake events.
 - Someone who opens a lesson link directly, without the start screen, does not see the notice; it is then only at sign-up and under Account.
+- 2026-12-24 · Signing out has no time limit on the login server itself: if that hangs, the button stays on "Bezig…" until the browser gives up. A failing login server is handled.

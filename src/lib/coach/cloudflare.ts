@@ -101,8 +101,8 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
 function honest(summary: string, parts: CoachPart[]): string {
   if (!/\bsterke?\b/i.test(summary)) return summary;
   if (summary.startsWith(OFF_TASK)) {
-    const kept = summary.split(/(?<=[.!?])\s+/).filter((sentence) => !/\bsterke?\b/i.test(sentence));
-    return kept.join(" ") || `${OFF_TASK} lees de opdracht hierboven nog eens.`;
+    const kept = summary.split(/(?<=[.!?])\s+/).filter((sentence) => !/\bsterke?\b/i.test(sentence)).join(" ");
+    return kept.startsWith(OFF_TASK) ? kept : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
   }
   const missing = parts.filter((p) => !p.found).map((p) => `“${p.label}”`);
   return missing.length ? `Goed begin! Dit mist nog: ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")}.` : summary;
