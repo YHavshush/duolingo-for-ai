@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/coach/route";
 import { LIMIT_PER_MINUTE } from "@/lib/coach/rateLimit";
+import { onRequestError } from "@/instrumentation";
 
 const later: (() => Promise<void>)[] = [];
 vi.mock("next/server", () => ({ after: (task: () => Promise<void>) => void later.push(task) }));
@@ -92,5 +93,21 @@ describe("measuring the AI feedback", () => {
     model.mockResolvedValue(answer(good));
     expect((await ask("4.4.4.4")).status).toBe(200);
     expect(sent).toEqual([]);
+  });
+});
+
+describe("a crash on the server", () => {
+  it("reports the kind and the route, never the message, address, headers or cookies", async () => {
+    const request = { path: "/wachtwoord?token_hash=geheim", method: "POST", headers: { cookie: "sb=geheim", "x-forwarded-for": "9.9.9.9" } };
+    const context = { routerKind: "App Router", routePath: "/api/coach", routeType: "route", revalidateReason: undefined } as const;
+    await onRequestError(new TypeError(prompt), request, context as unknown as Parameters<typeof onRequestError>[2]);
+    expect(sent.map((e) => e.event)).toEqual(["server_crashed"]);
+    expect(sent[0].properties).toMatchObject({ kind: "TypeError", route: "/api/coach", type: "route" });
+    expect(raw.join()).not.toMatch(/Jan|werktijden|geheim|9\.9\.9\.9/);
+  });
+
+  it("never throws itself", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("fetch failed")));
+    await expect(onRequestError(null, {} as never, {} as never)).resolves.toBeUndefined();
   });
 });

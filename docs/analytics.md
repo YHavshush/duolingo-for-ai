@@ -25,15 +25,20 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 | `signup_viewed`, `signup_done`, `signup_failed` | sign-up form | `confirm_email`; `reason` |
 | `login_done`, `login_failed` | login form | `reason` |
 | `bonus_played` | a bonus run ended | `round`, `mistakes` |
+| `app_crashed` | a screen (`where` = `screen`), the whole app (`app`), a click (`script`) or a promise breaks | `kind` of error, `at` (file:line:column in the built code), `screen`, `level` |
+| `server_crashed` (server) | a page or route breaks on the server | `kind`, `at`, `route`, `type` |
 | `coach_used` (server) | feedback given to somebody who said yes to AI | `level`, `coach` (`model` or `simple`), `reason` |
 | `$ai_generation` (server) | each use of the AI model | speed, tokens, error kind, `$ai_span_name` (`feedback` or `example`); feedback also `level` |
 
-The two server events get a new random id each time, so they can't be tied to a device and the switch does not apply to them. They never hold the prompt or the answer. They fill PostHog's AI observability pages. PostHog's own wizard was not used: it adds a package that records prompts and answers by default.
+The server events get a new random id each time, so they can't be tied to a device and the switch does not apply to them. They never hold the prompt or the answer. They fill PostHog's AI observability pages. PostHog's own wizard was not used (PR 5): it sends e-mail addresses.
 
 There is no "quit" event: phones close apps without warning. Quitting is a `lesson_started` without a `lesson_finished`; the last `question_answered` shows where.
 
 ### Reading AI errors
 `timeout` (over 20 s), `busy` (Cloudflare 429, usually the daily free allowance), `http_error`, `network`, `bad_answer` (answer we could not use), `limit` (over 10 requests a minute from one address).
+
+### Reading crashes
+The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live. To find the line, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
 
 ## Charts to make in PostHog
 1. **Start to account** (funnel): `start_viewed` → `lesson_started` → `lesson_finished` → `save_offered` → `signup_viewed` → `signup_done`.

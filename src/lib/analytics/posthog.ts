@@ -33,7 +33,12 @@ export async function sendToPostHog(key: string, { event, distinctId, props }: O
           timestamp: now,
           options: { process_person_profile: false },
           // The location would be our server's, not the player's.
-          properties: { ...props, environment: process.env.VERCEL_ENV ?? "local", $geoip_disable: true },
+          properties: {
+            ...props,
+            environment: process.env.VERCEL_ENV ?? "local",
+            version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
+            $geoip_disable: true,
+          },
         },
       ],
     }),
