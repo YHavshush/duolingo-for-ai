@@ -29,7 +29,7 @@ const stukken = (a: string, b: string, c: string) =>
     why: "de taak zegt wat de assistent doet, de context zegt in welke situatie.",
   });
 
-const echteContext = (weetHijAl: string) => `nu heeft de assistent iets om mee te werken. Een andere toon of lengte lost dat niet op, en ${weetHijAl} wist hij al.`;
+const echteContext = (weetHijAl: string) => `met de juiste dagen erbij kan de assistent wel iets maken. Alleen langer of netter maakt het antwoord niet beter, en ${weetHijAl}, wist hij al.`;
 
 const cadeautip = (added: string, answer: string): Example => ({
   part: "context",
