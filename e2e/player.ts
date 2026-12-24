@@ -244,6 +244,10 @@ function screenProblems(): string[] {
   }
   for (const el of document.querySelectorAll("main *, dialog *")) {
     if (!visible(el) || el.closest("svg, canvas, .sr-only, summary, [aria-hidden=true]") || !el.childNodes.length) continue;
+    const flow = getComputedStyle(el);
+    if (/flex|grid/.test(flow.display) && flow.overflowX === "visible" && el.scrollWidth > el.clientWidth + 2) {
+      out.push(`content wider than its row: "${label(el)}"`);
+    }
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent!));
     if (!own) continue;
     if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && getComputedStyle(el).display !== "inline") {

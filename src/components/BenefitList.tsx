@@ -3,7 +3,7 @@ const stroke = { stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round
 
 const benefits = [
   {
-    text: "15 minuten per dag: binnen twee weken maak je je weekoverzicht met AI",
+    text: "15 minuten per dag: binnen twee weken zet je met AI je week op een rij",
     chip: "chip-accent",
     art: (
       <>

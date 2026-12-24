@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { levels } from "@/content/levels";
 import { PERSONAS } from "@/content/types";
 import { getCoach } from ".";
-import { marks, segments, verbatim } from "./quote";
+import { marks, segments, shownQuote, verbatim } from "./quote";
 import { reviewLocally } from "./local";
 import { RUBRICS } from "./rubric";
 
@@ -17,8 +17,8 @@ describe("quotes", () => {
 
   it("gives the learner's own words for the parts it finds", () => {
     const { parts } = review("1.5", "Schrijf een vriendelijke mail aan een klant.");
-    // The whole sentence, once: never a loose word.
-    expect(parts.map((p) => p.quote)).toEqual(["Schrijf een vriendelijke mail aan een klant", undefined, undefined]);
+    // The whole sentence once, then a word group of the part's own: never a loose word.
+    expect(parts.map((p) => p.quote)).toEqual(["Schrijf een vriendelijke mail aan een klant", "aan een klant", undefined]);
     const all = review("1.2", "Maak een lijst van deze actiepunten.");
     expect(all.parts.find((p) => p.id === "taak")?.quote).toBe("Maak een lijst van deze actiepunten");
     const split = review("1.2", "Vat deze notulen van ons overleg samen.");
@@ -61,6 +61,20 @@ describe("marks", () => {
       { text: " " },
       { text: "voor iemand die er nog nooit gebruikt van heeft gemaakt", id: "lezer" },
     ]);
+  });
+
+  it("lists the task as a whole when another part stands in the middle of it", () => {
+    const task = found("taak", "leg in 3 zinnen uit wat ai is");
+    expect(shownQuote(marks(prompt, [task, found("vorm", "in 3 zinnen")]), task)).toBe(task.quote);
+    const tips = found("taak", "Geef drie tips");
+    expect(shownQuote(marks("Geef drie tips voor mijn werk", [tips, found("vorm", "drie tips")]), tips)).toBe("Geef drie tips");
+    const all = found("taak", prompt);
+    expect(shownQuote(marks(prompt, [all, found("lezer", "voor iemand die er nog nooit gebruikt van heeft gemaakt")]), all)).toBe(task.quote);
+  });
+
+  it("finds a quote as whole words only", () => {
+    expect(verbatim("Voor een nieuwe collega, Leg uit wat AI is", "leg")).toBe("Leg");
+    expect(verbatim("Voor een nieuwe collega", "leg")).toBeUndefined();
   });
 
   it("marks nothing when one part covers the whole prompt", () => {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { CoachFeedback, CoachPart } from "@/lib/coach";
-import { marks } from "@/lib/coach/quote";
+import type { CoachFeedback } from "@/lib/coach";
+import { marks, shownQuote } from "@/lib/coach/quote";
 import { Mascot, type Pose } from "./Mascot";
 import { Rich } from "./ui";
 
@@ -19,7 +19,6 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
   const found = parts.filter((p) => p.found && p.id !== "zin");
   const missing = parts.filter((p) => !p.found);
   const pieces = marks(prompt, found);
-  const quoteOf = (part: CoachPart) => pieces.filter((m) => m.id === part.id).map((m) => m.text).join(" … ") || part.quote;
 
   return (
     <section className="card rise flex flex-col gap-3" aria-live="polite">
@@ -54,7 +53,7 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
               )}
               <span className="min-w-0">
                 <strong>{OWN.has(part.id) ? `Je ${part.label.toLowerCase()}` : part.label}:</strong>{" "}
-                {part.quote ? `“${quoteOf(part)}”` : "zit erin."}
+                {part.quote ? `“${shownQuote(pieces, part)}”` : "zit erin."}
               </span>
             </li>
           ))}

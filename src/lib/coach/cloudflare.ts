@@ -83,8 +83,8 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
       // A quote the learner did not type is dropped, so the app never shows invented text as theirs.
       // A part about the whole text ("Hele zinnen") has no piece to point at.
       let quote = PARTS[id].find && verbatim(input.prompt.trim(), answer.quote);
-      // A lone "leg" does not show the task; the clause around it does.
-      if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label) ?? quote;
+      // A lone "leg" does not show the task; the clause around it does, if there is one.
+      if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
       return { id, label, found: true, ...(quote ? { quote } : {}) };
     }
     return { id, label, found: false, tip: isText(answer.tip, 300) ? answer.tip.trim() : tip };

@@ -1,3 +1,4 @@
+import { locate } from "./quote";
 import { PARTS, RUBRICS } from "./rubric";
 import type { CoachFeedback, CoachInput, PromptCoach } from "./types";
 
@@ -12,8 +13,8 @@ const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
  * words and never as a loose fragment or the bare label. Undefined when there is none.
  */
 export function quoteAround(text: string, match: string, label: string): string | undefined {
-  const at = text.indexOf(match);
-  if (at < 0) return undefined;
+  const at = locate(text, match)?.index;
+  if (at === undefined) return undefined;
   for (const breaks of [/[.?!;\n]|[,:](?=\s)/g, /[.?!\n]/g]) {
     let start = 0;
     let end = text.length;
@@ -28,6 +29,14 @@ export function quoteAround(text: string, match: string, label: string): string 
     if (wordCount(quote) >= MIN_QUOTE_WORDS && quote.toLowerCase() !== label.toLowerCase()) return quote;
   }
   return undefined;
+}
+
+/** The word group that ends with a match: "voor mijn team", "in 3 punten". */
+function groupBefore(text: string, match: string): string | undefined {
+  const at = locate(text, match);
+  const lead = at && /(?<![\p{L}\p{N}])(?:voor|aan|naar|in|als|met) (?:[\p{L}\p{N}]+ ){0,2}$/iu.exec(text.slice(0, at.index));
+  const group = lead && lead[0] + at[0];
+  return group && wordCount(group) >= MIN_QUOTE_WORDS ? group : undefined;
 }
 
 function warnings(prompt: string): string[] {
@@ -50,11 +59,12 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   const parts = rubric.map((id) => {
     const { label, tip, test, find } = PARTS[id];
     if (!test(text)) return { id, label, found: false, tip };
-    // The first match with a quotable sentence around it. One sentence is quoted once;
-    // a second part found only there just "zit erin".
-    const quote = find?.(text)
-      .map((match) => quoteAround(text, match.trim(), label))
-      .find((q) => q !== undefined && !used.has(q));
+    // The first match with a quotable sentence around it. One sentence is quoted once; a second
+    // part found there shows its own word group, or else just "zit erin".
+    const matches = find?.(text).map((match) => match.trim()) ?? [];
+    const quote = [...matches.map((m) => quoteAround(text, m, label)), ...matches.map((m) => groupBefore(text, m))].find(
+      (q) => q !== undefined && !used.has(q),
+    );
     if (quote) used.add(quote);
     return { id, label, found: true, ...(quote ? { quote } : {}) };
   });

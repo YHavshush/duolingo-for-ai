@@ -59,7 +59,7 @@ function clearDevice() {
 }
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
-async function sync(supabase: SupabaseClient, user: User) {
+async function sync(supabase: SupabaseClient, user: User, signedIn: () => boolean) {
   // On a connection that hangs this counts as failed, so the app never waits for ever.
   const late = AbortSignal.timeout(SAVE_WAIT_MS);
   const [profile, rows] = await Promise.all([
@@ -70,13 +70,15 @@ async function sync(supabase: SupabaseClient, user: User) {
   if (profile.error) throw profile.error;
   if (rows.error) throw rows.error;
 
+  // Signed out meanwhile: this device is empty and stays so.
+  if (!signedIn()) return;
   const next = mergeAccount(readDevice(), user.id, profile.data, fromRows(profile.data, rows.data));
   writeDevice(next);
 
   const { progress } = next;
   const levelRows = toRows(user.id, progress);
   if (levelRows.length > 0) {
-    const saved = await supabase.from("progress").upsert(levelRows);
+    const saved = await supabase.from("progress").upsert(levelRows).abortSignal(late);
     if (saved.error) throw saved.error;
   }
   const updated = await supabase
@@ -87,7 +89,8 @@ async function sync(supabase: SupabaseClient, user: User) {
       last_day: progress.lastDay,
       ...missingSettings(profile.data, next),
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .abortSignal(late);
   if (updated.error) throw updated.error;
 }
 
@@ -110,7 +113,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const user = userRef.current;
       if (!supabase || !user) return true;
       try {
-        await sync(supabase, user);
+        await sync(supabase, user, () => userRef.current?.id === user.id);
         setSaveFailed(false);
         return true;
       } catch (error) {
@@ -174,10 +177,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         queue.current = queue.current.then(async () => {
           const user = userRef.current;
           if (!supabase || !user) return;
-          const { error } = await supabase.from("profiles").update(toProfile(patch)).eq("id", user.id);
+          const { error } = await supabase.from("profiles").update(toProfile(patch)).eq("id", user.id).abortSignal(AbortSignal.timeout(SAVE_WAIT_MS));
           if (error) setSaveFailed(true);
           // Reads and saves the rest too: an earlier failure may have left things behind.
           else void save();
+          if (userRef.current?.id !== user.id) return;
           // A sync that was already running may have read the old value.
           writeDevice({ ...readDevice(), ...patch });
         });

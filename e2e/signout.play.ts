@@ -59,7 +59,8 @@ test.concurrent("signing out while saving fails", async () => {
     await page.getByRole("tab", { name: "instellingen" }).click();
     await p.button("Uitloggen").click();
     await p.button("Begin").waitFor();
-    await p.context.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "{}" }));
+    // No answer at all, as on a train: the app must give up by itself.
+    await p.context.route("**/rest/v1/**", () => {});
     await page.goto(`${BASE}/inloggen`);
     await page.locator("input[name=email]:visible").fill(email);
     await page.locator("input[name=password]:visible").fill(PASSWORD);
