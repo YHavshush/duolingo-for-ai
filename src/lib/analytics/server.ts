@@ -5,11 +5,13 @@ import { sendToPostHog } from "./posthog";
 export function sendLater(event: string, distinctId: string, props: Record<string, unknown>) {
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
   if (!key) return;
-  after(() =>
-    sendToPostHog(key, { event, distinctId, props }).catch((error: Error) =>
-      console.warn(`Stats failed (${event}):`, error.message),
-    ),
-  );
+  const failed = (error: Error) => console.warn(`Stats failed (${event}):`, error.message);
+  try {
+    after(() => sendToPostHog(key, { event, distinctId, props }).catch(failed));
+  } catch (error) {
+    // `after` only works while answering a request. Measuring must never cost somebody their feedback.
+    failed(error as Error);
+  }
 }
 
 /** Why the model gave nothing usable. Never the error's message: it can quote the learner or the model. */

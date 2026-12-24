@@ -77,7 +77,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   }
 
   function done() {
-    if (!tried) track("prompt_skipped", { level: level.id });
+    if (!tried && state !== "busy") track("prompt_skipped", { level: level.id });
     // A guest has just finished a first lesson: the moment to offer an account.
     if (account.status === "guest") {
       setSaving(true);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 import { PERSONAS } from "@/content/types";
-import { analyticsReady, forgetVisitor, statsOn } from "@/lib/analytics";
+import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
 import { localDay } from "@/lib/game";
 import { usePrefs, writePrefs, type Theme } from "@/lib/prefs";
 import { lastSevenDays, levelStats, visibleStreak } from "@/lib/progress";
@@ -210,10 +210,7 @@ export function AccountScreen() {
             label="Gebruik meten"
             hint={STATS_SUMMARY}
             on={hydrated && statsOn(prefs.stats)}
-            onChange={(stats) => {
-              writePrefs({ stats });
-              if (!stats) forgetVisitor();
-            }}
+            onChange={chooseStats}
           />
         )}
       </section>

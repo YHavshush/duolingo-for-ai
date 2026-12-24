@@ -10,7 +10,7 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 
 ## Privacy
 - PostHog gets a random number per device, renewed after 90 days, and the values below. No name, e-mail address, account id, prompt text, IP address or browser details; no person profiles.
-- No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The start screen and "Wat we bewaren" at sign-up say so, and Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
+- No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The start screen and "Wat we bewaren" at sign-up say so, and the notice or Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
 - This is our reading of the ACM and AP guidance, not legal advice. Anything heavier (session recordings, linking to the account, ads) needs consent first.
 
 ## Events
@@ -21,12 +21,12 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 | `lesson_started`, `lesson_finished` | "Start", last question right | `level`, `persona`, `signed_in`, `replay`; finished also `accuracy`, `mistakes` |
 | `question_answered` | each "Controleer" | `level`, `puzzle`, `type`, `ok`, `first_try` |
 | `prompt_checked`, `prompt_failed`, `prompt_skipped` | "Jouw beurt" | `level`; checked also `ai`, `found`, `total` |
-| `save_offered` | "Bewaar je voortgang" after a guest's first lesson | |
+| `save_offered` | "Bewaar je voortgang", after each lesson a guest finishes | |
 | `signup_viewed`, `signup_done`, `signup_failed` | sign-up form | `confirm_email`; `reason` |
 | `login_done`, `login_failed` | login form | `reason` |
 | `bonus_played` | a bonus run ended | `round`, `mistakes` |
 | `coach_used` (server) | feedback given to somebody who said yes to AI | `level`, `coach` (`model` or `simple`), `reason` |
-| `$ai_generation` (server) | each use of the AI model | speed, tokens, error kind, `$ai_span_name` (`feedback` or `example`), `level` |
+| `$ai_generation` (server) | each use of the AI model | speed, tokens, error kind, `$ai_span_name` (`feedback` or `example`); feedback also `level` |
 
 The two server events get a new random id each time, so they can't be tied to a device and the switch does not apply to them. They never hold the prompt or the answer. They fill PostHog's AI observability pages. PostHog's own wizard was not used: it adds a package that records prompts and answers by default.
 

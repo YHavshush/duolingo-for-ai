@@ -1,5 +1,5 @@
 import { localDay } from "@/lib/game";
-import { readPrefs } from "@/lib/prefs";
+import { readPrefs, writePrefs } from "@/lib/prefs";
 import type { EventName, Events } from "./events";
 import { currentVisitor, daysBetween, type Visitor } from "./visitor";
 
@@ -50,19 +50,38 @@ export function forgetVisitor() {
   }
 }
 
+/** The switch: off also removes this device's number. */
+export function chooseStats(on: boolean) {
+  writePrefs({ stats: on });
+  if (!on) forgetVisitor();
+}
+
 /** Sends one event through our own server (/api/stats). Never throws and never holds up the app. */
 export function track<E extends EventName>(event: E, props: Events[E]) {
-  const who = visitor();
-  if (who) send(who.id, event, props);
+  quietly(() => {
+    const who = visitor();
+    if (who) send(who.id, event, props);
+  });
 }
 
 /** Counts today once, to see whether people come back. */
 export function trackDay(signedIn: boolean) {
-  const who = visitor();
-  const today = localDay();
-  if (!who || who.last === today) return;
-  keep({ ...who, last: today });
-  send(who.id, "day_active", { day: daysBetween(who.since, today), signed_in: signedIn });
+  quietly(() => {
+    const who = visitor();
+    const today = localDay();
+    if (!who || who.last === today) return;
+    keep({ ...who, last: today });
+    send(who.id, "day_active", { day: daysBetween(who.since, today), signed_in: signedIn });
+  });
+}
+
+/** Old browsers and plain http have no randomUUID: then nothing is measured and the app goes on. */
+function quietly(measure: () => void) {
+  try {
+    measure();
+  } catch (error) {
+    console.warn("Stats failed", error);
+  }
 }
 
 function send<E extends EventName>(id: string, event: E, props: Events[E]) {

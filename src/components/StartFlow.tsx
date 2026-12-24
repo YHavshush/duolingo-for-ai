@@ -84,10 +84,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
 
   if (step === 0) {
     return (
-      <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4">
+      <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center short:pt-3 short:pb-2">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4 short:gap-2">
           <div className="halo bounce">
-            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40 short:h-28 short:w-28" />
+            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40 short:h-20 short:w-20" />
           </div>
           <h1 className="text-3xl">{brand.name}</h1>
           <p className="text-lg text-balance">{brand.tagline}</p>

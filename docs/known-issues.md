@@ -48,4 +48,6 @@
 
 ## Analytics (24 Dec)
 - Before measuring real testers: accept PostHog's data processing agreement (DPA) in the PostHog account, and name PostHog in the privacy statement (there is none yet, see above).
+- Existing accounts and devices past the start screen see the notice only under Account. Nobody outside the project had one on 24 Dec; tell them yourself if that changed.
+- `/api/stats` has no rate limit: somebody could fill the PostHog quota with valid but fake events.
 - Someone who opens a lesson link directly, without the start screen, does not see the notice; it is then only at sign-up and under Account.

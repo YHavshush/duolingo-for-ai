@@ -42,5 +42,6 @@ export async function sendToPostHog(key: string, { event, distinctId, props }: O
   if (!response.ok) throw new Error(`PostHog answered ${response.status}`);
   const { results } = (await response.json()) as { results?: Record<string, { result: string; details?: string }> };
   const outcome = results?.[uuid];
-  if (outcome?.result !== "ok") throw new Error(`PostHog result ${outcome?.result}: ${outcome?.details}`);
+  // A "warning" is stored too.
+  if (outcome?.result !== "ok" && outcome?.result !== "warning") throw new Error(`PostHog result ${outcome?.result}: ${outcome?.details}`);
 }

@@ -1,17 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { analyticsReady } from "@/lib/analytics";
+import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
 import { KEEP_DAYS } from "@/lib/analytics/visitor";
+import { usePrefs } from "@/lib/prefs";
 import { Modal } from "./Modal";
 
 export const STATS_SUMMARY =
-  "We meten welke schermen en levels je doet, om de app te verbeteren. Nooit wat je typt, je naam of je e-mailadres.";
+  "We meten welke levels je doet, wat je goed hebt en wat je kiest, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
 
-/** Tells a new visitor, before anything else, that use is measured and how to stop it. */
+/** Tells a new visitor that use is measured, and lets them say no on the spot. Only render in the browser. */
 export function StatsNotice() {
   const [open, setOpen] = useState(false);
+  const { stats } = usePrefs();
   if (!analyticsReady) return null;
+  // Also for a browser that asks not to be followed.
+  if (!statsOn(stats)) return <p className="py-2 text-sm text-ink-muted">We meten niet hoe jij de app gebruikt.</p>;
   return (
     <>
       <p className="text-sm text-ink-muted">
@@ -26,13 +30,24 @@ export function StatsNotice() {
             <p>{STATS_SUMMARY}</p>
             <p>
               Je apparaat krijgt een willekeurig nummer, zodat we zien of mensen terugkomen. Dat nummer hangt niet aan je
-              account en vervalt na {KEEP_DAYS} dagen.
+              account en vervalt na {KEEP_DAYS} dagen. De cijfers staan bij PostHog, in de EU.
             </p>
-            <p>Van de AI-feedback meten we hoe snel en hoe vaak die lukt, zonder dat nummer.</p>
-            <p>De cijfers staan bij PostHog, in de EU. We gebruiken ze niet voor reclame en verkopen ze niet.</p>
-            <p>Liever niet? Zet “Gebruik meten” uit onder Account, bij Instellingen.</p>
+            <p className="text-sm text-ink-muted">
+              Je kunt dit altijd wijzigen onder Account. Hoe snel en hoe vaak AI-feedback lukt tellen we altijd, zonder
+              nummer of tekst.
+            </p>
             <button type="button" className="btn" onClick={() => setOpen(false)}>
-              Sluiten
+              Prima
+            </button>
+            <button
+              type="button"
+              className="btn btn-sec"
+              onClick={() => {
+                chooseStats(false);
+                setOpen(false);
+              }}
+            >
+              Liever niet
             </button>
           </Modal>
         </div>
