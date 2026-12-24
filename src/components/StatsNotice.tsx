@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { brand } from "@/config/brand";
 import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
 import { KEEP_DAYS } from "@/lib/analytics/visitor";
 import { usePrefs } from "@/lib/prefs";
@@ -9,9 +10,10 @@ import { Modal } from "./Modal";
 export const STATS_SUMMARY =
   "We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
 
-export const LINK_LABEL = "Koppel mijn gebruik aan mijn account";
+/** Asks for the account link in plain words. The details are on /privacy. */
+export const LINK_LABEL = `Help ${brand.name} beter maken`;
 export const LINK_SUMMARY =
-  "Zo tel je op al je apparaten als één persoon, met een willekeurig nummer. Wat je op dit apparaat al deed, telt mee. Dat blijft zo tot je het uitzet. Je naam en e\u2011mailadres sturen we nooit mee.";
+  "Normaal staan onze metingen los van je account. Zet je dit aan, dan koppelen we ze, ook wat je op dit apparaat al deed. Zo zien we beter of mensen terugkomen. Je naam en e\u2011mailadres gaan nooit mee.";
 
 /** In a new tab, so nobody loses what they were filling in. */
 export function PrivacyLink() {
