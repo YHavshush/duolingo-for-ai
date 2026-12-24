@@ -13,6 +13,15 @@ export const LINK_LABEL = "Koppel mijn gebruik aan mijn account";
 export const LINK_SUMMARY =
   "Zo tel je op al je apparaten als één persoon, met een willekeurig nummer. Wat je op dit apparaat al deed, telt mee. Dat blijft zo tot je het uitzet. Je naam en e\u2011mailadres sturen we nooit mee.";
 
+/** In a new tab, so nobody loses what they were filling in. */
+export function PrivacyLink() {
+  return (
+    <a href="/privacy" target="_blank" className="self-start py-2 text-sm underline">
+      Lees alles over privacy
+    </a>
+  );
+}
+
 /** Tells a new visitor that use is measured, and lets them say no on the spot. Only render in the browser. */
 export function StatsNotice() {
   const [open, setOpen] = useState(false);
@@ -40,6 +49,7 @@ export function StatsNotice() {
               Je kunt dit altijd wijzigen onder Account. Storingen op onze server en hoe snel en hoe vaak AI-feedback
               lukt tellen we altijd, zonder nummer of tekst.
             </p>
+            <PrivacyLink />
             <button type="button" className="btn" onClick={() => setOpen(false)}>
               Prima
             </button>

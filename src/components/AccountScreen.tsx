@@ -18,7 +18,7 @@ import { Modal } from "./Modal";
 import { ReminderSettings, useReminder } from "./Reminder";
 import { SkillBars } from "./SkillBars";
 import { Toggle } from "./ui";
-import { LINK_LABEL, LINK_SUMMARY, STATS_SUMMARY } from "./StatsNotice";
+import { LINK_LABEL, LINK_SUMMARY, PrivacyLink, STATS_SUMMARY } from "./StatsNotice";
 
 const themes: { id: Theme; label: string }[] = [
   { id: "systeem", label: "Systeem" },
@@ -235,6 +235,7 @@ export function AccountScreen() {
           <Toggle label={LINK_LABEL} hint={LINK_SUMMARY} on={account.statsLink !== null} onChange={linkStats} />
         )}
       </section>
+      <PrivacyLink />
 
         </>
       )}

@@ -1,0 +1,145 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { brand, owner } from "@/config/brand";
+import { KEEP_DAYS } from "@/lib/analytics/visitor";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+/** Facts behind this text: docs/analytics.md, supabase/migrations and docs/decisions.md. Change them together. */
+export default function PrivacyPage() {
+  return (
+    <main className="flex flex-col gap-5 px-5 pt-3 pb-10">
+      <header className="flex items-center gap-3">
+        <Link href="/" aria-label="Naar het pad" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
+          ←
+        </Link>
+        <h1 className="text-xl">Privacy</h1>
+      </header>
+
+      <section className="card flex flex-col gap-2">
+        <h2 className="text-lg">In het kort</h2>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          <li>Zonder account blijft je voortgang op je eigen apparaat.</li>
+          <li>Wat je typt, gaat alleen naar een AI-dienst als jij daar ja op zegt.</li>
+          <li>We verkopen niets, tonen geen advertenties en volgen je niet op andere sites.</li>
+          <li>Je kunt je account zelf verwijderen, met alles wat erin staat.</li>
+        </ul>
+      </section>
+
+      <Part title="Wie zijn wij?">
+        <p>
+          {brand.name} is van {owner.name}. Vragen over je gegevens? Mail naar {owner.email}.
+        </p>
+      </Part>
+
+      <Part title="Wat we bewaren in je account">
+        <p>
+          Je e-mailadres, je wachtwoord (versleuteld, wij kunnen het niet lezen), je voornaam als je die invult, je keuzes
+          in de app, je XP, je reeks en je afgeronde levels. En als je ze aanzet: je dagelijkse herinnering en de
+          koppeling voor onze metingen.
+        </p>
+        <p>
+          Dat is nodig om je account te laten werken. We bewaren het tot je je account verwijdert. Dat kan onder Account.
+          Je e-mailadres en wachtwoord zijn verplicht voor een account. Zonder account kun je alleen het eerste level doen.
+        </p>
+      </Part>
+
+      <Part title="Wat op je apparaat blijft">
+        <p>
+          Je voortgang, je leerdoel, je oefentijd van vandaag, je instellingen en het nummer voor onze metingen. En een
+          cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
+        </p>
+      </Part>
+
+      <Part title="AI-feedback, alleen als je ja zegt">
+        <p>
+          Bij “Jouw beurt” gaat de tekst van je prompt naar een AI-model bij Cloudflare, samen met de opdracht. Niet je
+          naam, je e-mailadres of je account. Cloudflare bewaart de tekst niet na het antwoord en traint er geen AI mee.
+          Wij bewaren hem ook niet.
+        </p>
+        <p>Zeg je nee, dan kijkt onze eigen app je tekst na, ook zonder die te bewaren.</p>
+        <p>Typ zelf liever geen namen of andere persoonsgegevens. Uitzetten kan altijd onder Account.</p>
+      </Part>
+
+      <Part title="Meten hoe de app gebruikt wordt">
+        <p>
+          We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat. Zo zien we wat beter
+          moet. Dat is ons eigen belang bij een goede app. We meten nooit wat je typt, je naam of je e-mailadres.
+        </p>
+        <p>
+          Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. Alleen als je ja zegt,
+          koppelen we het aan je account. Dan tel je op al je apparaten als één persoon, tot je het uitzet. De metingen
+          zelf worden na ongeveer een jaar gewist.
+        </p>
+        <p>
+          Je kunt het meten uitzetten onder Account. Storingen op onze server en hoe goed de AI-feedback werkt, tellen we
+          altijd, zonder nummer of tekst.
+        </p>
+      </Part>
+
+      <Part title="Mail">
+        <p>
+          Je krijgt mail als je je wachtwoord vergeet, en een dagelijkse herinnering als je die aanzet. Onder elke
+          herinnering staat een link om te stoppen. We houden niet bij of je een mail opent.
+        </p>
+      </Part>
+
+      <Part title="Wie ons helpt">
+        <p>Deze bedrijven verwerken gegevens voor ons, en mogen er zelf niets anders mee doen:</p>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          <li>
+            <strong>Supabase</strong>: je account en voortgang. Staat in Frankfurt.
+          </li>
+          <li>
+            <strong>Vercel</strong>: laat de app draaien, op servers in Frankfurt. Ziet daarbij je IP-adres en bewaart
+            technische logboeken kort.
+          </li>
+          <li>
+            <strong>Cloudflare</strong>: de AI-feedback. Kan op servers buiten Europa draaien.
+          </li>
+          <li>
+            <strong>PostHog</strong>: de metingen. Staan in Frankfurt.
+          </li>
+          <li>
+            <strong>Resend</strong>: verstuurt de mail. Bewaart je e-mailadres en de mail 30 dagen in de Verenigde Staten.
+          </li>
+        </ul>
+        <p>
+          Het zijn Amerikaanse bedrijven of bedrijven met Amerikaanse hulp. Komen gegevens buiten Europa terecht, dan
+          gelden de standaardafspraken van de Europese Commissie of het EU-VS-privacykader.
+        </p>
+      </Part>
+
+      <Part title="Jouw rechten">
+        <p>
+          Je mag je gegevens inzien, laten verbeteren, laten wissen, meenemen en laten beperken, en je mag bezwaar maken.
+          Een ja kun je altijd weer intrekken. Mail naar {owner.email}, dan krijg je binnen een maand antwoord.
+        </p>
+        <p>
+          Komen we er samen niet uit? Dan kun je een klacht indienen bij de{" "}
+          <a className="underline" href="https://www.autoriteitpersoonsgegevens.nl">
+            Autoriteit Persoonsgegevens
+          </a>
+          .
+        </p>
+      </Part>
+
+      <Part title="Leeftijd">
+        <p>{brand.name} is voor mensen vanaf 16 jaar.</p>
+      </Part>
+
+      <p className="text-sm text-ink-muted">
+        Laatst gewijzigd op 24 december 2026. Verandert er iets belangrijks, dan zeggen we dat in de app.
+      </p>
+    </main>
+  );
+}
+
+function Part({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg">{title}</h2>
+      {children}
+    </section>
+  );
+}
