@@ -24,13 +24,13 @@ import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/mome
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { levelOf } from "@/lib/review";
 import { planScroll } from "@/lib/scroll";
-import { LEVEL_SKILL, skillXp } from "@/lib/skills";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
-import { CardView, RememberScreen } from "./CardView";
+import { CardView } from "./CardView";
+import { NewCardScreen } from "./KeepCard";
 import { Mascot, type Pose } from "./Mascot";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
@@ -187,7 +187,7 @@ export function Run({
   const [checked, setChecked] = useState<{ ok: boolean } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [reviewed, setReviewed] = useState<ReviewResult | null>(null);
-  const [step, setStep] = useState<"remember" | "result" | "question" | "yourTurn">(level.remember ? "remember" : "result");
+  const [step, setStep] = useState<"result" | "card" | "question" | "yourTurn">("result");
   const section = useRef<HTMLElement>(null);
   const [materialOpen, setMaterialOpen] = useState(false);
   /** The levels whose material was read: a review can hold questions from more than one. */
@@ -218,22 +218,17 @@ export function Run({
     return () => cancelAnimationFrame(frame);
   }, [checked, folded]);
 
-  // The celebration belongs to the result, not to what comes before it.
-  function showResult() {
-    signal("done");
-    setStep("result");
-  }
-
   if (reviewed) return <ReviewDone result={reviewed} />;
   if (result) {
-    if (step === "remember" && level.remember) {
-      return <RememberScreen points={level.remember} onNext={showResult} />;
+    const afterCard = () => setStep(level.appQuestion ? "question" : "yourTurn");
+    if (step === "card" && level.remember) {
+      return <NewCardScreen level={level} card={level.remember} isNew={!result.replay} onNext={afterCard} />;
     }
     if (step === "yourTurn") return <YourTurnScreen level={level} persona={persona} />;
     if (step === "question" && level.appQuestion) {
       return <AppQuestionScreen question={level.appQuestion} onNext={() => setStep("yourTurn")} />;
     }
-    return <ResultScreen level={level} result={result} onNext={() => setStep(level.appQuestion ? "question" : "yourTurn")} />;
+    return <ResultScreen level={level} result={result} onNext={level.remember ? () => setStep("card") : afterCard} />;
   }
 
   const total = level.puzzles.length;
@@ -334,20 +329,17 @@ export function Run({
     if (moments.some((m) => m.id === "goal")) {
       writeDevice({ ...device, today: { ...practiceOn(device.today, day), goalShown: true } });
     }
-    const skill = LEVEL_SKILL[level.id];
     setResult({
       xp,
       accuracy,
-      questions: total,
       perfect: mistakes === 0,
       streak: visibleStreak(progress, day),
       change: streakChange(before, day),
-      skillBefore: skillXp(before)[skill],
-      skillAfter: skillXp(progress)[skill],
+      replay: before.completed[level.id] !== undefined,
       progress,
       moments,
     });
-    if (!level.remember) signal("done");
+    signal("done");
   }
 
   // A question in a review brings the material of its own level.

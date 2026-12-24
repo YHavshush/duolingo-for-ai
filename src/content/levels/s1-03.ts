@@ -33,9 +33,10 @@ const echteContext = (weetHijAl: string) => `met de juiste dagen erbij kan de as
 
 const cadeautip = (added: string, answer: string): Example => ({
   part: "context",
-  question: "Geef me een cadeautip",
-  without: { label: "Zonder context", answer: "Een boek, een plant of een cadeaubon." },
-  with: { label: "Met context", added, answer },
+  talk: [
+    { label: "Zonder context", ask: "Geef me een cadeautip.", answer: "Een boek, een plant of een cadeaubon." },
+    { label: "Met context", ask: `Geef me een cadeautip **${added}**`, answer, good: true },
+  ],
 });
 
 export default level({
@@ -131,11 +132,15 @@ export default level({
       ["Zeggen waaróm je iets vraagt, helpt de assistent.", true, "Dan kan de assistent beter kiezen wat belangrijk is."],
     ]),
   ],
-  remember: [
-    "**Context** is wat de assistent moet weten: voor wie het is, wat je doel is en wat er al is gebeurd.",
-    "Twijfel je? Vraag jezelf wat een nieuwe collega nog niet zou weten.",
-    "Geef alles wat helpt bij deze vraag. Wat over iets anders gaat, hoeft er niet bij.",
-  ],
+  remember: {
+    title: "Context",
+    part: "context",
+    points: [
+      { icon: "person", text: "**Context** is wat de assistent moet weten: voor wie het is, wat je doel is en wat er al is gebeurd." },
+      { icon: "question", text: "Twijfel je? Vraag jezelf wat een **nieuwe collega** nog niet zou weten." },
+      { icon: "plus", text: "Geef **alles wat helpt** bij deze vraag. Wat over iets anders gaat, hoeft er niet bij." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Schrijf een korte mail aan [wie].\nSituatie: [wat er speelt].\nDoel: ik wil dat de lezer [wat de lezer moet doen].",

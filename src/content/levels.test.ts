@@ -148,12 +148,18 @@ describe("curriculum", () => {
         }
       });
 
-      // Mid-level explanations are gone here, so what they said must be read by everyone.
-      it("ends with what to remember once its explanation is an example", () => {
-        if (!level.cards.some((c) => c.example)) return;
-        expect(level.cards).toHaveLength(1);
-        expect(level.remember?.length).toBeGreaterThanOrEqual(2);
-        expect(level.remember!.length).toBeLessThanOrEqual(3);
+      it("practises first: at most one explanation between the questions", () => {
+        if (level.kind === "level") expect(level.cards.filter((c) => c.afterPuzzle > 0).length).toBeLessThanOrEqual(1);
+      });
+
+      // What moved out of the mid-level explanations must be read by everyone.
+      it("ends with a card of three short points", () => {
+        if (level.kind !== "level") return;
+        expect(level.remember?.points).toHaveLength(3);
+        for (const { text } of level.remember!.points) {
+          expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(26);
+          expect(text, text).toMatch(/\*\*[^*]+\*\*/);
+        }
       });
 
       it("resolves every puzzle for both personas, with one right answer", () => {

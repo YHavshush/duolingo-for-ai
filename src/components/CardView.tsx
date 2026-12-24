@@ -1,4 +1,4 @@
-import type { Card, Example, MockScreen, Persona } from "@/content/types";
+import type { Card, Example, Exchange, MockScreen, Persona } from "@/content/types";
 import { cardHeading } from "@/lib/cards";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
@@ -46,75 +46,56 @@ export function CardView({
       {body && (
         <div className="card flex flex-col gap-2">
           {heading ? <h2 className="text-xl">{heading}</h2> : <p className="eyebrow">{title}</p>}
-          <Rich text={body} className="text-lg" />
+          <Rich text={body} className="in-colour text-lg" />
           {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
         </div>
       )}
     </div>
   );
 }
-/** The same question twice: the learner sees what the difference does before reading a word about it. */
+/** A short chat first: the learner sees what the level is about before reading a word on it. */
 function ExampleCard({ example, text }: { example: Example; text: string }) {
-  const { part, question, without, with: better } = example;
+  const { part = "taak", title = "Zie je het verschil?", talk } = example;
   return (
     <div className={`rise part-${part} flex flex-col gap-4 short:gap-2`}>
       <div>
         <p className="eyebrow">Voorbeeld</p>
-        <h1 className="text-2xl short:text-lg">Zie je het verschil?</h1>
+        <h1 className="text-2xl short:text-lg">{title}</h1>
       </div>
-      <Exchange label={without.label} ask={`${question}.`} answer={without.answer} />
-      <Exchange
-        label={better.label}
-        ask={
-          <>
-            {question} <span className="mark">{better.added}</span>
-          </>
-        }
-        answer={better.answer}
-        good
-      />
+      {talk.map((exchange) => (
+        <ExchangeCard key={exchange.label} {...exchange} />
+      ))}
       <Explained text={text} className="text-lg short:text-sm" />
     </div>
   );
 }
 
-function Exchange({ label, ask, answer, good }: { label: string; ask: React.ReactNode; answer: string; good?: boolean }) {
+function ExchangeCard({ label, ask, answer, good }: Exchange) {
   return (
     <section className={`card flex flex-col gap-2 short:gap-1 short:!px-2.5 short:!py-1.5 ${good ? "example-good rise delay-2" : ""}`}>
       <h2 className="text-sm">{label}</h2>
       <p className="talk talk-ask short:text-sm">
         <span className="sr-only">Jij: </span>
-        {ask}
+        <Marked text={ask} />
       </p>
       <p className="talk talk-answer short:text-sm">
         <span className="sr-only">Assistent: </span>
-        {answer}
+        <Marked text={answer} />
       </p>
     </section>
   );
 }
 
-/** Closes the lesson: what to keep, for everyone, also for who had it all right and skipped each "Waarom". */
-export function RememberScreen({ points, onNext }: { points: string[]; onNext: () => void }) {
-  return (
-    <main className="flex min-h-dvh flex-col px-5 pt-6 pb-6">
-      <div className="rise my-auto flex flex-col gap-4 short:gap-3">
-        <MascotSays pose="proud" as="h1" line="Dit onthoud je" size="h-24 w-24 short:h-16 short:w-16" />
-        <ul className="flex flex-col gap-3 short:gap-2">
-          {points.map((point) => (
-            <li key={point} className="card flex items-start gap-3">
-              <span className="sheet-mark bg-success text-on-success" aria-hidden="true">
-                ✓
-              </span>
-              <Explained text={point} className="text-lg short:text-base" />
-            </li>
-          ))}
-        </ul>
-      </div>
-      <button type="button" className="btn mt-6" onClick={onNext}>
-        Verder
-      </button>
-    </main>
+/** The words in ** ** get the colour of the example's part. */
+function Marked({ text }: { text: string }) {
+  return text.split(/\*\*([^*]+)\*\*/g).map((piece, i) =>
+    i % 2 ? (
+      <span key={i} className="mark">
+        {piece}
+      </span>
+    ) : (
+      piece
+    ),
   );
 }
 

@@ -691,6 +691,52 @@
       var(--drop);
   }
 
+  /* Always light, also in dark mode: its colours are part of the picture. */
+  .light-island {
+    color-scheme: light;
+    --color-surface: #ffffff;
+    --color-surface-2: #e8eeff;
+    --color-border: #cbd6f5;
+    --color-ink: #121a3a;
+    --color-ink-muted: #4a5478;
+    --color-accent: #2348e0;
+    --color-accent-strong: #17309e;
+    --color-on-accent: #ffffff;
+    --color-accent-soft: #dfe7ff;
+    --color-accent-border: #7d97f2;
+    --color-accent-ink: #1e3ec4;
+    color: var(--color-ink);
+  }
+  /* The celebration: the whole screen in the yellow of the robot's star. */
+  .party {
+    --color-bg: #ffd23f;
+    background: var(--color-bg);
+  }
+  .party-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    font-weight: 800;
+  }
+  /* The card you earn with a level, in the colour of its subject. */
+  .keep-card {
+    --color-accent-ink: var(--part);
+    border-radius: 28px;
+    background: var(--part);
+    box-shadow: var(--drop);
+  }
+  .keep-art {
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--part) 62%, white);
+  }
+  .in-colour strong {
+    color: var(--color-accent-ink);
+    font-weight: inherit;
+  }
+
   /* A soft tinted shape behind a drawing or header. */
   .halo {
     position: relative;
@@ -857,6 +903,10 @@
   .bounce {
     animation: mascot-in 0.9s ease-out both;
   }
+  /* A card dealt onto the table. */
+  .deal {
+    animation: deal 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
   .chest-pop {
     animation: chest-pop 0.9s ease-out both;
   }
@@ -968,6 +1018,12 @@
 @keyframes pick {
   40% {
     transform: scale(1.04);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-7deg);
   }
 }
 @keyframes chest-pop {

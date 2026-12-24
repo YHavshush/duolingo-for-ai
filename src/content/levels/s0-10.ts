@@ -1,4 +1,4 @@
-import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, sorteer, waarNietWaar } from "../builders";
+import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, sorteer, waarNietWaar, withTip } from "../builders";
 
 const account = (werk: string) =>
   sorteer({
@@ -30,7 +30,7 @@ const minder = "ongeveer dezelfde hulp, minder gegevens. Ook een naam alleen wij
 const stellingen = (regels: [string, boolean, string]) =>
   waarNietWaar([
     ["Is je limiet op, dan kun je alleen verder als je betaalt.", false, "vaak kun je ook wachten tot je tegoed weer aanvult. Ook betaalde abonnementen hebben limieten."],
-    ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "kijk het na bij jouw dienst."],
+    ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "kijk het na bij jouw dienst. Bij werkaccounts staat training meestal standaard uit, zoals bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team."],
     regels,
     ["Haal je de namen weg, dan is een tekst anoniem.", false, "een functie of verhaal kan iemand nog verraden."],
     ["Verwijder je een gesprek, dan is het bij de dienst ook meteen weg.", false, "de dienst kan het nog een tijd bewaren."],
@@ -48,7 +48,6 @@ export default level({
       { asOf: "23-12-2026" },
     ),
     card(2, "**Vier vragen vóór je plakt:**\n1. Welk account gebruik ik?\n2. Wat mag daarin van mijn werk of opleiding?\n3. Staan er persoonsgegevens in?\n4. Kan ik die weghalen?"),
-    card(3, "**Training:** soms worden je gesprekken gebruikt om de modellen te verbeteren. Bij werkaccounts staat dat meestal standaard uit, bijvoorbeeld bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team. Privé verschilt het per dienst. Kijk bij de privacy-instellingen.\nOude gesprekken kun je vaak **verwijderen**. Soms is er ook een **tijdelijk gesprek**, dat niet in je lijst komt. In beide gevallen kan de dienst het nog een tijd bewaren."),
   ],
   puzzles: [
     per(
@@ -81,9 +80,12 @@ export default level({
       welkAccount("Je hebt een privé-account en een werkaccount. Je wilt antwoord op een klantmail laten schrijven."),
       welkAccount("Je hebt een eigen account en een account van je bijbaan. Je wilt hulp met interviews voor je studie."),
     ),
-    per(
-      stellingen(["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."]),
-      stellingen(["Mag je AI gebruiken voor je studie, dan mag je de tekst ook zo inleveren.", false, "dat verschilt per vak en per opdracht. Vraag het na, en ook of je het gebruik moet melden."]),
+    withTip(
+      "**Training** betekent hier: de maker gebruikt gesprekken om de modellen te verbeteren.",
+      per(
+        stellingen(["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."]),
+        stellingen(["Mag je AI gebruiken voor je studie, dan mag je de tekst ook zo inleveren.", false, "dat verschilt per vak en per opdracht. Vraag het na, en ook of je het gebruik moet melden."]),
+      ),
     ),
     kloptDit({
       question: "Eén zin staat niet in de bron. Tik die aan.",
@@ -98,6 +100,14 @@ export default level({
       why: "dat staat er niet. Niet trainen is iets anders dan mogen: wat mag, bepaalt ook je organisatie.",
     }),
   ],
+  remember: {
+    title: "Veilig delen",
+    points: [
+      { icon: "question", text: "Vraag vóór je plakt: **welk account** is dit, **wat mag** daarin, staan er **persoonsgegevens** in, en kan ik die weghalen?" },
+      { icon: "lock", text: "Werkaccounts gebruiken je gesprekken meestal niet voor **training**. Privé verschilt het: kijk bij de privacy-instellingen." },
+      { icon: "clock", text: "**Verwijderde** en **tijdelijke** gesprekken kan de dienst nog een tijd bewaren." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Kijk in ChatGPT, Gemini, Copilot of Claude welk account en abonnement je hebt, en wat bij privacy aan staat. Plak daarna:",
     "Maak een checklist van 4 vragen die ik stel voordat ik werkinformatie met een AI-assistent deel.",

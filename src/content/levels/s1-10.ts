@@ -48,7 +48,6 @@ export default level({
         "Jij bent Lisa. Na college heb je losse aantekeningen en een volle groepsapp. Je wilt er snel grip op krijgen.",
       ),
     ),
-    card(1, "Zet de bouwstenen bij elkaar: **Taak**, **Context** en **Vorm**, en als het helpt een **Rol**, toon of voorbeeld. Daarna: **bijsturen** en **checken**. De volgorde is vrij."),
   ],
   puzzles: [
     per(
@@ -162,6 +161,14 @@ export default level({
       }),
     ),
   ],
+  remember: {
+    title: "Alles samen",
+    points: [
+      { icon: "layers", text: "Je bouwstenen zijn **taak**, **context** en **vorm**. Als het helpt ook een rol, toon of voorbeeld. De volgorde is vrij." },
+      { icon: "refresh", text: "Daarna komt **bijsturen** en **checken**." },
+      { icon: "star", text: "**Bewaar** je goede prompt. Dan ben je volgende week sneller klaar." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     'Ik begin mijn werkweek. Maak uit de berichten hieronder een maandagoverzicht met drie kopjes:\n1. Wie is er niet (alleen wie en wanneer, niet waarom)\n2. Stand per project\n3. Wat moet ik vandaag doen\nKort, in punten. Verzin niets. Zet bij twijfel "navragen".\n[plak berichten; check eerst wat mag op je werk, vervang namen door letters (A, B) en haal gevoelige informatie weg]',

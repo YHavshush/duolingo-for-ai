@@ -125,11 +125,6 @@ export class Player {
     await this.look(`${id}-intro`);
     await this.button("Start").click();
     await this.questions(level, persona, wrongFirst);
-    if (level.remember) {
-      await page.getByText("Dit onthoud je", { exact: true }).waitFor();
-      await this.look(`${id}-remember`);
-      await this.button("Verder").click();
-    }
     await page.getByText("+", { exact: false }).first().waitFor();
     await this.look(`${id}-result`);
     return level;
@@ -198,6 +193,17 @@ export class Player {
       await this.button("Verder").click();
     }
     return sheets;
+  }
+
+  /** From the result past the card you keep, to what comes after it. */
+  async takeCard(id: string) {
+    const next = this.page.locator("main button.btn:visible").last();
+    await next.click();
+    const card = levels.find((l) => l.id === id)!.remember;
+    if (!card) return;
+    await this.page.getByRole("heading", { name: card.title, exact: true }).waitFor();
+    await this.look(`${id}-keep-card`);
+    await next.click();
   }
 
   private async answer(puzzle: Puzzle, wrong: boolean) {

@@ -1,0 +1,53 @@
+"use client";
+
+import { useLayoutEffect } from "react";
+import { levels } from "@/content/levels";
+import type { KeepCard as Card, Level } from "@/content/types";
+import { keepColour, keepNumber } from "@/lib/keep";
+import { KeepIcon } from "./KeepIcon";
+import { Mascot } from "./Mascot";
+import { Explained } from "./ui";
+
+/** The card of one level: its subject and the three things to remember. */
+export function KeepCard({ level, card }: { level: Level; card: Card }) {
+  return (
+    <article className={`light-island keep-card part-${keepColour(level)} flex w-full flex-col gap-3 p-4 short:gap-2 short:p-3`}>
+      <div className="keep-art grid h-28 place-items-center short:hidden">
+        <Mascot pose="proud" className="h-26 w-26" decorative />
+      </div>
+      <h2 className="px-1 text-2xl text-white short:text-xl">{card.title}</h2>
+      <ul className="flex flex-col gap-2 short:gap-1.5">
+        {card.points.map(({ icon, text }) => (
+          <li key={text} className="flex items-center gap-3 rounded-md bg-surface px-3 py-2.5 short:py-1.5">
+            <KeepIcon name={icon} className="h-7 w-7 flex-none text-accent-ink" />
+            <Explained text={text} className="leading-snug short:text-sm" />
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+/** Closes the lesson: what to keep, for everyone, also for who had it all right and skipped each "Waarom". */
+export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; card: Card; isNew: boolean; onNext: () => void }) {
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  const { number, total } = keepNumber(level, levels);
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6 pb-6 short:gap-3 short:pt-4 short:pb-4">
+      <div>
+        <h1 className="text-2xl short:text-xl">{isNew ? "Nieuwe kaart!" : "Dit onthoud je"}</h1>
+        <p className="text-sm font-bold text-ink-muted">
+          Kaart {number} van {total}
+        </p>
+      </div>
+      <div className="deal my-auto">
+        <KeepCard level={level} card={card} />
+      </div>
+      <button type="button" className="btn" onClick={onNext}>
+        {isNew ? "Kaart bewaren" : "Verder"}
+      </button>
+    </main>
+  );
+}

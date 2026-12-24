@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, vulAan, waarNietWaar } from "../builders";
+import { beter, card, jouwBeurt, level, per, same, vulAan, waarNietWaar } from "../builders";
 
 const wieWanneer = "bij B staat erin voor wie het is, wat je vraagt en om welke dag het gaat. Je hoeft zelf bijna niets meer in te vullen.";
 const eerstVragen = "weet je het nog niet, laat de assistent dan eerst vragen stellen. Anders moet die raden.";
@@ -9,8 +9,14 @@ export default level({
   title: "Praat als tegen een nieuwe collega",
   learn: "dat je een AI-assistent gewoon in hele zinnen kunt vragen, zoals je een slimme nieuwe collega iets vraagt.",
   cards: [
-    card(0, 'Stel: er is een nieuwe collega. Die is slim en snel, maar kent jou en je werk nog niet.\nZeg je dan alleen "printer stuk"? Waarschijnlijk niet. Je zegt: "De printer op de gang doet het niet. Wil jij een mailtje aan de monteur schrijven?"'),
-    card(1, "Praat tegen je AI-assistent zoals tegen die nieuwe collega. Gebruik hele zinnen. Zeg wat er speelt. Je hoeft geen trucjes te kennen.\nIn een gewone chat schrijft de assistent alleen de tekst. Jij kopieert die, bijvoorbeeld naar je mail, en verstuurt hem zelf."),
+    card(0, "Vraag het zoals aan een **nieuwe collega**: slim en snel, maar die kent jou en je werk nog niet.", {
+      example: same({
+        talk: [
+          { label: "Losse woorden", ask: "Printer stuk", answer: "Vervelend! Wat is er aan de hand, en wat wil je van mij?" },
+          { label: "Hele zinnen", ask: "De printer op de gang doet het niet. Wil jij een mailtje aan de monteur schrijven?", answer: "Beste monteur, de printer op de gang doet het niet. Kunt u langskomen?", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -102,6 +108,14 @@ export default level({
       }),
     ),
   ],
+  remember: {
+    title: "Een nieuwe collega",
+    points: [
+      { icon: "person", text: "Gebruik **hele zinnen** en zeg wat er speelt, zoals tegen een nieuwe collega. Je hoeft geen trucjes te kennen." },
+      { icon: "send", text: "In een gewone chat schrijft de assistent alleen de tekst. **Jij** kopieert die en verstuurt hem zelf." },
+      { icon: "question", text: "Weet je nog niet precies wat je wilt? Laat de assistent dan **eerst vragen stellen**." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Ik werk op kantoor en ik wil [wat je wilt doen]. Stel me eerst 3 korte vragen, zodat je me goed kunt helpen.",
