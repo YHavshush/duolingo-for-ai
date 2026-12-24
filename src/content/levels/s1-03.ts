@@ -1,4 +1,5 @@
-import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watIsDitStuk, watMist } from "../builders";
+import { beter, card, jouwBeurt, level, per, stuurBij, waarNietWaar, watIsDitStuk, watMist, withTip } from "../builders";
+import type { Example } from "../types";
 
 const moetenWeten = (prompt: string) =>
   watMist({
@@ -28,15 +29,26 @@ const stukken = (a: string, b: string, c: string) =>
     why: "de taak zegt wat de assistent doet, de context zegt in welke situatie.",
   });
 
-const nietNodig = (vervanging: string) => `wat mag, weet je hier al. Haal weg wat niet nodig is, bijvoorbeeld "${vervanging}" in plaats van de naam.`;
+const echteContext = (weetHijAl: string) => `met de juiste dagen erbij kan de assistent wel iets maken. Alleen langer of netter maakt het antwoord niet beter, en ${weetHijAl}, wist hij al.`;
+
+const cadeautip = (added: string, answer: string): Example => ({
+  part: "context",
+  question: "Geef me een cadeautip",
+  without: { label: "Zonder context", answer: "Een boek, een plant of een cadeaubon." },
+  with: { label: "Met context", added, answer },
+});
 
 export default level({
   id: "1.3",
   title: "Geef context",
   learn: "de achtergrond te geven die de assistent nodig heeft: voor wie, waarom, en wat er al speelt.",
   cards: [
-    card(0, '"Geef me een cadeautip."\nDe assistent weet niet: voor wie? Waarom? Hoe duur? Dus krijg je een tip die bij iedereen past. En daarom bij niemand.'),
-    card(1, "Dit heet **Context**: wat moet de assistent weten over de situatie? Denk aan: voor wie is het, wat is het doel, wat is er al gebeurd? Vraag jezelf: wat zou een nieuwe collega nog niet weten?"),
+    card(0, "**Context** is wat de assistent moet weten over jouw situatie. Zonder context krijg je een tip die bij iedereen past, en daarom bij niemand.", {
+      example: per(
+        cadeautip("voor een collega die met pensioen gaat en graag wandelt. Maximaal € 25.", "Een wandelgids, met voorin een wens van het hele team."),
+        cadeautip("voor een vriendin die op kamers gaat en graag kookt. Maximaal € 25.", "Een kookboek voor één pan, met jouw lievelingsrecept voorin."),
+      ),
+    }),
   ],
   puzzles: [
     per(
@@ -73,42 +85,60 @@ export default level({
       moetenWeten("Schrijf een mail waarin staat dat de deadline verschuift."),
       moetenWeten("Schrijf een appje dat we later gaan beginnen."),
     ),
-    per(
-      stukken("Maak een agenda voor het overleg van maandag.", "We lopen bij project Zuid een week achter.", "Mark en Fatima zijn er voor het eerst bij."),
-      stukken("Maak een taakverdeling voor ons project.", "We zijn met drie: Daan, Noor en ik.", "Het verslag moet over twee weken af zijn."),
+    withTip(
+      "De **taak** is wat de assistent moet doen. De **context** is wat hij moet weten over jouw situatie.",
+      per(
+        stukken("Maak een agenda voor het overleg van maandag.", "We lopen bij project Zuid een week achter.", "Mark en Fatima zijn er voor het eerst bij."),
+        stukken("Maak een taakverdeling voor ons project.", "We zijn met drie: Daan, Noor en ik.", "Het verslag moet over twee weken af zijn."),
+      ),
     ),
     per(
-      checkEerst({
-        question: "Welke vraag stel je eerst?",
-        context: "Je zit in je werkaccount en van je werk mag je daarin klantmails gebruiken. Je wilt een antwoord op een vraag over de levertijd. In de mail staan een naam en telefoonnummer.",
+      stuurBij({
+        question: "Je hebt niets aan dit antwoord. Wat stuur je?",
+        context: 'Je vroeg: "Schrijf een antwoord aan een klant die vraagt waar de bestelling blijft." De assistent schreef: "Je bestelling komt zo snel mogelijk."',
         options: [
-          "Is dit echt mijn werkaccount?",
-          "Heeft de assistent die naam en dat nummer nodig?",
-          "Is de mail niet te lang om te plakken?",
+          "Kun je het antwoord wat langer en vriendelijker maken voor deze klant?",
+          "De bestelling is maandag verstuurd en komt donderdag aan. Verwerk dat.",
+          "De klant wacht op een bestelling en wil graag weten waar die blijft.",
         ],
         correct: "b",
-        why: nietNodig("de klant"),
+        results: [
+          '"Wat fijn dat je bij ons hebt besteld! Je bestelling komt echt zo snel mogelijk naar je toe."',
+          '"Goed nieuws: je bestelling is maandag verstuurd en komt donderdag bij je aan."',
+          '"We snappen dat je wilt weten waar je bestelling blijft. Die komt zo snel mogelijk."',
+        ],
+        why: echteContext("dat de klant wacht"),
       }),
-      checkEerst({
-        question: "Welke vraag stel je eerst?",
-        context: "Je zit in je eigen account en van je opleiding mag je onderzoeksantwoorden met Gemini verwerken. Je wilt de hoofdpunten uit je enquête. In de lijst staan namen en e-mailadressen.",
+      stuurBij({
+        question: "Je hebt niets aan dit antwoord. Wat stuur je?",
+        context: 'Je vroeg: "Maak een planning voor mijn tentamens." De assistent schreef: "Begin op tijd en verdeel de stof over de weken."',
         options: [
-          "Mag ik Gemini voor mijn onderzoek gebruiken?",
-          "Heeft Gemini die namen en adressen nodig?",
-          "Is de lijst niet te lang om te plakken?",
+          "Kun je de planning wat langer en overzichtelijker voor me maken?",
+          "Ik heb binnenkort tentamens en wil graag weten wanneer ik moet leren.",
+          "Statistiek is op 12 januari, Marketing op 15 januari. Ik leer alleen 's avonds.",
         ],
-        correct: "b",
-        why: nietNodig("deelnemer 1"),
+        correct: "c",
+        results: [
+          '"**Planning.** Week 1: begin op tijd. Week 2: verdeel de stof. Week 3: herhaal alles."',
+          '"Goed dat je wilt plannen! Begin op tijd en leer elke dag een stukje."',
+          '"T/m 11 januari: elke avond Statistiek. 13 en 14 januari: \'s avonds Marketing."',
+        ],
+        why: echteContext("dat je tentamens hebt"),
       }),
     ),
     waarNietWaar([
-      ["Hoe meer oude mails of appjes je erbij plakt, hoe beter het antwoord.", false, "Geef wat helpt. De rest leidt af en bevat vaak gegevens van anderen."],
+      ["In een gewone chat ziet de assistent vanzelf wat er vandaag bij jou is gebeurd.", false, "Dat weet hij pas als jij het vertelt."],
       ["Zeggen waaróm je iets vraagt, helpt de assistent.", true, "Dan kan de assistent beter kiezen wat belangrijk is."],
     ]),
   ],
+  remember: [
+    "**Context** is wat de assistent moet weten: voor wie het is, wat je doel is en wat er al is gebeurd.",
+    "Twijfel je? Vraag jezelf wat een nieuwe collega nog niet zou weten.",
+    "Geef alles wat helpt bij deze vraag. Wat over iets anders gaat, hoeft er niet bij.",
+  ],
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
-    "Schrijf een korte mail aan [wie, zonder achternaam].\nSituatie: [wat er speelt].\nDoel: ik wil dat de lezer [wat de lezer moet doen].",
+    "Schrijf een korte mail aan [wie].\nSituatie: [wat er speelt].\nDoel: ik wil dat de lezer [wat de lezer moet doen].",
     "Schrijf een kort bericht aan [wie].\nSituatie: [wat er speelt].\nDoel: ik wil dat de lezer [wat de lezer moet doen].",
   ),
 });

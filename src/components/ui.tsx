@@ -1,6 +1,25 @@
 import { Fragment, type ReactNode } from "react";
 import { splitTable } from "@/lib/text";
 
+const PARTS = ["taak", "context", "vorm", "resultaat", "lezer", "toon", "voorbeeld"];
+
+/** An explanation in plain text: the words in ** ** stand out by colour, a building block in its own colour. */
+export function Explained({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <p className={className}>
+      {text.split(/\*\*([^*]+)\*\*/g).map((part, i) => {
+        if (i % 2 === 0) return part;
+        const own = PARTS.find((p) => p === part.toLowerCase());
+        return (
+          <span key={i} className={own ? `part-${own} mark` : "text-accent-ink"}>
+            {part}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
 /** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines, and a table. */
 export function Rich({ text, className = "" }: { text: string; className?: string }) {
   const split = splitTable(text);

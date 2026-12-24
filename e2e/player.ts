@@ -168,6 +168,11 @@ export class Player {
       run = recordAnswer(run, !wrong);
       await this.button("Verder").click();
     }
+    if (level.remember) {
+      await page.getByText("Dit onthoud je", { exact: true }).waitFor();
+      await this.look(`${id}-remember`);
+      await this.button("Verder").click();
+    }
     await page.getByText("+", { exact: false }).first().waitFor();
     await this.look(`${id}-result`);
     return level;

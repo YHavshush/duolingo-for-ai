@@ -130,7 +130,20 @@ export type Puzzle =
 export type PuzzleType = Puzzle["type"];
 
 /** One slot in a level. Both personas always have a puzzle; it may be the same one. */
-export type PuzzleSlot = { id: string } & PerPersona<Puzzle>;
+export type PuzzleSlot = {
+  id: string;
+  /** One line above the question that explains a new word in it. Never a hint at the answer. */
+  tip?: string;
+} & PerPersona<Puzzle>;
+
+/** One question without and with what the level teaches. `added` is what makes the difference. */
+export type Example = {
+  /** Colours the difference like this part everywhere else in the app. */
+  part: "taak" | "context" | "vorm" | "voorbeeld" | "lezer";
+  question: string;
+  without: { label: string; answer: string };
+  with: { label: string; added: string; answer: string };
+};
 
 /** Description of the generic assistant screen drawn on a card. */
 export type MockScreen = {
@@ -146,6 +159,8 @@ export type Card = {
   text: PerPersona<string>;
   /** Date of the product facts on this card (DD-MM-YYYY). */
   asOf?: string;
+  /** The same question asked twice, so the difference shows. `text` is then the one line under it. */
+  example?: PerPersona<Example>;
   screen?: MockScreen;
 };
 
@@ -173,6 +188,8 @@ export type Level = {
   learn?: string;
   cards: Card[];
   puzzles: PuzzleSlot[];
+  /** "Dit onthoud je": what everyone reads after the last question, also without a mistake. */
+  remember?: string[];
   yourTurn: PerPersona<YourTurn>;
   /** Editor notes on facts to check before release. Never shown to learners. */
   verify: string[];

@@ -85,6 +85,28 @@ function checkPuzzle(p: Puzzle, where: string) {
   }
 }
 
+/** Texts a tip may not repeat. Sorting and labelling name their targets on screen, so there only the items count. */
+function rightAnswers(p: Puzzle): string[] {
+  switch (p.type) {
+    case "wat-mist-er":
+      return p.options.filter((o) => p.correctIds.includes(o.id)).map((o) => o.text);
+    case "vul-aan":
+      return p.chips.filter((c) => p.answerIds.includes(c.id)).map((c) => c.text);
+    case "welke-is-beter":
+    case "wat-check-je-eerst":
+    case "stuur-bij":
+    case "klopt-dit":
+    case "waar-tik-je":
+      return p.options.filter((o) => o.id === p.correctId).map((o) => o.text);
+    case "waar-of-niet-waar":
+      return p.statements.map((s) => s.text);
+    case "bouw":
+      return p.gaps.flatMap((g) => g.options.filter((o) => !o.weak).map((o) => o.text));
+    default:
+      return p.items.map((i) => i.text);
+  }
+}
+
 const inSection = (section: number): Level[] => levels.filter((l) => l.section === section);
 
 describe("curriculum", () => {
@@ -114,6 +136,24 @@ describe("curriculum", () => {
           expect(card.afterPuzzle).toBeLessThan(level.puzzles.length);
           for (const persona of PERSONAS) expect(card.text[persona] || card.screen).toBeTruthy();
         }
+      });
+
+      it("keeps a tip to one short line that does not give away the answer", () => {
+        for (const { id, tip, ...slot } of level.puzzles) {
+          if (tip === undefined) continue;
+          expect(tip.split(/\s+/).length, id).toBeLessThanOrEqual(25);
+          for (const persona of PERSONAS) {
+            for (const answer of rightAnswers(slot[persona])) expect(tip.toLowerCase(), id).not.toContain(answer.toLowerCase());
+          }
+        }
+      });
+
+      // Mid-level explanations are gone here, so what they said must be read by everyone.
+      it("ends with what to remember once its explanation is an example", () => {
+        if (!level.cards.some((c) => c.example)) return;
+        expect(level.cards).toHaveLength(1);
+        expect(level.remember?.length).toBeGreaterThanOrEqual(2);
+        expect(level.remember!.length).toBeLessThanOrEqual(3);
       });
 
       it("resolves every puzzle for both personas, with one right answer", () => {
