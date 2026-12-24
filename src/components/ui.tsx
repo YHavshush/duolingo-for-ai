@@ -18,26 +18,29 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
 
 function Table({ head, rows, className }: { head: string[]; rows: string[][]; className: string }) {
   return (
-    <table className={`answer-table ${className}`}>
-      <thead>
-        <tr>
-          {head.map((cell) => (
-            <th key={cell} scope="col">
-              {inline(cell)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row[0]}>
-            {row.map((cell, i) => (
-              <td key={i}>{inline(cell)}</td>
+    // Too wide for a phone: the table scrolls, not the page.
+    <div className="overflow-x-auto">
+      <table className={`answer-table ${className}`}>
+        <thead>
+          <tr>
+            {head.map((cell) => (
+              <th key={cell} scope="col">
+                {inline(cell)}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row[0]}>
+              {row.map((cell, i) => (
+                <td key={i}>{inline(cell)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
