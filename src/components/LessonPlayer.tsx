@@ -28,7 +28,7 @@ import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
-import { CardView } from "./CardView";
+import { CardView, RememberScreen } from "./CardView";
 import { Mascot, type Pose } from "./Mascot";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
@@ -128,7 +128,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
   const check = level.kind === "check";
   const count = level.puzzles.length;
   // Roughly half a minute per question, plus the cards.
-  const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length) * 0.4));
+  const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length + (level.remember ? 1 : 0)) * 0.4));
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
       <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
@@ -172,7 +172,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [checked, setChecked] = useState<{ ok: boolean } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [step, setStep] = useState<"result" | "question" | "yourTurn">("result");
+  const [step, setStep] = useState<"remember" | "result" | "question" | "yourTurn">(level.remember ? "remember" : "result");
   const section = useRef<HTMLElement>(null);
   const [material, setMaterial] = useState<"unseen" | "open" | "closed">("unseen");
   // The explanation folds away when the answer does not fit above the sheet.
@@ -201,7 +201,16 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     return () => cancelAnimationFrame(frame);
   }, [checked, folded]);
 
+  // The celebration belongs to the result, not to what comes before it.
+  function showResult() {
+    signal("done");
+    setStep("result");
+  }
+
   if (result) {
+    if (step === "remember" && level.remember) {
+      return <RememberScreen points={level.remember} onNext={showResult} />;
+    }
     if (step === "yourTurn") return <YourTurnScreen level={level} persona={persona} />;
     if (step === "question" && level.appQuestion) {
       return <AppQuestionScreen question={level.appQuestion} onNext={() => setStep("yourTurn")} />;
@@ -305,7 +314,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       progress,
       moments,
     });
-    signal("done");
+    if (!level.remember) signal("done");
   }
 
   const source = level.source?.[persona];
@@ -350,6 +359,15 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
           // From the top, so the question stays where it is between questions and on checking.
           <div key={turn} className="flex flex-col gap-4 short:gap-2">
             {repeat && <p className="eyebrow -mb-3 short:-mb-1">Even herhalen</p>}
+            {slot.tip && !repeat && (
+              <div className="flex items-center gap-3">
+                <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
+                <div className="bubble bubble-left !text-sm short:!py-1 short:after:hidden">
+                  <p className="eyebrow">Tip</p>
+                  <Rich text={slot.tip} />
+                </div>
+              </div>
+            )}
             <h1 className={puzzle.type === "bouw" ? "text-lg" : "text-xl"}>
               <Rich text={puzzle.question} />
             </h1>

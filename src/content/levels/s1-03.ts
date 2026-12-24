@@ -1,4 +1,5 @@
-import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watIsDitStuk, watMist } from "../builders";
+import { beter, card, checkEerst, jouwBeurt, level, per, waarNietWaar, watIsDitStuk, watMist, withTip } from "../builders";
+import type { Example } from "../types";
 
 const moetenWeten = (prompt: string) =>
   watMist({
@@ -30,13 +31,24 @@ const stukken = (a: string, b: string, c: string) =>
 
 const nietNodig = (vervanging: string) => `wat mag, weet je hier al. Haal weg wat niet nodig is, bijvoorbeeld "${vervanging}" in plaats van de naam.`;
 
+const cadeautip = (added: string, answer: string): Example => ({
+  part: "context",
+  question: "Geef me een cadeautip",
+  without: { label: "Zonder context", answer: "Een boek, een plant of een cadeaubon." },
+  with: { label: "Met context", added, answer },
+});
+
 export default level({
   id: "1.3",
   title: "Geef context",
   learn: "de achtergrond te geven die de assistent nodig heeft: voor wie, waarom, en wat er al speelt.",
   cards: [
-    card(0, '"Geef me een cadeautip."\nDe assistent weet niet: voor wie? Waarom? Hoe duur? Dus krijg je een tip die bij iedereen past. En daarom bij niemand.'),
-    card(1, "Dit heet **Context**: wat moet de assistent weten over de situatie? Denk aan: voor wie is het, wat is het doel, wat is er al gebeurd? Vraag jezelf: wat zou een nieuwe collega nog niet weten?"),
+    card(0, "**Context** is wat de assistent moet weten over jouw situatie. Zonder context krijg je een tip die bij iedereen past, en daarom bij niemand.", {
+      example: per(
+        cadeautip("voor een collega die met pensioen gaat en graag wandelt. Maximaal € 25.", "Een wandelgids, met voorin een wens van het hele team."),
+        cadeautip("voor een vriendin die op kamers gaat en graag kookt. Maximaal € 25.", "Een kookboek voor één pan, met jouw lievelingsrecept voorin."),
+      ),
+    }),
   ],
   puzzles: [
     per(
@@ -73,9 +85,12 @@ export default level({
       moetenWeten("Schrijf een mail waarin staat dat de deadline verschuift."),
       moetenWeten("Schrijf een appje dat we later gaan beginnen."),
     ),
-    per(
-      stukken("Maak een agenda voor het overleg van maandag.", "We lopen bij project Zuid een week achter.", "Mark en Fatima zijn er voor het eerst bij."),
-      stukken("Maak een taakverdeling voor ons project.", "We zijn met drie: Daan, Noor en ik.", "Het verslag moet over twee weken af zijn."),
+    withTip(
+      "De **taak** is wat de assistent moet doen. De **context** is wat hij moet weten over jouw situatie.",
+      per(
+        stukken("Maak een agenda voor het overleg van maandag.", "We lopen bij project Zuid een week achter.", "Mark en Fatima zijn er voor het eerst bij."),
+        stukken("Maak een taakverdeling voor ons project.", "We zijn met drie: Daan, Noor en ik.", "Het verslag moet over twee weken af zijn."),
+      ),
     ),
     per(
       checkEerst({
@@ -105,6 +120,11 @@ export default level({
       ["Hoe meer oude mails of appjes je erbij plakt, hoe beter het antwoord.", false, "Geef wat helpt. De rest leidt af en bevat vaak gegevens van anderen."],
       ["Zeggen waaróm je iets vraagt, helpt de assistent.", true, "Dan kan de assistent beter kiezen wat belangrijk is."],
     ]),
+  ],
+  remember: [
+    "**Context** is wat de assistent moet weten: voor wie het is, wat je doel is en wat er al is gebeurd.",
+    "Twijfel je? Vraag jezelf wat een nieuwe collega nog niet zou weten.",
+    "Laat weg wat de assistent niet nodig heeft, zoals een telefoonnummer of de achternaam van iemand anders.",
   ],
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",

@@ -17,8 +17,8 @@ export function MascotSays({
   layout?: "row" | "column";
   /** Tailwind size classes for the robot. */
   size?: string;
-  /** Use "h2" when the line is also the heading. */
-  as?: "p" | "h2";
+  /** Use a heading when the line is also the heading. */
+  as?: "p" | "h1" | "h2";
   className?: string;
 }) {
   const column = layout === "column";

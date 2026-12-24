@@ -225,10 +225,15 @@ export function jouwBeurt(
   return per(turn(kantoor, then?.kantoor), turn(student, then?.student));
 }
 
+/** Puts one line above a question that explains a new word in it. */
+export function withTip(tip: string, puzzle: Puzzle | PerPersona<Puzzle>): PerPersona<Puzzle> & { tip: string } {
+  return { ...("type" in puzzle ? same(puzzle) : puzzle), tip };
+}
+
 type LevelInput = Omit<Level, "puzzles" | "kind" | "section" | "verify"> & {
   verify?: string[];
   /** A single puzzle is shared by both personas. */
-  puzzles: (Puzzle | PerPersona<Puzzle>)[];
+  puzzles: (Puzzle | (PerPersona<Puzzle> & { tip?: string }))[];
 };
 
 export function level({ puzzles, verify = [], ...rest }: LevelInput): Level {
