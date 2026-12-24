@@ -18,7 +18,7 @@ import { Modal } from "./Modal";
 import { ReminderSettings, useReminder } from "./Reminder";
 import { SkillBars } from "./SkillBars";
 import { Toggle } from "./ui";
-import { STATS_SUMMARY } from "./StatsNotice";
+import { LINK_LABEL, LINK_SUMMARY, STATS_SUMMARY } from "./StatsNotice";
 
 const themes: { id: Theme; label: string }[] = [
   { id: "systeem", label: "Systeem" },
@@ -62,6 +62,15 @@ export function AccountScreen() {
       router.push("/");
     } catch {
       setError("Uitloggen lukte niet. Probeer het zo nog eens.");
+    }
+  }
+
+  async function linkStats(on: boolean) {
+    setError(null);
+    try {
+      await account.linkStats(on);
+    } catch {
+      setError("Dat opslaan lukte niet. Probeer het zo nog eens.");
     }
   }
 
@@ -215,8 +224,15 @@ export function AccountScreen() {
             label="Gebruik meten"
             hint={STATS_SUMMARY}
             on={hydrated && statsOn(prefs.stats)}
-            onChange={chooseStats}
+            onChange={(on) => {
+              chooseStats(on);
+              // No measuring means no link either, also when another device made it and this one does not know yet.
+              if (!on && account.status === "user") void linkStats(false);
+            }}
           />
+        )}
+        {analyticsReady && account.status === "user" && (account.statsLink || (hydrated && statsOn(prefs.stats))) && (
+          <Toggle label={LINK_LABEL} hint={LINK_SUMMARY} on={account.statsLink !== null} onChange={linkStats} />
         )}
       </section>
 
