@@ -23,9 +23,10 @@ export default level({
       options: [
         "Een slimme zoekmachine die voor je de beste website zoekt en die laat zien.",
         "Een programma dat in gewone taal met je schrijft en nieuwe tekst maakt.",
+        "Een programma dat alles weet en daarom altijd het goede antwoord geeft.",
       ],
       correct: "b",
-      why: "een assistent kan soms zoeken, maar maakt vooral zelf tekst.",
+      why: "een assistent kan soms zoeken, maar maakt vooral zelf tekst. Die tekst kan ook fout zijn.",
     }),
     waarNietWaar([
       ["Je kunt in gewoon Nederlands typen.", true, "je krijgt ook Nederlands terug."],

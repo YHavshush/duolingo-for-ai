@@ -1,8 +1,8 @@
 import { beter, card, jouwBeurt, level, per, vulAan, waarNietWaar } from "../builders";
 
-const wieWanneer = "bij B staat erin wie en wanneer. Je hoeft zelf bijna niets meer in te vullen.";
+const wieWanneer = "bij B staat erin voor wie het is, wat je vraagt en om welke dag het gaat. Je hoeft zelf bijna niets meer in te vullen.";
 const eerstVragen = "weet je het nog niet, laat de assistent dan eerst vragen stellen. Anders moet die raden.";
-const nogNiet = "Je weet nog niet precies wat je wilt. Welke vraag werkt beter?";
+const nogNiet = "Je weet nog niet precies wat je wilt. Welke vraag werkt het best?";
 
 export default level({
   id: "1.1",
@@ -15,28 +15,32 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt Sanne vragen of jullie overleg van dinsdag naar donderdag kan. Welke vraag werkt beter?",
+        question: "Je wilt Sanne vragen of jullie overleg van dinsdag naar donderdag kan. Welke vraag werkt het best?",
         options: [
           "Schrijf een korte mail: ons overleg moet naar een andere dag.",
           "Schrijf Sanne een mail: kan ons overleg van dinsdag naar donderdag?",
+          "Schrijf Sanne een korte mail dat ons overleg van dinsdag niet lukt.",
         ],
         correct: "b",
         outputs: [
           '"Beste [naam], ons overleg moet worden verplaatst. Welke dag past voor jou?"',
           '"Hoi Sanne, lukt het om ons overleg van dinsdag te verzetten naar donderdag? Groet, [je naam]"',
+          '"Hoi Sanne, ons overleg van dinsdag gaat helaas niet lukken. Groet, [je naam]"',
         ],
         why: wieWanneer,
       }),
       beter({
-        question: "Je wilt donderdag na college met Daan en Noor aan jullie project werken. Welke vraag werkt beter?",
+        question: "Je wilt donderdag na college met Daan en Noor aan jullie project werken. Welke vraag werkt het best?",
         options: [
           "Kun je een kort appje schrijven? Ik wil met de groep aan het project.",
           "Schrijf Daan en Noor een appje: donderdag na college aan het project?",
+          "Schrijf Daan en Noor een appje dat we weer verder moeten met het project.",
         ],
         correct: "b",
         outputs: [
           '"Hallo allemaal! Zullen we samen aan het project werken? Wanneer komt het jullie uit?"',
           '"Hey Daan en Noor, zullen we donderdag na college samen aan ons project werken?"',
+          '"Hey Daan en Noor, we moeten weer verder met ons project. Wanneer kunnen jullie?"',
         ],
         why: wieWanneer,
       }),
@@ -71,11 +75,13 @@ export default level({
         options: [
           "Ik moet iets met onze nieuwe werktijden. Kun je eerst een paar vragen stellen?",
           "Ik moet iets met onze nieuwe werktijden. Schrijf er meteen een mail over.",
+          "Ik moet iets met onze nieuwe werktijden. Doe maar wat jij het handigst vindt.",
         ],
         correct: "a",
         outputs: [
           '"Natuurlijk. 1. Wie moet dit weten? 2. Wat verandert er? 3. Wanneer moet het klaar zijn?"',
           '"Beste collega\'s, vanaf [datum] gelden nieuwe werktijden: [tijden]. …"',
+          '"Ik heb alvast een rooster gemaakt: [rooster]. Zal ik het ook in een mail zetten?"',
         ],
         why: eerstVragen,
       }),
@@ -84,11 +90,13 @@ export default level({
         options: [
           "Ik moet iets met mijn planning. Stel me eerst een paar vragen.",
           "Ik moet iets met mijn planning. Kun je meteen een weekschema maken?",
+          "Ik moet iets met mijn planning. Doe maar wat jij het handigst vindt.",
         ],
         correct: "a",
         outputs: [
           '"Natuurlijk. 1. Welke vakken heb je? 2. Wanneer zijn je toetsen? 3. Hoeveel tijd heb je?"',
           '"**Maandag:** [vak]. **Dinsdag:** [vak]. …"',
+          '"Hier is een planning voor de komende vier weken: [planning]."',
         ],
         why: eerstVragen,
       }),

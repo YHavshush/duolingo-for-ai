@@ -23,31 +23,35 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je wilt weten wie wat van je vraagt en voor wanneer.",
         source: berichten,
         options: [
           "Vat deze drie berichten samen in twee korte zinnen.",
           "Maak een lijstje: wie vraagt wat, en voor wanneer?",
+          "Zet deze drie berichten op volgorde, het belangrijkste eerst.",
         ],
         correct: "b",
         outputs: [
           says("Copilot", '"Sanne en Fatima vragen iets van je. Ook is een overleg verplaatst."'),
           says("Copilot", '"• Sanne: offerte Zuid nakijken, vrijdag. • Mark: overleg Noord nu donderdag 10.00. • Fatima: jouw uren, geen datum genoemd."'),
+          says("Copilot", '"1. De offerte voor Zuid. 2. Je uren. 3. Het overleg over Noord."'),
         ],
         why: "je wilde weten wie, wat en wanneer. Vraag dan precies die drie dingen.",
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je hoort het woord p-waarde voor het eerst.",
         options: [
           "Leg de p-waarde uit in gewone taal, met een voorbeeld.",
           "Leg de p-waarde uit in drie zinnen voor een docent statistiek.",
+          "Geef de precieze definitie van de p-waarde, met de formule.",
         ],
         correct: "a",
         outputs: [
           says("ChatGPT", '"Je test twee advertenties. Stel dat ze even goed zijn. Hoe vreemd is jouw verschil dan? Dat zegt de p-waarde. Klein getal: best vreemd."'),
           says("ChatGPT", "drie korte zinnen vol vaktermen."),
+          says("ChatGPT", "een formule met symbolen, zonder uitleg in gewone woorden."),
         ],
         why: "je hoort het woord voor het eerst. Zeg dus dat het in gewone taal moet, niet voor een kenner.",
       }),

@@ -8,7 +8,7 @@ const zoeken = (items: [string, string][]) =>
     why: "voor informatie van nu moet de assistent zoeken.",
   });
 
-const eigen = "Je vraagt iets over je eigen organisatie of opleiding. Welke vraag werkt beter?";
+const eigen = "Je vraagt iets over je eigen organisatie of opleiding. Welke vraag werkt het best?";
 
 export default level({
   id: "0.5",
@@ -32,11 +32,13 @@ export default level({
         options: [
           "Ik werk bij Bureau Noord. Hoeveel dagen per week mag ik thuiswerken?",
           "Hieronder staat ons beleid. Hoeveel dagen per week mag ik thuiswerken?",
+          "Hoeveel dagen per week mogen mensen op kantoor meestal thuiswerken?",
         ],
         correct: "b",
         outputs: [
           says("ChatGPT", '"De regel van Bureau Noord ken ik niet. Kijk in het personeelshandboek."'),
           says("ChatGPT", "het aantal dagen, met de zin uit het beleid."),
+          says("ChatGPT", '"Vaak twee of drie dagen per week." (misschien niet jullie regel)'),
         ],
         why: "geef zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
       }),
@@ -45,11 +47,13 @@ export default level({
         options: [
           "Hieronder staat de opdracht. Op welke dag moet ons project binnen zijn?",
           "Ik doe Marketing in jaar 2. Op welke dag moet ons project binnen zijn?",
+          "Op welke dag moeten projecten voor Marketing meestal binnen zijn?",
         ],
         correct: "a",
         outputs: [
           says("Copilot", "de datum uit de opdracht."),
           says("Copilot", '"Dat weet ik niet. Plak de opdracht, dan zoek ik de datum op."'),
+          says("Copilot", '"Vaak in de laatste week van het blok." (misschien niet jullie datum)'),
         ],
         why: "geef zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
       }),

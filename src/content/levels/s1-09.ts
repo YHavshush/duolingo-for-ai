@@ -9,20 +9,22 @@ const [bronKantoor, bronStudent] = [
   "Daan stelt voor de enquête een week later te versturen. Noor gaat dit eerst aan de docent vragen. Lisa past de planning aan als de docent het goed vindt.",
 ];
 
-const citaten = (source: string, citaat: string) =>
+const citaten = (source: string, citaat: string, korter: string) =>
   beter({
     question: "De assistent vatte deze tekst samen. Welke vraag helpt je het best bij het checken?",
     source,
     options: [
       "Kun je bij elk punt de zin uit mijn tekst zetten waarop het steunt?",
       "Controleer elk punt met mijn tekst en zeg daarna of het klopt.",
+      "Maak de samenvatting korter, dan hoef ik minder te checken.",
     ],
     correct: "a",
     outputs: [
       says("Copilot", citaat),
       says("Copilot", '"Ik heb het nagekeken: de punten komen overeen met je tekst." (je ziet niet waarom)'),
+      says("Copilot", korter),
     ],
-    why: "met citaten kun jij zelf snel vergelijken. Kijk ook of het citaat echt in je tekst staat.",
+    why: "met citaten kun jij zelf snel vergelijken. Kijk ook of het citaat echt in je tekst staat. Korter is niet veiliger: dan valt vaak juist weg wat nog niet zeker is.",
   });
 
 export default level({
@@ -83,8 +85,8 @@ export default level({
       ),
     ),
     per(
-      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\""),
-      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\""),
+      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\"", '"Het project start een week later." (het voorbehoud is weg)'),
+      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\"", '"De enquête gaat een week later weg." (het voorbehoud is weg)'),
     ),
     waarNietWaar([
       ["Heb ik zelf de juiste bron geplakt, dan klopt de samenvatting ook.", false, "Ook dan kan een dag, naam of voorstel verschuiven."],

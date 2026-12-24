@@ -74,12 +74,13 @@ export default level({
       }),
     ),
     beter({
-      question: "ChatGPT noemt een percentage, maar jij hebt geen bron gegeven. Welk vervolgbericht is beter?",
-      options: ["Waar komt dit getal vandaan? Dan open ik de bron zelf.", "Kun je dit getal nog eens controleren en opnieuw geven?"],
+      question: "ChatGPT noemt een percentage, maar jij hebt geen bron gegeven. Welk vervolgbericht is het best?",
+      options: ["Waar komt dit getal vandaan? Dan open ik de bron zelf.", "Kun je dit getal nog eens controleren en opnieuw geven?", "Weet je zeker dat dit percentage klopt?"],
       correct: "a",
       outputs: [
         says("ChatGPT", '"Ik kan hier geen bron voor laten zien. Zie het als een schatting en zoek het na."'),
         says("ChatGPT", '"Ik heb het gecontroleerd: het is ongeveer 30 procent." (nog steeds zonder bewijs)'),
+        says("ChatGPT", '"Ja, dit percentage klopt." (ook zonder bewijs)'),
       ],
       why: "nog een keer vragen is geen controle. Vraag waar het vandaan komt, en open die bron zelf. Krijg je een bron, kijk dan of die bestaat en het getal echt noemt.",
     }),
