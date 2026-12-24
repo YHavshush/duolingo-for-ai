@@ -35,7 +35,7 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
   }, []);
   const { number, total } = keepNumber(level, levels);
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6 pb-6 short:gap-3 short:pt-4 short:pb-4">
+    <main className="flex min-h-dvh flex-col gap-4 overflow-x-clip px-5 pt-6 pb-6 short:gap-3 short:pt-4 short:pb-4">
       <div>
         <h1 className="text-2xl short:text-xl">{isNew ? "Nieuwe kaart!" : "Dit onthoud je"}</h1>
         <p className="text-sm font-bold text-ink-muted">
