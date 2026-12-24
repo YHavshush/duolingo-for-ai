@@ -45,7 +45,7 @@ export default level({
       }),
     ),
     withTip(
-      "De **stand** kies je soms zelf en soms kiest de app. Zoek naar woorden als snel, denken of auto.",
+      "De **stand** kies je soms zelf, soms kiest de app. Zoek in je app naar een knop met snel, denken of auto.",
       per(
         stand([
           ["Een korte uitnodiging voor de teamlunch.", snel],

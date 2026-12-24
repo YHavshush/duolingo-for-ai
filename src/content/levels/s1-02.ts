@@ -1,6 +1,6 @@
 import { beter, bouw, card, jouwBeurt, level, per, same, stuurBij, vulAan, waarNietWaar, watMist, withTip } from "../builders";
 
-const doeWoord = "een duidelijk doe-woord met jouw doel levert meteen iets bruikbaars op. Een samenvatting is ook duidelijk, maar daarmee test je jezelf niet.";
+const doeWoord = "een duidelijk doe-woord dat bij je doel past levert meteen iets bruikbaars op. Een samenvatting is ook duidelijk, maar daarmee test je jezelf niet.";
 
 const vul = (template: string) =>
   vulAan({

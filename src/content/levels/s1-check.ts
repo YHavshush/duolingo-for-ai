@@ -1,6 +1,6 @@
 import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, stuurBij, vulAan, waarNietWaar, watIsDitStuk, watMist } from "../builders";
 
-const lezer = "zeg wat je wilt en voor wie het is. Alleen het goede bericht heeft allebei goed.";
+const lezer = "zeg wat je wilt en voor wie het is. Alleen in het beste bericht kloppen ze allebei.";
 
 const afzeggen = (prompt: string) =>
   watMist({

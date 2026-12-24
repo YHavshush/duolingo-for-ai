@@ -32,8 +32,21 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   const account = useAccount();
   const check = level.kind === "check";
   const grew = result.change !== "same";
-  const streak = streakLine(result.change, result.streak) ?? `${result.streak} ${result.streak === 1 ? "dag" : "dagen"} op rij`;
+  // The list below may tell about the streak: then the pill only counts.
+  const told = result.moments.some((m) => m.id === "streak");
+  const streak = (told ? null : streakLine(result.change, result.streak)) ?? `${result.streak} ${result.streak === 1 ? "dag" : "dagen"} op rij`;
   const moments = listedMoments(result.moments, check);
+
+  const pills = (
+    <ul className="flex flex-wrap justify-center gap-2" aria-label="Je score">
+      <li className="party-pill rise delay-1">
+        <Flame size={20} className="flame-flicker" />
+        <span className={grew ? "tick" : undefined}>{streak}</span>
+      </li>
+      {/* A low score is no reward, and a perfect one is listed below. */}
+      {result.accuracy >= 50 && !result.perfect && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
+    </ul>
+  );
 
   return (
     <main
@@ -43,7 +56,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       <Confetti />
       {check ? (
         <>
-          <div className="chest-pop h-20 w-24">
+          <div className="chest-pop mt-auto h-20 w-24">
             <Chest state="done" />
           </div>
           <h1 className="text-xl">Sectie {level.section} klaar!</h1>
@@ -55,16 +68,10 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Mascot pose="cheer" className="bounce h-56 w-56 short:h-32 short:w-32" decorative />
           <Xp xp={result.xp} className="text-[3.75rem] leading-none short:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
+          <div className="mt-2">{pills}</div>
         </div>
       )}
-      <ul className="flex flex-wrap justify-center gap-2" aria-label="Je score">
-        <li className="party-pill rise delay-1">
-          <Flame size={20} className="flame-flicker" />
-          <span className={grew ? "tick" : undefined}>{streak}</span>
-        </li>
-        {/* A low score is no reward, and a perfect one is listed below. */}
-        {result.accuracy >= 50 && !result.perfect && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
-      </ul>
+      {check && pills}
       <MomentList moments={moments} />
       {check && (
         <div className="w-full text-left">
@@ -78,7 +85,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {!check && level.outro && <p className="card">{level.outro}</p>}
       {/* Last, so that nothing above it moves when it appears. */}
       {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
-      {check && <div className="flex-1" />}
+      {check && <div className="mb-auto" />}
       <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />
         <button type="button" className="btn" onClick={onNext}>

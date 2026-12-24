@@ -1,6 +1,6 @@
 import { beter, card, jouwBeurt, level, per, same, vulAan, waarNietWaar } from "../builders";
 
-const wieWanneer = "bij B staat erin voor wie het is, wat je vraagt en om welke dag het gaat. Je hoeft zelf bijna niets meer in te vullen.";
+const wieWanneer = "bij B staat erin voor wie het is, wat je vraagt en welke dag je voorstelt. Je hoeft zelf bijna niets meer in te vullen.";
 const eerstVragen = "weet je het nog niet, laat de assistent dan eerst vragen stellen. Anders moet die raden.";
 const nogNiet = "Je weet nog niet precies wat je wilt. Welke vraag werkt het best?";
 

@@ -15,7 +15,7 @@ export default level({
   title: "Hoe werkt het eigenlijk?",
   learn: "waarom AI vlot schrijft en toch dingen fout kan hebben.",
   cards: [
-    card(0, "Jij vult dit vast ook zo in. Een **taalmodel** doet hetzelfde: het leerde patronen uit enorm veel tekst en voorspelt steeds wat er logisch volgt.", {
+    card(0, "Jij vult dit vast ook zo in. Een **taalmodel** doet zoiets ook: het vult steeds aan wat er logisch volgt.", {
       example: same({
         title: "Wat komt er nu?",
         talk: [

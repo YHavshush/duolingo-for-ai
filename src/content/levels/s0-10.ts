@@ -104,8 +104,8 @@ export default level({
     title: "Veilig delen",
     points: [
       { icon: "question", text: "Vraag vóór je plakt: **welk account** is dit, **wat mag** daarin, staan er **persoonsgegevens** in, en kan ik die weghalen?" },
-      { icon: "lock", text: "Werkaccounts gebruiken je gesprekken meestal niet voor **training**. Privé verschilt het: kijk bij de privacy-instellingen." },
-      { icon: "clock", text: "**Verwijderde** en **tijdelijke** gesprekken kan de dienst nog een tijd bewaren." },
+      { icon: "lock", text: "Bij werkaccounts worden je gesprekken meestal niet voor **training** gebruikt. Privé verschilt het per dienst: kijk bij de privacy-instellingen." },
+      { icon: "clock", text: "Je kunt gesprekken vaak **verwijderen**, of soms een **tijdelijk gesprek** voeren. De dienst kan ze toch nog een tijd bewaren." },
     ],
   },
   yourTurn: jouwBeurt(

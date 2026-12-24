@@ -12,8 +12,8 @@ import { Explained } from "./ui";
 export function KeepCard({ level, card }: { level: Level; card: Card }) {
   return (
     <article className={`light-island keep-card part-${keepColour(level)} flex w-full flex-col gap-3 p-4 short:gap-2 short:p-3`}>
-      <div className="keep-art grid h-28 place-items-center short:hidden">
-        <Mascot pose="proud" className="h-26 w-26" decorative />
+      <div className="keep-art grid h-28 place-items-center short:h-20 [@media(max-height:680px)]:hidden">
+        <Mascot pose="proud" className="h-26 w-26 short:h-19 short:w-19" decorative />
       </div>
       <h2 className="px-1 text-2xl text-white short:text-xl">{card.title}</h2>
       <ul className="flex flex-col gap-2 short:gap-1.5">
