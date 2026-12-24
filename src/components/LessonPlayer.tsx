@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { levels } from "@/content/levels";
 import type { Level, Persona, Puzzle } from "@/content/types";
+import { cardPages } from "@/lib/cards";
 import {
   accuracyPct,
   checkAnswer,
@@ -17,14 +18,18 @@ import {
   startRun,
   type Answer,
 } from "@/lib/game";
+import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
+import { LEVEL_SKILL, skillXp } from "@/lib/skills";
 import { signal } from "@/lib/feedback";
-import { readDevice, useDevice, useHydrated } from "@/lib/store";
+import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
+import { AppQuestionScreen } from "./AppQuestionScreen";
 import { CardView } from "./CardView";
-import { Mascot } from "./Mascot";
+import { Mascot, type Pose } from "./Mascot";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
+import { pathTitle } from "./pathTitles";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { Rich } from "./ui";
@@ -58,7 +63,11 @@ export function LessonPlayer({ level }: { level: Level }) {
   if (waiting) return <Gate title="Even laden…" />;
   if (account.status === "guest" && !isGuestLevel) {
     return (
-      <Gate title="Maak eerst een account" text="Level 0.1 kun je zonder account proberen. Voor de rest heb je een account nodig.">
+      <Gate
+        pose="carry"
+        title="Maak eerst een account"
+        text="Level 0.1 kun je zonder account proberen. Voor de rest heb je een account nodig."
+      >
         <Link href="/aanmelden" className="btn">
           Account maken
         </Link>
@@ -70,20 +79,30 @@ export function LessonPlayer({ level }: { level: Level }) {
   }
   if (!isUnlocked(device.progress, level.id)) {
     return (
-      <Gate title="Dit level is nog op slot" text="Doe eerst het level ervoor.">
+      <Gate pose="wave" title="Dit level is nog op slot" text="Doe eerst het level ervoor.">
         <Link href="/" className="btn">
           Naar het pad
         </Link>
       </Gate>
     );
   }
-  return <Intro level={level} onStart={() => setStarted(device.persona)} />;
+  return <Intro level={level} persona={device.persona} onStart={() => setStarted(device.persona)} />;
 }
 
-function Gate({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
+function Gate({
+  title,
+  text,
+  pose = "idle",
+  children,
+}: {
+  title: string;
+  text?: string;
+  pose?: Pose;
+  children?: React.ReactNode;
+}) {
   return (
     <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
-      <Mascot pose={children ? "oops" : "idle"} className="mx-auto h-32 w-32" decorative />
+      <Mascot pose={pose} className="mx-auto h-32 w-32" decorative />
       <h1 className="text-xl">{title}</h1>
       {text && <p>{text}</p>}
       {children}
@@ -91,7 +110,11 @@ function Gate({ title, text, children }: { title: string; text?: string; childre
   );
 }
 
-function Intro({ level, onStart }: { level: Level; onStart: () => void }) {
+function Intro({ level, persona, onStart }: { level: Level; persona: Persona; onStart: () => void }) {
+  const check = level.kind === "check";
+  const count = level.puzzles.length;
+  // Roughly half a minute per question, plus the cards.
+  const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length) * 0.4));
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
       <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
@@ -99,14 +122,18 @@ function Intro({ level, onStart }: { level: Level; onStart: () => void }) {
       </Link>
       <div className="flex flex-1 flex-col justify-center gap-5">
         <MascotSays
-          pose={level.kind === "check" ? "proud" : "wave"}
-          line={pickLine(mascotLines.intro, levels.findIndex((l) => l.id === level.id))}
+          pose={check ? "proud" : "wave"}
+          line={check ? mascotLines.check : pickLine(mascotLines.intro, levels.findIndex((l) => l.id === level.id))}
           size="h-32 w-32"
         />
         <div className="card flex flex-col gap-2">
-          <p className="eyebrow">{level.kind === "check" ? `Sectie ${level.section}` : `Level ${level.id}`}</p>
-          <h1 className="text-2xl">{level.title}</h1>
+          <p className="eyebrow">{check ? `Sectie ${level.section}` : `Level ${level.id}`}</p>
+          <h1 className="text-2xl">{check ? pathTitle(level) : level.title}</h1>
           {level.learn && <p className="text-lg">Je leert {level.learn}</p>}
+          {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten mag, ze komen terug.</p>}
+          <p className="text-sm font-bold text-ink-muted">
+            {count} vragen, ongeveer {minutes} minuten
+          </p>
         </div>
       </div>
       <button type="button" className="btn" onClick={onStart}>
@@ -120,26 +147,66 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const account = useAccount();
   const [run, setRun] = useState(() => startRun(level));
   const [seenCards, setSeenCards] = useState(0);
+  const [page, setPage] = useState(0);
   const [tried, setTried] = useState<string[]>([]);
   const [missed, setMissed] = useState<string[]>([]);
   const [turn, setTurn] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [checked, setChecked] = useState<{ ok: boolean } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [yourTurn, setYourTurn] = useState(false);
+  const [step, setStep] = useState<"result" | "question" | "yourTurn">("result");
+  const section = useRef<HTMLElement>(null);
+  const lastAction = useRef(0);
 
-  if (yourTurn) return <YourTurnScreen level={level} persona={persona} />;
-  if (result) return <ResultScreen level={level} result={result} onNext={() => setYourTurn(true)} />;
+  useEffect(() => {
+    lastAction.current = Date.now();
+  }, []);
+
+  // A mistake must be visible above the sheet: bring the first wrong item into view.
+  useEffect(() => {
+    if (!checked || checked.ok) return;
+    const frame = requestAnimationFrame(() => {
+      const wrong = section.current?.querySelector("[data-wrong]");
+      const sheet = document.querySelector("footer.sheet");
+      if (!wrong || !sheet) return;
+      const item = wrong.getBoundingClientRect();
+      const room = window.innerHeight - sheet.getBoundingClientRect().height - 12;
+      // Too tall to fit: show its top. Otherwise move only as far as needed.
+      if (item.top < 76 || item.height > room - 76) window.scrollBy(0, item.top - 76);
+      else if (item.bottom > room) window.scrollBy(0, item.bottom - room);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [checked]);
+
+  if (result) {
+    if (step === "yourTurn") return <YourTurnScreen level={level} persona={persona} />;
+    if (step === "question" && level.appQuestion) {
+      return <AppQuestionScreen question={level.appQuestion} onNext={() => setStep("yourTurn")} />;
+    }
+    return <ResultScreen level={level} result={result} onNext={() => setStep(level.appQuestion ? "question" : "yourTurn")} />;
+  }
 
   const total = level.puzzles.length;
   const card = checked ? null : dueCard(level, seenCards, tried.length);
+  const pages = card ? cardPages(card.text[persona]) : [];
   const slot = level.puzzles.find((p) => p.id === run.queue[0]) ?? level.puzzles[0];
   const puzzle = puzzleFor(slot, persona);
   const done = total - run.queue.length + (checked?.ok ? 1 : 0);
   const percent = Math.round((done / total) * 100);
 
+  function nextCard() {
+    practise(lastAction);
+    if (page + 1 < pages.length) setPage(page + 1);
+    else {
+      setPage(0);
+      setSeenCards(seenCards + 1);
+    }
+    window.scrollTo(0, 0);
+  }
+
   function check() {
     if (!answer) return;
+    practise(lastAction);
     const ok = checkAnswer(puzzle, answer);
     setChecked({ ok });
     if (!tried.includes(slot.id)) setTried([...tried, slot.id]);
@@ -149,18 +216,10 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
 
   function next() {
     if (!checked) return;
+    practise(lastAction);
     const after = recordAnswer(run, checked.ok);
     if (isFinished(after)) {
-      const xp = lessonXp(after.correct, after.mistakes);
-      const accuracy = accuracyPct(total, missed.length);
-      onFinished();
-      const previous = readDevice().progress;
-      const before = visibleStreak(previous, localDay());
-      const progress = account.finishLesson(level.id, { xp, accuracy });
-      const streak = visibleStreak(progress, localDay());
-      const skillXp = progress.completed[level.id].xp - (previous.completed[level.id]?.xp ?? 0);
-      setResult({ xp, accuracy, streak, streakUp: streak > before, skillXp });
-      signal("done");
+      finish(after.correct, after.mistakes);
       return;
     }
     setRun(after);
@@ -168,6 +227,42 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     setAnswer(null);
     setChecked(null);
     window.scrollTo(0, 0);
+  }
+
+  function finish(correct: number, mistakes: number) {
+    onFinished();
+    const day = localDay();
+    const xp = lessonXp(correct, mistakes);
+    const accuracy = accuracyPct(total, missed.length);
+    const before = readDevice().progress;
+    const progress = account.finishLesson(level.id, { xp, accuracy });
+    const device = readDevice();
+    const moments = resultMoments({
+      before,
+      after: progress,
+      levelId: level.id,
+      perfect: mistakes === 0,
+      goal: device.goal,
+      today: device.today,
+      day,
+    });
+    if (moments.some((m) => m.id === "goal")) {
+      writeDevice({ ...device, today: { ...practiceOn(device.today, day), goalShown: true } });
+    }
+    const skill = LEVEL_SKILL[level.id];
+    setResult({
+      xp,
+      accuracy,
+      questions: total,
+      perfect: mistakes === 0,
+      streak: visibleStreak(progress, day),
+      change: streakChange(before, day),
+      skillBefore: skillXp(before)[skill],
+      skillAfter: skillXp(progress)[skill],
+      progress,
+      moments,
+    });
+    signal("done");
   }
 
   const source = level.source?.[persona];
@@ -186,45 +281,61 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <i style={{ width: `${Math.max(percent, 4)}%` }} />
+          <i style={{ width: `${Math.max(percent, 8)}%` }} />
         </div>
       </header>
 
-      <section className="flex flex-1 flex-col gap-4 px-5 pt-2 pb-6">
+      <section ref={section} className="flex flex-1 flex-col px-5 pt-2 pb-6">
         {source && (
-          <details className="quote">
-            <summary className="cursor-pointer py-2.5 font-extrabold">Materiaal bij dit level</summary>
+          // Open the first time, so nobody plays past the material without seeing it.
+          <details className="quote mb-4" open={tried.length === 0}>
+            <summary className="cursor-pointer py-2.5 font-extrabold">
+              <span aria-hidden="true">📄 </span>Materiaal bij dit level
+            </summary>
             <Rich text={source} />
           </details>
         )}
-        {card ? (
-          <CardView card={card} persona={persona} />
-        ) : (
-          <div key={turn} className="flex flex-col gap-4">
-            <h1 className="text-xl">
-              <Rich text={puzzle.question} />
-            </h1>
-            {puzzle.context && <Rich text={puzzle.context} />}
-            {puzzle.source && <Rich text={puzzle.source} className="quote" />}
-            <PuzzleView
-              puzzle={puzzle}
-              answer={answer}
-              checked={checked !== null}
-              onAnswer={setAnswer}
-              seed={seedOf(slot.id) + turn}
-            />
-          </div>
-        )}
+        <div className="my-auto flex flex-col gap-4">
+          {card ? (
+            <CardView key={`${seenCards}-${page}`} card={card} persona={persona} text={pages[page]} turn={seenCards + page} />
+          ) : (
+            <div key={turn} className="flex flex-col gap-4">
+              <h1 className="text-xl">
+                <Rich text={puzzle.question} />
+              </h1>
+              {puzzle.context &&
+                (puzzle.type === "wat-check-je-eerst" || puzzle.type === "stuur-bij" ? (
+                  <Rich text={asSentence(puzzle.context)} className="quote" />
+                ) : (
+                  <Rich text={puzzle.context} />
+                ))}
+              {puzzle.source && <Rich text={puzzle.source} className="quote" />}
+              <PuzzleView
+                puzzle={puzzle}
+                answer={answer}
+                checked={checked !== null}
+                onAnswer={setAnswer}
+                seed={seedOf(slot.id) + turn}
+              />
+            </div>
+          )}
+        </div>
       </section>
 
       {card ? (
         <Footer>
-          <button type="button" className="btn" onClick={() => setSeenCards(seenCards + 1)}>
+          <button type="button" className="btn" onClick={nextCard}>
             Verder
           </button>
         </Footer>
       ) : checked ? (
-        <FeedbackSheet ok={checked.ok} why={whyOf(puzzle, answer)} turn={turn} onNext={next} />
+        <FeedbackSheet
+          ok={checked.ok}
+          comeback={checked.ok && missed.includes(slot.id)}
+          why={whyOf(puzzle)}
+          turn={turn}
+          onNext={next}
+        />
       ) : (
         <Footer>
           <button type="button" className="btn" disabled={!isComplete(puzzle, answer)} onClick={check}>
@@ -236,6 +347,14 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   );
 }
 
+/** Counts the time since the last step toward the daily goal. */
+function practise(lastAction: { current: number }) {
+  const now = Date.now();
+  const device = readDevice();
+  writeDevice({ ...device, today: addPractice(device.today, localDay(), now - lastAction.current) });
+  lastAction.current = now;
+}
+
 function Footer({ children }: { children: React.ReactNode }) {
   return (
     <footer className="sticky bottom-0 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -244,37 +363,61 @@ function Footer({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FeedbackSheet({ ok, why, turn, onNext }: { ok: boolean; why: string; turn: number; onNext: () => void }) {
-  // The robot joins a right answer now and then, and every wrong one.
-  const cheer = ok && turn % 3 === 0;
+function FeedbackSheet({
+  ok,
+  comeback,
+  why,
+  turn,
+  onNext,
+}: {
+  ok: boolean;
+  /** Missed before, right now. */
+  comeback: boolean;
+  why: string | null;
+  turn: number;
+  onNext: () => void;
+}) {
+  const title = comeback
+    ? "Nu heb je hem!"
+    : ok
+      ? pickLine(turn % 3 === 0 ? mascotLines.cheer : mascotLines.praise, turn)
+      : pickLine(mascotLines.wrong, turn);
+  const pose: Pose = ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
     <footer className={`sheet sticky bottom-0 ${ok ? "sheet-ok" : "sheet-err"}`}>
-      <div className="flex flex-col gap-1" role="status">
-        {cheer && (
-          <MascotSays as="h2" pose="cheer" line={`✓ ${pickLine(mascotLines.cheer, turn / 3)}`} size="h-16 w-16" />
-        )}
-        {ok && !cheer && <h2 className="text-xl">✓ {pickLine(mascotLines.praise, turn)}</h2>}
-        {!ok && (
-          <MascotSays as="h2" pose={turn % 2 ? "oops" : "think"} line={pickLine(mascotLines.wrong, turn)} size="h-20 w-20" />
-        )}
-        <p>
-          <strong>Waarom:</strong> {why}
-        </p>
-        {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
+      <div className="flex items-start gap-3">
+        <Mascot pose={pose} decorative className="h-14 w-14 flex-none" />
+        <div className="sheet-text flex min-w-0 flex-1 flex-col gap-1" role="status">
+          <h2 className="flex items-center gap-2 text-lg">
+            <span className="sheet-mark" aria-hidden="true">
+              {ok ? "✓" : "✗"}
+            </span>
+            {title}
+          </h2>
+          {why && (
+            <p className="text-sm">
+              <strong>Waarom:</strong> {why}
+            </p>
+          )}
+          {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
+        </div>
       </div>
       <button type="button" className={`btn ${ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
-        Ga door
+        Verder
       </button>
     </footer>
   );
 }
 
-/** The one-line "waarom". True/false explains the first statement that was missed. */
-function whyOf(puzzle: Puzzle, answer: Answer | null): string {
-  if (puzzle.type !== "waar-of-niet-waar") return puzzle.why;
-  const values = answer && "values" in answer ? answer.values : {};
-  const wrong = puzzle.statements.find((s) => values[s.id] !== s.isTrue);
-  return wrong ? `"${wrong.text}" is ${wrong.isTrue ? "waar" : "niet waar"}: ${wrong.why}` : "je had elke stelling goed.";
+/** The one-line "waarom". True/false explains every statement in the list itself. */
+function whyOf(puzzle: Puzzle): string | null {
+  return puzzle.type === "waar-of-niet-waar" ? null : puzzle.why;
+}
+
+/** A situation written as a fragment still reads as a sentence. */
+function asSentence(text: string): string {
+  const out = text.charAt(0).toUpperCase() + text.slice(1);
+  return /[.?!"”`)]$/.test(out) ? out : `${out}.`;
 }
 
 function seedOf(id: string): number {

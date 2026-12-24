@@ -33,6 +33,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
           disabled={checked}
           aria-pressed={chosen === o.id}
           data-state={checked ? (o.id === puzzle.correctId ? "ok" : chosen === o.id ? "err" : undefined) : undefined}
+          data-wrong={checked && chosen === o.id && o.id !== puzzle.correctId ? "" : undefined}
           onClick={() => onAnswer({ type: puzzle.type, choiceId: o.id })}
         >
           <em>{letter(i)}</em>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CoachFeedback } from "@/lib/coach";
 import { segments } from "@/lib/coach/quote";
+import { Mascot, type Pose } from "./Mascot";
 import { Rich } from "./ui";
 
 /** The route adds `canAnswer` when the model may be asked for an example answer. */
@@ -12,7 +13,7 @@ export type Reviewed = { feedback: CoachFeedback & { canAnswer?: boolean }; prom
 const OWN = new Set(["taak", "context", "doel", "lezer", "toon", "vorm", "voorbeeld"]);
 
 /** The learner's own prompt with each part marked in its colour, and a line per part. */
-export function FeedbackCard({ feedback, prompt, consent }: Reviewed & { consent: boolean }) {
+export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { consent: boolean; pose: Pose }) {
   const { parts } = feedback;
   const found = parts.filter((p) => p.found);
   const missing = parts.filter((p) => !p.found);
@@ -20,7 +21,10 @@ export function FeedbackCard({ feedback, prompt, consent }: Reviewed & { consent
 
   return (
     <section className="card rise flex flex-col gap-3" aria-live="polite">
-      <h2 className="text-lg">{feedback.summary}</h2>
+      <div className="flex items-center gap-3">
+        <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
+        <h2 className="text-lg">{feedback.summary}</h2>
+      </div>
       {found.some((p) => p.quote) && (
         <p className="quote whitespace-pre-wrap leading-loose">
           {segments(prompt, parts).map(({ text, ids }, i) =>

@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { levels } from "@/content/levels";
 import { brand } from "@/config/brand";
 import { canPlay, currentLevelId, GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { localDay } from "@/lib/game";
+import { ALL_DONE, allDone, goalProgress, pathStreak, type Today } from "@/lib/moments";
+import type { Goal } from "@/lib/sync";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
+import { pathTitle } from "./pathTitles";
 import { Chest, PATH_GAP, PATH_ROW, SectionScene, Trail } from "./PathArt";
 import { Flame } from "./ui";
 
@@ -22,7 +26,7 @@ const place = (i: number) => zigzag[i % zigzag.length];
 
 export function PathView() {
   const hydrated = useHydrated();
-  const { progress } = useDevice();
+  const { progress, goal, today: practice } = useDevice();
   const account = useAccount();
 
   // "Today" and saved progress only exist in the browser.
@@ -33,54 +37,64 @@ export function PathView() {
   const onPath = current !== null && canPlay(progress, current, guest);
   // A guest who is ready for the next level: it is the next step, behind an account.
   const accountStep = guest && current !== null && !onPath && isUnlocked(progress, current) ? current : null;
+  const target = accountStep ?? (onPath ? current : null);
+  const streakCard = today ? pathStreak(progress, today) : null;
+  const finished = allDone(progress);
+  const { currentRef, away } = useCurrentNode(hydrated ? target : null);
+  const scrolled = useSyncExternalStore(onScroll, () => window.scrollY > 4, () => false);
 
   return (
     <main className="flex min-h-dvh flex-col pb-10">
-      <header className="sticky top-0 z-10 flex items-center gap-2 bg-bg px-4 py-3">
-        <h1 className="mr-auto text-lg">{brand.name}</h1>
-        <span className="pill" aria-label={`Reeks: ${streak} ${streak === 1 ? "dag" : "dagen"}`}>
-          <Flame size={16} />
-          {streak}
-        </span>
-        <span className="pill">{progress.xp} XP</span>
-        <Link href="/account" aria-label="Account" className="pill grid h-11 w-11 flex-none place-items-center !px-0 text-accent-ink">
-          <PersonIcon />
-        </Link>
+      <header className={`sticky top-0 z-10 bg-bg px-4 py-3 ${scrolled ? "border-b-2 border-border shadow-md" : "border-b-2 border-transparent"}`}>
+        <div className="flex items-center gap-2">
+          <h1 className="mr-auto text-lg">{brand.name}</h1>
+          <span className="pill" aria-label={`Reeks: ${streak} ${streak === 1 ? "dag" : "dagen"}`}>
+            <Flame size={16} />
+            {streak}
+          </span>
+          <span className="pill">{progress.xp} XP</span>
+          <Link href="/account" aria-label="Account" className="pill grid h-11 w-11 flex-none place-items-center !px-0 text-accent-ink">
+            <PersonIcon />
+          </Link>
+        </div>
+        {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
       </header>
 
       <div className="px-4">
-        {guest && (
-          <div className="card mb-4">
-            {!onPath && !accountStep && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
-            <p className="font-extrabold">
-              {progress.completed[GUEST_LEVEL_ID] ? "Bewaar je voortgang." : "Probeer level 0.1 zonder account."}
-            </p>
+        {/* Once the first lesson is done, the account step on the path itself asks. */}
+        {guest && !progress.completed[GUEST_LEVEL_ID] && (
+          <div className="card mt-2 mb-4 flex flex-col gap-2">
+            {!onPath && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
+            <p className="font-extrabold">Probeer level 0.1 zonder account.</p>
             <p className="text-sm text-ink-muted">Met een account bewaar je je voortgang en speel je verder.</p>
-            <div className="mt-1 flex justify-center gap-6">
-              <Link href="/aanmelden" className="textlink">
-                Account maken
-              </Link>
-              <Link href="/inloggen" className="textlink">
-                Inloggen
-              </Link>
-            </div>
+            <Link href="/aanmelden" className="btn btn-sec">
+              Account maken
+            </Link>
+            <Link href="/inloggen" className="textlink text-sm">
+              Inloggen
+            </Link>
           </div>
         )}
         {account.saveFailed && (
-          <div role="alert" className="card mb-4 flex items-center gap-3 text-sm">
+          <div role="alert" className="card mt-2 mb-4 flex items-center gap-3 text-sm">
             <Mascot pose="oops" className="h-16 w-16 flex-none" decorative />
             <p>Opslaan in je account lukt nu niet. Je voortgang staat wel op dit apparaat.</p>
           </div>
         )}
-        {streak > 0 && (
-          <div className="card mb-4 flex items-center gap-3">
-            <Flame size={32} className="flex-none" />
-            <p className="font-extrabold">
-              {progress.lastDay === today
-                ? "Je reeks is veilig voor vandaag."
-                : "Doe vandaag één level, dan loopt je reeks door."}
-            </p>
+        {finished ? (
+          <div className="card mt-2 mb-4 flex items-center gap-3">
+            <span className="chip chip-flame text-lg" aria-hidden="true">
+              🏆
+            </span>
+            <p className="font-extrabold">{ALL_DONE}</p>
           </div>
+        ) : (
+          streakCard && (
+            <div className={`card mt-2 mb-4 flex items-center gap-3 !py-3 ${streakCard.kind === "comeback" ? "rise" : ""}`}>
+              <Flame size={32} className="flex-none" />
+              <p className="font-extrabold">{streakCard.text}</p>
+            </div>
+          )
         )}
       </div>
 
@@ -88,7 +102,7 @@ export function PathView() {
         const inSection = levels.filter((l) => l.section === section);
         return (
           <section key={title} className="px-4" aria-labelledby={`sectie-${section}`}>
-            <div className="halo halo-wide mt-2">
+            <div className="mt-2">
               <div className="banner">
                 <div className="mr-auto">
                   <p className="text-xs font-extrabold">Sectie {section}</p>
@@ -118,16 +132,18 @@ export function PathView() {
                       <Chest state={done && !needsAccount ? "done" : open || needsSignup ? "open" : "locked"} />
                     </span>
                   ) : (
-                    <span className={`node ${open || needsSignup ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}>
-                      {done && !needsAccount ? <CheckIcon /> : open || needsSignup ? "▶" : <LockIcon />}
+                    <span
+                      className={`node ${needsSignup ? "node-account" : open ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}
+                    >
+                      {done && !needsAccount ? <CheckIcon /> : needsSignup ? <PersonIcon /> : open ? "▶" : <LockIcon />}
                     </span>
                   );
                 const label = (
-                  <span className={`min-w-0 max-w-40 text-sm font-bold leading-tight ${labelRight ? "" : "text-right"}`}>
+                  <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight ${labelRight ? "" : "text-right"}`}>
                     <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
                       {isCurrent && !needsSignup ? `Start · ${name}` : name}
                     </small>
-                    {level.title}
+                    <span className="line-clamp-2">{pathTitle(level)}</span>
                     {needsSignup && <span className="pill mt-1 inline-flex text-xs text-accent-ink">Account nodig</span>}
                   </span>
                 );
@@ -149,7 +165,7 @@ export function PathView() {
                   </>
                 );
                 return (
-                  <li key={level.id} className="relative">
+                  <li key={level.id} ref={level.id === target ? currentRef : undefined} className="relative">
                     {next && (
                       <Trail
                         from={x}
@@ -169,7 +185,7 @@ export function PathView() {
                       <Link
                         href={`/aanmelden?next=/les/${level.id}`}
                         className="block"
-                        aria-label={`${name}: ${level.title} (${state}). ${mascotLines.signup}`}
+                        aria-label={`${name}: ${pathTitle(level)} (${state}). ${mascotLines.signup}`}
                       >
                         <span className={row} style={rowStyle}>
                           {content}
@@ -177,7 +193,7 @@ export function PathView() {
                         <MascotSays pose="carry" line={mascotLines.signup} size="h-16 w-16" className="mt-4 justify-center" />
                       </Link>
                     ) : open ? (
-                      <Link href={`/les/${level.id}`} className={row} style={rowStyle} aria-label={`${name}: ${level.title} (${state})`}>
+                      <Link href={`/les/${level.id}`} className={row} style={rowStyle} aria-label={`${name}: ${pathTitle(level)} (${state})`}>
                         {content}
                       </Link>
                     ) : (
@@ -194,10 +210,65 @@ export function PathView() {
         );
       })}
 
-      {levels.every((l) => progress.completed[l.id] !== undefined) && (
-        <MascotSays layout="column" pose="proud" line="Alle levels gehaald!" size="h-32 w-32" />
+      {finished && <MascotSays layout="column" pose="proud" line="Alle levels gehaald!" size="h-32 w-32" />}
+
+      {away && target && (
+        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <Link href={accountStep ? `/aanmelden?next=/les/${target}` : `/les/${target}`} className="btn rise">
+            Verder met {target.endsWith("check") ? "de sectie-check" : `level ${target}`}
+          </Link>
+        </div>
       )}
     </main>
+  );
+}
+
+function onScroll(notify: () => void) {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => window.removeEventListener("scroll", notify);
+}
+
+/** Opens the path at the current level, and says when that level is out of view. */
+function useCurrentNode(target: string | null) {
+  const currentRef = useRef<HTMLLIElement>(null);
+  const [away, setAway] = useState(false);
+
+  useLayoutEffect(() => {
+    const node = currentRef.current;
+    if (!target || !node) return;
+    let observer: IntersectionObserver | null = null;
+    // After the router has set its own scroll position.
+    const frame = requestAnimationFrame(() => {
+      const box = node.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
+      observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
+      observer.observe(node);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      setAway(false);
+    };
+  }, [target]);
+
+  return { currentRef, away };
+}
+
+/** Today's practice time against the daily goal. */
+function GoalBar({ goal, today, day }: { goal: Goal; today: Today | null; day: string }) {
+  const { done, minutes, pct } = goalProgress(today, goal, day);
+  return (
+    <div className="mt-2 flex items-center gap-2 text-xs font-extrabold">
+      <span className={done ? "text-success-ink" : "text-ink-muted"}>{done ? "Dagdoel gehaald ✓" : "Dagdoel"}</span>
+      <span className="flex flex-1" aria-hidden="true">
+        <span className={`track !h-2.5 ${done ? "track-ok" : ""}`}>
+          <i style={{ width: `${pct}%` }} />
+        </span>
+      </span>
+      <span className="text-ink-muted" aria-label={`${minutes} van ${goal} minuten geoefend vandaag`}>
+        {minutes}/{goal} min
+      </span>
+    </div>
   );
 }
 

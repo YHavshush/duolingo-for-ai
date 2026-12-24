@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { brand } from "@/config/brand";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import { SKILLS } from "@/lib/skills";
@@ -12,16 +12,18 @@ import { BenefitList } from "./BenefitList";
 import type { Pose } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { focusLabels, goalLabel, personaLabels } from "./labels";
+import { OptionIcon, type OptionIconName } from "./OptionIcon";
 
 type Answers = Partial<DeviceState>;
 
-const questions: { title: string; pose: Pose; line: string; options: { label: string; answer: Answers }[] }[] = [
+const questions: { title: string; pose: Pose; line: string; options: { label: string; icon: OptionIconName; answer: Answers }[] }[] = [
   {
     title: "Wat past bij jou?",
     pose: "wave",
     line: "Eerst even kennismaken.",
     options: (["kantoor", "student"] as const).map((persona) => ({
       label: personaLabels[persona],
+      icon: persona,
       answer: { persona },
     })),
   },
@@ -29,13 +31,13 @@ const questions: { title: string; pose: Pose; line: string; options: { label: st
     title: "Wat wil je vooral leren?",
     pose: "think",
     line: "Alles komt aan bod. Waar ben je het meest benieuwd naar?",
-    options: SKILLS.map((focus) => ({ label: focusLabels[focus], answer: { focus } })),
+    options: SKILLS.map((focus) => ({ label: focusLabels[focus], icon: focus, answer: { focus } })),
   },
   {
     title: "Hoeveel tijd wil je per dag oefenen?",
     pose: "proud",
     line: "Een klein beetje telt al!",
-    options: GOALS.map((goal) => ({ label: goalLabel(goal), answer: { goal } })),
+    options: GOALS.map((goal) => ({ label: goalLabel(goal), icon: `goal-${goal}` as const, answer: { goal } })),
   },
 ];
 
@@ -44,7 +46,26 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
-  useLayoutEffect(() => () => setStep(0), []);
+  // The tapped option stays lit for a moment, so the choice is seen before the screen changes.
+  const [pressed, setPressed] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useLayoutEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      setPressed(null);
+      setStep(0);
+    },
+    [],
+  );
+
+  function pick(label: string, answer: Answers) {
+    if (pressed) return;
+    setPressed(label);
+    timer.current = setTimeout(() => {
+      setPressed(null);
+      choose(answer);
+    }, 250);
+  }
 
   function choose(answer: Answers) {
     const all = { ...answers, ...answer };
@@ -63,7 +84,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
             <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40" />
           </div>
           <h1 className="text-3xl">{brand.name}</h1>
-          <p className="text-lg">{brand.tagline}</p>
+          <p className="text-lg text-balance">{brand.tagline}</p>
           <BenefitList />
         </div>
         <button type="button" className="btn" onClick={() => setStep(1)}>
@@ -84,7 +105,11 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           type="button"
           aria-label="Terug"
           className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
-          onClick={() => setStep(step - 1)}
+          onClick={() => {
+            clearTimeout(timer.current);
+            setPressed(null);
+            setStep(step - 1);
+          }}
         >
           ←
         </button>
@@ -96,15 +121,26 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           aria-valuemin={0}
           aria-valuemax={questions.length}
         >
-          <i style={{ width: `${(step / questions.length) * 100}%` }} />
+          <i style={{ width: `${Math.max(((step - 1) / questions.length) * 100, 8)}%` }} />
         </div>
       </header>
-      <div key={step} className="rise flex flex-col gap-4">
-        <MascotSays pose={question.pose} line={question.line} size="h-24 w-24" />
+      <div key={step} className="rise my-auto flex flex-col gap-4">
+        <MascotSays
+          pose={pressed ? "cheer" : question.pose}
+          line={pressed ? "Goed gekozen!" : question.line}
+          size="h-28 w-28"
+        />
         <h1 className="text-2xl">{question.title}</h1>
         {question.options.map((o) => (
-          <button key={o.label} type="button" className="opt" onClick={() => choose(o.answer)}>
-            {o.label}
+          <button
+            key={o.label}
+            type="button"
+            className="opt min-h-16 items-center text-lg"
+            aria-pressed={pressed === o.label}
+            onClick={() => pick(o.label, o.answer)}
+          >
+            <OptionIcon name={o.icon} />
+            <span>{o.label}</span>
           </button>
         ))}
       </div>

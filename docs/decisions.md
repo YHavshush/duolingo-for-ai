@@ -26,3 +26,5 @@
 - 2026-12-23 · "Wat levert het op?": `POST /api/coach/answer` runs the learner's prompt on the same model, only on request, after a yes to AI feedback and with keys set; same per-IP limit as the feedback.
 - 2026-12-23 · Skill XP (Vragen, Bijsturen, Checken, Slim kiezen) is derived from the best XP per finished level; the mapping and thresholds are in `src/lib/skills.ts`. Nothing extra is stored.
 - 2026-12-23 · The second start question is now "Wat wil je vooral leren?" (replaces "experience"). The answer is stored on the device only and marks that skill under Account.
+- 2026-12-24 · Moments (first level, streak start and milestones 3/7/30, perfect lesson, daily goal, skill level, section, all done) are computed in `src/lib/moments.ts` and shown once on the result screen or path header. A section check has its own finish screen. No moment promises content the beta does not have.
+- 2026-12-24 · A `notFound()` from a level page renders client-side, so the theme script does not run there; `EnsureTheme` on the 404 page sets it.

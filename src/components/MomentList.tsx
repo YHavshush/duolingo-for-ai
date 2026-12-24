@@ -1,0 +1,28 @@
+import type { Moment, MomentId } from "@/lib/moments";
+
+const art: Record<MomentId, { icon: string; chip: string }> = {
+  streak: { icon: "🔥", chip: "chip-flame" },
+  "first-level": { icon: "🎉", chip: "chip-accent" },
+  perfect: { icon: "⭐", chip: "chip-flame" },
+  goal: { icon: "🎯", chip: "chip-success" },
+  skill: { icon: "⬆", chip: "chip-accent" },
+  section: { icon: "🏆", chip: "chip-flame" },
+  "all-done": { icon: "🏆", chip: "chip-flame" },
+};
+
+/** What this lesson unlocked, one row each. */
+export function MomentList({ moments }: { moments: Moment[] }) {
+  if (moments.length === 0) return null;
+  return (
+    <ul className="flex w-full flex-col gap-2 text-left" aria-label="Bereikt">
+      {moments.map((m, i) => (
+        <li key={m.text} className="card rise flex items-center gap-3 !py-3" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
+          <span className={`chip ${art[m.id].chip} text-lg`} aria-hidden="true">
+            {art[m.id].icon}
+          </span>
+          <span className="min-w-0 font-extrabold leading-snug">{m.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

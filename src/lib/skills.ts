@@ -43,6 +43,8 @@ export const THRESHOLDS = [0, 50, 150, 300, 500];
 export type SkillLevel = {
   xp: number;
   level: number;
+  /** XP at which this level started. */
+  from: number;
   /** XP at which the next level starts; null at the highest. */
   next: number | null;
   /** How far into the current level, 0..100. */
@@ -54,7 +56,7 @@ export function skillLevel(xp: number): SkillLevel {
   const from = THRESHOLDS[level - 1];
   const next = THRESHOLDS[level] ?? null;
   const pct = next === null ? 100 : Math.round(((xp - from) / (next - from)) * 100);
-  return { xp, level, next, pct };
+  return { xp, level, from, next, pct };
 }
 
 /** Each finished level adds its best XP to its skill. */

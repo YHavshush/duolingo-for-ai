@@ -20,13 +20,13 @@ type Part = {
   /** What counts as this part; shown to the model coach. */
   examples: string;
   test: (prompt: string) => boolean;
-  /** The words that made `test` pass; absent when the part is about the whole text. */
-  find?: (prompt: string) => string | undefined;
+  /** Every piece of text that makes `test` pass; absent when the part is about the whole text. */
+  find?: (prompt: string) => string[];
 };
 
 const has = (pattern: RegExp) => ({
   test: (prompt: string) => pattern.test(prompt),
-  find: (prompt: string) => pattern.exec(prompt)?.[0],
+  find: (prompt: string) => Array.from(prompt.matchAll(new RegExp(pattern.source, `${pattern.flags}g`)), (m) => m[0]),
 });
 const words = (prompt: string) => prompt.split(/\s+/).filter(Boolean).length;
 

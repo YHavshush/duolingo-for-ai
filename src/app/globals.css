@@ -382,11 +382,15 @@
     transition: width 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 
+  .track-ok > i {
+    background: var(--color-success);
+  }
+
   .sheet {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 18px 20px max(22px, env(safe-area-inset-bottom));
+    padding: 14px 20px max(18px, env(safe-area-inset-bottom));
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
   .sheet-ok {
@@ -394,6 +398,28 @@
   }
   .sheet-ok h2 {
     color: var(--color-success-ink);
+  }
+  .sheet-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font: 700 var(--text-sm) var(--font-body);
+  }
+  .sheet-ok .sheet-mark {
+    background: var(--color-success);
+    color: var(--color-on-success);
+  }
+  .sheet-err .sheet-mark {
+    background: var(--color-error);
+    color: var(--color-on-error);
+  }
+  /* A long explanation scrolls inside the sheet, so the sheet never covers the screen. */
+  .sheet-text {
+    max-height: 30dvh;
+    overflow-y: auto;
   }
   .sheet-err {
     background: var(--color-error-soft);
@@ -436,6 +462,9 @@
     border-radius: 50%;
     background: var(--color-surface);
     transition: left 0.15s;
+  }
+  [aria-checked="false"] > .switch {
+    background: var(--color-ink-muted);
   }
   [aria-checked="true"] > .switch {
     background: var(--color-accent);
@@ -483,6 +512,15 @@
       0 6px 0 var(--color-border),
       var(--drop);
   }
+  /* The next step, waiting behind an account: outlined, so it does not look playable yet. */
+  .node-account {
+    background: var(--color-surface);
+    color: var(--color-accent-ink);
+    border: 4px solid var(--color-accent);
+    box-shadow:
+      0 6px 0 var(--color-accent-border),
+      var(--drop);
+  }
   .node-current {
     width: 74px;
     height: 68px;
@@ -513,11 +551,11 @@
     width: 9px;
     height: 7px;
     border-radius: 50%;
-    background: var(--color-border);
+    background: var(--color-accent-border);
     transform: translate(-50%, -50%);
   }
   .trail-dot-walked {
-    background: var(--color-accent-border);
+    background: var(--color-accent);
   }
 
   .banner {
@@ -547,10 +585,6 @@
     border-radius: 46% 54% 58% 42% / 55% 45% 55% 45%;
     background: var(--color-accent-soft);
   }
-  .halo-wide::before {
-    inset: -14px -10px -18px 24px;
-  }
-
   .bubble {
     position: relative;
     margin: 0;
@@ -583,11 +617,6 @@
     left: calc(50% - 6px);
     transform: rotate(-45deg);
   }
-  /* Inside the coloured feedback sheet the heading stays dark on the white bubble. */
-  .sheet h2.bubble {
-    color: var(--color-ink);
-  }
-
   .chip {
     display: grid;
     place-items: center;
@@ -638,27 +667,27 @@
     border-radius: 4px;
     background: var(--part);
   }
+  /* A gap flows with the sentence. Dashed is empty, solid is filled, the ring is the open one. */
   .gap {
-    display: inline-block;
-    max-width: calc(100% - 12px);
-    min-height: 44px;
-    margin: 2px;
+    margin: 0 3px;
     padding: 4px 8px;
-    white-space: normal;
-    text-align: left;
-    vertical-align: middle;
     border: 2px dashed var(--part);
     border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--part) 14%, var(--color-surface));
     color: var(--color-ink);
     font-weight: 800;
-    line-height: 1.4;
+    line-height: 2.5;
     cursor: pointer;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
-  .gap-open {
+  .gap-filled {
     border-style: solid;
   }
-  .gap:disabled {
+  .gap-open {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--part) 45%, transparent);
+  }
+  .gap[aria-disabled="true"] {
     cursor: default;
   }
   .partbar {
@@ -698,6 +727,9 @@
   }
   .bounce {
     animation: mascot-in 0.9s ease-out both;
+  }
+  .chest-pop {
+    animation: chest-pop 0.9s ease-out both;
   }
   .rise {
     animation: rise 0.35s ease-out both;
@@ -805,6 +837,22 @@
 @keyframes pick {
   40% {
     transform: scale(1.04);
+  }
+}
+@keyframes chest-pop {
+  0% {
+    transform: scale(0.5) rotate(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.12) rotate(-6deg);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1) rotate(5deg);
+  }
+  75% {
+    transform: rotate(-3deg);
   }
 }
 @keyframes mascot-in {

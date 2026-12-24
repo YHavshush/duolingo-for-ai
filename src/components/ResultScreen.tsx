@@ -1,110 +1,144 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { Level } from "@/content/types";
-import { rememberAssistant } from "@/lib/assistant";
-import { LEVEL_SKILL, skillLabels } from "@/lib/skills";
+import { sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
+import type { Progress } from "@/lib/progress";
+import { LEVEL_SKILL, skillLabels, skillLevel, type Skill } from "@/lib/skills";
+import { MomentList } from "./MomentList";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
+import { Chest } from "./PathArt";
+import { SkillBars } from "./SkillBars";
 import { Confetti, Flame } from "./ui";
 
 export type Result = {
   xp: number;
   accuracy: number;
+  questions: number;
+  perfect: boolean;
   streak: number;
-  streakUp: boolean;
-  /** XP this run added to the level's skill: 0 on a replay that did not beat the best. */
-  skillXp: number;
+  change: StreakChange;
+  /** Total XP of the level's skill before and after: equal on a replay that did not beat the best. */
+  skillBefore: number;
+  skillAfter: number;
+  progress: Progress;
+  moments: Moment[];
 };
 
 export function ResultScreen({ level, result, onNext }: { level: Level; result: Result; onNext: () => void }) {
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  const check = level.kind === "check";
+  const grew = result.change !== "same";
+  const line =
+    streakLine(result.change, result.streak) ??
+    pickLine(result.perfect ? mascotLines.perfect : mascotLines.result, result.xp + result.streak);
+  // The finish screen of a section says so itself, also on a replay.
+  const moments = check ? result.moments.filter((m) => m.id !== "section") : result.moments;
+
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center gap-4 px-5 pt-8 pb-6 text-center">
+    <main className="relative isolate flex min-h-dvh flex-col items-center gap-4 px-5 pt-8 text-center">
       <Confetti />
-      <div className="halo bounce">
-        <MascotSays
-          layout="column"
-          pose={result.accuracy === 100 ? "proud" : "cheer"}
-          line={pickLine(
-            result.streakUp ? mascotLines.streakUp : result.accuracy === 100 ? mascotLines.perfect : mascotLines.result,
-            result.xp + result.streak,
-          )}
-          size="h-40 w-40"
-        />
-      </div>
-      <h1 className="text-2xl">{level.kind === "check" ? "Check gehaald!" : "Level klaar!"}</h1>
-      <p>{level.title}</p>
+      {check ? (
+        <>
+          <div className="halo chest-pop h-36 w-40">
+            <Chest state="done" />
+          </div>
+          <h1 className="text-2xl">Sectie {level.section} klaar!</h1>
+          <p className="text-lg">{sectionDoneText(level.section).replace(/^Sectie \d+ klaar! /, "")}</p>
+          <MascotSays pose="proud" line={line} />
+        </>
+      ) : (
+        <>
+          <div className="halo bounce">
+            <MascotSays
+              layout="column"
+              pose={result.perfect ? "proud" : result.change === "restart" ? "wave" : "cheer"}
+              line={line}
+              size="h-36 w-36"
+            />
+          </div>
+          <h1 className="text-2xl">Level klaar!</h1>
+          <p>{level.title}</p>
+        </>
+      )}
       <p className="font-display text-3xl font-bold text-accent-ink">
-        <span aria-hidden="true">+<CountUp to={result.xp} /> XP</span>
+        <span aria-hidden="true">
+          +<CountUp to={result.xp} /> XP
+        </span>
         <span className="sr-only">+{result.xp} XP</span>
       </p>
-      {result.skillXp > 0 && (
-        <p className="pill text-accent-ink">
-          +{result.skillXp} XP {skillLabels[LEVEL_SKILL[level.id]]}
-        </p>
-      )}
       <div className="grid w-full grid-cols-2 gap-3">
         <div className="card rise delay-1 relative flex flex-col items-center">
-          {result.streakUp && (
+          {grew && (
             <span className="plus-one" aria-label="1 dag erbij">
               +1
             </span>
           )}
           <strong className="flex items-center gap-2 font-display text-lg font-semibold">
             <Flame size={28} className="flame-flicker" />
-            <span className={result.streakUp ? "tick" : undefined}>
+            <span className={grew ? "tick" : undefined}>
               {result.streak} {result.streak === 1 ? "dag" : "dagen"}
             </span>
           </strong>
           <small className="text-sm font-bold text-ink-muted">reeks</small>
         </div>
         <div className="card rise delay-2 flex flex-col items-center">
-          <strong className="font-display text-lg font-semibold">{result.accuracy}%</strong>
-          <small className="text-sm font-bold text-ink-muted">in één keer goed</small>
+          {/* A low score after a hard lesson is no reward: show what was achieved instead. */}
+          <strong className="font-display text-lg font-semibold">
+            {result.accuracy < 50 ? `${result.questions} vragen` : `${result.accuracy}%`}
+          </strong>
+          <small className="text-sm font-bold text-ink-muted">
+            {result.accuracy < 50 ? "uiteindelijk goed" : "in één keer goed"}
+          </small>
         </div>
       </div>
-      {level.outro && <p className="card">{level.outro}</p>}
-      {level.appQuestion && <AppQuestionCard question={level.appQuestion} />}
+      <MomentList moments={moments} />
+      {check ? (
+        <div className="w-full text-left">
+          <SkillBars progress={result.progress} focus={null} />
+        </div>
+      ) : (
+        <SkillGain skill={LEVEL_SKILL[level.id]} before={result.skillBefore} after={result.skillAfter} />
+      )}
+      {check && <p className="font-extrabold">{level.section === 0 ? "Op naar Sectie 1." : "Sectie 2 komt eraan."}</p>}
+      {!check && level.outro && <p className="card">{level.outro}</p>}
       <div className="flex-1" />
-      <button type="button" className="btn" onClick={onNext}>
-        Ga door
-      </button>
+      <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <button type="button" className="btn" onClick={onNext}>
+          Verder
+        </button>
+      </div>
     </main>
   );
 }
 
-/** Ungraded question (which assistant will you use); remembered on this device. */
-function AppQuestionCard({ question }: { question: NonNullable<Level["appQuestion"]> }) {
-  const [first, setFirst] = useState<string | null>(null);
-  const [second, setSecond] = useState<string | null>(null);
-
-  const options = (list: string[], chosen: string | null, pick: (o: string) => void) => (
-    <div className="grid grid-cols-2 gap-3">
-      {list.map((o) => (
-        <button key={o} type="button" className="opt opt-small" aria-pressed={chosen === o} onClick={() => pick(o)}>
-          {o}
-        </button>
-      ))}
-    </div>
-  );
+/** The level's skill, with the bar filling from where it was to where it is now. */
+function SkillGain({ skill, before, after }: { skill: Skill; before: number; after: number }) {
+  const now = skillLevel(after);
+  const old = skillLevel(before);
+  const [pct, setPct] = useState(old.level === now.level ? old.pct : 0);
+  useEffect(() => {
+    const timer = setTimeout(() => setPct(now.pct), 600);
+    return () => clearTimeout(timer);
+  }, [now.pct]);
 
   return (
-    <section className="card flex w-full flex-col gap-3">
-      <h2 className="text-lg">{question.question}</h2>
-      {options(question.options, first, (o) => {
-        setFirst(o);
-        rememberAssistant(o, second);
-      })}
-      {first && (
-        <>
-          <h2 className="text-lg">{question.followUp.question}</h2>
-          {options(question.followUp.options, second, (o) => {
-            setSecond(o);
-            rememberAssistant(first, o);
-          })}
-        </>
-      )}
-    </section>
+    <div className="card flex w-full flex-col gap-2 text-left">
+      <p className="flex justify-between gap-2 text-sm font-extrabold">
+        <span>{skillLabels[skill]}</span>
+        <span className="text-ink-muted">
+          {now.next === null ? "Hoogste niveau" : `${after - now.from}/${now.next - now.from} XP naar niveau ${now.level + 1}`}
+        </span>
+      </p>
+      <div className="flex" aria-hidden="true">
+        <div className="track">
+          <i style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+    </div>
   );
 }
 

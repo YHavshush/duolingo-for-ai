@@ -34,7 +34,9 @@ export function SkillBars({ progress, focus }: { progress: Progress; focus: Skil
                 </div>
               </div>
               <small className="text-xs text-ink-muted">
-                {skill.next === null ? `${skill.xp} XP, hoogste niveau` : `${skill.xp} van ${skill.next} XP`}
+                {skill.next === null
+                  ? `${skill.xp} XP, hoogste niveau`
+                  : `${skill.xp - skill.from} van ${skill.next - skill.from} XP naar niveau ${skill.level + 1}`}
               </small>
             </li>
           );

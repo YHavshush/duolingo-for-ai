@@ -29,6 +29,7 @@ export function AccountScreen() {
   const router = useRouter();
   const device = useDevice();
   const prefs = usePrefs();
+  const [tab, setTab] = useState<"voortgang" | "instellingen">("voortgang");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +39,7 @@ export function AccountScreen() {
     () => () => {
       setConfirming(false);
       setError(null);
+      setTab("voortgang");
     },
     [],
   );
@@ -108,6 +110,32 @@ export function AccountScreen() {
         </p>
       )}
 
+      <div className="grid grid-cols-2 gap-1 rounded-md bg-surface-2 p-1" role="tablist" aria-label="Account">
+        {(["voortgang", "instellingen"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={`min-h-11 cursor-pointer rounded-sm font-extrabold capitalize ${tab === id ? "bg-surface text-accent-ink shadow-md" : "text-ink-muted"}`}
+            onClick={() => setTab(id)}
+          >
+            {id}
+          </button>
+        ))}
+      </div>
+
+      {tab === "voortgang" && stats.done === 0 && (
+        <section className="card flex flex-col items-center gap-3 text-center">
+          <p className="text-lg font-extrabold">Hier komt jouw voortgang.</p>
+          <p>Doe je eerste level (3 minuten).</p>
+          <Link href="/les/0.1" className="btn">
+            Start level 0.1
+          </Link>
+        </section>
+      )}
+      {tab === "voortgang" && stats.done > 0 && (
+        <>
       <section aria-label="Statistieken" className="grid grid-cols-2 gap-3">
         <Stat value={String(progress.xp)} label="XP" />
         <Stat value={`${streak} ${streak === 1 ? "dag" : "dagen"}`} label="reeks" />
@@ -138,6 +166,11 @@ export function AccountScreen() {
         </section>
       )}
 
+        </>
+      )}
+
+      {tab === "instellingen" && (
+        <>
       <Choice
         title="Voorbeelden voor"
         value={device.persona}
@@ -162,7 +195,10 @@ export function AccountScreen() {
         />
       </section>
 
-      {account.status === "user" && (
+        </>
+      )}
+
+      {tab === "instellingen" && account.status === "user" && (
         <>
           <button type="button" className="btn btn-sec" onClick={() => void signOut()}>
             Uitloggen
@@ -181,7 +217,7 @@ export function AccountScreen() {
       {confirming && (
         <Modal title="Account verwijderen?" onClose={() => !busy && setConfirming(false)}>
           <p>
-            Je account en alles wat erbij hoort (e-mailadres, naam, XP, reeks en voortgang) wordt voorgoed verwijderd. Dit
+            Je account en alles wat erbij hoort (<span className="whitespace-nowrap">e-mailadres</span>, naam, XP, reeks en voortgang) wordt voorgoed verwijderd. Dit
             kun je niet terugdraaien.
           </p>
           {error && (

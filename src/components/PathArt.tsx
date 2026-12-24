@@ -42,9 +42,10 @@ export function SectionScene({ section }: { section: number }) {
 /** The reward at each section check: closed until the check is done. */
 export function Chest({ state }: { state: "locked" | "open" | "done" }) {
   const locked = state === "locked";
-  const body = locked ? "var(--color-surface-2)" : "var(--color-accent)";
-  const edge = locked ? "var(--color-border)" : ink;
-  const band = locked ? "var(--color-border)" : gold;
+  // Locked still looks like a prize: a clear outline and gold bands, only the lock is closed.
+  const body = locked ? "var(--color-accent-soft)" : "var(--color-accent)";
+  const edge = ink;
+  const band = gold;
   return (
     <svg viewBox="0 0 80 72" width="100%" height="100%" aria-hidden="true">
       <ellipse cx="40" cy="67" rx="34" ry="5" fill="rgb(11 20 64 / 0.16)" />
@@ -64,8 +65,8 @@ export function Chest({ state }: { state: "locked" | "open" | "done" }) {
       <rect x="10" y="33" width="60" height="31" rx="6" fill={body} stroke={edge} strokeWidth="3" />
       <path d="M22 34v29M58 34v29" stroke={band} strokeWidth="6" />
       <rect x="32" y="29" width="16" height="18" rx="5" fill={locked ? "var(--color-ink-muted)" : gold} />
-      <circle cx="40" cy="36" r="3" fill={locked ? "var(--color-surface-2)" : ink} />
-      <path d="M40 37v5" stroke={locked ? "var(--color-surface-2)" : ink} strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="40" cy="36" r="3" fill={locked ? "var(--color-surface)" : ink} />
+      <path d="M40 37v5" stroke={locked ? "var(--color-surface)" : ink} strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }

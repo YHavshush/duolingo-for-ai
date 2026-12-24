@@ -17,9 +17,10 @@ describe("quotes", () => {
 
   it("gives the learner's own words for the parts it finds", () => {
     const { parts } = review("1.5", "Schrijf een vriendelijke mail aan een klant.");
-    expect(parts.map((p) => p.quote)).toEqual(["Schrijf", "aan een", "vriendelijke"]);
+    // The whole sentence, once: never a loose word.
+    expect(parts.map((p) => p.quote)).toEqual(["Schrijf een vriendelijke mail aan een klant", undefined, undefined]);
     const all = review("1.2", "Maak een lijst van deze actiepunten.");
-    expect(all.parts.find((p) => p.id === "taak")?.quote).toBe("Maak");
+    expect(all.parts.find((p) => p.id === "taak")?.quote).toBe("Maak een lijst van deze actiepunten");
     const split = review("1.2", "Vat deze notulen van ons overleg samen.");
     expect(split.parts.find((p) => p.id === "taak")?.quote).toBe("Vat deze notulen van ons overleg samen");
     // "Hele zinnen" is about the whole text.
