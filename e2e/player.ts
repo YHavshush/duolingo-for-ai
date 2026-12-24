@@ -137,6 +137,7 @@ export class Player {
       const step = `${puzzleId}-${puzzle.type}${repeat ? "-repeat" : ""}`;
       const heading = (await page.locator("section h1:visible").innerText()).trim();
       if (heading !== plain(puzzle.question)) this.problem(`${step}: expected "${puzzle.question}", saw "${heading}"`);
+      if ((await page.getByText("Even herhalen", { exact: true }).count()) !== (repeat ? 1 : 0)) this.problem(`${step}: "Even herhalen" is ${repeat ? "missing" : "shown"}`);
       if (await check.isEnabled()) this.problem(`${step}: "Controleer" works before there is an answer`);
       if (!missed.has(puzzleId)) await this.look(`${step}-1open`);
       await this.answer(puzzle, wrong);

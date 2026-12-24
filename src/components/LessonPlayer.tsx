@@ -216,7 +216,9 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const puzzle = puzzleFor(slot, persona);
   // Right before, asked again so that a missed question does not come back right away.
   const repeat = run.done.includes(slot.id);
-  const done = run.correct + (checked?.ok && !repeat ? 1 : 0);
+  const isLast = checked?.ok && run.queue.length === 1;
+  // Only full once nothing is left: a missed repeat still has to come back.
+  const done = Math.min(run.correct + (checked?.ok && !repeat ? 1 : 0), isLast ? total : total - 1);
   const percent = Math.round((done / total) * 100);
 
   function nextCard() {

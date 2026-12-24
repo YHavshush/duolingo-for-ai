@@ -165,7 +165,7 @@ describe("lesson run", () => {
     expect(run.queue).toEqual([ids[1], ids[0]]);
     run = recordAnswer(recordAnswer(run, true), true);
     expect(isFinished(run)).toBe(true);
-    expect(run).toMatchObject({ queue: [], correct: ids.length, mistakes: 2 });
+    expect(run).toEqual({ queue: [], done: [...ids.slice(2), ids[1], ids[0]], correct: ids.length, mistakes: 2 });
     expect(recordAnswer(run, true)).toBe(run);
   });
 });

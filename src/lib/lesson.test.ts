@@ -69,6 +69,13 @@ describe("lesson flow", () => {
     expect(isFinished(run)).toBe(true);
     expect(run).toMatchObject({ correct: 3, mistakes: 2 });
   });
+  it("asks a repeat that is missed again too, without losing points", () => {
+    let run = recordAnswer({ queue: ["c"], done: ["a", "b"], correct: 2, mistakes: 0 }, false);
+    run = recordAnswer(run, false);
+    expect(run).toMatchObject({ queue: ["c", "a"], correct: 2 });
+    run = recordAnswer(recordAnswer(run, true), true);
+    expect(run).toEqual({ queue: [], done: ["b", "c", "a"], correct: 3, mistakes: 2 });
+  });
   it("reports accuracy as whole percentages", () => {
     expect(accuracyPct(6, 0)).toBe(100);
     expect(accuracyPct(6, 1)).toBe(83);
