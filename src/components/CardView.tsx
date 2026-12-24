@@ -3,7 +3,7 @@ import { cardHeading } from "@/lib/cards";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
 import type { Pose } from "./Mascot";
-import { Rich } from "./ui";
+import { Explained, Rich } from "./ui";
 
 // No "think" pose here: its worried face reads as something being wrong.
 const poses: Pose[] = ["wave", "proud", "carry"];
@@ -73,7 +73,7 @@ function ExampleCard({ example, text }: { example: Example; text: string }) {
         answer={better.answer}
         good
       />
-      <Rich text={text} className="text-lg short:text-sm" />
+      <Explained text={text} className="text-lg short:text-sm" />
     </div>
   );
 }
@@ -106,7 +106,7 @@ export function RememberScreen({ points, onNext }: { points: string[]; onNext: (
               <span className="sheet-mark bg-success text-on-success" aria-hidden="true">
                 ✓
               </span>
-              <Rich text={point} className="text-lg short:text-base" />
+              <Explained text={point} className="text-lg short:text-base" />
             </li>
           ))}
         </ul>

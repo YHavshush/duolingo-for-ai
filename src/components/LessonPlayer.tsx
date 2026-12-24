@@ -37,7 +37,7 @@ import { Modal } from "./Modal";
 import { MoreBelow } from "./MoreBelow";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
-import { Rich } from "./ui";
+import { Explained, Rich } from "./ui";
 import { YourTurnScreen } from "./YourTurnScreen";
 
 /** Keeps out visitors without an account and levels that are still locked. */
@@ -364,7 +364,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
                 <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
                 <div className="bubble bubble-left !text-sm short:!py-1 short:after:hidden">
                   <p className="eyebrow">Tip</p>
-                  <Rich text={slot.tip} />
+                  <Explained text={slot.tip} className="font-body font-normal" />
                 </div>
               </div>
             )}
