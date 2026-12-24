@@ -79,7 +79,7 @@ export default function PrivacyPage() {
       </Part>
 
       <Part title="Wie ons helpt">
-        <p>Deze bedrijven verwerken gegevens voor ons:</p>
+        <p>We gebruiken deze bedrijven. Zij krijgen daarbij gegevens van je:</p>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>
             <strong>Supabase</strong>: je account en voortgang. Staat in Frankfurt.
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Deze bedrijven zijn Amerikaans of werken met Amerikaanse bedrijven. Komen gegevens buiten Europa terecht, dan
-          gelden de standaardafspraken van de Europese Commissie of het EU-VS-privacykader. Wil je die afspraken zien? Mail ons.
+          gelden de standaardafspraken van de Europese Commissie of het EU-VS-privacykader. Wil je weten wat voor welk bedrijf geldt? Mail ons.
         </p>
       </Part>
 

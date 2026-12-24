@@ -56,8 +56,7 @@
 - Live check 23 Dec 22:47: quotes come back verbatim and sensible; one of two feedback calls timed out at 20 s (falls back to the local coach), so the longer instructions may be slow; watch the logs for "Coach fallback". The example answer invented dates and reasons; the answer instructions now ask for [haakjes] placeholders instead of invented facts (not yet re-tested live).
 
 ## Analytics (24 Dec)
-- Before measuring real testers: accept PostHog's data processing agreement (DPA) in the PostHog account.
-- Vercel's DPA covers only Pro and Enterprise (vercel.com/legal/dpa), so on the free plan there is no processing agreement with Vercel.
+- Vercel's DPA covers only Pro and Enterprise (vercel.com/legal/dpa), so on the free plan there is no processing agreement with Vercel. Yonathan accepted that for the beta (24 Dec); settle it, or the host, before launch.
 - Existing accounts and devices past the start screen see the notice only under Account. Nobody outside the project had one on 24 Dec; tell them yourself if that changed.
 - `/api/stats` has no rate limit: somebody could fill the PostHog quota with valid but fake events.
 - Someone who opens a lesson link directly, without the start screen, does not see the notice; it is then only at sign-up and under Account.
