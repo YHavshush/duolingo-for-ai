@@ -30,7 +30,7 @@ export function StatsNotice() {
   // Also for a browser that asks not to be followed.
   if (!statsOn(stats))
     return (
-      <div className="flex flex-col text-ink-muted">
+      <div className="text-ink-muted">
         <p className="pt-2 text-sm">We meten niet hoe jij de app gebruikt.</p>
         <PrivacyLink />
       </div>
