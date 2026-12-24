@@ -214,7 +214,9 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const pages = card ? cardPages(card.text[persona]) : [];
   const slot = level.puzzles.find((p) => p.id === run.queue[0]) ?? level.puzzles[0];
   const puzzle = puzzleFor(slot, persona);
-  const done = total - run.queue.length + (checked?.ok ? 1 : 0);
+  // Right before, asked again so that a missed question does not come back right away.
+  const repeat = run.done.includes(slot.id);
+  const done = run.correct + (checked?.ok && !repeat ? 1 : 0);
   const percent = Math.round((done / total) * 100);
 
   function nextCard() {
@@ -240,7 +242,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       first_try: !tried.includes(slot.id),
     });
     if (!tried.includes(slot.id)) setTried([...tried, slot.id]);
-    if (!ok && !missed.includes(slot.id)) setMissed([...missed, slot.id]);
+    if (!ok && !repeat && !missed.includes(slot.id)) setMissed([...missed, slot.id]);
     signal(ok ? "ok" : "wrong");
   }
 
@@ -345,6 +347,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
         ) : (
           // From the top, so the question stays where it is between questions and on checking.
           <div key={turn} className="flex flex-col gap-4 short:gap-2">
+            {repeat && <p className="eyebrow -mb-3 short:-mb-1">Even herhalen</p>}
             <h1 className={puzzle.type === "bouw" ? "text-lg" : "text-xl"}>
               <Rich text={puzzle.question} />
             </h1>
@@ -393,7 +396,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       ) : checked ? (
         <FeedbackSheet
           ok={checked.ok}
-          comeback={checked.ok && missed.includes(slot.id)}
+          comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
           turn={turn}
           folded={folded}

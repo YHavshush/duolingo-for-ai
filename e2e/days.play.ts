@@ -13,7 +13,7 @@ test.concurrent("the days after the first", async () => {
   /** Plays the level that is next on the path and comes back to the path. */
   const play = async (id: string) => {
     await nextLevel().click();
-    await p.level(id, "kantoor", false);
+    await p.level(id, "kantoor", "last");
     await page.locator("main button.btn:visible").last().click();
     await p.button("Overslaan").click();
     await nextLevel().waitFor();
@@ -21,7 +21,7 @@ test.concurrent("the days after the first", async () => {
   try {
     await page.clock.install({ time: begin });
     await start(p, "kantoor");
-    await p.level("0.1", "kantoor", false);
+    await p.level("0.1", "kantoor", "last");
     await page.locator("main button.btn:visible").last().click();
     await p.button("Overslaan").click();
     await signUp(p, `dagen-${begin}@example.test`);

@@ -44,6 +44,31 @@ describe("lesson flow", () => {
     expect(run.mistakes).toBe(1);
     expect(accuracyPct(level.puzzles.length, missed.size)).toBe(75);
   });
+  it("never asks a missed puzzle again right away, wherever the mistakes are", () => {
+    for (const [i, level] of levels.entries()) {
+      const ids = level.puzzles.map((p) => p.id);
+      const cases = [...ids.map((id) => [id]), ids.slice(-2), ids];
+      for (const wrong of cases) {
+        const { shown, run } = playThrough(i, new Set(wrong));
+        const twice = shown.filter((s, n) => n > 0 && s === shown[n - 1]);
+        expect(twice, `${level.id}, wrong: ${wrong}`).toEqual([]);
+        expect(run.correct, level.id).toBe(ids.length);
+      }
+    }
+  });
+  it("puts another puzzle in between each time the last one is missed", () => {
+    let run = recordAnswer(recordAnswer({ queue: ["a", "b", "c"], done: [], correct: 0, mistakes: 0 }, true), true);
+    run = recordAnswer(run, false);
+    expect(run.queue).toEqual(["a", "c"]);
+    // The repeat gives no extra points, and a different one comes next time.
+    run = recordAnswer(run, true);
+    expect(run.correct).toBe(2);
+    run = recordAnswer(run, false);
+    expect(run.queue).toEqual(["b", "c"]);
+    run = recordAnswer(recordAnswer(run, true), true);
+    expect(isFinished(run)).toBe(true);
+    expect(run).toMatchObject({ correct: 3, mistakes: 2 });
+  });
   it("reports accuracy as whole percentages", () => {
     expect(accuracyPct(6, 0)).toBe(100);
     expect(accuracyPct(6, 1)).toBe(83);

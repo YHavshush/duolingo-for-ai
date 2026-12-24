@@ -3,7 +3,7 @@
 `npm run play:up` bouwt de app en start hem op poort 3100, met een eigen login en database in Docker. De echte Supabase wordt niet gebruikt. `npm run play` speelt daarna de hele app na in Chromium, alleen via wat er op het scherm staat (ongeveer 2 minuten).
 
 - `journey.play.ts`: drie leerlingen (kantoor en student, licht en donker, 360 en 390 px, alles goed en alles eerst fout) van het startscherm tot het laatste level: account maken, uitloggen, fout wachtwoord, inloggen op een ander toestel, account verwijderen.
-- `days.play.ts`: halverwege verversen, de volgende dag, gemiste dagen, zonder internet, de bonuslevels, onbekende pagina's. Met animaties aan, op een klein scherm (360 x 600).
+- `days.play.ts`: de laatste vraag fout (dan eerst een andere vraag), halverwege verversen, de volgende dag, gemiste dagen, zonder internet, de bonuslevels, onbekende pagina's. Met animaties aan, op een klein scherm (360 x 600).
 - `mail.play.ts`: de dagelijkse herinnering (aanbod, instellen, wie een mail krijgt, stoppen via de link) en "Wachtwoord vergeten?" met de link uit de mail op een ander toestel. De mails gaan naar een testpostbus: http://localhost:8025.
 - `signout.play.ts`: uitloggen terwijl opslaan niet lukt.
 - `player.ts`: de speler. Op elk scherm kijkt hij naar tekst of knoppen buiten beeld, te kleine knoppen, kapotte tekens en fouten in de console.
