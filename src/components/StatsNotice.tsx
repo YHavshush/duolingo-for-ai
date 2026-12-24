@@ -28,7 +28,13 @@ export function StatsNotice() {
   const { stats } = usePrefs();
   if (!analyticsReady) return null;
   // Also for a browser that asks not to be followed.
-  if (!statsOn(stats)) return <p className="py-2 text-sm text-ink-muted">We meten niet hoe jij de app gebruikt.</p>;
+  if (!statsOn(stats))
+    return (
+      <div className="flex flex-col text-ink-muted">
+        <p className="pt-2 text-sm">We meten niet hoe jij de app gebruikt.</p>
+        <PrivacyLink />
+      </div>
+    );
   return (
     <>
       <p className="text-sm text-ink-muted">
