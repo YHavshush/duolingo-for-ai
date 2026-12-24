@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { Level, Persona } from "@/content/types";
+import { localDay } from "@/lib/game";
+import { reviewLevel, reviewSlots } from "@/lib/review";
+import { useDevice, useHydrated } from "@/lib/store";
+import { Gate, Run } from "./LessonPlayer";
+import { MascotSays } from "./MascotSays";
+
+/** The questions missed on an earlier day, played like a level. */
+export function ReviewPlayer() {
+  const hydrated = useHydrated();
+  const device = useDevice();
+  // Fixed once started: finishing changes what is due.
+  const [started, setStarted] = useState<{ level: Level; persona: Persona } | null>(null);
+
+  // Next keeps a left page alive (hidden). A finished review must not come back on the next visit.
+  const finished = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!finished.current) return;
+      finished.current = false;
+      setStarted(null);
+    },
+    [],
+  );
+
+  if (started) return <Run level={started.level} persona={started.persona} review onFinished={() => (finished.current = true)} />;
+  if (!hydrated) return <Gate title="Even laden…" />;
+
+  const slots = reviewSlots(device.review, localDay());
+  if (slots.length === 0) {
+    return (
+      <Gate pose="proud" title="Niets te herhalen" text="Vragen die je mist, komen hier een dag later terug.">
+        <Link href="/" className="btn">
+          Naar het pad
+        </Link>
+      </Gate>
+    );
+  }
+  return (
+    <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
+      <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+        ×
+      </Link>
+      <div className="flex flex-1 flex-col justify-center gap-5 pb-5">
+        <MascotSays pose="wave" line="Weet je het nog?" size="h-40 w-40 short:h-28 short:w-28" layout="column" />
+        <div className="card flex flex-col gap-2">
+          <p className="eyebrow">Herhaling</p>
+          <h1 className="text-2xl">Even opfrissen</h1>
+          <p className="text-lg">Vragen uit eerdere levels, vooral die je miste. Zo blijft het hangen.</p>
+          <p className="text-sm font-bold text-ink-muted">
+            {slots.length} {slots.length === 1 ? "vraag" : "vragen"}, ongeveer 2 minuten
+          </p>
+        </div>
+      </div>
+      <button type="button" className="btn" onClick={() => setStarted({ level: reviewLevel(slots), persona: device.persona })}>
+        Start
+      </button>
+    </main>
+  );
+}

@@ -4,7 +4,8 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
-import { applyLessonResult, type Progress } from "@/lib/progress";
+import { applyLessonResult, applyReviewResult, type Progress } from "@/lib/progress";
+import { addMissed, finishReview } from "@/lib/review";
 import { readDevice, writeDevice } from "@/lib/store";
 import { forgetVisitor, newLink } from "@/lib/analytics";
 import { readLink, type StatsLink } from "@/lib/analytics/visitor";
@@ -22,7 +23,9 @@ type Account = {
   statsLink: StatsLink | null;
   /** Last save to the account failed; progress is still on this device. */
   saveFailed: boolean;
-  finishLesson: (levelId: string, result: { xp: number; accuracy: number }) => Progress;
+  /** `missed`: the questions that were wrong on the first try. They come back on a later day. */
+  finishLesson: (levelId: string, result: { xp: number; accuracy: number; missed: string[] }) => Progress;
+  finishReview: (result: { xp: number; asked: string[]; missed: string[] }) => Progress;
   updateSettings: (patch: Partial<Settings>) => void;
   signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
@@ -160,7 +163,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return {
       ...auth,
       saveFailed,
-      finishLesson(levelId, result) {
+      finishLesson(levelId, { missed, ...result }) {
         const device = readDevice();
         const now = new Date();
         const progress = applyLessonResult(
@@ -169,7 +172,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           { ...result, finishedAt: now.toISOString() },
           localDay(now),
         );
-        writeDevice({ ...device, progress });
+        writeDevice({ ...device, progress, review: addMissed(device.review, missed, localDay(now)) });
+        void save();
+        return progress;
+      },
+      finishReview({ xp, asked, missed }) {
+        const device = readDevice();
+        const today = localDay();
+        const progress = applyReviewResult(device.progress, xp, today);
+        writeDevice({ ...device, progress, review: finishReview(device.review, asked, missed, today) });
         void save();
         return progress;
       },

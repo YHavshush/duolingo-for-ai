@@ -45,6 +45,17 @@ test.concurrent("the days after the first", async () => {
     await page.goto(`${BASE}/`);
     await nextLevel().waitFor();
     await p.look("day-2");
+    // The question missed yesterday comes back, with two others from that level.
+    const repeat = page.getByRole("link", { name: /Even opfrissen: 3 vragen/ });
+    await repeat.click();
+    await p.review(["0.1-p4", "0.1-p1", "0.1-p2"], "kantoor", "last");
+    await p.link("Naar het pad").click();
+    await nextLevel().waitFor();
+    expect(await repeat.count(), "nothing left to repeat today").toBe(0);
+    expect(await streak()).toContain("2");
+    await page.goto(`${BASE}/herhaling`);
+    await page.getByRole("heading", { name: "Niets te herhalen" }).waitFor();
+    await p.look("herhaling-empty");
     await page.goto(`${BASE}/les/0.2`);
     await p.level("0.2", "kantoor", false);
     await p.look("day-2-result");
@@ -68,6 +79,10 @@ test.concurrent("the days after the first", async () => {
     await page.goto(`${BASE}/`);
     await nextLevel().waitFor();
     await p.look("after-missed-days");
+    await repeat.click();
+    await p.review(["0.1-p2", "0.1-p1", "0.1-p3"], "kantoor", false);
+    await p.link("Naar het pad").click();
+    await nextLevel().waitFor();
     await play("0.4");
     await p.look("path-after-restart");
     expect(await streak()).toContain("1");

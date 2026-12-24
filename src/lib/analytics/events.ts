@@ -23,6 +23,8 @@ export type Events = {
   question_answered: { level: string; puzzle: string; type: PuzzleType; ok: boolean; first_try: boolean };
   /** `accuracy`: percentage right on the first try. */
   lesson_finished: { level: string; persona: Persona; signed_in: boolean; replay: boolean; accuracy: number; mistakes: number };
+  /** `missed`: wrong on the first try, so they come back once more. */
+  review_finished: { questions: number; missed: number };
   prompt_checked: { level: string; ai: boolean; found: number; total: number };
   prompt_failed: { level: string };
   prompt_skipped: { level: string };
@@ -74,6 +76,7 @@ const CHECKS: { [E in EventName]: { [P in keyof Required<Events[E]>]: Check } } 
     first_try: flag,
   },
   lesson_finished: { level, persona, signed_in: flag, replay: flag, accuracy: count, mistakes: count },
+  review_finished: { questions: count, missed: count },
   prompt_checked: { level, ai: flag, found: count, total: count },
   prompt_failed: { level },
   prompt_skipped: { level },

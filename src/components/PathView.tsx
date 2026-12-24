@@ -14,6 +14,7 @@ import { Mascot } from "./Mascot";
 import { BonusCards } from "./scene/BonusCards";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
+import { ReviewLink } from "./ReviewLink";
 import { pathTitle } from "./pathTitles";
 import { BuildBadge, Chest, Milestone, PATH_GAP, PATH_ROW, SectionScene, SHAPES, Trail } from "./PathArt";
 import { Flame } from "./ui";
@@ -67,6 +68,7 @@ export function PathView() {
             {streakCard.text}
           </p>
         )}
+        {today && <ReviewLink day={today} />}
       </header>
 
       <div className="px-4">
