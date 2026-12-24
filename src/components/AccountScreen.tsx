@@ -226,12 +226,12 @@ export function AccountScreen() {
             on={hydrated && statsOn(prefs.stats)}
             onChange={(on) => {
               chooseStats(on);
-              // No measuring means no link either, also not from another device.
-              if (!on && account.statsLink) void linkStats(false);
+              // No measuring means no link either, also when another device made it and this one does not know yet.
+              if (!on && account.status === "user") void linkStats(false);
             }}
           />
         )}
-        {analyticsReady && account.status === "user" && hydrated && statsOn(prefs.stats) && (
+        {analyticsReady && account.status === "user" && (account.statsLink || (hydrated && statsOn(prefs.stats))) && (
           <Toggle label={LINK_LABEL} hint={LINK_SUMMARY} on={account.statsLink !== null} onChange={linkStats} />
         )}
       </section>

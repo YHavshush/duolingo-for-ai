@@ -72,7 +72,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const email = String(form.get("email"));
     const password = String(form.get("password"));
     setBusy(true);
@@ -90,7 +91,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         await account.signIn(email, password);
         track("login_done", {});
       }
-      // The page stays alive after leaving it, so leave the button usable.
+      // The page stays alive after leaving it, so leave nothing filled in and the button usable.
+      element.reset();
       setBusy(false);
       router.push(next);
     } catch (e) {
@@ -234,7 +236,7 @@ function WhatWeKeep() {
       <div className="quote flex flex-col gap-2">
         <p>
           Je e-mailadres, je voornaam als je die invult, je keuzes (werk of studie, dagdoel, AI-feedback), je XP, reeks en
-          afgeronde levels. Dat staat bij Supabase, in de EU.
+          afgeronde levels. Koppel je je gebruik aan je account, dan ook het nummer en de dag waarop je ja zei. Dat staat bij Supabase, in de EU.
         </p>
         <p>
           Mail, zoals voor een nieuw wachtwoord of je dagelijkse herinnering als je die aanzet, versturen we via Resend.
