@@ -1,5 +1,6 @@
 "use client";
 
+import posthog from "posthog-js";
 import { useState } from "react";
 import type { Level } from "@/content/types";
 import { Mascot } from "./Mascot";
@@ -44,6 +45,8 @@ function AppQuestionCard({ question }: { question: NonNullable<Level["appQuestio
   const [second, setSecond] = useState<string | null>(null);
 
   function remember(a: string, b: string | null) {
+    // Both values are picked from fixed options, never typed.
+    posthog.capture("assistant_selected", { assistant: a, via: b, $set: { assistant: a } });
     try {
       localStorage.setItem("assistant:v1", JSON.stringify({ assistant: a, via: b }));
     } catch {

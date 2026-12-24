@@ -1,6 +1,7 @@
 "use client";
 
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import posthog from "posthog-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
@@ -26,6 +27,14 @@ export function useAccount(): Account {
   const value = useContext(Context);
   if (!value) throw new Error("useAccount needs <AccountProvider>");
   return value;
+}
+
+/** Keeps PostHog on the same person as the account. */
+function identify(user: User | null) {
+  const identified = posthog.get_property("$user_state") === "identified";
+  // Only an identified session is reset, so a guest keeps their anonymous history.
+  if (identified && posthog.get_distinct_id() !== user?.id) posthog.reset();
+  if (user) posthog.identify(user.id, { email: user.email, persona: user.user_metadata.persona });
 }
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
@@ -84,6 +93,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const user = session?.user ?? null;
       const changed = user?.id !== userRef.current?.id;
       userRef.current = user;
+      identify(user);
       if (event === "SIGNED_OUT") writeDevice(emptyDevice);
       setAuth({ status: user ? "user" : "guest", email: user?.email ?? null });
       // Supabase calls must not run inside this callback, hence the timeout.

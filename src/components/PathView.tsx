@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { levels } from "@/content/levels";
 import { brand } from "@/config/brand";
 import { currentLevelId, GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
@@ -128,7 +129,15 @@ export function PathView() {
       {account.status === "user" && (
         <footer className="px-4 text-center text-sm text-ink-muted">
           <p className="break-all">Ingelogd als {account.email}</p>
-          <button type="button" className="textlink w-full" onClick={() => void account.signOut()}>
+          <button
+            type="button"
+            className="textlink w-full"
+            onClick={() => {
+              // Captured before signing out, which resets the PostHog identity.
+              posthog.capture("user_logged_out");
+              void account.signOut();
+            }}
+          >
             Uitloggen
           </button>
         </footer>

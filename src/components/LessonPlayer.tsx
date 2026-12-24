@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Level, Persona, Puzzle } from "@/content/types";
 import {
@@ -75,7 +76,20 @@ export function LessonPlayer({ level }: { level: Level }) {
       </Gate>
     );
   }
-  return <Intro level={level} onStart={() => setStarted(device.persona)} />;
+  return (
+    <Intro
+      level={level}
+      onStart={() => {
+        posthog.capture("lesson_started", { ...levelProps(level), persona: device.persona });
+        setStarted(device.persona);
+      }}
+    />
+  );
+}
+
+/** The level properties every lesson event carries. */
+function levelProps(level: Level) {
+  return { level_id: level.id, section: level.section, level_kind: level.kind };
 }
 
 function Gate({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
@@ -132,6 +146,14 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     if (!answer) return;
     const ok = checkAnswer(puzzle, answer);
     setChecked({ ok });
+    posthog.capture("puzzle_answered", {
+      ...levelProps(level),
+      persona,
+      puzzle_id: slot.id,
+      puzzle_type: puzzle.type,
+      correct: ok,
+      first_attempt: !tried.includes(slot.id),
+    });
     if (!tried.includes(slot.id)) setTried([...tried, slot.id]);
     if (!ok && !missed.includes(slot.id)) setMissed([...missed, slot.id]);
     navigator.vibrate?.(ok ? 15 : [30, 50, 30]);
@@ -145,7 +167,16 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       const accuracy = accuracyPct(total, missed.length);
       onFinished();
       const progress = account.finishLesson(level.id, { xp, accuracy });
-      setResult({ xp, accuracy, streak: visibleStreak(progress, localDay()) });
+      const streak = visibleStreak(progress, localDay());
+      posthog.capture("lesson_completed", {
+        ...levelProps(level),
+        persona,
+        xp,
+        accuracy,
+        streak,
+        mistakes: after.mistakes,
+      });
+      setResult({ xp, accuracy, streak });
       navigator.vibrate?.([20, 40, 20]);
       return;
     }
@@ -161,7 +192,14 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   return (
     <main className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-3 px-4 pt-3 pb-2">
-        <Link href="/" aria-label="Sluiten" className="grid h-12 w-10 place-items-center text-2xl text-ink-muted">
+        <Link
+          href="/"
+          aria-label="Sluiten"
+          className="grid h-12 w-10 place-items-center text-2xl text-ink-muted"
+          onClick={() =>
+            posthog.capture("lesson_exited", { ...levelProps(level), persona, progress_percent: percent })
+          }
+        >
           ×
         </Link>
         <div

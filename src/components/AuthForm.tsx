@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
 import type { Persona } from "@/content/types";
@@ -54,6 +55,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     try {
       if (signup) {
         const outcome = await account.signUp(email, password, persona);
+        posthog.capture("user_signed_up", { persona, requires_email_confirmation: outcome === "confirm-email" });
         if (outcome === "confirm-email") {
           setConfirm(email);
           setBusy(false);
@@ -61,11 +63,13 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         }
       } else {
         await account.signIn(email, password);
+        posthog.capture("user_logged_in");
       }
       // The page stays alive after leaving it, so leave the button usable.
       setBusy(false);
       router.push("/");
     } catch (e) {
+      posthog.capture("auth_failed", { mode, error_code: (e as { code?: string })?.code ?? "unknown" });
       setError(explain(e));
       setBusy(false);
     }

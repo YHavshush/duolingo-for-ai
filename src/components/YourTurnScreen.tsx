@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import posthog from "posthog-js";
 import { useState } from "react";
 import type { Level, Persona } from "@/content/types";
 import type { CoachFeedback } from "@/lib/coach";
@@ -27,8 +28,13 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       setFeedback((await response.json()) as CoachFeedback);
       setState("idle");
     } catch {
+      posthog.capture("prompt_review_failed", { level_id: level.id, persona });
       setState("error");
     }
+  }
+
+  function copied(source: "example" | "own" | "follow_up") {
+    posthog.capture("prompt_copied", { level_id: level.id, persona, source });
   }
 
   return (
@@ -40,7 +46,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       <div className="quote flex flex-col gap-2">
         <p className="eyebrow">Voorbeeld</p>
         <Rich text={turn.prompt} />
-        <CopyButton text={turn.prompt} label="Kopieer voorbeeld" />
+        <CopyButton text={turn.prompt} label="Kopieer voorbeeld" onCopied={() => copied("example")} />
       </div>
 
       <label className="field">
@@ -91,7 +97,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         </section>
       )}
 
-      <CopyButton text={prompt} label="Kopieer" disabled={!prompt.trim()} />
+      <CopyButton text={prompt} label="Kopieer" disabled={!prompt.trim()} onCopied={() => copied("own")} />
 
       {turn.then && (
         <div className="quote flex flex-col gap-2">
@@ -99,7 +105,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           {turn.then.prompt && (
             <>
               <Rich text={turn.then.prompt} />
-              <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" />
+              <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" onCopied={() => copied("follow_up")} />
             </>
           )}
         </div>
@@ -124,13 +130,24 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   );
 }
 
-function CopyButton({ text, label, disabled }: { text: string; label: string; disabled?: boolean }) {
+function CopyButton({
+  text,
+  label,
+  disabled,
+  onCopied,
+}: {
+  text: string;
+  label: string;
+  disabled?: boolean;
+  onCopied: () => void;
+}) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
       setStatus("copied");
+      onCopied();
     } catch {
       setStatus("failed");
     }
