@@ -5,11 +5,13 @@ import type { Level } from "@/content/types";
 import { listedMoments, sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
 import type { Progress } from "@/lib/progress";
 import { LEVEL_SKILL, skillLabels, skillLevel, type Skill } from "@/lib/skills";
+import { useAccount } from "./AccountProvider";
 import { MomentList } from "./MomentList";
 import { MoreBelow } from "./MoreBelow";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { Chest } from "./PathArt";
+import { ReminderOffer } from "./Reminder";
 import { SkillBars } from "./SkillBars";
 import { Confetti, Flame } from "./ui";
 
@@ -31,6 +33,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+  const account = useAccount();
   const check = level.kind === "check";
   const grew = result.change !== "same";
   const line =
@@ -111,6 +114,8 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
         <p className="font-extrabold">{level.section === 0 ? "Op naar Sectie 1." : "Sectie 2 komt eraan."}</p>
       )}
       {!check && level.outro && <p className="card">{level.outro}</p>}
+      {/* Last, so that nothing above it moves when it appears. */}
+      {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
       <div className="flex-1" />
       <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />

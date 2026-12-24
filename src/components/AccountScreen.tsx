@@ -15,7 +15,9 @@ import { personaLabels } from "./labels";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { Modal } from "./Modal";
+import { ReminderSettings, useReminder } from "./Reminder";
 import { SkillBars } from "./SkillBars";
+import { Toggle } from "./ui";
 import { STATS_SUMMARY } from "./StatsNotice";
 
 const themes: { id: Theme; label: string }[] = [
@@ -31,6 +33,8 @@ export function AccountScreen() {
   const router = useRouter();
   const device = useDevice();
   const prefs = usePrefs();
+  // Loaded with the screen, so the card is there when Instellingen opens.
+  const reminder = useReminder(account.status === "user" ? account.email : null);
   const [tab, setTab] = useState<"voortgang" | "instellingen">("voortgang");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -195,6 +199,7 @@ export function AccountScreen() {
         options={GOALS.map((id) => ({ id, label: `${id} min` }))}
         onChange={(goal) => account.updateSettings({ goal })}
       />
+      {reminder && <ReminderSettings reminder={reminder} />}
       <Choice title="Thema" value={prefs.theme} options={themes} onChange={(theme) => writePrefs({ theme })} />
 
       <section className="card flex flex-col gap-1">
@@ -294,33 +299,5 @@ function Choice<T extends string | number>({
         ))}
       </div>
     </section>
-  );
-}
-
-function Toggle({
-  label,
-  hint,
-  on,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  on: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      className="flex min-h-13 cursor-pointer items-center gap-3 py-1 text-left"
-      onClick={() => onChange(!on)}
-    >
-      <span className="flex-1">
-        <span className="block font-extrabold">{label}</span>
-        {hint && <span className="block text-sm text-ink-muted">{hint}</span>}
-      </span>
-      <span className="switch" aria-hidden="true" />
-    </button>
   );
 }

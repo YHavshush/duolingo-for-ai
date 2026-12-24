@@ -224,6 +224,10 @@ function WhatWeKeep() {
           Je e-mailadres, je voornaam als je die invult, je keuzes (werk of studie, dagdoel, AI-feedback), je XP, reeks en
           afgeronde levels. Dat staat bij Supabase, in de EU.
         </p>
+        <p>
+          Mail, zoals voor een nieuw wachtwoord of je dagelijkse herinnering als je die aanzet, versturen we via Resend.
+          Dat krijgt daarvoor je e-mailadres en voornaam.
+        </p>
         <p>Een prompt gaat alleen naar een AI-dienst (Cloudflare) als jij daar ja op zegt.</p>
         {analyticsReady && <p>{STATS_SUMMARY}</p>}
         <p>Onder Account kun je je account en alles wat erbij hoort verwijderen.</p>
