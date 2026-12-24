@@ -1,7 +1,7 @@
 "use client";
 
 import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, Tool, TrueToSourcePuzzle } from "@/content/types";
-import { shuffled } from "@/lib/game";
+import { keptTogether, shuffled } from "@/lib/game";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
@@ -20,9 +20,10 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
     puzzle.type === "welke-is-beter" ? puzzle.outputs : puzzle.type === "stuur-bij" ? puzzle.results : undefined;
   const letter = (i: number) => (numbered ? options[i].id : LETTERS[i]);
   // Once checked, an option that was neither picked nor right moves to the end, so that the
-  // mistake, the right answer and what they give back stay together.
-  const aside = (id: string) => (checked && outputs && id !== chosen && id !== puzzle.correctId ? 1 : 0);
-  const shown = [...options].sort((a, b) => aside(a.id) - aside(b.id));
+  // mistake, the right answer and what they give back stay together. With keepOrder the
+  // feedback names letters: nothing moves, so they still read A, B, C.
+  const move = checked && outputs && !puzzle.keepOrder;
+  const shown = move ? keptTogether(options, [chosen, puzzle.correctId]) : options;
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,7 +54,10 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
             </button>
             {/* What this option gives back stays with the option, so both are read together. */}
             {output && (
-              <div className="quote output" data-more={right ? "" : undefined}>
+              <div
+                className={`quote output ${right ? "" : chosen === o.id ? "output-wrong" : "output-aside"}`}
+                data-more={right ? "" : undefined}
+              >
                 <p className="eyebrow">
                   {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {tool}
                 </p>

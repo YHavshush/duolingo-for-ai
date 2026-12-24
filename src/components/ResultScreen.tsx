@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { Level } from "@/content/types";
-import { sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
+import { listedMoments, sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
 import type { Progress } from "@/lib/progress";
 import { LEVEL_SKILL, skillLabels, skillLevel, type Skill } from "@/lib/skills";
 import { MomentList } from "./MomentList";
@@ -36,8 +36,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   const line =
     streakLine(result.change, result.streak) ??
     pickLine(result.perfect ? mascotLines.perfect : mascotLines.result, result.xp + result.streak);
-  // The finish screen of a section says so itself, also on a replay.
-  const moments = check ? result.moments.filter((m) => m.id !== "section") : result.moments;
+  const moments = listedMoments(result.moments, check);
 
   return (
     <main

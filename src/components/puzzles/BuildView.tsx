@@ -18,12 +18,14 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
   const step = useRef<HTMLDivElement>(null);
   const strong = puzzle.gaps.filter((g, i) => isStrongPick(g, picks[i])).length;
 
-  // All options of the open step must be in view, also on a small phone. The first step is
-  // brought up after the router has set its own scroll position.
+  // All options of the open step must be in view, also on a small phone. Not before the first
+  // pick: the screen then starts at the question.
+  const started = picks.some((p) => p !== null);
   useEffect(() => {
+    if (open === 0 && !started) return;
     const frame = requestAnimationFrame(() => step.current?.scrollIntoView({ block: "nearest" }));
     return () => cancelAnimationFrame(frame);
-  }, [open]);
+  }, [open, started]);
 
   function show(i: number) {
     setOpen(i);

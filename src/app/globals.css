@@ -342,6 +342,34 @@
   .output {
     padding-block: 8px;
   }
+  /* After checking: an option that was neither picked nor right says less. */
+  .output-aside > p:last-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+  @variant short {
+    /* What the mistake gave back scrolls, so the right answer and its output come into view. */
+    .output-wrong {
+      max-height: 6rem;
+      overflow-y: auto;
+    }
+  }
+  /* Messages to check against: small and at most a third of the screen, then they scroll. */
+  .source {
+    max-height: 28dvh;
+    overflow-y: auto;
+    flex: none;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    /* A shade at the bottom edge while there is more to read. */
+    background:
+      linear-gradient(transparent, var(--color-surface-2) 70%) center bottom / 100% 28px no-repeat local,
+      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.22), transparent) center bottom / 100% 10px no-repeat
+        scroll,
+      var(--color-surface-2);
+  }
 
   .card {
     background: var(--color-surface);
@@ -707,6 +735,14 @@
      one piece. Dashed is empty, solid is filled, the stronger tint is the open one. */
   .build {
     line-height: 2.1;
+  }
+  @variant short {
+    /* The options of the first step start at the question, so the prompt is tighter. */
+    .card.build {
+      padding-block: 10px;
+      line-height: 1.85;
+      font-size: 0.875rem;
+    }
   }
   .gap {
     padding: 3px 3px;

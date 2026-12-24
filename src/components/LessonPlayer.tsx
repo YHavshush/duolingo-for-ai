@@ -20,6 +20,7 @@ import {
 } from "@/lib/game";
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
+import { planScroll } from "@/lib/scroll";
 import { LEVEL_SKILL, skillXp } from "@/lib/skills";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
@@ -327,7 +328,15 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
                 className={puzzle.type === "wat-check-je-eerst" || puzzle.type === "stuur-bij" ? "quote" : ""}
               />
             )}
-            {puzzle.source && <Rich text={puzzle.source} className="quote" />}
+            {puzzle.source &&
+              (puzzle.type === "klopt-dit" ? (
+                // Compact, so the sentences to tap start high on the screen.
+                <div className="quote source" role="region" aria-label="Bron" tabIndex={0}>
+                  <Rich text={puzzle.source} />
+                </div>
+              ) : (
+                <Rich text={puzzle.source} className="quote" />
+              ))}
             <PuzzleView
               puzzle={puzzle}
               answer={answer}
@@ -392,22 +401,19 @@ function Footer({ children }: { children: React.ReactNode }) {
   );
 }
 
-/**
- * Scrolls the first mistake and the right answer into the room above the sheet, and the
- * example answer too when it fits. False when mistake and answer do not fit together.
- */
+/** Scrolls the mistake and the right answer into the room above the sheet (see planScroll). */
 function showAnswer(root: HTMLElement, room: number): boolean {
-  const boxes = ["[data-wrong]", "[data-right]", "[data-more]"].map((q) => root.querySelector(q)?.getBoundingClientRect());
-  const [wrong, right, more] = boxes;
-  const need = [wrong, right].filter((b) => b !== undefined);
-  if (need.length === 0) return true;
-  const top = Math.min(...need.map((b) => b.top)) - 8;
-  let bottom = Math.max(...need.map((b) => b.bottom));
-  const fits = bottom - top <= room;
-  if (more && more.bottom - top <= room) bottom = Math.max(bottom, more.bottom);
-  // Move only as far as needed; when it cannot all fit, start at the top of the first one.
-  if (top < 0 || !fits) window.scrollBy(0, top);
-  else if (bottom > room) window.scrollBy(0, bottom - room);
+  const boxes = (query: string) => [...root.querySelectorAll(query)].map((el) => el.getBoundingClientRect());
+  const { by, fits } = planScroll(
+    {
+      wrong: boxes("[data-wrong]"),
+      missed: boxes("[data-missed]"),
+      right: boxes("[data-right]")[0],
+      more: boxes("[data-more]")[0],
+    },
+    room,
+  );
+  if (by) window.scrollBy(0, by);
   return fits;
 }
 

@@ -196,6 +196,12 @@ export function shuffled<T>(items: T[], seed: number): T[] {
   return out;
 }
 
+/** The options in `keep` first, the others after them; each group keeps its order. */
+export function keptTogether<T extends { id: string }>(options: T[], keep: (string | null)[]): T[] {
+  const aside = (o: T) => (keep.includes(o.id) ? 0 : 1);
+  return [...options].sort((a, b) => aside(a) - aside(b));
+}
+
 /** Share of puzzles that were right on the first try, as a whole percentage. */
 export function accuracyPct(total: number, missed: number): number {
   return total === 0 ? 100 : Math.round(((total - Math.min(missed, total)) / total) * 100);

@@ -135,6 +135,14 @@ export function resultMoments(run: {
   return out;
 }
 
+/**
+ * The moments to list on the result screen: what the screen already says elsewhere is left
+ * out. A section finish says so itself; a level shows its skill level-up on the skill card.
+ */
+export function listedMoments(moments: Moment[], check: boolean): Moment[] {
+  return moments.filter((m) => m.id !== (check ? "section" : "skill"));
+}
+
 /** The streak card on the path. */
 export type PathStreak = { kind: "safe" | "continue" | "comeback"; text: string };
 

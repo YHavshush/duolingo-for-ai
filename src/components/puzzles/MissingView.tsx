@@ -1,7 +1,7 @@
 "use client";
 
 import type { MissingPuzzle } from "@/content/types";
-import { gradeItems, shuffled } from "@/lib/game";
+import { gradeItems, keptTogether, shuffled } from "@/lib/game";
 import { Mark, Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
@@ -24,7 +24,7 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
         </div>
       )}
       {puzzle.multiple && <p className="text-sm font-bold text-ink-muted">Kies alles wat past.</p>}
-      {shuffled(puzzle.options, seed).map((o) => {
+      {(grades ? keptTogether(shuffled(puzzle.options, seed), [...chosen, ...puzzle.correctIds]) : shuffled(puzzle.options, seed)).map((o) => {
         const right = puzzle.correctIds.includes(o.id);
         const picked = chosen.includes(o.id);
         return (
@@ -35,7 +35,8 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
             disabled={checked}
             aria-pressed={picked}
             data-state={checked ? (right ? "ok" : picked ? "err" : undefined) : undefined}
-            data-wrong={grades && !grades[o.id] ? "" : undefined}
+            data-wrong={grades && picked && !right ? "" : undefined}
+            data-missed={grades && !picked && right ? "" : undefined}
             data-right={checked && right ? "" : undefined}
             onClick={() => toggle(o.id)}
           >
