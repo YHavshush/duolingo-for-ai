@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
+import { KEEP_DAYS } from "@/lib/analytics/visitor";
+import { usePrefs } from "@/lib/prefs";
+import { Modal } from "./Modal";
+
+export const STATS_SUMMARY =
+  "We meten welke levels je doet, wat je goed hebt en wat je kiest, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
+
+/** Tells a new visitor that use is measured, and lets them say no on the spot. Only render in the browser. */
+export function StatsNotice() {
+  const [open, setOpen] = useState(false);
+  const { stats } = usePrefs();
+  if (!analyticsReady) return null;
+  // Also for a browser that asks not to be followed.
+  if (!statsOn(stats)) return <p className="py-2 text-sm text-ink-muted">We meten niet hoe jij de app gebruikt.</p>;
+  return (
+    <>
+      <p className="text-sm text-ink-muted">
+        We meten hoe de app gebruikt wordt.{" "}
+        <button type="button" className="cursor-pointer py-2 underline" onClick={() => setOpen(true)}>
+          Wat precies?
+        </button>
+      </p>
+      {open && (
+        <div className="text-left">
+          <Modal title="Wat we meten" onClose={() => setOpen(false)}>
+            <p>{STATS_SUMMARY}</p>
+            <p>
+              Je apparaat krijgt een willekeurig nummer, zodat we zien of mensen terugkomen. Dat nummer hangt niet aan je
+              account en vervalt na {KEEP_DAYS} dagen. De cijfers staan bij PostHog, in de EU.
+            </p>
+            <p className="text-sm text-ink-muted">
+              Je kunt dit altijd wijzigen onder Account. Hoe snel en hoe vaak AI-feedback lukt tellen we altijd, zonder
+              nummer of tekst.
+            </p>
+            <button type="button" className="btn" onClick={() => setOpen(false)}>
+              Prima
+            </button>
+            <button
+              type="button"
+              className="btn btn-sec"
+              onClick={() => {
+                chooseStats(false);
+                setOpen(false);
+              }}
+            >
+              Liever niet
+            </button>
+          </Modal>
+        </div>
+      )}
+    </>
+  );
+}
