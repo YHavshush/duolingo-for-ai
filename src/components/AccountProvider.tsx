@@ -24,7 +24,7 @@ type Account = {
   saveFailed: boolean;
   finishLesson: (levelId: string, result: { xp: number; accuracy: number }) => Progress;
   updateSettings: (patch: Partial<Settings>) => void;
-  signUp: (email: string, password: string, persona: Persona, name: string, linkStats: boolean) => Promise<"signed-in" | "confirm-email">;
+  signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
   /** Empties this device. Unless `anyway`, throws UnsavedError when the account does not have everything yet. */
   signOut: (anyway?: boolean) => Promise<void>;
@@ -178,11 +178,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           writeDevice({ ...readDevice(), ...patch });
         });
       },
-      async signUp(email, password, persona, name, linkStats) {
+      async signUp(email, password, persona, name) {
         const { data, error } = await client().auth.signUp({
           email,
           password,
-          options: { data: { persona, name, stats: linkStats ? newLink() : null }, emailRedirectTo: window.location.origin },
+          options: { data: { persona, name }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
         writeDevice({ ...readDevice(), persona });
