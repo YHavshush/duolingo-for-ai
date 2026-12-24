@@ -81,22 +81,19 @@ export default level({
       ],
       why: "laat eerst samenvatten, controleer dat en plak het in een nieuw gesprek. Alles herhalen maakt het gesprek alleen langer.",
     }),
-    withTip(
-      "**Vaste instructies** stel je één keer in. De assistent gebruikt ze ook in nieuwe gesprekken.",
-      per(
-        context([
-          ["Mijn team doet de projecten Noord en Zuid.", vast],
-          ["Schrijf kort en zonder vaktaal.", vast],
-          ["De klantmail die je nu beantwoordt.", los],
-          ["Mark is deze vrijdag vrij.", los],
-        ]),
-        context([
-          ["Ik zit in jaar 2 van bedrijfskunde.", vast],
-          ["Leg begrippen uit met een voorbeeld.", vast],
-          ["De alinea die je nu herschrijft.", los],
-          ["Donderdag moet hoofdstuk 3 uit zijn.", los],
-        ]),
-      ),
+    per(
+      context([
+        ["Mijn team doet de projecten Noord en Zuid.", vast],
+        ["Schrijf kort en zonder vaktaal.", vast],
+        ["De klantmail die je nu beantwoordt.", los],
+        ["Mark is deze vrijdag vrij.", los],
+      ]),
+      context([
+        ["Ik zit in jaar 2 van bedrijfskunde.", vast],
+        ["Leg begrippen uit met een voorbeeld.", vast],
+        ["De alinea die je nu herschrijft.", los],
+        ["Donderdag moet hoofdstuk 3 uit zijn.", los],
+      ]),
     ),
     waarNietWaar([
       ["Je kunt erop rekenen dat de assistent in een nieuw gesprek weet wat 'punt 2' van net was.", false, "dat punt staat in het oude gesprek."],
@@ -104,31 +101,34 @@ export default level({
       ["Zonder projecten kun je je achtergrond niet bewaren.", false, "bewaar hem als tekst en plak die in een nieuw gesprek."],
       ["Een project bewaart instructies en bestanden, zodat je ze in een nieuw gesprek weer hebt.", true, "je hoeft ze niet opnieuw te geven."],
     ]),
-    per(
-      beter({
-        question: "Welke vaste instructie werkt over een maand nog?",
-        options: ["Ons team doet de projecten Noord en Zuid. Antwoord in punten.", "Project Zuid loopt nu een week achter. Antwoord in punten.", "Schrijf net zo kort als gisteren. Antwoord in punten."],
-        correct: "a",
-        followUp: "Hoe begin ik mijn weekbericht?",
-        outputs: [
-          says("Claude", '"Maak een kopje voor Noord en een kopje voor Zuid."'),
-          says("Claude", '"Begin met Zuid, want dat loopt een week achter." (misschien niet meer waar)'),
-          says("Claude", '"Welk bericht van gisteren bedoel je?"'),
-        ],
-        why: "nieuws van deze week geef je in het gesprek zelf. En 'gisteren' is over een maand een andere dag.",
-      }),
-      beter({
-        question: "Welke vaste instructie werkt over een maand nog?",
-        options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project Marketing. Antwoord in punten.", "Leg het net zo uit als gisteren. Antwoord in punten."],
-        correct: "b",
-        followUp: "Waar begin ik vandaag mee?",
-        outputs: [
-          says("Gemini", '"Kijk de enquête na voordat Daan die woensdag verstuurt." (misschien al gebeurd)'),
-          says("Gemini", '"Welk deel van jullie project moet het eerst af?"'),
-          says("Gemini", '"Welk gesprek van gisteren bedoel je?"'),
-        ],
-        why: "nieuws van deze week geef je in het gesprek zelf. En 'gisteren' is over een maand een andere dag.",
-      }),
+    withTip(
+      "**Vaste instructies** stel je één keer in. De assistent gebruikt ze ook in nieuwe gesprekken.",
+      per(
+        beter({
+          question: "Welke vaste instructie werkt over een maand nog?",
+          options: ["Ons team doet de projecten Noord en Zuid. Antwoord in punten.", "Project Zuid loopt nu een week achter. Antwoord in punten.", "Schrijf net zo kort als gisteren. Antwoord in punten."],
+          correct: "a",
+          followUp: "Hoe begin ik mijn weekbericht?",
+          outputs: [
+            says("Claude", '"Maak een kopje voor Noord en een kopje voor Zuid."'),
+            says("Claude", '"Begin met Zuid, want dat loopt een week achter." (misschien niet meer waar)'),
+            says("Claude", '"Welk bericht van gisteren bedoel je?"'),
+          ],
+          why: "nieuws van deze week geef je in het gesprek zelf. En 'gisteren' is over een maand een andere dag.",
+        }),
+        beter({
+          question: "Welke vaste instructie werkt over een maand nog?",
+          options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project Marketing. Antwoord in punten.", "Leg het net zo uit als gisteren. Antwoord in punten."],
+          correct: "b",
+          followUp: "Waar begin ik vandaag mee?",
+          outputs: [
+            says("Gemini", '"Kijk de enquête na voordat Daan die woensdag verstuurt." (misschien al gebeurd)'),
+            says("Gemini", '"Welk deel van jullie project moet het eerst af?"'),
+            says("Gemini", '"Welk gesprek van gisteren bedoel je?"'),
+          ],
+          why: "nieuws van deze week geef je in het gesprek zelf. En 'gisteren' is over een maand een andere dag.",
+        }),
+      ),
     ),
     per(
       delen("Collega's kunnen het project openen. De notities gaan over klanten."),
@@ -139,7 +139,7 @@ export default level({
     title: "Wat AI onthoudt",
     points: [
       { icon: "chat", text: "Nieuw onderwerp? Begin een **nieuw gesprek**. Het werkgeheugen (vakwoord: context window) is niet oneindig." },
-      { icon: "clock", text: "Reken niet op **geheugen** tussen gesprekken. Geef belangrijke dingen zelf mee, of stel vaste instructies in, zoals: antwoord kort." },
+      { icon: "clock", text: "Reken niet op het **geheugen** tussen gesprekken. Geef belangrijke dingen zelf mee, of stel vaste instructies in, zoals: antwoord kort." },
       { icon: "folder", text: "Een **project** bewaart instructies en bestanden bij elkaar. Heb je dat niet, bewaar je achtergrond dan als tekst. Kijk bij delen wie erbij kan." },
     ],
   },

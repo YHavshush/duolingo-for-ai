@@ -32,7 +32,7 @@ export default level({
   title: "Checken: klopt het?",
   learn: "een antwoord naast de bron te leggen en kleine fouten te vinden.",
   cards: [
-    card(0, "Zo'n fout ziet er heel normaal uit. Een dag, een getal of een naam is dan **net anders**.", {
+    card(0, "De assistent kan fouten maken die er heel normaal uitzien. Een dag, een getal of een naam is dan **net anders**.", {
       example: same({
         talk: [
           { label: "De assistent vat iets samen", ask: 'Vat samen: "Het feest is zaterdag om **14:00**. Lisa haalt de taart, Tim de drankjes."', answer: "Zaterdag om **16:00** is het feest. Lisa zorgt voor de taart en Tim voor de drankjes." },
@@ -90,8 +90,8 @@ export default level({
       ),
     ),
     per(
-      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\"", '"Het project start een week later." (het voorbehoud is weg)'),
-      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\"", '"De enquête gaat een week later weg." (het voorbehoud is weg)'),
+      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\"", '"Het project start een week later." (nu lijkt het al besloten)'),
+      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\"", '"De enquête gaat een week later weg." (nu lijkt het al besloten)'),
     ),
     waarNietWaar([
       ["Heb ik zelf de juiste bron geplakt, dan klopt de samenvatting ook.", false, "Ook dan kan een dag, naam of voorstel verschuiven."],

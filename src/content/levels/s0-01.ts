@@ -35,7 +35,7 @@ export default level({
       why: "een assistent kan soms zoeken, maar maakt vooral zelf tekst. Die tekst kan ook fout zijn.",
     }),
     withTip(
-      "Een **taalmodel** is de motor achter de assistent. Het is het programma dat de tekst maakt.",
+      "Een **taalmodel** is het programma dat de tekst van de assistent maakt.",
       waarNietWaar([
         ["Je kunt in gewoon Nederlands typen.", true, "je krijgt ook Nederlands terug."],
         ["Er bestaat maar één AI-assistent: ChatGPT.", false, "er zijn ook onder andere Gemini, Copilot en Claude."],
@@ -67,8 +67,8 @@ export default level({
     title: "Je AI-assistent",
     points: [
       { icon: "chat", text: "Een **AI-assistent** is een programma waar je in gewone taal mee praat. Programmeren hoeft niet." },
-      { icon: "motor", text: "De motor erachter is een **taalmodel** (vakwoord: LLM). Dat voorspelt tekst, geleerd van heel veel voorbeelden." },
-      { icon: "grid", text: "ChatGPT, Gemini, Copilot en Claude zijn **assistenten**. Je spamfilter is ook AI, maar doet één vaste taak." },
+      { icon: "motor", text: "De motor erachter is een **taalmodel** (vakwoord: LLM). Dat voorspelt tekst, geleerd van heel veel voorbeelden. De assistent is de app eromheen." },
+      { icon: "grid", text: "ChatGPT, Gemini, Copilot en Claude zijn **assistenten**. Je spamfilter gebruikt vaak ook AI, maar voor één vaste taak." },
     ],
   },
   yourTurn: jouwBeurt(

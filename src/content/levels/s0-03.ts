@@ -51,7 +51,7 @@ export default level({
         ["attach", "+"],
         ["model-picker", "Modelkiezer"],
       ],
-      why: "een nieuw gesprek begint schoon. Soms heet de knop New chat. Bij Gemini zijn de knoppen Nederlands.",
+      why: "een nieuw gesprek begint schoon. Soms heet de knop New chat. Bij ChatGPT en Gemini kunnen de knoppen Nederlands zijn.",
     }),
     per(foto("Je wilt een foto van een flip-over toevoegen."), foto("Je wilt een foto van het whiteboard toevoegen.")),
     per(

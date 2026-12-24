@@ -82,8 +82,8 @@ export default level({
   remember: {
     title: "Jouw assistent kiezen",
     points: [
-      { icon: "work", text: "Kijk eerst of je **werk of school** een account regelt. Dat heeft een beheerder en eigen regels. Privé kun je gratis beginnen." },
-      { icon: "shield", text: "Open je assistent op de website of in de app van de **maker**. Controleer de naam, want er zijn namaak-apps." },
+      { icon: "work", text: "Kijk eerst of je **werk of school** een account regelt. Zo'n account heeft een beheerder en eigen regels. Privé kun je gratis beginnen." },
+      { icon: "shield", text: "Open je assistent op de website of in de app van de **maker**. Controleer de naam van de maker, want er zijn namaak-apps." },
       { icon: "person", text: "Je maakt een account. De **minimumleeftijd** verschilt per assistent." },
     ],
   },
