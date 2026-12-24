@@ -1,13 +1,11 @@
 import type { Progress } from "@/lib/progress";
-import { SKILLS, skillLabels, skillLevel, skillXp, type Skill } from "@/lib/skills";
+import { SKILLS, skillLabels, skillLevel, skillXp } from "@/lib/skills";
 
 export function SkillBars({
   progress,
-  focus,
   compact = false,
 }: {
   progress: Progress;
-  focus: Skill | null;
   /** Two columns without the XP lines, for a screen that has to fit more. */
   compact?: boolean;
 }) {
@@ -23,14 +21,11 @@ export function SkillBars({
           return (
             <li key={id} className="flex flex-col gap-1">
               <div className={`flex justify-between gap-2 font-extrabold ${compact ? "text-xs whitespace-nowrap" : "text-sm"}`}>
-                <span>
-                  {skillLabels[id]}
-                  {focus === id && <span className="text-accent-ink"> · jouw doel</span>}
-                </span>
-                <span className="text-ink-muted">{compact ? `Niv. ${skill.level}` : `Niveau ${skill.level}`}</span>
+                <span>{skillLabels[id]}</span>
+                {!compact && <span className="text-ink-muted">Niveau {skill.level}</span>}
               </div>
               {/* .track grows with flex: 1, so it needs a row of its own. */}
-              <div className="flex">
+              <div className="flex items-center gap-2">
                 <div
                   className="track"
                   role="progressbar"
@@ -41,6 +36,7 @@ export function SkillBars({
                 >
                   <i style={{ width: `${skill.pct}%` }} />
                 </div>
+                {compact && <span className="text-xs font-extrabold text-ink-muted">Niv. {skill.level}</span>}
               </div>
               <small className={compact ? "sr-only" : "text-xs text-ink-muted"}>
                 {skill.next === null

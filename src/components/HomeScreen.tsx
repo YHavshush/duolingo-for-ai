@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { useDevice, useHydrated } from "@/lib/store";
-import { isNewVisitor } from "@/lib/sync";
+import { isNewVisitor, isUnread } from "@/lib/sync";
 import { useAccount } from "./AccountProvider";
 import { PathView } from "./PathView";
 import { StartFlow } from "./StartFlow";
@@ -19,5 +19,12 @@ export function HomeScreen() {
   const isNew = isNewVisitor(device) && account.status !== "user";
   // What this device remembers only exists in the browser; show nothing until we know.
   if (!hydrated || (isNew && account.status === "loading")) return <main className="min-h-dvh" />;
+  if (account.status === "user" && isUnread(device) && !account.saveFailed) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center px-5 text-center">
+        <p role="status">Je voortgang ophalen…</p>
+      </main>
+    );
+  }
   return isNew || leaving ? <StartFlow onLeave={() => setLeaving(true)} /> : <PathView />;
 }

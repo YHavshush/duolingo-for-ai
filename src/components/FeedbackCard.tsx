@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CoachFeedback } from "@/lib/coach";
-import { segments } from "@/lib/coach/quote";
+import { marks, shownQuote } from "@/lib/coach/quote";
 import { Mascot, type Pose } from "./Mascot";
 import { Rich } from "./ui";
 
@@ -15,9 +15,10 @@ const OWN = new Set(["taak", "context", "doel", "lezer", "toon", "vorm", "voorbe
 /** The learner's own prompt with each part marked in its colour, and a line per part. */
 export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { consent: boolean; pose: Pose }) {
   const { parts } = feedback;
-  const found = parts.filter((p) => p.found);
+  // Whole sentences are how you write, not a piece of the prompt to point at.
+  const found = parts.filter((p) => p.found && p.id !== "zin");
   const missing = parts.filter((p) => !p.found);
-  const names = (ids: string[]) => ids.map((id) => parts.find((p) => p.id === id)?.label).join(" en ");
+  const pieces = marks(prompt, found);
 
   return (
     <section className="card rise flex flex-col gap-3" aria-live="polite">
@@ -25,11 +26,11 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
         <h2 className="text-lg">{feedback.summary}</h2>
       </div>
-      {found.some((p) => p.quote) && (
+      {pieces.some((m) => m.id) && (
         <p className="quote whitespace-pre-wrap leading-loose">
-          {segments(prompt, parts).map(({ text, ids }, i) =>
-            ids.length ? (
-              <mark key={i} className={`mark part-${ids[0]}`} title={names(ids)}>
+          {pieces.map(({ text, id }, i) =>
+            id ? (
+              <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
                 {text}
               </mark>
             ) : (
@@ -42,10 +43,17 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         <ul className="flex flex-col gap-2" aria-label="Zit erin">
           {found.map((part) => (
             <li key={part.id} className={`part-${part.id} flex gap-2`}>
-              <span className="swatch" aria-hidden="true" />
+              {/* A colour only when it is in the prompt above. */}
+              {pieces.some((m) => m.id === part.id) ? (
+                <span className="swatch" aria-hidden="true" />
+              ) : (
+                <span aria-hidden="true" className="w-3.5 flex-none font-extrabold text-success-ink">
+                  ✓
+                </span>
+              )}
               <span className="min-w-0">
                 <strong>{OWN.has(part.id) ? `Je ${part.label.toLowerCase()}` : part.label}:</strong>{" "}
-                {part.quote ? `“${part.quote}”` : part.id === "zin" ? "je schrijft in hele zinnen." : "zit erin."}
+                {part.quote ? `“${shownQuote(pieces, part)}”` : "zit erin."}
               </span>
             </li>
           ))}

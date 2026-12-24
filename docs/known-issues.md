@@ -19,7 +19,7 @@
 - 2026-12-23 · `next build` on Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). Without them the app builds but runs guest-only.
 
 ## Accepted for the beta
-- 2026-12-23 · The learning goal ("Wat wil je vooral leren?") stays on the device: the `profiles.experience` column only allows nieuw/soms/vaak, so it is not reused and nothing fills it any more. Keeping the goal in the account needs a new column (migration not made).
+- 2026-12-23 · The learning goal ("Waar wil je AI voor gebruiken?") stays on the device: the `profiles.experience` column only allows nieuw/soms/vaak, so it is not reused and nothing fills it any more. Keeping the goal in the account needs a new column (migration not made).
 - 2026-12-23 · `/api/coach/answer` lets anyone send their own text to the model and read a free answer (max 350 tokens, same per-IP counter as the feedback). It uses the same daily allocation.
 - 2026-12-23 · Own words in a "bouw" gap are graded by a simple rule (two words or more, no "iets", "of zo" and the like), so nonsense of two words counts as strong.
 - 2026-12-23 · Skill XP counts the best score per level, so replaying a level only adds when you beat it.
@@ -60,3 +60,4 @@
 - Existing accounts and devices past the start screen see the notice only under Account. Nobody outside the project had one on 24 Dec; tell them yourself if that changed.
 - `/api/stats` has no rate limit: somebody could fill the PostHog quota with valid but fake events.
 - Someone who opens a lesson link directly, without the start screen, does not see the notice; it is then only at sign-up and under Account.
+- 2026-12-24 · Signing out has no time limit on the login server itself: if that hangs, the button stays on "Bezig…" until the browser gives up. A failing login server is handled.

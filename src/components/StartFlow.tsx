@@ -7,19 +7,19 @@ import { brand } from "@/config/brand";
 import { track } from "@/lib/analytics";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import type { Persona } from "@/content/types";
-import { SKILLS, type Skill } from "@/lib/skills";
+import { FOCUS_LEVEL, FOCUSES, type Focus } from "@/lib/focus";
 import { GOALS, type Goal } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { BenefitList } from "./BenefitList";
 import type { Pose } from "./Mascot";
 import { MascotSays } from "./MascotSays";
-import { focusLabels, goalLabel, personaLabels } from "./labels";
+import { focusLabels, goalLabel, goalResults, personaLabels } from "./labels";
 import { OptionIcon, type OptionIconName } from "./OptionIcon";
 import { StatsNotice } from "./StatsNotice";
 
-type Answers = { persona?: Persona; focus?: Skill; goal?: Goal };
+type Answers = { persona?: Persona; focus?: Focus; goal?: Goal };
 
-const questions: { title: string; pose: Pose; line: string; options: { label: string; icon: OptionIconName; answer: Answers }[] }[] = [
+const questions: { title: string; pose: Pose; line: string; options: { label: string; detail?: string; icon: OptionIconName; answer: Answers }[] }[] = [
   {
     title: "Wat past bij jou?",
     pose: "wave",
@@ -31,16 +31,16 @@ const questions: { title: string; pose: Pose; line: string; options: { label: st
     })),
   },
   {
-    title: "Wat wil je vooral leren?",
+    title: "Waar wil je AI voor gebruiken?",
     pose: "think",
-    line: "Alles komt aan bod. Waar ben je het meest benieuwd naar?",
-    options: SKILLS.map((focus) => ({ label: focusLabels[focus], icon: focus, answer: { focus } })),
+    line: "Kies wat jou het meest zou helpen.",
+    options: FOCUSES.map((focus) => ({ label: focusLabels[focus], icon: focus, answer: { focus } })),
   },
   {
     title: "Hoeveel tijd wil je per dag oefenen?",
     pose: "proud",
     line: "Een klein beetje telt al!",
-    options: GOALS.map((goal) => ({ label: goalLabel(goal), icon: `goal-${goal}` as const, answer: { goal } })),
+    options: GOALS.map((goal) => ({ label: goalLabel(goal), detail: goalResults[goal], icon: `goal-${goal}` as const, answer: { goal } })),
   },
 ];
 
@@ -105,6 +105,9 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   }
 
   const question = questions[step - 1];
+  // Right after the choice, say where it comes back.
+  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}!`;
+  const line = (step === 3 && goalLine) || question.line;
   return (
     <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6">
       <header className="flex items-center gap-3">
@@ -134,7 +137,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
       <div key={step} className="rise my-auto flex flex-col gap-4">
         <MascotSays
           pose={pressed ? "cheer" : question.pose}
-          line={pressed ? "Goed gekozen!" : question.line}
+          line={pressed ? "Goed gekozen!" : line}
           layout="column"
           size="h-40 w-40 short:h-28 short:w-28"
         />
@@ -148,7 +151,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
             onClick={() => pick(o.label, o.answer)}
           >
             <OptionIcon name={o.icon} />
-            <span>{o.label}</span>
+            <span>
+              {o.label}
+              {o.detail && <small className="block text-sm font-normal text-ink-muted">{o.detail}</small>}
+            </span>
           </button>
         ))}
       </div>

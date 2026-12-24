@@ -125,7 +125,7 @@ export function resultMoments(run: {
   for (const skill of SKILLS) {
     const level = skillLevel(xpAfter[skill]).level;
     if (level > skillLevel(xpBefore[skill]).level) {
-      out.push({ id: "skill", text: `${skillLabels[skill]} is nu niveau ${level}. ${SKILL_TAILS[skill]}` });
+      out.push({ id: "skill", text: `Niveau ${level} gehaald: “${skillLabels[skill]}”. ${SKILL_TAILS[skill]}` });
     }
   }
 

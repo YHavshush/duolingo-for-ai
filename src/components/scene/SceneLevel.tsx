@@ -17,6 +17,9 @@ import { tune } from "./tone";
 export function SceneLevel({ roundId }: { roundId: RoundId }) {
   const hydrated = useHydrated();
   const account = useAccount();
+  // Next keeps a left page alive (hidden): coming back starts a new game.
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(() => () => setVisit((v) => v + 1), []);
 
   if (!hydrated || account.status === "loading") return <Gate title="Even laden…" />;
   if (account.status === "guest") {
@@ -31,7 +34,7 @@ export function SceneLevel({ roundId }: { roundId: RoundId }) {
       </Gate>
     );
   }
-  return <Scene key={roundId} round={ROUNDS[roundId]} />;
+  return <Scene key={`${roundId}-${visit}`} round={ROUNDS[roundId]} />;
 }
 
 function Gate({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
@@ -68,7 +71,7 @@ function Scene({ round }: { round: Round }) {
 
   const stage = (): Stage => ({ frame: frameRef.current!, svg: svgRef.current!, bubble: bubbleRef.current! });
 
-  // Draws the still picture, also when Next shows this page again. Leaving stops a run.
+  // Draws the still picture. Leaving stops a run.
   useLayoutEffect(() => {
     paintRest(
       { frame: frameRef.current!, svg: svgRef.current!, bubble: bubbleRef.current! },

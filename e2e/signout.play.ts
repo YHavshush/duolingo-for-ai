@@ -42,9 +42,37 @@ test.concurrent("signing out while saving fails", async () => {
     await page.goto(`${BASE}/inloggen`);
     await page.locator("input[name=email]:visible").fill(email);
     await page.locator("input[name=password]:visible").fill(PASSWORD);
+    // On a slow connection the path must not look as if everything is lost.
+    await p.context.route("**/rest/v1/progress**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await route.continue();
+    });
     await p.button("Inloggen").click();
+    await page.getByText("Je voortgang ophalen").waitFor();
+    await p.look("login-reading");
     await nextLevel().waitFor();
     expect(await nextLevel().getAttribute("href")).toBe("/les/0.3");
+    await p.context.unroute("**/rest/v1/progress**");
+
+    // The account cannot be read after logging in: say so, and recover without a reload.
+    await page.goto(`${BASE}/account`);
+    await page.getByRole("tab", { name: "instellingen" }).click();
+    await p.button("Uitloggen").click();
+    await p.button("Begin").waitFor();
+    // No answer at all, as on a train: the app must give up by itself.
+    await p.context.route("**/rest/v1/**", () => {});
+    await page.goto(`${BASE}/inloggen`);
+    await page.locator("input[name=email]:visible").fill(email);
+    await page.locator("input[name=password]:visible").fill(PASSWORD);
+    await p.button("Inloggen").click();
+    await page.getByText("Je voortgang ophalen lukt nu niet").waitFor(SLOW);
+    await p.look("login-read-failed");
+    await p.context.unroute("**/rest/v1/**");
+    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await page.getByRole("tab", { name: "instellingen" }).click();
+    await page.getByRole("button", { name: "10 min" }).click();
+    await p.link("Terug naar het pad").click();
+    await page.locator('a[href="/les/0.3"]:visible').first().waitFor();
 
     // Whoever signs out anyway starts clean, also when the login server is out of reach.
     await p.context.route("**/auth/v1/logout**", (route) => route.abort());

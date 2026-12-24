@@ -91,9 +91,8 @@ export type NodeShape = { rx: number; ry: number; cy: number; box?: boolean };
 
 export const SHAPES = {
   node: { rx: 31, ry: 31, cy: 3 },
-  current: { rx: 45, ry: 42, cy: 0 },
-  /** The account step has a border, so its ring sits 4px closer. */
-  account: { rx: 41, ry: 39, cy: 1 },
+  current: { rx: 45, ry: 45, cy: 3 },
+  currentChest: { rx: 45, ry: 43, cy: 1 },
   /** The 80x72 drawing scaled to 62px wide: top at the lid, bottom at its ground shadow. */
   chest: { rx: 26, ry: 24.6, cy: 3.3, box: true },
   chestDone: { rx: 26, ry: 26.4, cy: 1.6, box: true },

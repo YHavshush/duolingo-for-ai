@@ -6,8 +6,9 @@
 - `days.play.ts`: de laatste vraag fout (dan eerst een andere vraag), halverwege verversen, de volgende dag, gemiste dagen, zonder internet, de bonuslevels, onbekende pagina's. Met animaties aan, op een klein scherm (360 x 600).
 - `mail.play.ts`: de dagelijkse herinnering (aanbod, instellen, wie een mail krijgt, stoppen via de link) en "Wachtwoord vergeten?" met de link uit de mail op een ander toestel. De mails gaan naar een testpostbus: http://localhost:8025.
 - `signout.play.ts`: uitloggen terwijl opslaan niet lukt.
+- `ai.play.ts`: de feedbackkaart met antwoorden van de echte AI. Draait alleen met `COACH_URL` (deellink van een preview), bijvoorbeeld `COACH_URL=… npm run play -- ai`. Doe dit na elke wijziging aan de feedback.
 - `player.ts`: de speler. Op elk scherm kijkt hij naar tekst of knoppen buiten beeld, te kleine knoppen, kapotte tekens en fouten in de console.
 
-Elk scherm wordt bewaard in `/tmp/play/<naam>/` (of `PLAY_OUT`), met `problems.txt`. Groen betekent dat alles werkt, niet dat het er goed uitziet of dat de les klopt: **bekijk na een wijziging ook de schermen zelf**.
+Elk scherm wordt bewaard in `/tmp/play/<naam>/` (of `PLAY_OUT`), met `problems.txt`. Groen betekent dat alles werkt, niet dat het er goed uitziet of dat de les klopt: **bekijk na een wijziging ook de schermen zelf**, op ware grootte en niet als verkleind overzicht. In `/tmp/play/closeups/` staan de belangrijkste onderdelen groot.
 
-Nodig: Docker en Playwright met Chromium (beide staan al klaar in een cloudsessie van Claude). Metingen worden opgevangen en gecontroleerd, niet verstuurd. Niet getest: het echte versturen van mail, Safari en een echte iPhone, geluid, en de AI-feedback van Cloudflare.
+Nodig: Docker en Playwright met Chromium (beide staan al klaar in een cloudsessie van Claude). Metingen worden opgevangen en gecontroleerd, niet verstuurd. Niet getest: het echte versturen van mail, Safari en een echte iPhone en geluid. De AI-feedback van Cloudflare alleen met `COACH_URL`.

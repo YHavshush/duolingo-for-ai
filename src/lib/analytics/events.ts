@@ -1,7 +1,7 @@
 import { getLevel } from "@/content/levels";
 import { PERSONAS, type Persona, type PuzzleType } from "@/content/types";
 import { ROUND_IDS, type RoundId } from "@/lib/scene/rounds";
-import { SKILLS, type Skill } from "@/lib/skills";
+import { FOCUSES, type Focus } from "@/lib/focus";
 import { GOALS, type Goal } from "@/lib/sync";
 import { CODE_PLACE, CRASH_KINDS, SCREENS, type CrashKind, type Screen } from "./crash";
 import { AUTH_ERRORS, type AuthError } from "./errors";
@@ -11,7 +11,7 @@ export type Events = {
   /** Once per device per day. `day` is 0 on the first day, 1 the day after, and so on. */
   day_active: { day: number; signed_in: boolean };
   start_viewed: Record<never, never>;
-  start_answered: { step: number; persona?: Persona; focus?: Skill; goal?: Goal };
+  start_answered: { step: number; persona?: Persona; focus?: Focus; goal?: Goal };
   /** The "Bewaar je voortgang" screen after a guest's first lesson. */
   save_offered: Record<never, never>;
   signup_viewed: Record<never, never>;
@@ -56,7 +56,7 @@ const CHECKS: { [E in EventName]: { [P in keyof Required<Events[E]>]: Check } } 
   start_answered: {
     step: oneOf([1, 2, 3]),
     persona: optional(persona),
-    focus: optional(oneOf(SKILLS)),
+    focus: optional(oneOf(FOCUSES)),
     goal: optional(oneOf(GOALS)),
   },
   save_offered: {},

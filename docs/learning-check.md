@@ -28,3 +28,7 @@
 2. "Alles klopt" as an option in "Klopt dit?", so the learner must decide whether there is an error.
 3. A reason per item in sorting and labelling puzzles (each item is now marked right or wrong; reasons per item still need content).
 4. Watch 3 to 5 real beginners play 0.4, 0.10 and 1.9 before the beta.
+
+## Time promised in the app (24 Dec)
+
+The start screen and the goal question say how far 5, 10 or 15 minutes a day gets you. Estimate, not measured: all words of the 22 levels at 200 a minute, 15 seconds of thinking per question and 1.5 minutes for "Jouw beurt" gives 4.4 to 7.1 minutes per level, about two hours together. That is 8 days at 15 minutes, 12 at 10 and 24 at 5. Replace it with real times (`lesson_started` to `lesson_finished`) once testers have played.

@@ -129,5 +129,6 @@ async function yourTurn(p: Player, id: string, i: number) {
   }
   await p.button("Verder").waitFor({ timeout: 30_000 });
   await p.look(`${id}-yourturn-feedback`);
+  await p.closeup(`feedback-${id}`, page.locator("section.card:visible").first());
   await p.button("Verder").click();
 }

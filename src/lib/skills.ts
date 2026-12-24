@@ -5,10 +5,10 @@ export const SKILLS = ["vragen", "bijsturen", "checken", "kiezen"] as const;
 export type Skill = (typeof SKILLS)[number];
 
 export const skillLabels: Record<Skill, string> = {
-  vragen: "Vragen",
-  bijsturen: "Bijsturen",
-  checken: "Checken",
-  kiezen: "Slim kiezen",
+  vragen: "Slim vragen stellen",
+  bijsturen: "Van goed naar beter",
+  checken: "Klopt dit wel?",
+  kiezen: "De juiste AI kiezen",
 };
 
 /** Which skill each level trains. Levels without an obvious one count to the nearest. */

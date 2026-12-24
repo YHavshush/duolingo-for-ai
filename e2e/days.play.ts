@@ -73,11 +73,19 @@ test.concurrent("the days after the first", async () => {
     expect(await streak()).toContain("1");
 
     for (const round of ["taart", "maandag"]) {
-      await page.goto(`${BASE}/bonus/${round}`);
+      const card = page.locator(`a[href="/bonus/${round}"]:visible`);
+      const scene = page.getByRole("img", { name: "Kantoor met een blauwe robot" });
+      /** From wherever the button was, the robot comes into view at the top. */
+      const sceneOnTop = () => expect.poll(async () => Math.abs((await scene.boundingBox())!.y), { timeout: 2500, message: `${round}: scene at the top` }).toBeLessThan(20);
+      await page.goto(`${BASE}/`);
+      await card.click();
       await page.getByRole("heading", { name: "Zo gezegd, zo gedaan" }).waitFor();
+      await expect.poll(() => page.evaluate(() => scrollY), { message: `${round} opens at the top` }).toBe(0);
+      const first = await page.locator("textarea:visible").inputValue();
       await p.look(`bonus-${round}-open`);
       const send = page.locator("main button.btn:visible").last();
       await send.click();
+      await sceneOnTop();
       for (let i = 0; i < 6; i++) {
         await page.waitForTimeout(500);
         await p.look(`bonus-${round}-plays${i}`);
@@ -93,8 +101,16 @@ test.concurrent("the days after the first", async () => {
       await p.look(`bonus-${round}-complete`);
       await page.locator("textarea:visible").evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.locator("main button.btn:not(.btn-sec):visible").last().click();
+      await sceneOnTop();
       await page.getByText("Hiermee hoefde de robot niets te gokken.").waitFor({ timeout: 60_000 });
       await p.look(`bonus-${round}-win`);
+      // Leaving and coming back starts over, at the top.
+      await page.getByRole("link", { name: "Terug naar het pad" }).first().click();
+      await card.click();
+      await p.button("Geef de opdracht").waitFor();
+      expect(await page.locator("textarea:visible").inputValue()).toBe(first);
+      await expect.poll(() => page.evaluate(() => scrollY), { message: `${round} opens again at the top` }).toBe(0);
+      await p.look(`bonus-${round}-again`);
     }
 
     await page.goto(`${BASE}/les/9.9`);

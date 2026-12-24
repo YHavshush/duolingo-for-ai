@@ -92,7 +92,7 @@ describe("result moments", () => {
 
   it("reports a skill level-up", () => {
     const before = play(emptyProgress, "1.1", day, 30);
-    expect(texts(moments(before, "1.2", day))).toContain("Vragen is nu niveau 2. Je prompts worden scherper.");
+    expect(texts(moments(before, "1.2", day))).toContain("Niveau 2 gehaald: “Slim vragen stellen”. Je prompts worden scherper.");
   });
 
   it("closes a section and the whole beta once", () => {
