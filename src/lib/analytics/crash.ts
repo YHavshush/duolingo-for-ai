@@ -35,10 +35,16 @@ export function kindOf(error: unknown): CrashKind {
 export function placeOf(error: unknown): string | undefined {
   const { stack, message } = (error ?? {}) as { stack?: unknown; message?: unknown };
   if (typeof stack !== "string") return undefined;
-  // Most browsers put the message on top of the stack.
-  const frames = typeof message === "string" && message ? stack.replace(message, "") : stack;
-  const place = /\/chunks\/(?:[\w-]+\/)*([^/\s()]+\.js:\d+:\d+)/.exec(frames)?.[1];
-  return place && CODE_PLACE.test(place) ? place : undefined;
+  // Most browsers put the message on top of the stack, and it can quote what somebody typed.
+  const lines = (typeof message === "string" && message ? stack.replace(message, "") : stack).split("\n");
+  for (const line of lines) {
+    // Chrome and the server: "at name (address)". Safari and Firefox: "name@address".
+    if (!/^\s*at |^\S*@\S+$/.test(line)) continue;
+    // Vercel can add its deployment to the address: x.js?dpl=abc:1:2.
+    const [, file, spot] = /\/chunks\/(?:[\w-]+\/)*([^/\s()?]+\.js)(?:\?[^\s():]*)?(:\d+:\d+)/.exec(line) ?? [];
+    if (file && CODE_PLACE.test(file + spot)) return file + spot;
+  }
+  return undefined;
 }
 
 export function screenOf(pathname: string): { screen: Screen; level?: string } {

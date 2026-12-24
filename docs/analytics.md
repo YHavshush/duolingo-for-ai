@@ -38,7 +38,7 @@ There is no "quit" event: phones close apps without warning. Quitting is a `less
 `timeout` (over 20 s), `busy` (Cloudflare 429, usually the daily free allowance), `http_error`, `network`, `bad_answer` (answer we could not use), `limit` (over 10 requests a minute from one address).
 
 ### Reading crashes
-The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live. To find the line, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
+The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live; a tab that was still open on an older version can be behind it. To find the line, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
 
 ## Charts to make in PostHog
 1. **Start to account** (funnel): `start_viewed` → `lesson_started` → `lesson_finished` → `save_offered` → `signup_viewed` → `signup_done`.

@@ -59,6 +59,11 @@ describe("crash reports", () => {
     expect(placeOf({ stack: "Error: x\n    at f (/var/task/.next/server/chunks/ssr/[root]__a1._.js:9:8)", message: "x" })).toBe("[root]__a1._.js:9:8");
   });
 
+  it("leaves Vercel's deployment out of the place", () => {
+    expect(placeOf({ stack: `Error: x\n    at b (${host}/a1.js?dpl=dpl_9:2:345)`, message: "x" })).toBe("a1.js:2:345");
+    expect(placeOf({ stack: `b@${host}/a1.js?dpl=dpl_9:2:345`, message: "x" })).toBe("a1.js:2:345");
+  });
+
   it("has no place for errors outside our code", () => {
     expect(placeOf({ stack: "Error: x\n    at a (chrome-extension://x/y.js:1:1)", message: "x" })).toBeUndefined();
     for (const error of [null, undefined, secret, {}, { stack: 5 }]) expect(placeOf(error)).toBeUndefined();
@@ -66,6 +71,8 @@ describe("crash reports", () => {
 
   it("never takes anything from the message, the name or the address", () => {
     expect(placeOf(chrome(`${secret} /chunks/jan.js:1:1`))).toBe("0cz1d0mv5g_q7.js:2:345");
+    // The message was changed after the stack was made.
+    expect(placeOf({ stack: "Error: zie /chunks/jan.js:1:1", message: "x" })).toBeUndefined();
     expect(kindOf(chrome(secret))).toBe("TypeError");
     expect(kindOf({ name: secret })).toBe("other");
     expect(kindOf(secret)).toBe("other");
