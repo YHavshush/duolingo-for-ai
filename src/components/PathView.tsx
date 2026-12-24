@@ -11,6 +11,7 @@ import type { Goal } from "@/lib/sync";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
+import { BonusCards } from "./scene/BonusCards";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
@@ -236,6 +237,7 @@ export function PathView() {
                 );
               })}
             </ol>
+            {section === 0 && <BonusCards />}
           </section>
         );
       })}
