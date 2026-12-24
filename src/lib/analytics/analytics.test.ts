@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { levels } from "@/content/levels";
+import { kindOf, placeOf, screenOf } from "./crash";
 import { cleanEvent } from "./events";
 import { sendToPostHog } from "./posthog";
 import { currentVisitor, KEEP_DAYS } from "./visitor";
@@ -42,6 +43,52 @@ describe("cleanEvent", () => {
     expect(cleanEvent("toString", {})).toBeNull();
     expect(cleanEvent("lesson_started", { level: "0.1" })).toBeNull();
     for (const props of [null, undefined, "x", []]) expect(cleanEvent("start_viewed", props)).toBeNull();
+  });
+});
+
+describe("crash reports", () => {
+  const host = "https://luktie.nl/_next/static/chunks";
+  const chrome = (message: string) =>
+    Object.assign(new TypeError(message), {
+      stack: `TypeError: ${message}\n    at a (chrome-extension://x/y.js:1:1)\n    at b (${host}/0cz1d0mv5g_q7.js:2:345)\n    at c (${host}/other.js:1:1)`,
+    });
+
+  it("finds our own code in the stacks of Chrome, Safari and the server", () => {
+    expect(placeOf(chrome("x is undefined"))).toBe("0cz1d0mv5g_q7.js:2:345");
+    expect(placeOf({ stack: `b@${host}/0cz1d0mv5g_q7.js:2:345\nc@${host}/other.js:1:1`, message: "x" })).toBe("0cz1d0mv5g_q7.js:2:345");
+    expect(placeOf({ stack: "Error: x\n    at f (/var/task/.next/server/chunks/ssr/[root]__a1._.js:9:8)", message: "x" })).toBe("[root]__a1._.js:9:8");
+  });
+
+  it("leaves Vercel's deployment out of the place", () => {
+    expect(placeOf({ stack: `Error: x\n    at b (${host}/a1.js?dpl=dpl_9:2:345)`, message: "x" })).toBe("a1.js:2:345");
+    expect(placeOf({ stack: `b@${host}/a1.js?dpl=dpl_9:2:345`, message: "x" })).toBe("a1.js:2:345");
+  });
+
+  it("has no place for errors outside our code", () => {
+    expect(placeOf({ stack: "Error: x\n    at a (chrome-extension://x/y.js:1:1)", message: "x" })).toBeUndefined();
+    for (const error of [null, undefined, secret, {}, { stack: 5 }]) expect(placeOf(error)).toBeUndefined();
+  });
+
+  it("never takes anything from the message, the name or the address", () => {
+    expect(placeOf(chrome(`${secret} /chunks/jan.js:1:1`))).toBe("0cz1d0mv5g_q7.js:2:345");
+    // The message was changed after the stack was made.
+    expect(placeOf({ stack: "Error: zie /chunks/jan.js:1:1", message: "x" })).toBeUndefined();
+    expect(kindOf(chrome(secret))).toBe("TypeError");
+    expect(kindOf({ name: secret })).toBe("other");
+    expect(kindOf(secret)).toBe("other");
+    expect(screenOf(`/wachtwoord/${secret}`)).toEqual({ screen: "wachtwoord" });
+    expect(screenOf(`/${secret}`)).toEqual({ screen: "other" });
+    expect(screenOf(`/les/${secret}`)).toEqual({ screen: "les" });
+    expect(screenOf("/les/1.2")).toEqual({ screen: "les", level: "1.2" });
+    expect(screenOf("/")).toEqual({ screen: "start" });
+  });
+
+  it("passes the gate only with known values", () => {
+    const good = { where: "screen", kind: "TypeError", at: "0cz1d0mv5g_q7.js:2:345", screen: "les", level: "1.2" };
+    expect(cleanEvent("app_crashed", good)).not.toBeNull();
+    expect(cleanEvent("app_crashed", { where: "app", kind: "other", screen: "start" })).not.toBeNull();
+    for (const name of Object.keys(good)) expect(cleanEvent("app_crashed", { ...good, [name]: secret })).toBeNull();
+    expect(cleanEvent("app_crashed", { ...good, message: secret })).toBeNull();
   });
 });
 
@@ -145,5 +192,30 @@ describe("track", () => {
     expect(bodies.map((b) => b.event)).toEqual(["day_active", "start_viewed"]);
     expect(bodies[0].props).toEqual({ day: 0, signed_in: true });
     expect(bodies[0].id).toBe(bodies[1].id);
+  });
+
+  it("reports each crash once, a few per visit, and nothing after a no", async () => {
+    vi.stubGlobal("window", { dispatchEvent: () => true, location: { pathname: "/les/1.2" } });
+    const { reportCrash } = await import("./report");
+    const { writePrefs } = await import("@/lib/prefs");
+    const broken = (line: number) =>
+      Object.assign(new Error(secret), { stack: `Error: ${secret}\n    at f (https://x/_next/static/chunks/a.js:${line}:1)` });
+    reportCrash({ name: "Error", message: "x", stack: "Error: x\n    at a (chrome-extension://x/y.js:1:1)" }, "script");
+    expect(fetch).not.toHaveBeenCalled();
+    reportCrash(broken(1), "screen");
+    reportCrash(broken(1), "script");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const body = String((fetch.mock.calls[0][1] as RequestInit).body);
+    expect(JSON.parse(body)).toMatchObject({
+      event: "app_crashed",
+      props: { where: "screen", kind: "Error", at: "a.js:1:1", screen: "les", level: "1.2" },
+    });
+    expect(body).not.toMatch(/Jan|bedrijf/);
+    writePrefs({ stats: false });
+    reportCrash(broken(2), "screen");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    writePrefs({ stats: true });
+    for (let line = 3; line < 20; line++) reportCrash(broken(line), "screen");
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 });

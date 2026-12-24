@@ -38,3 +38,4 @@
 - 2026-12-24 · The rule-based coach cannot tell whether a prompt fits the task, so it never calls one good; it names the parts and asks the learner to check the fit.
 - 2026-12-24 · Analytics: PostHog EU through our own `/api/stats`, a fixed list of events and values, a random number per device (90 days), not linked to the account, with a notice and an off switch instead of a consent pop-up. Off without `NEXT_PUBLIC_POSTHOG_KEY`. Events, privacy reasoning and charts: `docs/analytics.md`.
 - 2026-12-24 · Server functions run in Frankfurt (`fra1` in `vercel.json`), next to the Supabase project. Vercel's default is the US.
+- 2026-12-24 · Crashes go to PostHog as `app_crashed` and `server_crashed`: kind of error, place in the built code and screen, never the message. `error.tsx` and `global-error.tsx` share `CrashScreen`; its button reloads the page, which also helps after a new version went live.

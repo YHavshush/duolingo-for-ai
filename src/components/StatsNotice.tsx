@@ -7,7 +7,7 @@ import { usePrefs } from "@/lib/prefs";
 import { Modal } from "./Modal";
 
 export const STATS_SUMMARY =
-  "We meten welke levels je doet, wat je goed hebt en wat je kiest, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
+  "We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
 
 /** Tells a new visitor that use is measured, and lets them say no on the spot. Only render in the browser. */
 export function StatsNotice() {
@@ -33,8 +33,8 @@ export function StatsNotice() {
               account en vervalt na {KEEP_DAYS} dagen. De cijfers staan bij PostHog, in de EU.
             </p>
             <p className="text-sm text-ink-muted">
-              Je kunt dit altijd wijzigen onder Account. Hoe snel en hoe vaak AI-feedback lukt tellen we altijd, zonder
-              nummer of tekst.
+              Je kunt dit altijd wijzigen onder Account. Storingen op onze server en hoe snel en hoe vaak AI-feedback
+              lukt tellen we altijd, zonder nummer of tekst.
             </p>
             <button type="button" className="btn" onClick={() => setOpen(false)}>
               Prima

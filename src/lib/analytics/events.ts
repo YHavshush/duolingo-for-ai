@@ -3,6 +3,7 @@ import { PERSONAS, type Persona, type PuzzleType } from "@/content/types";
 import { ROUND_IDS, type RoundId } from "@/lib/scene/rounds";
 import { SKILLS, type Skill } from "@/lib/skills";
 import { GOALS, type Goal } from "@/lib/sync";
+import { CODE_PLACE, CRASH_KINDS, SCREENS, type CrashKind, type Screen } from "./crash";
 import { AUTH_ERRORS, type AuthError } from "./errors";
 
 /** Everything we measure. No event has room for free text, a name or an e-mail address. */
@@ -26,6 +27,8 @@ export type Events = {
   prompt_failed: { level: string };
   prompt_skipped: { level: string };
   bonus_played: { round: RoundId; mistakes: number };
+  /** Something broke. `at`: file, line and column in our built code. */
+  app_crashed: { where: "screen" | "app" | "script" | "promise"; kind: CrashKind; at?: string; screen: Screen; level?: string };
 };
 export type EventName = keyof Events;
 
@@ -75,6 +78,13 @@ const CHECKS: { [E in EventName]: { [P in keyof Required<Events[E]>]: Check } } 
   prompt_failed: { level },
   prompt_skipped: { level },
   bonus_played: { round: oneOf(ROUND_IDS), mistakes: count },
+  app_crashed: {
+    where: oneOf(["screen", "app", "script", "promise"]),
+    kind: oneOf(CRASH_KINDS),
+    at: optional((v) => typeof v === "string" && CODE_PLACE.test(v)),
+    screen: oneOf(SCREENS),
+    level: optional(level),
+  },
 };
 
 /**
