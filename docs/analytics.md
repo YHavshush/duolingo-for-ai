@@ -50,10 +50,13 @@ There is no "quit" event: phones close apps without warning. Quitting is a `less
 ### Reading crashes
 The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live; a tab that was still open on an older version can be behind it. To find the line, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
 
-## Charts to make in PostHog
-1. **Start to account** (funnel): `start_viewed` → `lesson_started` → `lesson_finished` → `save_offered` → `signup_viewed` → `signup_done`.
-2. **Lessons that people quit** (funnel, breakdown by `level`): `lesson_started` → `lesson_finished`.
-3. **Hard questions** (trend of `question_answered`, `first_try` = true, breakdown by `puzzle`): share with `ok` = false.
-4. **Coming back** (retention, by day and week): `day_active` → `day_active`. One number is one person: without a link, somebody with a phone and a laptop counts twice. Filter on `linked` = true for the exact picture of people who said yes.
-5. **Simple coach takes over** (trend of `coach_used`, breakdown by `coach`, then by `reason`).
-6. **AI speed**: `$ai_generation`, median and 95th percentile of `$ai_latency`.
+## Dashboards in PostHog (EU, project 416025)
+| Dashboard | Shows |
+| --- | --- |
+| [Drop-off](https://eu.posthog.com/project/416025/dashboard/1244110) | start to account, the three start questions, failed sign-ups and logins |
+| [Return visits](https://eu.posthog.com/project/416025/dashboard/1244111) | who comes back per day and week, also for `linked` only |
+| [Lessons](https://eu.posthog.com/project/416025/dashboard/1244112) | started and finished, wrong first tries, "Jouw beurt" |
+| [AI feedback](https://eu.posthog.com/project/416025/dashboard/1244113) | speed, errors, tokens, how often the simple coach takes over |
+| [Crashes](https://eu.posthog.com/project/416025/dashboard/1244114) | app and server crashes |
+
+They use the test-user filter, so they are empty until production has visitors. One number is one person: without a link, somebody with a phone and a laptop counts twice.

@@ -14,7 +14,7 @@ import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
-import { LINK_LABEL, LINK_SUMMARY, STATS_SUMMARY } from "./StatsNotice";
+import { LINK_LABEL, LINK_SUMMARY, PrivacyLink, STATS_SUMMARY } from "./StatsNotice";
 
 const EXISTS = "Dit e-mailadres heeft al een account.";
 
@@ -245,6 +245,7 @@ function WhatWeKeep() {
         <p>Een prompt gaat alleen naar een AI-dienst (Cloudflare) als jij daar ja op zegt.</p>
         {analyticsReady && <p>{STATS_SUMMARY}</p>}
         <p>Onder Account kun je je account en alles wat erbij hoort verwijderen.</p>
+        <PrivacyLink />
       </div>
     </details>
   );
