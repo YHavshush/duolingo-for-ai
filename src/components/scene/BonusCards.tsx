@@ -51,7 +51,7 @@ export function BonusCards() {
             {won(id) && <span className="text-sm font-extrabold text-success-ink">✓ Gehaald</span>}
             {guest && <span className="text-sm font-extrabold text-accent-ink">Op slot: maak eerst een account</span>}
           </span>
-          {guest ? <LockIcon /> : <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-on-accent">▶</span>}
+          {guest ? <LockIcon /> : <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-on-accent">{"▶\uFE0E"}</span>}
         </Link>
       ))}
     </section>

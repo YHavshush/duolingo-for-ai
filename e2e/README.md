@@ -12,3 +12,5 @@
 Elk scherm wordt bewaard in `/tmp/play/<naam>/` (of `PLAY_OUT`), met `problems.txt`. Groen betekent dat alles werkt, niet dat het er goed uitziet of dat de les klopt: **bekijk na een wijziging ook de schermen zelf**, op ware grootte en niet als verkleind overzicht. In `/tmp/play/closeups/` staan de belangrijkste onderdelen groot.
 
 Nodig: Docker en Playwright met Chromium (beide staan al klaar in een cloudsessie van Claude). Metingen worden opgevangen en gecontroleerd, niet verstuurd. Niet getest: het echte versturen van mail, Safari en een echte iPhone en geluid. De AI-feedback van Cloudflare alleen met `COACH_URL`.
+
+`hand.sh` is er om de app met de hand te gebruiken in een browser die open blijft; de agent `ui-reviewer` werkt ermee. Wat er bekeken moet zijn voordat een wijziging online komt: `docs/ui-reviews/README.md`.

@@ -55,6 +55,7 @@ export NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_PUBL
 export CLOUDFLARE_ACCOUNT_ID= CLOUDFLARE_API_TOKEN=
 # Shows the notice and the switch. Browsers driven by a test are never counted, and the key is made up.
 export NEXT_PUBLIC_POSTHOG_KEY=phc_local
+node scripts/ui-review.mjs files >"$log/built.json"
 npx next build >"$log/build.log" 2>&1 || { tail -30 "$log/build.log"; exit 1; }
 nohup node node_modules/next/dist/bin/next start -p 3100 >"$log/next.log" 2>&1 & echo $! >"$log/next.pid"
 for _ in $(seq 30); do curl -sf localhost:3100 >/dev/null && echo "App op http://localhost:3100, mail op http://localhost:8025" && exit 0; sleep 1; done
