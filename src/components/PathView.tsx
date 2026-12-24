@@ -150,7 +150,7 @@ export function PathView() {
                     <span
                       className={`node ${needsSignup ? "node-account" : open ? "" : "node-locked"} ${isCurrent ? "node-current" : ""}`}
                     >
-                      {done && !needsAccount ? <CheckIcon /> : needsSignup ? <PersonIcon /> : open ? "▶" : <LockIcon />}
+                      {done && !needsAccount ? <CheckIcon /> : needsSignup ? <PersonIcon /> : open ? <PlayIcon /> : <LockIcon />}
                     </span>
                   );
                 const label = (
@@ -314,6 +314,12 @@ const PersonIcon = () => (
   <svg {...icon} width={22} height={22} fill="currentColor">
     <circle cx="12" cy="7.5" r="4.5" />
     <path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5Z" />
+  </svg>
+);
+// Drawn, not the "▶" character: a phone may show that as an emoji, and each font sets it at another height.
+const PlayIcon = () => (
+  <svg {...icon} fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
+    <path d="M8 6v12l10.5-6Z" />
   </svg>
 );
 const CheckIcon = () => (
