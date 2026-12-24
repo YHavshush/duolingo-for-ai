@@ -14,7 +14,7 @@ const art: Record<KeepIconName, string> = {
   layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
   list: "M9 6h11M9 12h11M9 18h11M4 6v.01M4 12v.01M4 18v.01",
   lock: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3",
-  motor: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+  motor: "M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
   pencil: "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4",
   person: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7",
   phone: "M7 2h10v20H7zM11 18.500h2",

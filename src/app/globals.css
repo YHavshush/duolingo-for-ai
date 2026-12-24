@@ -411,8 +411,8 @@
   }
   .talk-answer {
     align-self: flex-start;
+    border: 2px solid var(--color-border);
     border-bottom-left-radius: 4px;
-    background: var(--color-surface-2);
   }
   .example-good {
     border-color: var(--part);
@@ -716,6 +716,8 @@
   /* The celebration: the whole screen in the yellow of the robot's star. */
   .party {
     --color-bg: #ffd23f;
+    /* The robot's star would be yellow on yellow. */
+    --color-flame-core: #ffffff;
     background: var(--color-bg);
   }
   .party-pill {

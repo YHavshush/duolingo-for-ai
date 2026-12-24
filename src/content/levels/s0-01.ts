@@ -39,7 +39,7 @@ export default level({
       waarNietWaar([
         ["Je kunt in gewoon Nederlands typen.", true, "je krijgt ook Nederlands terug."],
         ["Er bestaat maar één AI-assistent: ChatGPT.", false, "er zijn ook onder andere Gemini, Copilot en Claude."],
-        ["Een taalmodel is geleerd van voorbeelden van tekst.", true, "daaruit haalt het patronen."],
+        ["Een taalmodel heeft geleerd van voorbeelden van tekst.", true, "daaruit haalt het patronen."],
         ["Een assistent kiest zijn antwoord uit een lijst met kant-en-klare teksten.", false, "hij maakt het antwoord op dat moment."],
       ]),
     ),
