@@ -7,6 +7,7 @@
 ## E-mail
 - Done on 2026-12-24: mail.luktie.nl verified in Resend, Supabase SMTP and the "Reset password" template, `20261224100000_reminders.sql` applied, `daily-reminder` deployed with `verify_jwt` off. Redirect URLs: only exact `/wachtwoord` addresses (no wildcard: the link gives access to the account).
 - Still to do, only when luktie.nl serves the app (the mails link to it): apply `20261224100100_reminder_schedule.sql`. Until then nobody gets a reminder.
+- 2026-12-24 · The first password mail to a real Gmail address was still not delivered after 15 minutes; the reminder sent in the same second arrived at once, in the Promotions tab. Likely (not proven): a domain of one day old, and a button to vercel.app while the sender is luktie.nl. The links match the sender once luktie.nl is live. Repeat the test then, with Outlook too, before inviting testers.
 - Test mail goes to `delivered+<label>@resend.dev`, readable in Resend. Addresses at example.com bounce, which hurts the domain.
 
 ## Not verified yet
