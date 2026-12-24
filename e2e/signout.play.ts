@@ -26,6 +26,7 @@ test.concurrent("signing out while saving fails", async () => {
     await p.look("sign-out-unsaved");
     await p.button("Toch uitloggen").waitFor();
     // Coming back later, the first tap warns again.
+    await p.link("Terug naar je account").click();
     await p.link("Terug naar het pad").click();
     await nextLevel().waitFor();
     await page.getByRole("link", { name: "Account", exact: true }).click();
