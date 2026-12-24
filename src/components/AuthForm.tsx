@@ -6,15 +6,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
 import { PERSONAS, type Persona } from "@/content/types";
 import { afterAuth } from "@/lib/account";
-import { analyticsReady, statsOn, track } from "@/lib/analytics";
+import { analyticsReady, track } from "@/lib/analytics";
 import { AUTH_ERRORS, type AuthError } from "@/lib/analytics/errors";
-import { usePrefs } from "@/lib/prefs";
-import { useDevice, useHydrated } from "@/lib/store";
+import { useDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
-import { LINK_LABEL, LINK_SUMMARY, PrivacyLink, STATS_SUMMARY } from "./StatsNotice";
+import { PrivacyLink, STATS_SUMMARY } from "./StatsNotice";
 
 const EXISTS = "Dit e-mailadres heeft al een account.";
 
@@ -55,8 +54,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const router = useRouter();
   const next = afterAuth(useSearchParams().get("next"));
   const device = useDevice();
-  const { stats } = usePrefs();
-  const measuring = useHydrated() && analyticsReady && statsOn(stats);
   const [picked, setPersona] = useState<Persona | null>(null);
   const persona = picked ?? device.persona;
   const [busy, setBusy] = useState(false);
@@ -80,7 +77,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     setError(null);
     try {
       if (signup) {
-        const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim(), form.has("link"));
+        const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim());
         track("signup_done", { confirm_email: outcome === "confirm-email" });
         if (outcome === "confirm-email") {
           setConfirm(email);
@@ -185,15 +182,6 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             )}
           </p>
         )}
-        {signup && measuring && (
-          <label className="flex cursor-pointer items-start gap-3 py-1">
-            <input type="checkbox" name="link" className="mt-1 h-6 w-6 shrink-0 accent-accent-strong" />
-            <span>
-              <span className="block font-extrabold">{LINK_LABEL}</span>
-              <span className="block text-sm text-ink-muted">Mag, hoeft niet. {LINK_SUMMARY} Uitzetten kan onder Account.</span>
-            </span>
-          </label>
-        )}
         {signup && <WhatWeKeep />}
         <div className="flex-1" />
         <button type="submit" className="btn" disabled={busy}>
@@ -236,7 +224,7 @@ function WhatWeKeep() {
       <div className="quote flex flex-col gap-2">
         <p>
           Je e-mailadres, je voornaam als je die invult, je keuzes (werk of studie, dagdoel, AI-feedback), je XP, reeks en
-          afgeronde levels. Koppel je je gebruik aan je account, dan ook het nummer en de dag waarop je ja zei. Dat staat bij Supabase, in de EU.
+          afgeronde levels. Dat staat bij Supabase, in de EU.
         </p>
         <p>
           Mail, zoals voor een nieuw wachtwoord of je dagelijkse herinnering als je die aanzet, versturen we via Resend.

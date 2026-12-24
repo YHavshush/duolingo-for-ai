@@ -135,24 +135,30 @@ export function isComplete(puzzle: Puzzle, answer: Answer | null): boolean {
   }
 }
 
-/** A run through one level. Wrong answers come back at the end. */
+/** A run through one level. Wrong answers come back at the end, never right away. */
 export type LessonRun = {
   /** Puzzle slot ids still to answer; the first one is current. */
   queue: string[];
+  /** Puzzles answered right, the one seen longest ago first. */
+  done: string[];
+  /** How many different puzzles are right. A repeat does not count again. */
   correct: number;
   mistakes: number;
 };
 
 export function startRun(level: Level): LessonRun {
-  return { queue: level.puzzles.map((p) => p.id), correct: 0, mistakes: 0 };
+  return { queue: level.puzzles.map((p) => p.id), done: [], correct: 0, mistakes: 0 };
 }
 
 export function recordAnswer(run: LessonRun, ok: boolean): LessonRun {
   const [current, ...rest] = run.queue;
   if (current === undefined) return run;
-  return ok
-    ? { queue: rest, correct: run.correct + 1, mistakes: run.mistakes }
-    : { queue: [...rest, current], correct: run.correct, mistakes: run.mistakes + 1 };
+  const others = run.done.filter((id) => id !== current);
+  if (ok) return { queue: rest, done: [...others, current], correct: others.length + 1, mistakes: run.mistakes };
+  // Nothing left to ask in between: first repeat the puzzle seen longest ago.
+  const [repeat] = others;
+  const between = rest.length === 0 && repeat !== undefined ? [repeat] : rest;
+  return { queue: [...between, current], done: run.done, correct: run.correct, mistakes: run.mistakes + 1 };
 }
 
 export function isFinished(run: LessonRun): boolean {

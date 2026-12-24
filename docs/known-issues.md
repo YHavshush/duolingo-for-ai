@@ -4,16 +4,15 @@
 - 2026-12-23 · Turn **Confirm email OFF** (Authentication > Sign In / Providers > Email) for the beta. With it on, a new account has no session until the link is clicked, and the built-in mail service only delivers to members of the Supabase organisation.
 - 2026-12-23 · If confirmation stays on: set **Site URL** and **Redirect URLs** to the deployed address (default is localhost) and configure an SMTP provider.
 
-## Before e-mail works (in this order)
-1. Resend: verify mail.luktie.nl. Supabase: SMTP from Resend, the "Reset password" template from `supabase/templates/recovery.html`, Site URL, and only the exact `/wachtwoord` addresses under Redirect URLs (no wildcard: the link gives access to the account).
-2. Apply `20261224100000_reminders.sql`. Until then every reminder part of the app stays hidden.
-3. Set `RESEND_API_KEY` for Edge Functions and deploy `daily-reminder` with `verify_jwt` off.
-4. Only when luktie.nl serves the app (the mails link to it): apply `20261224100100_reminder_schedule.sql`.
+## E-mail
+- Done on 2026-12-24: mail.luktie.nl verified in Resend, Supabase SMTP and the "Reset password" template, `20261224100000_reminders.sql` applied, `daily-reminder` deployed with `verify_jwt` off. Redirect URLs: only exact `/wachtwoord` addresses (no wildcard: the link gives access to the account).
+- Still to do, only when luktie.nl serves the app (the mails link to it): apply `20261224100100_reminder_schedule.sql`. Until then nobody gets a reminder. Check then that Supabase has Site URL `https://luktie.nl` and `https://luktie.nl/wachtwoord` under Redirect URLs (asked of the owner on 24 Dec, not visible from here; add the www address if the app is served there), or the reset link goes to the wrong page.
+- 2026-12-24 · The first password mail to a real Gmail address was still not delivered after 15 minutes; the reminder sent in the same second arrived at once, in the Promotions tab. Likely (not proven): a domain of one day old, and a button to vercel.app while the sender is luktie.nl. The links match the sender once luktie.nl is live. Repeat the test then, with Outlook too, before inviting testers.
+- Test mail goes to `delivered+<label>@resend.dev`, readable in Resend. Addresses at example.com bounce, which hurts the domain.
 
 ## Not verified yet
-- 2026-12-24 · Reminder and password mail have not run against the real Supabase or Resend. After setup: do one real reset, opening the mail on another device, and receive one real reminder and stop it from the mail.
+- 2026-12-24 · Checked for real on the preview: reset mail, new password in another browser, the used link refused, one reminder for two calls, stopping by its link. Not yet: the hourly schedule, and the links to luktie.nl.
 - 2026-12-24 · With "Confirm email" off, someone can sign up with another person's address and switch reminders on. That person gets at most 7 mails, each with a stop link.
-- 2026-12-24 · Password reset has only run against a mocked Supabase. It needs `<deploy>/wachtwoord` in Supabase Auth > Redirect URLs, and SMTP (the built-in mailer only mails organisation members).
 - 2026-12-23 · The model's quotes and the example answer (`/api/coach/answer`) have never run against Cloudflare; tests mock `fetch`, and the screen was checked with mocked routes. On the preview: check that the marks cover sensible pieces and read one example answer.
 - 2026-12-23 · The Cloudflare coach has never called Cloudflare (no keys in the build sandbox); tests mock `fetch`. After setting the two variables, check one review and the server logs for `Coach fallback:`, and judge the Dutch feedback.
 - 2026-12-23 · Signup, login and saving progress have not run against the real Supabase project: the build sandbox cannot reach supabase.co. Verified instead: RLS and the profile trigger with SQL on the real database (rolled back), and the client flow against a local stand-in. Do one real signup, play a level, reload.

@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           We meten welke levels je doet, wat je goed hebt, wat je kiest, of je terugkomt, of aanmelden en inloggen lukt en of er iets stukgaat. Dat doen we omdat we de app willen verbeteren (ons gerechtvaardigd belang). We meten nooit wat je typt, je naam of je e-mailadres.
         </p>
         <p>
-          Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. Alleen als je ja zegt, koppelen we het aan je account. Dan tellen we je op al je apparaten als één persoon, ook met wat je op dit apparaat al deed. Het nummer blijft dan bestaan tot je de koppeling uitzet of je account verwijdert. De metingen zelf worden na ongeveer een jaar gewist. Stop je met de koppeling, dan blijft wat al gemeten is tot die tijd staan, zonder link met je account.
+          Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. Alleen als je onder Account “Help {brand.name} beter maken” aanzet, koppelen we het aan je account. Dan tellen we je op al je apparaten als één persoon, ook met wat je op dit apparaat al deed. Het nummer blijft dan bestaan tot je de koppeling uitzet of je account verwijdert. De metingen zelf worden na ongeveer een jaar gewist. Stop je met de koppeling, dan blijft wat al gemeten is tot die tijd staan, zonder link met je account.
         </p>
         <p>
           Je kunt het meten uitzetten onder Account, op elk apparaat apart. Storingen op onze server en hoe goed de AI-feedback werkt, tellen we

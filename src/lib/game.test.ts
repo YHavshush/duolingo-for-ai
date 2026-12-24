@@ -160,11 +160,12 @@ describe("lesson run", () => {
     for (let i = 0; i < ids.length - 1; i++) run = recordAnswer(run, true);
     expect(isFinished(run)).toBe(false);
     expect(run.queue).toEqual([ids[0]]);
+    // Missed again with nothing else left: another puzzle comes in between.
     run = recordAnswer(run, false);
-    expect(run.queue).toEqual([ids[0]]);
-    run = recordAnswer(run, true);
+    expect(run.queue).toEqual([ids[1], ids[0]]);
+    run = recordAnswer(recordAnswer(run, true), true);
     expect(isFinished(run)).toBe(true);
-    expect(run).toEqual({ queue: [], correct: ids.length, mistakes: 2 });
+    expect(run).toEqual({ queue: [], done: [...ids.slice(2), ids[1], ids[0]], correct: ids.length, mistakes: 2 });
     expect(recordAnswer(run, true)).toBe(run);
   });
 });
