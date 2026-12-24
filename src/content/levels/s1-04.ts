@@ -4,7 +4,7 @@ const tabel = "een tabel lees je in één keer.";
 
 const checklist = (template: string) =>
   vulAan({
-    question: "Je wilt iets korts om af te vinken, dat op één blad past.",
+    question: "Je wilt iets korts om af te vinken, dat op één blad past. Vul de vraag aan.",
     template,
     chips: ["een checklist", "een verhaal", "7", "40", "op één A4", "als boekje"],
     answers: ["een checklist", "7", "op één A4"],

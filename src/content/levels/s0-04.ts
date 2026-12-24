@@ -67,7 +67,7 @@ export default level({
           says("Claude", "Claude zet de punten op datum en meldt waar geen datum is."),
           says("Claude", "Claude kort in. De volgorde blijft gelijk."),
         ],
-        why: "zeg precies wat er anders moet, in hetzelfde gesprek.",
+        why: "je wilt zien wat het eerst af moet, dus vraag om volgorde op datum. Op naam of korter lost dat niet op.",
       }),
       stuurBij({
         question: "Je snapt dit voorbeeld van Gemini niet. Wat stuur je?",
@@ -83,7 +83,7 @@ export default level({
           says("Gemini", "Gemini voegt een formule toe. Het wordt lastiger."),
           says("Gemini", "Gemini legt het uit met een ander voorbeeld."),
         ],
-        why: "zeg precies wat er anders moet, in hetzelfde gesprek.",
+        why: "je snapt juist dit voorbeeld niet. Korter of met een formule blijft het hetzelfde voorbeeld, dus vraag om een ander.",
       }),
     ),
     per(

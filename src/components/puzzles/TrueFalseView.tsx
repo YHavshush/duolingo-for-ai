@@ -2,6 +2,7 @@
 
 import type { TrueFalsePuzzle } from "@/content/types";
 import { gradeItems } from "@/lib/game";
+import { capital } from "@/lib/text";
 import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
@@ -44,7 +45,7 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
             </div>
             {checked && (
               <p className="text-sm">
-                <strong>{s.isTrue ? "Waar" : "Niet waar"}:</strong> {s.why}
+                <strong>{s.isTrue ? "Waar" : "Niet waar"}:</strong> {capital(s.why)}
               </p>
             )}
           </li>

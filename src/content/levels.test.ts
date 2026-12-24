@@ -126,6 +126,36 @@ describe("curriculum", () => {
         }
       });
 
+      it("says in every question what to do", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            const { question } = slot[persona];
+            // Yonathan did not understand this heading: it does not say what to tap.
+            expect(question, slot.id).not.toBe("Klopt dit?");
+            expect(question, slot.id).toMatch(/\?$|(^|[.?!:] )(Tik|Vul|Kies|Koppel|Label|Bouw)\b/);
+          }
+        }
+      });
+
+      it("shows the chat that the learner is asked to find", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            const p = slot[persona];
+            if (p.type === "waar-tik-je" && p.correctId === "history-item") expect(p.context, slot.id).toContain(p.historyTitle);
+          }
+        }
+      });
+
+      it("writes situations and options as sentences, not loose fragments", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            const p = slot[persona];
+            if (p.context) expect(p.context, slot.id).toMatch(/^[A-Z"'É][^]*[.?!:"]$/);
+            if ("options" in p) for (const o of p.options) expect(o.text, slot.id).not.toMatch(/^\p{Ll}/u);
+          }
+        }
+      });
+
       it("has a Jouw beurt for both personas", () => {
         for (const persona of PERSONAS) {
           expect(level.yourTurn[persona].intro).toBeTruthy();

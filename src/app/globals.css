@@ -324,8 +324,8 @@
   }
   .more-below button {
     pointer-events: auto;
-    margin-bottom: 2px;
-    padding: 2px 14px;
+    min-height: 34px;
+    padding: 2px 16px;
     border: 2px solid var(--color-accent-border);
     border-radius: var(--radius-full);
     background: var(--color-surface);
@@ -349,12 +349,22 @@
     -webkit-line-clamp: 1;
     overflow: hidden;
   }
-  @variant short {
-    /* What the mistake gave back scrolls, so the right answer and its output come into view. */
-    .output-wrong {
-      max-height: 6rem;
-      overflow-y: auto;
-    }
+  .answer-table {
+    width: 100%;
+    margin-top: 4px;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+  .answer-table :is(th, td) {
+    border: 1px solid var(--color-border);
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .answer-table th {
+    background: var(--color-surface);
+    font-weight: 800;
   }
   /* Messages to check against: small and at most a third of the screen, then they scroll. */
   .source {

@@ -216,6 +216,8 @@ describe("example answer on /api/coach/answer", () => {
     const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
     expect(body.max_completion_tokens).toBe(350);
     expect(body.messages[0].content).toMatch(/Nederlands.*150 woorden[\s\S]*Verzin geen feiten[\s\S]*\[haakjes\]/);
+    // Without this, "Wat is de hoofdstad van Frankrijk?" was answered with "[naam hoofdstad]".
+    expect(body.messages[0].content).toMatch(/algemene kennis[^\n]*zonder invulplekken/);
     expect(body.messages[1]).toEqual({ role: "user", content: "Maak een overzicht." });
     expect(timeout).toHaveBeenCalledWith(TIMEOUT_MS);
   });

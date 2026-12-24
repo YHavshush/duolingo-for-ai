@@ -9,7 +9,7 @@ export function ConsentSheet({ onChoice, onClose }: { onChoice: (yes: boolean) =
       <p>Je tekst gaat naar een AI-dienst (Cloudflare). Geen naam of e-mailadres.</p>
       <p>Typ daarom zelf ook geen namen of andere persoonsgegevens.</p>
       <details className="text-sm">
-        <summary className="cursor-pointer py-1 font-extrabold text-accent-ink">Meer weten</summary>
+        <summary className="cursor-pointer py-2 font-extrabold text-accent-ink">Meer weten</summary>
         <p className="quote mt-1">
           We versturen alleen de tekst van je prompt, samen met de opdracht van het level. Naar Cloudflare Workers AI, met
           het model Gemma van Google. Geen naam, e-mailadres of account.

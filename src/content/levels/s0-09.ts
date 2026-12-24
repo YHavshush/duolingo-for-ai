@@ -5,8 +5,8 @@ const welkDeel = (bord: string) =>
     question: "Wat mist er?",
     context: `Op ${bord} staan ook aantekeningen van een andere groep. Je voegt een foto van het hele bord toe.`,
     prompt: "Zet onze afspraken van deze foto in een lijst.",
-    options: ["de nadenk-stand", "welk deel van het bord je bedoelt", "wie de foto heeft gemaakt", "hoe groot de foto is"],
-    correct: ["welk deel van het bord je bedoelt"],
+    options: ["De nadenk-stand", "Welk deel van het bord je bedoelt", "Wie de foto heeft gemaakt", "Hoe groot de foto is"],
+    correct: ["Welk deel van het bord je bedoelt"],
     why: "de assistent leest het hele bord en weet niet welk deel van jullie is. Zeg het erbij, of snijd de foto bij.",
   });
 
@@ -19,7 +19,7 @@ const functie = (pdf: string) =>
       [pdf, "Bestand"],
       ["Je loopt buiten en wilt snel een idee vastleggen.", "Spraak"],
     ],
-    why: "kies de makkelijkste weg om het te geven.",
+    why: "wat op papier of een bord staat, geef je met een foto. Wat al een bestand is, voeg je zo toe. Ben je onderweg, dan praat je.",
   });
 
 export default level({
@@ -34,7 +34,7 @@ export default level({
     per(
       beter({
         question: "Wat voeg je toe?",
-        context: "actiepunten van gisteren",
+        context: "Je wilt de actiepunten van gisteren op een rij.",
         options: [
           "De projectmap met de verslagen van de overleggen van dit jaar.",
           "Het verslag van het overleg van gisteren over dit project.",
@@ -44,7 +44,7 @@ export default level({
       }),
       beter({
         question: "Wat voeg je toe?",
-        context: "begrippen van college 3",
+        context: "Je wilt de begrippen van college 3 op een rij.",
         options: ["De slides van college 3, dat over doelgroepen ging.", "De slides van college 1 tot en met 6, van ditzelfde vak."],
         correct: "a",
         why: "zo zoekt de assistent niet in de verkeerde tekst en deel je minder.",
@@ -53,7 +53,7 @@ export default level({
     per(welkDeel("de flip-over"), welkDeel("het whiteboard")),
     per(functie("Een verslag dat als pdf in je map staat."), functie("Een opdracht die als pdf in je map staat.")),
     checkEerst({
-      question: "Je wilt tips voor de opmaak van een lijst. Er staan namen en telefoonnummers in.",
+      question: "Je wilt tips voor de opmaak van een lijst. Er staan namen en telefoonnummers in. Wat check je eerst?",
       options: [
         "Staat deze lijst al in een gedeelde map van het team?",
         "Is de lijst niet te lang om in één keer te delen?",

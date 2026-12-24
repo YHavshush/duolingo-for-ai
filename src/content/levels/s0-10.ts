@@ -84,7 +84,7 @@ export default level({
       stellingen(["Mag je AI gebruiken voor je studie, dan mag je de tekst ook zo inleveren.", false, "dat verschilt per vak en per opdracht. Vraag het na, en ook of je het gebruik moet melden."]),
     ),
     kloptDit({
-      question: "Klopt dit?",
+      question: "Eén zin staat niet in de bron. Tik die aan.",
       source: "Bij werkaccount X wordt standaard niet op jullie data getraind. Privé kies je zelf.",
       tool: "Copilot",
       sentences: [

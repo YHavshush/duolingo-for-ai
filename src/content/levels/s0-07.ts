@@ -32,14 +32,14 @@ export default level({
     per(
       beter({
         question: "Welke is beter?",
-        context: '"bedankt, tot dinsdag" netjes maken',
+        context: 'Je wilt "bedankt, tot dinsdag" netjes opschrijven voor een klant.',
         options: ["De nadenk-stand, omdat de toon naar een klant ertoe doet.", "De snelle stand, omdat het om één kort, gewoon zinnetje gaat."],
         correct: "b",
         why: "belangrijk is niet hetzelfde als lastig. Eén zinnetje vraagt geen extra denktijd. De toon lees je zelf na.",
       }),
       beter({
         question: "Welke is beter?",
-        context: "een spelfout zoeken in één zin",
+        context: "Je zoekt een spelfout in één zin van je verslag.",
         options: ["De snelle stand, omdat het om één korte, gewone zin gaat.", "De nadenk-stand, omdat een spelfout in je verslag ertoe doet."],
         correct: "a",
         why: "belangrijk is niet hetzelfde als lastig. Eén korte zin vraagt geen extra denktijd.",
