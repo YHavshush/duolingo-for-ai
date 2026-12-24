@@ -38,6 +38,8 @@ type Account = {
   deleteAccount: () => Promise<void>;
 };
 
+const SAVE_WAIT_MS = 10_000;
+
 /** The last progress is only on this device. */
 export class UnsavedError extends Error {}
 
@@ -191,9 +193,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
       },
       async signOut(anyway = false) {
-        if (!(await save()) && !anyway) throw new UnsavedError();
+        // On a connection that hangs, do not wait for ever.
+        const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), SAVE_WAIT_MS));
+        if (!(await Promise.race([save(), late])) && !anyway) throw new UnsavedError();
         const { error } = await client().auth.signOut({ scope: "local" });
-        if (error) throw error;
+        // Without internet this device is signed out all the same.
+        if (error && (await client().auth.getSession()).data.session) throw error;
       },
       async requestPasswordReset(email) {
         const { error } = await client().auth.resetPasswordForEmail(email, {

@@ -27,6 +27,9 @@ const themes: { id: Theme; label: string }[] = [
 ];
 const weekdays = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 
+/** While this shows, the button signs out anyway. */
+const UNSAVED = "Je laatste voortgang is nog niet opgeslagen. Log je nu toch uit, dan ben je die kwijt.";
+
 export function AccountScreen() {
   const hydrated = useHydrated();
   const account = useAccount();
@@ -39,8 +42,7 @@ export function AccountScreen() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /** Signing out was stopped once because it would lose progress. */
-  const [unsaved, setUnsaved] = useState(false);
+  const unsaved = error === UNSAVED;
 
   // Next keeps a left page alive: a dialog or message must not come back with it.
   useLayoutEffect(
@@ -64,12 +66,7 @@ export function AccountScreen() {
       await account.signOut(unsaved);
       router.push("/");
     } catch (e) {
-      setUnsaved(e instanceof UnsavedError);
-      setError(
-        e instanceof UnsavedError
-          ? "Je laatste voortgang is nog niet opgeslagen. Log je nu toch uit, dan ben je die kwijt."
-          : "Uitloggen lukte niet. Probeer het zo nog eens.",
-      );
+      setError(e instanceof UnsavedError ? UNSAVED : "Uitloggen lukte niet. Probeer het zo nog eens.");
     }
     setBusy(false);
   }
@@ -258,7 +255,13 @@ export function AccountScreen() {
           <button type="button" className="btn btn-sec" disabled={busy} onClick={() => void signOut()}>
             {busy ? "Bezig…" : unsaved ? "Toch uitloggen" : "Uitloggen"}
           </button>
-          <button type="button" className="textlink !text-error-ink" onClick={() => setConfirming(true)}>
+          <button type="button" className="textlink !text-error-ink"
+            disabled={busy}
+            onClick={() => {
+              setError(null);
+              setConfirming(true);
+            }}
+          >
             Account verwijderen
           </button>
         </>

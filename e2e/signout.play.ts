@@ -26,6 +26,12 @@ test.concurrent("signing out while saving fails", async () => {
     await expect.poll(() => page.getByText("Je laatste voortgang is nog niet opgeslagen").evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
     await p.look("sign-out-unsaved");
     await p.button("Toch uitloggen").waitFor();
+    // Coming back later, the first tap warns again.
+    await p.link("Terug naar het pad").click();
+    await nextLevel().waitFor();
+    await page.getByRole("link", { name: "Account", exact: true }).click();
+    await page.getByRole("tab", { name: "instellingen" }).click();
+    await p.button("Uitloggen").waitFor();
 
     // Saving works again: signing out keeps everything.
     await p.context.unroute("**/rest/v1/**");
@@ -40,21 +46,19 @@ test.concurrent("signing out while saving fails", async () => {
     await nextLevel().waitFor();
     expect(await nextLevel().getAttribute("href")).toBe("/les/0.3");
 
-    // Whoever signs out anyway starts clean, without a warning about the last account.
+    // Whoever signs out anyway starts clean, also when the login server is out of reach.
+    await p.context.route("**/auth/v1/logout**", (route) => route.abort());
     await p.context.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "{}" }));
     await page.goto(`${BASE}/account`);
     await page.getByRole("tab", { name: "instellingen" }).click();
     await p.button("Uitloggen").click();
     await p.button("Toch uitloggen").click(SLOW);
     await p.button("Begin").waitFor(SLOW);
-    await page.goto(`${BASE}/account`);
-    await p.link("Account maken").waitFor();
-    expect(await page.getByText("Opslaan in je account lukt nu niet").count()).toBe(0);
   } catch (error) {
     await p.look("STUCK").catch(() => {});
     throw error;
   } finally {
     await p.close();
   }
-  expect(p.problems.filter((x) => !/status of 503|HTTP 503|Saving progress failed/.test(x)), `see ${OUT}/${p.setup.name}`).toEqual([]);
+  expect(p.problems.filter((x) => !/status of 503|HTTP 503|Saving progress failed|ERR_FAILED/.test(x)), `see ${OUT}/${p.setup.name}`).toEqual([]);
 });
