@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <Part title="Wie zijn wij?">
         <p>
           {brand.name} is van {owner.name} (handelsnaam {owner.tradeName}, KvK-nummer {owner.kvk}). {owner.name} is
-          verantwoordelijk voor je gegevens. Vragen? Mail naar {owner.email}.
+          verantwoordelijk voor je gegevens. Vragen? Mail naar <MailLink />.
         </p>
       </Part>
 
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
       <Part title="Jouw rechten">
         <p>
           Je mag je gegevens inzien, laten verbeteren, laten wissen en meenemen. Je mag ook vragen of we ze tijdelijk niet gebruiken, en je mag bezwaar maken.
-          Een ja kun je altijd weer intrekken. Mail naar {owner.email}, dan krijg je binnen een maand antwoord.
+          Een ja kun je altijd weer intrekken. Mail naar <MailLink />, dan krijg je binnen een maand antwoord.
         </p>
         <p>
           Komen we er samen niet uit? Dan kun je een klacht indienen bij de{" "}
@@ -134,5 +134,13 @@ function Part({ title, children }: { title: string; children: React.ReactNode })
       <h2 className="text-lg">{title}</h2>
       {children}
     </section>
+  );
+}
+
+function MailLink() {
+  return (
+    <a className="break-words underline" href={`mailto:${owner.email}`}>
+      {owner.email}
+    </a>
   );
 }
