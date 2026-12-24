@@ -16,9 +16,9 @@ const pdf = (context: string) =>
 const functie = (eerste: string, laatste: string) =>
   welkeFunctie({
     question: "Welke functie past?",
-    targets: ["Web search", "Nieuw gesprek", "Nadenk-stand"],
+    targets: ["Op internet zoeken", "Nieuw gesprek", "Nadenk-stand"],
     items: [
-      [eerste, "Web search"],
+      [eerste, "Op internet zoeken"],
       ["Iets heel anders vragen dan net.", "Nieuw gesprek"],
       [laatste, "Nadenk-stand"],
     ],

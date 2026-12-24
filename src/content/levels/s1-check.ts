@@ -157,5 +157,5 @@ export default level({
     "Ik wil deze week hulp bij [een echte taak]. Stel me eerst de vragen die je nodig hebt. Maak daarna een eerste versie.",
     "Ik wil deze week hulp bij [een echte studietaak]. Stel me eerst de vragen die je nodig hebt. Help me daarna op weg, maar laat mij het denkwerk doen.",
   ),
-  outro: "Sectie 1 klaar! Je kunt nu goed vragen, bijsturen en checken. In Sectie 2 gebruik je dit in je eigen week.",
+  outro: "Sectie 1 klaar! Je kunt nu goed vragen, bijsturen en checken. Gebruik het deze week bij een echte taak.",
 });

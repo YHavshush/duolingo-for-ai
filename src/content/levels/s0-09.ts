@@ -12,7 +12,7 @@ const welkDeel = (bord: string) =>
 
 const functie = (pdf: string) =>
   welkeFunctie({
-    question: "Kies: Foto, Bestand of Spraak.",
+    question: "Hoe geef je dit het makkelijkst aan de assistent?",
     targets: ["Foto", "Bestand", "Spraak"],
     items: [
       ["Aantekeningen op een whiteboard.", "Foto"],

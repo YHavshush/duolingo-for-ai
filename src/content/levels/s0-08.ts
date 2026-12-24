@@ -6,7 +6,8 @@ const [vast, los] = ["Vaste achtergrond", "Per gesprek"];
 
 const context = (items: [string, string][]) =>
   sorteer({
-    question: 'Wat bewaar je als "Vaste achtergrond" (jouw situatie en hoe je antwoorden wilt), en wat geef je "Per gesprek"?',
+    question: "Wat bewaar je, en wat geef je elke keer apart mee?",
+    context: "Vaste achtergrond is jouw situatie en hoe je antwoorden wilt.",
     targets: [vast, los],
     items,
     why: "vraag jezelf: is dit over een paar weken nog zo, en heb ik het vaker nodig?",
@@ -23,8 +24,8 @@ const delen = (situatie: string) =>
 
 export default level({
   id: "0.8",
-  title: "Wat onthoudt de assistent? Werkgeheugen, geheugen en projecten",
-  learn: "wanneer je opnieuw begint, en hoe je vaste achtergrond bewaart.",
+  title: "Wat onthoudt AI?",
+  learn: "wat werkgeheugen, geheugen en projecten zijn, en wanneer je opnieuw begint.",
   cards: [
     card(0, '**Werkgeheugen** is wat de assistent in dit gesprek kan "zien": jouw berichten, bestanden en zijn antwoorden. Vergelijk het met een bureau: er past veel op, maar niet oneindig. Vakwoord: *context window*. Nieuw onderwerp? Begin een nieuw gesprek. Zo blijft het overzichtelijk.'),
     card(2, '**Tussen gesprekken.** Sommige assistenten onthouden iets uit eerdere gesprekken (*geheugen*, in het Engels *memory*). Vaak kun je ook **vaste instructies** instellen, zoals: "Antwoord kort." Kijk in de instellingen wat aan staat. Reken niet op het geheugen: geef belangrijke dingen zelf mee.'),

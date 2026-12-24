@@ -54,8 +54,8 @@ export default level({
     ),
     per(
       stuurBij({
-        question: "Stuur bij",
-        context: "Je ziet niet wat eerst af moet.",
+        question: "In dit lijstje van Claude zie je niet wat het eerst af moet. Wat stuur je?",
+        source: "- Sanne: offerte Zuid nakijken, vrijdag.\n- Mark: overleg Noord, donderdag 10.00.\n- Fatima: jouw uren, geen datum genoemd.",
         options: [
           "Zet de punten op alfabet, op naam van de collega.",
           "Zet de punten op datum, de vroegste bovenaan.",
@@ -70,8 +70,8 @@ export default level({
         why: "zeg precies wat er anders moet, in hetzelfde gesprek.",
       }),
       stuurBij({
-        question: "Stuur bij",
-        context: "Je snapt het voorbeeld met advertenties niet.",
+        question: "Je snapt dit voorbeeld van Gemini niet. Wat stuur je?",
+        source: "Je test twee advertenties. Stel dat ze even goed zijn. Hoe vreemd is jouw verschil dan? Dat zegt de p-waarde. Klein getal: best vreemd.",
         options: [
           "Leg hetzelfde voorbeeld nog eens uit, maar korter.",
           "Zet de formule van de p-waarde bij je voorbeeld.",

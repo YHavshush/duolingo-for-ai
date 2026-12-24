@@ -4,7 +4,7 @@ const [nalezen, opzoeken] = ["Weinig risico: even nalezen", "Opzoeken in de bron
 
 const risico = (items: [string, string][]) =>
   sorteer({
-    question: '"Weinig risico: even nalezen" of "Opzoeken in de bron".',
+    question: "Hoe controleer je het antwoord?",
     targets: [nalezen, opzoeken],
     items,
     why: "feiten en cijfers die je niet zelf gaf, zoek je op.",
