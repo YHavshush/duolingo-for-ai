@@ -219,12 +219,15 @@ describe("track", () => {
     vi.resetModules();
     const laptop = await load();
     laptop.track("start_viewed", {});
+    laptop.trackDay(false);
     laptop.followAccount(link);
-    laptop.track("login_done", {});
+    laptop.trackDay(true);
+    laptop.trackDay(true);
     laptop.followAccount(null);
     laptop.track("start_viewed", {});
 
-    const [first, linked, guest, same, after] = bodies();
+    const [first, linked, guest, guestDay, same, after] = bodies();
+    expect([guestDay.event, same.event, after.event]).toEqual(["day_active", "day_active", "start_viewed"]);
     expect([first.id, linked.id, same.id]).toEqual([link.id, link.id, link.id]);
     expect([first.linked, linked.linked, guest.linked, same.linked, after.linked]).toEqual([false, true, false, true, false]);
     expect(new Set([link.id, guest.id, after.id]).size).toBe(3);

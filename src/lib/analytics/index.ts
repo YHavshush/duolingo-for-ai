@@ -71,7 +71,10 @@ export function followAccount(link: StatsLink | null) {
   quietly(() => {
     const who = visitor();
     if (!who) return;
-    if (link && (who.id !== link.id || !who.linked)) keep({ id: link.id, since: link.since, last: who.last, linked: true });
+    if (link && (who.id !== link.id || !who.linked)) {
+      // A day already counted under another number still has to count for this account.
+      keep({ id: link.id, since: link.since, last: who.id === link.id ? who.last : null, linked: true });
+    }
     if (!link && who.linked) forgetVisitor();
   });
 }

@@ -187,8 +187,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           <label className="flex cursor-pointer items-start gap-3 py-1">
             <input type="checkbox" name="link" className="mt-1 h-6 w-6 shrink-0 accent-accent-strong" />
             <span>
-              <span className="block font-extrabold">{LINK_LABEL} (mag, hoeft niet)</span>
-              <span className="block text-sm text-ink-muted">{LINK_SUMMARY} Uitzetten kan altijd onder Account.</span>
+              <span className="block font-extrabold">{LINK_LABEL}</span>
+              <span className="block text-sm text-ink-muted">Mag, hoeft niet. {LINK_SUMMARY} Uitzetten kan onder Account.</span>
             </span>
           </label>
         )}

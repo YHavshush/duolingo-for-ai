@@ -204,7 +204,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         await deleteAccount(client());
         writeDevice(emptyDevice);
         forgetAssistant();
-        forgetVisitor();
       },
     };
   }, [auth, saveFailed, supabase, save]);

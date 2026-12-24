@@ -9,9 +9,9 @@ import { Modal } from "./Modal";
 export const STATS_SUMMARY =
   "We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
 
-export const LINK_LABEL = "Tel mij als één persoon";
+export const LINK_LABEL = "Koppel mijn gebruik aan mijn account";
 export const LINK_SUMMARY =
-  "Dan krijgt je account één willekeurig nummer voor onze metingen, op al je apparaten. Ook wat je op dit apparaat al deed, hoort daarbij. Zonder je naam of e\u2011mailadres.";
+  "Zo tel je op al je apparaten als één persoon, met een willekeurig nummer. Wat je op dit apparaat al deed, telt mee. Je naam en e\u2011mailadres sturen we nooit mee.";
 
 /** Tells a new visitor that use is measured, and lets them say no on the spot. Only render in the browser. */
 export function StatsNotice() {

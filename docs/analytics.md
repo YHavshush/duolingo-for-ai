@@ -6,14 +6,24 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 - `track()` in `src/lib/analytics/index.ts` posts to our own `/api/stats`, which checks the event and passes it to PostHog EU. No PostHog script in the app, no session recording, no automatic click capture.
 - On only when `NEXT_PUBLIC_POSTHOG_KEY` (project key, `phc_`) is set at build time. Without it nothing is measured or stored, and the notice and switch are hidden.
 - New event or property: add it to `Events` and `CHECKS` in `src/lib/analytics/events.ts`. Unknown names or values get a 400, so typed text cannot leave by accident. A `Stats failed` line in the server logs means that PostHog refused an event.
-- Every event has `environment` (`preview`, `production`, `local`): filter on it. Browsers driven by a test script (`navigator.webdriver`) are not counted; to test measuring itself, override that.
+- Test and live data stay apart by `environment` (`preview`, `production`, `local`; from Vercel, not from the host name). In PostHog, "Filter out internal and test users" is set to `environment` = `production`; every chart uses it. Browsers driven by a test script (`navigator.webdriver`) are not counted; to test measuring itself, override that.
 
 ## Privacy
 - PostHog gets a random number per device, renewed after 90 days, and the values below. No name, e-mail address, account id, prompt text, IP address or browser details; no person profiles.
+- **Linked to the account only after a clear yes** (an unticked box at sign-up, or Account > Instellingen): the device's number then becomes the account's number, on every device, without an end date. It is kept in the account's `user_metadata.stats` as `{ id, since, agreed }`, so no table was needed. Events carry `linked`. Taking the yes back, turning measuring off or deleting the account removes the number there: nothing measured leads back to the person any more, and the old events go when PostHog's retention ends (1 year on the free plan). Another device that is still signed in follows within about an hour, when its session renews. Signing out gives the device a new number.
 - No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The start screen and "Wat we bewaren" at sign-up say so, and the notice or Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
-- This is our reading of the ACM and AP guidance, not legal advice. Anything heavier (session recordings, linking to the account, ads) needs consent first.
+- This is our reading of the ACM and AP guidance, not legal advice. Linking to the account goes further than that exemption, hence the separate yes. Session recordings or ads would need one too.
+
+## Names
+Built to grow without renaming, because a renamed event splits its history.
+- Event: `thing_verb` in the past tense (`lesson_started`). A new feature gets a new thing: `checkout_started`, `plan_started`, `plan_cancelled`.
+- Something extra about an existing event is a new property, not a new event: lessons per AI tool stay `lesson_started` with `tool` added.
+- Never reuse a `level` or `puzzle` id for other content; give a new one.
+- Lists of values may grow. Never change what an existing value means.
 
 ## Events
+Every event also has `environment` and `version`; those from the browser have `linked`.
+
 | Event | When | Properties |
 | --- | --- | --- |
 | `day_active` | first use on a day, per device | `day` (0 = first day), `signed_in` |
@@ -44,6 +54,6 @@ The error's message is never sent: it can quote what somebody typed. `version` (
 1. **Start to account** (funnel): `start_viewed` → `lesson_started` → `lesson_finished` → `save_offered` → `signup_viewed` → `signup_done`.
 2. **Lessons that people quit** (funnel, breakdown by `level`): `lesson_started` → `lesson_finished`.
 3. **Hard questions** (trend of `question_answered`, `first_try` = true, breakdown by `puzzle`): share with `ok` = false.
-4. **Coming back** (retention, by day and week): `day_active` → `day_active`. One device is one person, so somebody with a phone and a laptop counts twice.
+4. **Coming back** (retention, by day and week): `day_active` → `day_active`. One number is one person: without a link, somebody with a phone and a laptop counts twice. Filter on `linked` = true for the exact picture of people who said yes.
 5. **Simple coach takes over** (trend of `coach_used`, breakdown by `coach`, then by `reason`).
 6. **AI speed**: `$ai_generation`, median and 95th percentile of `$ai_latency`.
