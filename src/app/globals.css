@@ -598,6 +598,13 @@
   .node-current {
     width: 74px;
     height: 68px;
+    /* Only the lip: a shadow would fill the lower half of the gap to the ring. */
+    box-shadow:
+      inset 0 3px 0 rgb(255 255 255 / 0.28),
+      0 6px 0 var(--color-accent-strong);
+  }
+  .node-account.node-current {
+    box-shadow: 0 6px 0 var(--color-accent-border);
   }
   .node-current::after {
     content: "";
@@ -628,6 +635,10 @@
   .chest.node-current {
     width: 74px;
     height: 68px;
+    box-shadow: none;
+  }
+  .chest.node-current ellipse {
+    display: none;
   }
 
   .trail-dot {

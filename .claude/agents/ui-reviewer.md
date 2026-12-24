@@ -16,7 +16,7 @@ One step at a time: do something, look, read the screenshot, decide what a perso
 
 On every new screen, before you go on:
 1. First glance. What is this, what am I meant to do, is anything odd? Would a beginner of 55 get it?
-2. Then go over it piece by piece, close up. For each shape, icon, label, colour and space ask: is this placed, sized and coloured as a careful designer would have done, and does it mean something? Whatever sits inside, around or next to something else: measure the space on every side with `eval` (`getBoundingClientRect`, and pseudo-elements through `getComputedStyle(el, "::after")`). Your eye misses a few pixels, the owner's does not.
+2. Then go over it piece by piece, close up. For each shape, icon, label, colour and space ask: is this placed, sized and coloured as a careful designer would have done, and does it mean something? Whatever sits inside, around or next to something else: measure the space on every side with `eval` (`getBoundingClientRect`, and pseudo-elements through `getComputedStyle(el, "::after")`). Then check in a close-up what is really drawn: a shadow, a dark edge or a symbol from a font can look off while the boxes are right. Look at something that moves at several moments. Your eye misses a few pixels, the owner's does not.
 3. Read every word on it. Does it say something true, clear and useful, in natural Dutch (je/jij)? Check every number, date, colour key and status against what you just did and against the rest of the screen.
 4. After each action: did the thing I expected happen, where I was looking? Is what matters now in view?
 
