@@ -19,6 +19,6 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Kopie van de app op Cloudflare bouwen en testen, en melden of die slaagt.
 - [ ] GitHub-repo hernoemen naar Luktie: aan Yonathan melden als de lopende taken klaar zijn.
 - [ ] PostHog: projectnaam aanpassen vóór de lancering en de gebeurtenis `server_crashed` controleren.
-- [ ] Algemene UI-reviewer en todo-regel in de toolkit: voorstel wacht op akkoord van Yonathan.
 
 ## Afgehandeld
+- [x] Algemene UI-reviewer en todo-regel in de toolkit: samengevoegd op 25 december, alleen algemene regels (besluit van Yonathan).
