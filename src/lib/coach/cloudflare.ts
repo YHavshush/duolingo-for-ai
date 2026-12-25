@@ -140,6 +140,12 @@ const STILL_ASKS = new RegExp(
   "iu",
 );
 
+/** Words with which a model summary says that something is missing. */
+const MISSING_WORD = /(?<!\p{L})(?:mis|mist|missen|ontbreekt|ontbreken)(?!\p{L})/iu;
+
+/** The text up to the first . ! or ?, so the words right after the off-task heading. */
+const firstSentence = (text: string) => text.split(/[.!?]/)[0];
+
 /**
  * The summary must not contradict the list, and reading Dutch with word rules to find out goes
  * wrong both ways. So the app writes it itself while a part is missing or a blank is open, or
@@ -147,8 +153,17 @@ const STILL_ASKS = new RegExp(
  * something that is there.
  */
 function honest(summary: string, parts: CoachPart[], prompt: string, overruled: boolean): string {
+  // An incomplete prompt is not another task: when the first sentence says something is missing,
+  // some part is found and some is missing, the list decides the heading, so the summary cannot
+  // contradict the ticks. An off-task message whose first sentence names the task is kept as the
+  // model wrote it, also when a part is missing.
+  const incomplete =
+    summary.startsWith(OFF_TASK) &&
+    MISSING_WORD.test(firstSentence(summary)) &&
+    parts.some((p) => p.found) &&
+    parts.some((p) => !p.found);
   // Another task: the model has to say what the task does ask, but not call the prompt strong.
-  if (summary.startsWith(OFF_TASK)) {
+  if (summary.startsWith(OFF_TASK) && !incomplete) {
     if (!/\bsterke?\b/i.test(summary)) return summary;
     const kept = summary.split(/(?<=[.!?])\s+/).filter((sentence) => !/\bsterke?\b/i.test(sentence)).join(" ");
     return kept.startsWith(OFF_TASK) ? kept : `${OFF_TASK} lees de opdracht hierboven nog eens.`;

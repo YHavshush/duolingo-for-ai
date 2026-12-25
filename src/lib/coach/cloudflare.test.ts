@@ -200,6 +200,25 @@ describe("cloudflare coach", () => {
       },
     );
 
+    it("does not call an incomplete prompt off task when a part is found", async () => {
+      expect(
+        await review("Dit past nog niet bij de opdracht: je mist een taak en een vorm.", {
+          taak: false,
+          context: true,
+          vorm: true,
+        }),
+      ).toBe("Goed begin! Voeg nog toe: “Taak”.");
+    });
+
+    it("keeps the off-task summary about an incomplete prompt when no part is found", async () => {
+      const incomplete = "Dit past nog niet bij de opdracht: je mist een taak en een vorm.";
+      expect(await review(incomplete, { taak: false, context: false, vorm: false })).toBe(incomplete);
+    });
+
+    it("keeps the off-task summary when it asks for a checklist and one part is found", async () => {
+      expect(await review(off, { taak: false, context: true, vorm: false })).toBe(off);
+    });
+
     it("drops only the praise from an off-task message", async () => {
       expect(await review(`${off} Je zinnen zijn sterk. Noem ook de vorm.`, all)).toBe(`${off} Noem ook de vorm.`);
       expect(await review("Dit past nog niet bij de opdracht: je sterke zinnen helpen niet.", all)).toBe(
