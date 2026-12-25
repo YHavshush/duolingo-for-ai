@@ -17,6 +17,11 @@ describe("planScroll", () => {
   it("starts at the wrong pick, not at a missed answer, when they do not fit together", () => {
     expect(planScroll({ wrong: [box(900)], missed: [box(100)] }, 400)).toEqual({ by: 892, fits: false });
   });
+  it("starts at the right answer when it is above the wrong pick and they do not fit together", () => {
+    // "Meer" points down to the pick; nothing points up.
+    expect(planScroll({ wrong: [box(900)], missed: [], right: box(100) }, 400)).toEqual({ by: 92, fits: false });
+    expect(planScroll({ wrong: [box(100)], missed: [], right: box(900) }, 400)).toEqual({ by: 92, fits: false });
+  });
   it("adds more mistakes only while they fit", () => {
     const { by } = planScroll({ wrong: [box(500), box(600), box(1500)], missed: [] }, 400);
     expect(by).toBe(260);

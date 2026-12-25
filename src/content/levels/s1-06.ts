@@ -46,7 +46,7 @@ export default level({
           '"Hoi allen! Drie dingetjes: 1) Noord: ontwerp is af. 2) Zuid: we wachten op cijfers. 3) Vrijdag borrel. Fijn weekend!"',
           '"Goedemorgen toppers! Het ontwerp van Noord is af, Zuid wacht op cijfers (geduld!) en vrijdag is er borrel."',
         ],
-        why: gewoonte,
+        why: `${gewoonte} Ook 'in mijn eigen stijl' zegt niet hoe dat klinkt.`,
       }),
       beter({
         question: "Welke prompt is de beste?",
@@ -63,7 +63,7 @@ export default level({
           '"**In het kort:** de les ging over de doelgroep: de mensen die je wilt bereiken, zoals studenten die eten bestellen."',
           '"**Wat is het?** Mensen die je wilt bereiken. **Bijvoorbeeld?** Studenten die eten bestellen."',
         ],
-        why: gewoonte,
+        why: `${gewoonte} Ook 'kort, met kopjes' zegt niet wat jouw vaste vorm is.`,
       }),
     ),
     vulAan({

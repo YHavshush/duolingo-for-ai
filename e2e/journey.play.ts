@@ -45,7 +45,8 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await page.goto(`${BASE}/account`);
       await page.getByRole("link", { name: /Mijn kaarten/ }).click();
       await page.getByRole("heading", { name: "Mijn kaarten" }).waitFor();
-      await page.getByText("20 van 20 verzameld").waitFor();
+      // The account page, still there but hidden, says the same.
+      await page.getByRole("paragraph").filter({ hasText: "20 van 20 verzameld" }).waitFor();
       await p.look("cards");
       await page.getByRole("button", { name: /Level 1.3/ }).click();
       await p.look("cards-open");

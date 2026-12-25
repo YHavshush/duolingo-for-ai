@@ -44,14 +44,14 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
             <Rich text={answerLines(capital(output.text))} />
           </div>
         );
-        // After a mistake, an option that was neither picked nor right folds to one line:
+        // After a mistake, an option that was neither picked nor right folds up:
         // on a small phone the mistake and the right answer then stay in view together.
         if (result && chosen !== puzzle.correctId && !right && chosen !== o.id) {
           return (
             <details key={o.id} className="group">
               <summary className="opt list-none !py-2 [&::-webkit-details-marker]:hidden">
                 <em>{letter(i)}</em>
-                <span className="mr-auto min-w-0 truncate group-open:whitespace-normal">{o.text}</span>
+                <span className="mr-auto line-clamp-2 min-w-0 group-open:line-clamp-none">{o.text}</span>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="flex-none self-center text-ink-muted group-open:rotate-180" aria-hidden="true">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
