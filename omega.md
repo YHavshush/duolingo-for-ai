@@ -34,7 +34,7 @@ Rule: cheapest model and lowest effort that passes the check. Opus is for planni
 | # | Stage | Omega loop | Who decides |
 |---|---|---|---|
 | 1 | Requirements | Interview + kickoff doc + `Done when:` checks | Me (gate) |
-| 2 | Design | UI/UX, wireframes, level flow: agents propose | Me (gate) |
+| 2 | Design | UI/UX, wireframes, user flow: agents propose | Me (gate) |
 | 3 | Build | builder / engineer agents | Agents |
 | 4 | Test | Tests + reviewer vs `Done when:`; changed screens or user-facing text also go to ui-reviewer before preview, high findings fixed; orchestrator re-runs checks | Agents |
 | 5 | Deploy | Vercel preview; production only after my OK | Me (gate) |
