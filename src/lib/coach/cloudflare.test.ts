@@ -60,6 +60,14 @@ describe("cloudflare coach", () => {
     expect(init?.headers).toMatchObject({ Authorization: "Bearer secret" });
   });
 
+  it("ignores a part the level does not ask, and a part repeated with the same verdict", async () => {
+    const parts = [...good.parts, { id: "vorm", found: false }, { id: "taak", found: true }];
+    fetchMock.mockResolvedValue(reply(JSON.stringify({ ...good, parts })));
+    const feedback = await getCoach().review(input);
+    expect(feedback.summary).toBe(good.summary);
+    expect(feedback.parts.map((p) => p.id)).toEqual(["taak", "lezer", "toon"]);
+  });
+
   it("keeps a quote only when it is in the prompt word for word", async () => {
     const parts = [
       { id: "taak", found: true, quote: "schrijf EEN mail" },
@@ -112,6 +120,11 @@ describe("cloudflare coach", () => {
     ["not JSON", () => reply("Sorry, dat kan ik niet.")],
     ["a wrong shape", () => reply('{"summary":"hoi"}')],
     ["a missing part", () => reply(JSON.stringify({ ...good, parts: good.parts.slice(1) }))],
+    ["a malformed part", () => reply(JSON.stringify({ ...good, parts: [...good.parts.slice(1), { id: "toon" }] }))],
+    [
+      "the same part twice with another verdict",
+      () => reply(JSON.stringify({ ...good, parts: [...good.parts, { id: "taak", found: false }] })),
+    ],
     ["a rate limit or used-up free allocation", () => reply("", 429)],
     ["a server error", () => reply(JSON.stringify(good), 500)],
     ["an empty envelope", () => new Response("{}")],
@@ -170,13 +183,28 @@ describe("coach instructions", () => {
   });
 
   it("asks no more than the assignment does", () => {
-    const content = system("0.9");
+    const content = system("1.10");
     expect(content).toContain("Vraag niet meer dan de opdracht vraagt.");
     expect(content).toMatch(/"Vorm": een aantal of soort uitkomst .* is genoeg\. Eis geen extra opmaak/);
     expect(content).toMatch(/"Context": .* je werk, studie of materiaal .* genoeg/);
     // Vague prompts and unfilled blanks stay as they were.
     expect(content).toMatch(/alleen een moment of persoon \(“mijn week”, “mijn collega”\) is geen context/i);
     expect(content).toMatch(/lege plek tussen \[haakjes\].* geen context en geen taak/);
+  });
+
+  it("sends the judging lines a level needs, and names no part it does not ask", () => {
+    for (const [levelId, rubric] of Object.entries(RUBRICS)) {
+      const content = system(levelId);
+      expect(content.includes('- "Vorm": '), levelId).toBe(rubric.includes("vorm"));
+      expect(content.includes('- "Context": '), levelId).toBe(rubric.includes("context"));
+      expect(content.includes("Alleen een moment of persoon"), levelId).toBe(rubric.includes("context"));
+      const blank = ["context", "taak"].filter((id) => (rubric as string[]).includes(id));
+      expect(content, levelId).toContain(`lege plek tussen [haakjes] is geen ${blank.join(" en geen ")}.`);
+      for (const id of Object.keys(PARTS).filter((id) => !(rubric as string[]).includes(id))) {
+        expect(content, levelId).not.toContain(`"${id}"`);
+      }
+      expect(content.split("Beoordeel en noem alleen deze onderdelen"), levelId).toHaveLength(2);
+    }
   });
 
   it("asks to say first that a strong prompt is strong", () => {
