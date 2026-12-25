@@ -46,6 +46,7 @@ Brief format (reconstructed): Repo / Goal / Read first / Done when.
 
 ## Settings
 - One job, one conversation: a long one is re-read at every step, so start the next job fresh.
+- Few jobs side by side, and one ui-reviewer at a time: five jobs with their own ui-reviewers used up a 5-hour limit in half an hour.
 - `/effort high` everyday, `xhigh` big builds. Opus starts on medium.
 - `export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` (60 for long builds) before launching.
 - Leave `CLAUDE_CODE_SUBAGENT_MODEL` and `..._FORCE` unset so each agent keeps its model.
