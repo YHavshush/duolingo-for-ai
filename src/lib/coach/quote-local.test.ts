@@ -122,6 +122,13 @@ describe("plain Dutch as people type it", () => {
     );
   });
 
+  it("knows a task after a polite word, and someone you know as the reader", () => {
+    expect(parts("0.2", "Graag plan mijn week").taak).toBe("plan mijn week");
+    expect(parts("0.2", "Alsjeblieft check mijn tekst").taak).toBe("check mijn tekst");
+    expect(parts("0.1", "Leg uit wat AI is, mijn oma die niks weet moet het snappen").lezer).toContain("mijn oma die niks weet");
+    expect(parts("0.1", "Schrijf een uitleg aan de hand van de tekst die ik stuur").lezer).toBe(false);
+  });
+
   it("says that it may have missed something", () => {
     expect(reviewLocally({ levelId: "0.1", persona: "kantoor", prompt: "Leg uit wat jij bent" }).simple).toBe(true);
   });

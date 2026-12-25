@@ -59,8 +59,8 @@ test.concurrent("sheets", async () => {
 }, 60_000);
 
 /** The browser's back button in the start questions, and feedback without a connection. */
-test.concurrent("start questions and no connection", async () => {
-  const p = await Player.open({ name: "start-390-licht", width: 390, height: 844 });
+test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connection, %s", async (ai) => {
+  const p = await Player.open({ name: `start-390-licht-${ai === "Akkoord" ? "ai" : "simpel"}`, width: 390, height: 844 });
   const { page } = p;
   const question = (name: string) => page.getByRole("heading", { name }).waitFor();
   try {
@@ -93,10 +93,13 @@ test.concurrent("start questions and no connection", async () => {
     await p.look("your-turn");
     await p.setOffline(true);
     await p.button("Check mijn prompt").click();
-    await p.button("Akkoord").click();
-    await p.button("Geef me simpele tips").waitFor();
-    await p.look("no-connection");
-    await p.button("Geef me simpele tips").click();
+    await p.button(ai).click();
+    // Whoever said no to AI gets the simple tips at once.
+    if (ai === "Akkoord") {
+      await p.button("Geef me simpele tips").waitFor();
+      await p.look("no-connection");
+      await p.button("Geef me simpele tips").click();
+    }
     await page.getByText("Je taak:").waitFor();
     await page.getByText("zie ik nog niet").first().waitFor();
     await p.look("simple-tips");

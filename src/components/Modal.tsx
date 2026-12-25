@@ -8,12 +8,12 @@ function dropSecondTap(first: { x: number; y: number; at: number }) {
     const near = Math.hypot(e.clientX - first.x, e.clientY - first.y) < 24;
     // A mouse counts its clicks; a touch screen may not.
     const second = e.detail > 1 || (e as PointerEvent).pointerType === "touch";
-    if (!near || !second || performance.now() - first.at > 400) return;
+    if (!near || !second || performance.now() - first.at > 700) return;
     e.stopPropagation();
     e.preventDefault();
   };
   window.addEventListener("click", drop, true);
-  setTimeout(() => window.removeEventListener("click", drop, true), 400);
+  setTimeout(() => window.removeEventListener("click", drop, true), 700);
 }
 
 /** A sheet on the native dialog element (focus stays inside; Escape or a tap beside it closes). `data-first` gets the focus. */
@@ -48,7 +48,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       onClickCapture={(e) => {
         lastTap.current = { x: e.clientX, y: e.clientY, at: performance.now() };
         // The second tap of a double tap on what opened the sheet must not press what is under it now.
-        if (e.detail > 1 && performance.now() - openedAt.current < 350) e.stopPropagation();
+        const second = e.detail > 1 || (e.nativeEvent as PointerEvent).pointerType === "touch";
+        if (second && performance.now() - openedAt.current < 350) e.stopPropagation();
       }}
       onClick={(e) => {
         // The same second tap, where a touch screen does not count taps.

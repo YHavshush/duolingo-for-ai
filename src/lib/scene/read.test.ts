@@ -157,6 +157,12 @@ describe("orders as people type them", () => {
       "Mark heeft problemen met noten",
       "zet op de taart geen noten",
       "zet er op dat het zonder noten moet",
+      "er moet geen noten op",
+      "er mag geen noten op",
+      "niemand kan tegen noten",
+      "pas op, noten",
+      "let op: noten!",
+      "niks noten erin",
     ]) {
       const order = readCake(`Bestel een taart voor 12 mensen, ${line}`);
       expect([order.noNuts, order.wantsNuts], line).toEqual([true, false]);
@@ -190,7 +196,9 @@ describe("saying no", () => {
 
   it("keeps the party secret in other words", () => {
     expect(readWeek("Maak een overzicht. Vertel Fatima niks over donderdag").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Vertel niks aan Fatima").secret).toBe(true);
     expect(readWeek("Maak een overzicht. Vertel Fatima alles").secret).toBe(false);
+    expect(readWeek("Maak een overzicht. Zeg Fatima niet te laat te komen").secret).toBe(false);
   });
 });
 

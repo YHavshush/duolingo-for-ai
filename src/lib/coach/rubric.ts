@@ -70,7 +70,7 @@ const TASKS =
   "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
   "beschrijf|orden|sorteer|bekijk|" +
   // Also nouns ("ik heb morgen toets"), so only where an instruction starts.
-  "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
+  "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo|graag|alsjeblieft|aub|svp))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
 /** Also used for other parts ("stel me vragen", "zeg eerlijk"), so they come last. */
 const WEAK_TASKS =
   "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
@@ -132,7 +132,7 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"voor een nieuwe collega" of "Mail aan de klant"',
     ...has(
       // Someone described with "die" runs to the end of that description, "en" included.
-      [word("(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:voor|aan|tegen|als) (?:een|de|mijn|onze) (?:[\\p{L}\\p{N}]+ ){1,4}die"), "[.?!;,\\n]"],
+      [word("(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze)|(?:(?:voor|aan|tegen|als) )?mijn) (?:[\\p{L}\\p{N}]+ ){1,4}die"), "[.?!;,\\n]"],
       [
         word(
           "(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|publiek|vriend(?:in|en)?|iemand)",

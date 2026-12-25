@@ -83,7 +83,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   }
 
   function pick(label: string, answer: Answers) {
-    if (pressed) return;
+    if (pressed || leaving.current) return;
     setPressed(label);
     timer.current = setTimeout(() => {
       setPressed(null);
@@ -138,7 +138,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           type="button"
           aria-label="Terug"
           className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
-          onClick={() => window.history.back()}
+          onClick={() => leaving.current || window.history.back()}
         >
           ←
         </button>

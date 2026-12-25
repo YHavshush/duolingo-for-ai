@@ -300,7 +300,7 @@ function Scene({ round }: { round: Round }) {
             <h2 className="text-lg">
               {found.length} van {round.endings.length} eindes gevonden
             </h2>
-            <p className="text-sm">Andere fouten geven andere einden. Probeer ze allemaal te vinden.</p>
+            <p className="text-sm">Andere fouten geven andere eindes. Probeer ze allemaal te vinden.</p>
             <ul className="grid grid-cols-2 gap-2">
               {round.endings.map((ending) => {
                 const got = found.includes(ending.id);
