@@ -108,13 +108,13 @@ export function Town({ night = false }: { night?: boolean }) {
   );
 }
 
-/** The road of one stop: it enters and leaves in the middle and bends to the side of its time. */
-export function Road({ left }: { left: boolean }) {
+/** The road of one stop: it enters and leaves in the middle and bends to the side of its time. The last one stops there. */
+export function Road({ left, end = false }: { left: boolean; end?: boolean }) {
   const wide = left ? 26 : 74;
   const narrow = left ? 30 : 70;
   const paths = [
-    { view: s.wide, d: `M50 0C50 25 ${wide} 25 ${wide} 50S50 75 50 100`, widths: [58, 50, 5] },
-    { view: s.narrow, d: `M50 0V6C50 16 ${narrow} 14 ${narrow} 24S50 40 50 50V100`, widths: [30, 24, 3] },
+    { view: s.wide, d: `M50 0C50 25 ${wide} 25 ${wide} 50${end ? "" : "S50 75 50 100"}`, widths: [58, 50, 5] },
+    { view: s.narrow, d: `M50 0V6C50 16 ${narrow} 14 ${narrow} 24${end ? "" : "S50 40 50 50V100"}`, widths: [30, 24, 3] },
   ];
   return (
     <>

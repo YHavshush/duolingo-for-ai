@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Mascot } from "@/components/Mascot";
 import { brand, owner } from "@/config/brand";
 import { Road, Town } from "./art";
+import antwoord from "./screens/antwoord.png";
+import plan from "./screens/plan.png";
+import voorbeeld from "./screens/voorbeeld.png";
 import s from "./welkom.module.css";
 
-/** The public landing page: one day, five moments, one way in. */
+/** The public landing page: one day, five moments, the app itself, one way in. */
 export const metadata: Metadata = {
   title: { absolute: `${brand.name}: ${brand.tagline}` },
   description: brand.description,
@@ -80,6 +85,13 @@ const stops: Stop[] = [
   },
 ];
 
+/** Real screens of the app (level 0.1 and the plan after the start questions). Take new ones when those change. */
+const screens = [
+  { src: voorbeeld, title: "Eerst een voorbeeld", alt: "Scherm uit de app: een voorbeeld van een gesprek met een AI-assistent." },
+  { src: antwoord, title: "Dan zelf kiezen, met uitleg", alt: "Scherm uit de app: een goed beantwoorde vraag met uitleg waarom." },
+  { src: plan, title: "Je ziet waar je naartoe werkt", alt: "Scherm uit de app: je plan, met 22 levels en wat je na hoeveel dagen kunt." },
+];
+
 const questions = [
   ["Moet ik al iets van AI weten?", "Nee. Het eerste level gaat over de vraag wat AI eigenlijk is."],
   ["Heb ik ChatGPT of Copilot nodig?", "Nee, je oefent in de app zelf. Wat je leert, gebruik je daarna in elke AI-assistent: ChatGPT, Copilot, Claude of Gemini."],
@@ -144,16 +156,18 @@ export default function WelkomPage() {
                 )}
               </div>
               <div className={s.road}>
-                <Road left={i % 2 === 0} />
+                <Road left={i % 2 === 0} end={i === stops.length - 1} />
                 <span className={s.node} data-side={i % 2 === 0 ? "left" : "right"}>
                   {stop.time}
                 </span>
               </div>
               <div className={s.talk}>
                 {stop.chat.map((m, n) => (
-                  <p key={n} className={`${s.bubble} ${s[m.from]} ${m.dim ? s.dim : ""}`}>
-                    {m.text}
-                  </p>
+                  <Fragment key={n}>
+                    {/* A stop with a vague first try says which of the two requests is which. */}
+                    {stop.chat[1].dim && m.from === "me" && <p className={s.tag}>{n === 0 ? "Eerst vaag" : "Dan duidelijk"}</p>}
+                    <p className={`${s.bubble} ${s[m.from]} ${m.dim ? s.dim : ""}`}>{m.text}</p>
+                  </Fragment>
                 ))}
               </div>
             </section>
@@ -161,17 +175,29 @@ export default function WelkomPage() {
         </div>
       </div>
 
+      <section className={s.app}>
+        <div className={s.wrap}>
+          <h2>Zo ziet oefenen eruit</h2>
+          <ul className={s.phones} tabIndex={0} aria-label="Schermen uit de app">
+            {screens.map(({ src, title, alt }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <Image src={src} alt={alt} sizes="(max-width: 820px) 70vw, 320px" className={s.screen} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className={s.faq}>
         <div className={s.wrap}>
           <h2>Goed om te weten</h2>
-          <dl>
-            {questions.map(([q, a]) => (
-              <div key={q}>
-                <dt>{q}</dt>
-                <dd>{a}</dd>
-              </div>
-            ))}
-          </dl>
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
