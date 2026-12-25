@@ -14,13 +14,13 @@ export const TOTALS = {
 /** The day on which the nth level of the path is finished, doing the goal every day. */
 export const dayOf = (nth: number, goal: Goal) => Math.ceil((nth * TOTAL_MINUTES) / (levels.length * goal));
 
-/** `own` marks the step the player asked for in the start questions. */
-export type PlanStep = { day: number; text: string; own?: boolean };
+/** `own` marks the step the player asked for in the start questions; `merged` when it shares the last day. */
+export type PlanStep = { day: number; text: string; own?: boolean; merged?: boolean };
 
 const nthOf = (id: string) => levels.findIndex((level) => level.id === id) + 1;
 
 const FOCUS_STEP: Record<Exclude<Focus, "snappen">, string> = {
-  mail: "Je schrijft betere berichten met AI",
+  mail: "Je schrijft betere mails en berichten",
   samenvatten: "Je laat AI teksten samenvatten",
   overzicht: "Je zet met AI je week op een rij",
 };
@@ -38,8 +38,8 @@ export function plan(goal: Goal, focus: Focus | null): PlanStep[] {
     // The first level starts right now, also when it takes a little longer than the goal.
     const day = nth === 1 ? 1 : dayOf(nth, goal);
     const last = out.at(-1);
-    // Two things on one day share a line, so no day is listed twice.
-    if (last?.day === day) out[out.length - 1] = { day, text: `${last.text} en haalt de fouten eruit`, own: last.own };
+    // One day, one line: the later step is the bigger promise, the goal stays marked under it.
+    if (last?.day === day) out[out.length - 1] = { day, text: step.text, own: last.own, merged: last.own };
     else out.push({ ...step, day });
   }
   return out;
