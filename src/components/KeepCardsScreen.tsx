@@ -6,6 +6,7 @@ import { levels } from "@/content/levels";
 import type { Level } from "@/content/types";
 import { keepColour } from "@/lib/keep";
 import { useDevice, useHydrated } from "@/lib/store";
+import { Icon } from "./icons";
 import { KeepCard } from "./KeepCard";
 import { KeepIcon } from "./KeepIcon";
 import { MascotSays } from "./MascotSays";
@@ -25,8 +26,8 @@ export function KeepCardsScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-5 pt-4 pb-8">
-      <Link href="/" aria-label="Terug" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
-        ←
+      <Link href="/account" aria-label="Terug naar je account" className="-ml-2.5 grid h-11 w-11 place-items-center">
+        <Icon name="back" size={24} />
       </Link>
       <div>
         <h1 className="text-2xl">Mijn kaarten</h1>
@@ -48,17 +49,17 @@ export function KeepCardsScreen() {
                 <span className="font-display text-lg leading-tight font-semibold">Nog te halen</span>
               </p>
             ) : (
-            <button
-              type="button"
-              className={`light-island keep-card part-${keepColour(level)} flex h-full min-h-32 w-full cursor-pointer flex-col items-start justify-between gap-3 p-4 text-left`}
-              onClick={() => setOpen(level)}
-            >
-              <KeepIcon name={level.remember!.points[0].icon} className="-ml-1 h-9 w-9 text-white" />
-              <span className="text-white">
-                <span className="block text-sm font-bold">Level {level.id}</span>
-                <span className="block font-display text-lg leading-tight font-semibold">{level.remember!.title}</span>
-              </span>
-            </button>
+              <button
+                type="button"
+                className={`light-island keep-card part-${keepColour(level)} flex h-full min-h-32 w-full cursor-pointer flex-col items-start justify-between gap-3 p-4 text-left`}
+                onClick={() => setOpen(level)}
+              >
+                <KeepIcon name={level.remember!.points[0].icon} className="-ml-1 h-9 w-9 text-white" />
+                <span className="text-white">
+                  <span className="block text-sm font-bold">Level {level.id}</span>
+                  <span className="block font-display text-lg leading-tight font-semibold">{level.remember!.title}</span>
+                </span>
+              </button>
             )}
           </li>
         ))}

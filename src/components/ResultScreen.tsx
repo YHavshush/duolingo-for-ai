@@ -76,7 +76,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       <MomentList moments={moments} />
       {check && (
         <div className="w-full text-left">
-          <SkillBars progress={result.progress} compact />
+          <SkillBars progress={result.progress} />
         </div>
       )}
       {/* One ending: "Je hebt alles gehaald" already says what comes next. */}

@@ -42,20 +42,28 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await p.look("path-all-done");
       const xp = await page.locator(".pill:visible", { hasText: "XP" }).innerText();
 
-      await page.goto(`${BASE}/kaarten`);
+      await page.goto(`${BASE}/account`);
+      await page.getByRole("link", { name: /Mijn kaarten/ }).click();
+      await page.getByRole("heading", { name: "Mijn kaarten" }).waitFor();
       await page.getByText("20 van 20 verzameld").waitFor();
       await p.look("cards");
       await page.getByRole("button", { name: /Level 1.3/ }).click();
       await p.look("cards-open");
       await p.button("Sluiten").click();
-      await p.link("Terug").click();
-
-      await page.getByRole("link", { name: "Account", exact: true }).click();
-      await page.getByText("levels klaar").waitFor();
+      await p.link("Terug naar je account").click();
+      await page.getByText("van 22 levels").waitFor();
       await p.look("account");
-      expect(await page.getByText(email).count()).toBe(1);
-      await page.getByRole("tab", { name: "instellingen" }).click();
+      await p.link("Instellingen").click();
+      await page.getByText(`Ingelogd als ${email}`).waitFor();
       await p.look("settings");
+      for (const [row, answer] of [["Voorbeelden", "Ik studeer"], ["Dagdoel", "5 minuten per dag"], ["Thema", "Licht"]]) {
+        await page.getByRole("button", { name: row }).click();
+        await p.look(`settings-${row}`);
+        await page.locator("dialog[open]").getByRole("button", { name: answer, exact: true }).click();
+      }
+      await page.getByRole("button", { name: "Voorbeelden Studie" }).waitFor();
+      await page.getByRole("button", { name: "Dagdoel 5 minuten" }).waitFor();
+      await page.getByRole("button", { name: "Thema Licht" }).waitFor();
       await page.evaluate(() => localStorage.setItem("scenes:v1", '{"taart":["goed"],"maandag":[]}'));
       await p.button("Uitloggen").click();
       await p.button("Begin").waitFor();
@@ -85,7 +93,7 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
 
       // Remove the account; it must be gone.
       await page.getByRole("link", { name: "Account", exact: true }).click();
-      await page.getByRole("tab", { name: "instellingen" }).click();
+      await p.link("Instellingen").click();
       await p.button("Account verwijderen").click();
       await p.look("delete-ask");
       await p.button("Ja, verwijder alles").click();

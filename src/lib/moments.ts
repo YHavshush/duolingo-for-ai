@@ -23,7 +23,9 @@ export function addPractice(today: Today | null | undefined, day: string, ms: nu
 export function goalProgress(today: Today | null | undefined, goal: Goal, day: string) {
   const { seconds } = practiceOn(today, day);
   const done = seconds >= goal * 60;
-  return { done, minutes: Math.min(Math.floor(seconds / 60), goal), pct: Math.min(Math.round((seconds / (goal * 60)) * 100), 100) };
+  const minutes = Math.min(Math.floor(seconds / 60), goal);
+  // From the whole minutes, so the bar says the same as the text beside it.
+  return { done, minutes, pct: Math.round((minutes / goal) * 100) };
 }
 
 function daysBetween(from: string, to: string): number {
