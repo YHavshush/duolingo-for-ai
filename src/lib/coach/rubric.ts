@@ -158,7 +158,7 @@ export const PARTS: Record<PartId, Part> = {
     ...has(
       // "Bedoeld voor …" and "de lezer is …" say it outright.
       word(
-        `(?<=(?:bedoeld|bestemd|is) )voor (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})|` +
+        `(?<=(?:bedoeld|bestemd|(?:dit|het|tekst|mail|uitleg) is) )voor (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})|` +
           `(?<=(?:doelgroep|lezers?)(?: is| zijn|:) )(?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})`,
       ),
       [word("alsof (?:ik|je|jij)"), STOP],
