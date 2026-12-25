@@ -5,12 +5,13 @@ import { useFound } from "@/lib/scene/found";
 import { cake } from "@/lib/scene/draw";
 import { ROUND_IDS, ROUNDS, type RoundId } from "@/lib/scene/rounds";
 import { useAccount } from "../AccountProvider";
+import { PlayIcon } from "../icons";
 
 const cards: Record<RoundId, { name: string; line: string; view: string; art: string }> = {
   taart: {
     name: "De taart",
     line: "Regel een taart voor Sanne. De robot doet precies wat je zegt.",
-    view: "190 196 136 92",
+    view: "182 188 152 103",
     art: cake({ cake: true, taste: "cream", count: 7, text: "Sanne", noNuts: true }),
   },
   maandag: {
@@ -51,7 +52,7 @@ export function BonusCards() {
             {won(id) && <span className="text-sm font-extrabold text-success-ink">✓ Gehaald</span>}
             {guest && <span className="text-sm font-extrabold text-accent-ink">Op slot: maak eerst een account</span>}
           </span>
-          {guest ? <LockIcon /> : <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-on-accent">{"▶\uFE0E"}</span>}
+          {guest ? <LockIcon /> : <span aria-hidden="true" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-on-accent"><PlayIcon size={22} /></span>}
         </Link>
       ))}
     </section>

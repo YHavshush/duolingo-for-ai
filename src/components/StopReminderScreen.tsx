@@ -14,7 +14,7 @@ export function StopReminderScreen() {
   if (!isStopToken(token)) {
     return (
       <Message pose="idle" title="Herinneringen uitzetten?" text={guest ? "Log in, dan kan dat bij Instellingen." : "Dat kan bij Instellingen."}>
-        <Link href={guest ? "/inloggen" : "/instellingen"} className="btn">
+        <Link href={guest ? "/inloggen?next=/instellingen" : "/instellingen"} className="btn">
           {guest ? "Inloggen" : "Naar Instellingen"}
         </Link>
       </Message>

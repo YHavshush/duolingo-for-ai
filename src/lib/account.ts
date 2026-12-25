@@ -8,7 +8,7 @@ export async function deleteAccount(supabase: SupabaseClient) {
   await supabase.auth.signOut({ scope: "local" });
 }
 
-/** Where to go after signing up or in: the lesson in `?next=`, else the path. Nothing else is followed. */
+/** Where to go after signing up or in: the lesson or the settings in `?next=`, else the path. Nothing else is followed. */
 export function afterAuth(next: string | null): string {
-  return next && /^\/les\/\d+\.(\d+|check)$/.test(next) ? next : "/";
+  return next && /^\/(les\/\d+\.(\d+|check)|instellingen)$/.test(next) ? next : "/";
 }

@@ -115,7 +115,7 @@ function StreakBlock({ progress, today }: { progress: Progress; today: string })
           <p className="mt-1 font-extrabold">{streak === 0 ? "Hij start met je volgende level." : streak === 1 ? "geoefend" : "op rij geoefend"}</p>
         </div>
       </div>
-      <ol className="mt-3 flex justify-between text-center">
+      <ol className="mt-3 flex justify-between px-1 text-center">
         {lastSevenDays(progress, today).map(({ day, done }) => (
           <li key={day} className="flex flex-col items-center gap-1">
             <span className={`day ${done ? "day-done" : ""} ${day === today ? "day-today" : ""}`} aria-hidden="true">

@@ -131,7 +131,7 @@ export function SettingsScreen() {
         <Row
           icon="spark"
           label="AI-feedback"
-          hint="Bij “Jouw beurt”. Aan: je prompt gaat naar Cloudflare Workers AI (Gemma van Google). Uit: simpele tips van de app."
+          hint="Bij “Jouw beurt”. Aan: je tekst gaat naar een AI-dienst (Cloudflare). Uit: simpele tips van de app."
           on={device.consent === true}
           onClick={() => account.updateSettings({ consent: device.consent !== true })}
         />
@@ -181,7 +181,7 @@ export function SettingsScreen() {
           >
             Account verwijderen
           </button>
-          <p className="text-center text-sm break-all text-ink-muted">Ingelogd als {account.email}</p>
+          <p className="text-center text-sm text-balance wrap-anywhere text-ink-muted">Ingelogd als {account.email}</p>
         </div>
       )}
 

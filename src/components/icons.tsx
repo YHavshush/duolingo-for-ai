@@ -57,3 +57,12 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     </svg>
   );
 }
+
+/** Drawn, not the "▶" character: a phone may show that as an emoji, and each font sets it at another height. */
+export function PlayIcon({ size = 28 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 6v12l10.5-6Z" />
+    </svg>
+  );
+}

@@ -792,7 +792,7 @@
   }
   :root[data-theme="dark"] .light-0 {
     --sky: #1a1a2c;
-    --sun: #8a6d35;
+    --sun: #cdbb8f;
     --hill-1: #25213a;
     --hill-2: #1f2442;
     --hill-3: #1b274b;
@@ -801,7 +801,7 @@
   }
   :root[data-theme="dark"] .light-1 {
     --sky: #0f1c33;
-    --sun: #5e6c8a;
+    --sun: #a9b6d3;
     --hill-1: #14263f;
     --hill-2: #133040;
     --hill-3: #123a3f;
@@ -810,7 +810,7 @@
   }
   :root[data-theme="dark"] .light-2 {
     --sky: #26182c;
-    --sun: #8a5340;
+    --sun: #c98d72;
     --hill-1: #301e38;
     --hill-2: #2d2142;
     --hill-3: #28244a;
@@ -819,7 +819,7 @@
   }
   :root[data-theme="dark"] .light-3 {
     --sky: #141433;
-    --sun: #6d6fa0;
+    --sun: #a7a9d6;
     --hill-1: #1b1c40;
     --hill-2: #1a2349;
     --hill-3: #182a4e;
@@ -1166,7 +1166,8 @@
 @keyframes node-ring {
   50% {
     transform: scale(1.09);
-    opacity: 0.35;
+    /* Paler, not see-through: the ribbon runs under it. */
+    border-color: var(--color-accent-soft);
   }
 }
 @keyframes pop {

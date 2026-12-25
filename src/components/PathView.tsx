@@ -12,6 +12,7 @@ import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { BonusCards } from "./scene/BonusCards";
+import { PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
@@ -147,8 +148,8 @@ export function PathView() {
               reached={reached}
               current={currentIndex < 0 ? null : { index: currentIndex, chest: inSection[currentIndex].kind === "check" }}
             />
-            {/* The sun: on the right, beside level 2, or level 4 when the robot stands there. */}
-            <span className={`absolute right-0 ${currentIndex === 1 ? "top-78" : "top-20"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
+            {/* The sun: on the right, beside level 2, or left of level 1 when the robot stands there. */}
+            <span className={`absolute ${currentIndex === 1 && !accountStep ? "top-0 left-0" : "top-20 right-0"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
             <ol className="relative flex flex-col" style={{ gap: PATH_GAP }}>
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
@@ -231,7 +232,7 @@ export function PathView() {
                         {/* On a card, so the ribbon passes behind it. */}
                         <span className="card mx-4 mt-6 block">
                           <MascotSays pose="carry" line={mascotLines.signup} size="h-16 w-16" />
-                          <span className="btn mt-2">Account maken</span>
+                          <span className="btn mt-4">Account maken</span>
                         </span>
                       </Link>
                     ) : open ? (
@@ -337,12 +338,6 @@ const PersonIcon = () => (
   <svg {...icon} width={22} height={22} fill="currentColor">
     <circle cx="12" cy="7.5" r="4.5" />
     <path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5Z" />
-  </svg>
-);
-// Drawn, not the "▶" character: a phone may show that as an emoji, and each font sets it at another height.
-const PlayIcon = () => (
-  <svg {...icon} fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
-    <path d="M8 6v12l10.5-6Z" />
   </svg>
 );
 const CheckIcon = () => (
