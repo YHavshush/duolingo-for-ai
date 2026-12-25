@@ -23,7 +23,7 @@ import {
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { levelOf } from "@/lib/review";
-import { planScroll } from "@/lib/scroll";
+import { planScroll, wholeBlocks } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
@@ -134,8 +134,8 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
   // Roughly half a minute per question, plus the cards.
   const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length + (level.remember ? 1 : 0)) * 0.4));
   return (
-    <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
-      <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+    <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
+      <Link href="/" aria-label="Sluiten" className="-ml-1 grid h-12 w-11 place-items-center text-2xl text-ink-muted">
         ×
       </Link>
       <div className="flex flex-1 flex-col justify-center gap-5 pb-5">
@@ -448,7 +448,12 @@ export function Run({
       {/* Shown once by itself at the first question, so nobody plays past the material. */}
       {source && (materialOpen || (!materialRead.includes(owner.id) && !card)) && (
         <Modal title={review ? "Materiaal bij deze vraag" : "Materiaal bij dit level"} onClose={closeMaterial}>
-          <Rich text={source} className="quote" />
+          {/* One message per block, so you find back who said what. */}
+          <div className="quote flex flex-col gap-3">
+            {source.split("\n").map((line, i) => (
+              <Rich key={i} text={line} />
+            ))}
+          </div>
           <button type="button" className="btn" onClick={closeMaterial}>
             Sluiten
           </button>
@@ -518,15 +523,16 @@ function showAnswer(root: HTMLElement, room: number, header: number): boolean {
       const { top, bottom } = el.getBoundingClientRect();
       return { top: top - header, bottom: bottom - header };
     });
-  const { by, fits } = planScroll(
-    {
-      wrong: boxes("[data-wrong]"),
-      missed: boxes("[data-missed]"),
-      right: boxes("[data-right]")[0],
-      more: boxes("[data-more]")[0],
-    },
-    room,
-  );
+  const targets = {
+    wrong: boxes("[data-wrong]"),
+    missed: boxes("[data-missed]"),
+    right: boxes("[data-right]")[0],
+    more: boxes("[data-more]")[0],
+  };
+  const plan = planScroll(targets, room);
+  const { fits } = plan;
+  const answer = [targets.wrong[0], targets.missed[0] ?? targets.right].filter((b) => b !== undefined);
+  const by = wholeBlocks(plan.by, boxes("h1, h1 ~ *, .opt, .quote, li"), Math.min(...answer.map((b) => b.top)));
   if (by) window.scrollBy(0, by);
   return fits;
 }
@@ -571,11 +577,11 @@ function FeedbackSheet({
         )}
       </div>
       {why && (!folded || open) && (
-        <p className="sheet-text text-sm">
+        <p className="sheet-text">
           <strong>Waarom:</strong> {capital(why)}
         </p>
       )}
-      {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
+      {!ok && <p className="font-extrabold">Deze vraag komt straks terug.</p>}
       <NextButton className={ok ? "btn-ok" : "btn-err"} onClick={onNext}>
         Verder
       </NextButton>

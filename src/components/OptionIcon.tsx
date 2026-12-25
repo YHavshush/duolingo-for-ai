@@ -20,7 +20,7 @@ const art: Record<OptionIconName, React.ReactNode> = {
   overzicht: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2.5L16 13" />,
   snappen: <path d="M12 3a6 6 0 0 1 3.5 10.9V16h-7v-2.1A6 6 0 0 1 12 3zM9.5 19h5M10.5 21.5h3" />,
   "goal-5": clock("M12 12V5M12 12l3-5"),
-  "goal-10": clock("M12 12V5M12 12l7 3"),
+  "goal-10": clock("M12 12V5M12 12l6-3.5"),
   "goal-15": clock("M12 12V5M12 12h7"),
 };
 

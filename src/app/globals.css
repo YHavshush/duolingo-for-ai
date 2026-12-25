@@ -346,7 +346,7 @@
   .more-below {
     display: flex;
     justify-content: center;
-    padding-bottom: 6px;
+    padding-block: 2px 8px;
   }
   .more-below button {
     min-height: 34px;

@@ -43,7 +43,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
             </li>
           ))}
         </ol>
-        <p className="text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
+        <p className="pb-3 text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
       </div>
       <div className="dock">
         <button type="button" className="btn" onClick={onStart}>

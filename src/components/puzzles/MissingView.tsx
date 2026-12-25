@@ -24,7 +24,8 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
         </div>
       )}
       {puzzle.multiple && <p className="text-sm font-bold text-ink-muted">Kies alles wat past.</p>}
-      {(grades ? keptTogether(shuffled(puzzle.options, seed), [...chosen, ...puzzle.correctIds]) : shuffled(puzzle.options, seed)).map((o, i) => {
+      {/* One right answer: nothing moves and the letters stay, as with any other choice. */}
+      {(grades && puzzle.multiple ? keptTogether(shuffled(puzzle.options, seed), [...chosen, ...puzzle.correctIds]) : shuffled(puzzle.options, seed)).map((o, i) => {
         const right = puzzle.correctIds.includes(o.id);
         const picked = chosen.includes(o.id);
         return (
@@ -42,7 +43,7 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
           >
             {/* One right answer reads as A, B, C like any other choice; tick boxes only when more may be ticked. */}
             <em aria-hidden="true">
-              {checked ? (right ? "✓" : picked ? "✗" : "") : puzzle.multiple ? (picked ? "✓" : "") : "ABCDE"[i]}
+              {!puzzle.multiple ? "ABCDE"[i] : checked ? (right ? "✓" : picked ? "✗" : "") : picked ? "✓" : ""}
             </em>
             <span>
               {/* Options that rightly stayed untouched get no mark. */}
@@ -54,7 +55,7 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
               {o.text}
               {grades && !grades[o.id] && (
                 <span className={`block text-sm font-extrabold ${right ? "" : "text-error-ink"}`}>
-                  {right ? "Dit hoorde er ook bij" : "Hoort er niet bij"}
+                  {!right ? "Hoort er niet bij" : puzzle.multiple ? "Dit hoorde er ook bij" : "Dit was het goede antwoord"}
                 </span>
               )}
             </span>
