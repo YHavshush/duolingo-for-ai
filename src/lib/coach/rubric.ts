@@ -27,8 +27,12 @@ type Part = {
 /** Where a group of words ends: a comma or full stop, or a word that starts something new. */
 const STOP = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:en|maar|zodat|omdat|want)\\s)";
 const TASK_END = `${STOP}|(?<! wat)\\s(?=(?:voor|waar\\p{L}*|die|met|aan(?! (?:hem|haar|mij|me|hen|hun|ze)\\s)|als|alsof|om te|zoals)\\s)`;
+/** What people ask an assistant to do, as it stands at the end of a question: "kun je … vertellen". */
+const ASKED = "(?:uitleggen|vertellen|beschrijven|schrijven|maken|geven|samenvatten|opstellen|bedenken|zeggen|helpen|laten weten)";
 /** After "die …" the description runs on, also over "en" and "met". */
-const CLAUSE_END = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)";
+const CLAUSE_END =
+  "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)|" +
+  `\\s(?=(?:(?:\\(?ff\\)?|even|eens|heel|kort|simpel|duidelijk|in \\S+ (?:\\p{L}+e )?zinnen|in het kort) ){0,4}${ASKED})`;
 const MIN_WORDS = 3;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
@@ -96,7 +100,21 @@ export const PARTS: Record<PartId, Part> = {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has([VERB, TASK_END], [word("(?:kun|kan|wil|zou) je|mag ik|ik (?:wil|zou)(?: \\p{L}+){0,2} (?:weten|horen|begrijpen|snappen)|ik (?:snap|begrijp|weet) niet (?:wat|hoe)|ik ben benieuwd|(?:ik (?:zou|wil|zoek|heb)|graag|doe)(?: (?:graag|eens|even))? een (?:\\p{L}+e )?(?:uitleg|antwoord|overzicht|samenvatting|tekst|mail|lijst|lijstje|voorbeeld)"), TASK_END], /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/, /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END], [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"]),
+    ...has(
+      // A whole question first: "kun je … vertellen wat je bent".
+      [word(`(?:kun|kan|wil|zou) (?:je|jij|u) [^.?!\\n]*?${ASKED}`), TASK_END],
+      [VERB, TASK_END],
+      [
+        word(
+          "(?:kun|kan|wil|zou) je|mag ik|ik (?:wil|zou)(?: \\p{L}+){0,2} (?:weten|horen|begrijpen|snappen)|ik (?:snap|begrijp|weet) niet (?:wat|hoe)|ik ben benieuwd|(?:ik (?:zou|wil|zoek|heb)|graag|doe)(?: (?:graag|eens|even))? een (?:\\p{L}+e )?(?:uitleg|antwoord|overzicht|samenvatting|tekst|mail|lijst|lijstje|voorbeeld)",
+        ),
+        TASK_END,
+      ],
+      /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/,
+      /[^.?!;:\n]+(?=\?)/,
+      [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END],
+      [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"],
+    ),
   },
   context: {
     label: "Context",
@@ -141,7 +159,8 @@ export const PARTS: Record<PartId, Part> = {
       [word("alsof (?:ik|je|jij)"), STOP],
       // Someone described with "die" runs to the end of that description, "en" included.
       [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],
-      word(`(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
+      // "Je bent een docent" is a role, not the reader.
+      word(`(?<!je bent (?:een |mijn )?)(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
       // "Een tekst over mijn moeder" is about them, not for them.
       word(
         `(?<!(?:over|van|ben) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,

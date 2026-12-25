@@ -173,7 +173,15 @@ describe("plain Dutch as people type it", () => {
       "Kan je in 3 korte zinnen aan hem vertellen wat je bent",
     ));
 
+  it("splits a long question into the task and the reader", () => {
+    const long = parts("0.1", "Kun jij voor een nieuwe collega op kantoor die AI nog nooit gebruikt heeft kort vertellen wat jij precies bent?");
+    expect(long.lezer).toBe("voor een nieuwe collega op kantoor die AI nog nooit gebruikt heeft");
+    expect(long.taak).toContain("vertellen wat jij precies bent");
+    expect(parts("0.1", "Kun je voor iemand die niks weet in 3 korte zinnen uitleggen wat je bent?").lezer).toBe("voor iemand die niks weet");
+  });
+
   it("does not take other words for the reader or the context", () => {
+    expect(parts("0.1", "Je bent een docent. Leg uit wat AI is.").lezer).toBeFalsy();
     expect(parts("0.1", "Vat mijn berichten van vandaag die belangrijk zijn samen").lezer).toBeFalsy();
     expect(parts("0.1", "Ik ben zelf moeder van twee. Schrijf een tekst over mijn moeder").lezer).toBeFalsy();
     expect(parts("0.1", "Voor iemand die nog nooit AI heeft gebruikt: leg uit wat jij bent").lezer).toBe(
