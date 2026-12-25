@@ -74,7 +74,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
                 {o.text}
                 {/* In words: green on the sentence that is wrong reads as "this one is right". */}
                 {checked && numbered && (right || chosen === o.id) && (
-                  <span className="block text-sm font-extrabold">{right ? "Deze moest je hebben" : "Deze zin klopt wel"}</span>
+                  <span className="block text-sm font-extrabold">{!right ? "Deze zin klopt wel" : chosen === o.id ? "Goed gezien" : "Deze moest je hebben"}</span>
                 )}
               </span>
             </button>
