@@ -20,100 +20,225 @@ type Part = {
   /** What counts as this part; shown to the model coach. */
   examples: string;
   test: (prompt: string) => boolean;
-  /** Every piece of text that makes `test` pass; absent when the part is about the whole text. */
+  /** The words that do this part, surest first; absent when the part is about the whole text. */
   find?: (prompt: string) => string[];
 };
 
-const has = (pattern: RegExp) => ({
-  test: (prompt: string) => pattern.test(prompt),
-  find: (prompt: string) => Array.from(prompt.matchAll(new RegExp(pattern.source, `${pattern.flags}g`)), (m) => m[0]),
-});
-const words = (prompt: string) => prompt.split(/\s+/).filter(Boolean).length;
+/** Where a group of words ends: a comma or full stop, or a word that starts something new. */
+const STOP = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:en|maar|zodat|omdat|want)\\s)";
+const TASK_END = `${STOP}|(?<! wat)\\s(?=(?:voor|waar\\p{L}*|die|met|aan(?! (?:hem|haar|mij|me|hen|hun|ze)\\s)|als|alsof|om te|zoals)\\s)`;
+/** What people ask an assistant to do, as it stands at the end of a question: "kun je … vertellen". */
+const ASKED = "(?:uitleggen|vertellen|beschrijven|schrijven|maken|geven|samenvatten|opstellen|bedenken|zeggen|helpen|laten weten)";
+/** After "die …" the description runs on, also over "en" and "met". */
+const CLAUSE_END =
+  "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)|" +
+  `\\s(?=(?:(?:\\(?ff\\)?|even|eens|heel|kort|simpel|duidelijk|in \\S+ (?:\\p{L}+e )?zinnen|in het kort) ){0,4}${ASKED})`;
+const MIN_WORDS = 3;
 
-const VERBS =
-  // Split verbs first, so the quote is the whole instruction ("vat … samen") and not one word.
-  /\bvat\b[^.?!\n]*?\bsamen\b|\bleg\b[^.?!\n]*?\buit\b|\b(schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef|zet|stel|help|herschrijf|typ|lees|kijk|zeg|neem|check|begroet|vraag|maken|schrijven|samenvatten|uitleggen|helpen)\b|\?/i;
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+/** The match plus the words after it, up to `end`; a lone "maak" runs on to the next stop. */
+function runOn(prompt: string, from: number, matched: number, end: string): string {
+  let to = prompt.length;
+  for (const stop of prompt.slice(from + matched).matchAll(new RegExp(end, "giu"))) {
+    to = from + matched + stop.index;
+    // Punctuation always ends the group, a connecting word only once there is enough.
+    if (/\S/.test(stop[0]) || words(prompt.slice(from, to)) >= MIN_WORDS) break;
+    to = prompt.length;
+  }
+  return prompt.slice(from, to).trim();
+}
+
+/** Each rule gives the words it matches, or with an `end` everything up to there. */
+const has = (...rules: (RegExp | [start: RegExp, end: string])[]) => {
+  const find = (prompt: string) =>
+    rules.flatMap((rule) => {
+      const [pattern, end] = Array.isArray(rule) ? rule : [rule, ""];
+      return Array.from(prompt.matchAll(new RegExp(pattern.source, "giu")), (m) =>
+        end ? runOn(prompt, m.index, m[0].length, end) : m[0].trim(),
+      );
+    });
+  return { find, test: (prompt: string) => find(prompt).length > 0 };
+};
+
+// \b does not know letters like "é", so the rules use these instead.
+const WORD = "(?<![\\p{L}\\p{N}])";
+const END = "(?![\\p{L}\\p{N}])";
+const word = (source: string) => new RegExp(WORD + "(?:" + source + ")" + END, "iu");
+
+/** "de test" and "ik schrijf" are no task. */
+const NOT_A_NOUN = "(?<!(?:de|het|een|mijn|onze|deze|die|dit|ik|we|wij) )";
+const TASKS =
+  // Split verbs first, so the words are the whole instruction ("vat … samen").
+  "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|" +
+  "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
+  "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
+  "beschrijf|orden|sorteer|bekijk|" +
+  // Also nouns ("ik heb morgen toets"), so only where an instruction starts.
+  "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo|graag|alsjeblieft|aub|svp))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
+/** Also used for other parts ("stel me vragen", "zeg eerlijk"), so they come last. */
+const WEAK_TASKS =
+  "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
+const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
+
+const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
+const OUR = "(?:mijn|ons|onze)";
+
+/** Who may read it. */
+const FAMILY = "(?:\\p{L}*(?:moeder|vader|buurman|buurvrouw)|\\p{L}*zus|oma|opa|tante|oom|broer|vrouw|man|partner|kinderen)";
+const PERSON =
+  "(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|receptionist(?:e)?|publiek|groep(?:sgenoten)?|medewerkers?|beginners?|receptie|afdeling|ouders|ouderen|stagiair|vriend(?:in|en)?|iemand)";
 
 export const PARTS: Record<PartId, Part> = {
   zin: {
     label: "Hele zinnen",
     tip: "Schrijf in hele zinnen, zoals tegen een nieuwe collega. Losse woorden laten de assistent raden.",
     examples: '"Kun je mijn collega mailen dat het overleg later begint?" of "Help me with my schedule for next week."',
-    test: (p) => words(p) >= 6,
+    test: (p) => words(p) >= 6 || (words(p) >= 4 && VERB.test(p)),
   },
   taak: {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has(VERBS),
+    ...has(
+      // A whole question first: "kun je … vertellen wat je bent".
+      [word(`(?:kun|kan|wil|zou) (?:je|jij|u) [^.?!\\n]*?${ASKED}`), TASK_END],
+      [VERB, TASK_END],
+      [
+        word(
+          "(?:kun|kan|wil|zou) je|mag ik|ik (?:wil|zou)(?: \\p{L}+){0,2} (?:weten|horen|begrijpen|snappen)|ik (?:snap|begrijp|weet) niet (?:wat|hoe)|ik ben benieuwd|(?:ik (?:zou|wil|zoek|heb)|graag|doe)(?: (?:graag|eens|even))? een (?:\\p{L}+e )?(?:uitleg|antwoord|overzicht|samenvatting|tekst|mail|lijst|lijstje|voorbeeld)",
+        ),
+        TASK_END,
+      ],
+      /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/,
+      /[^.?!;:\n]+(?=\?)/,
+      [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END],
+      [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"],
+    ),
   },
   context: {
     label: "Context",
     tip: "Vertel wat er speelt: wie je bent, waar het over gaat of welk materiaal je hebt.",
     examples: '"Je bent mijn assistent. Gebruik de berichten hieronder." of "Ik begin maandag aan een nieuw project."',
     ...has(
-      /\b(alsof ik|of ik|op kantoor|op (mijn )?werk|ik (ben|werk|studeer|moet|wil|heb|begin|zit|schrijf)|mijn|ons|onze|situatie|project|team|vak|opleiding|organisatie|aantekeningen|tekst|berichten|notitie|werkinformatie|studie)\b|\[plak|voorbeeld:|:\s*\S+.*\?/i,
+      [
+        word(
+          "(?<!(?:wat|die|dat|of|hoe|zodat|als|waar\\p{L}*) )(?:ik (?:ben|was|werk|studeer|doe|volg|heb|begin|zit|sta|leid|run|geef|organiseer|plan|zoek|moet|wil(?! dat)|ga|schrijf|maak)|(?:we|wij) (?!(?:willen dat|een|geen|aan|van|in|dan|hen|hun|samen|alleen|morgen)(?![\\p{L}]))\\p{L}+n)",
+        ),
+        STOP,
+      ],
+      [word("alsof ik|(?:mijn |de )?situatie"), "[.?!;\\n]"],
+      word(`op kantoor|op ${OUR} werk|op het werk|bij ${OUR} (?:werk|studie|opleiding)`),
+      // "Wacht op mijn antwoord" says nothing about you.
+      word(
+        `${OUR} (?!(?:antwoord|reactie|vraag|vragen|prompt|taal|niveau)${END})(?:\\p{L}+e )?(?!(?:en|of|is|in|voor|met|van|die|dat|op|om)${END})(?!(?<=ons )\\p{L}+en${END})[\\p{L}-]+`,
+      ),
+      word(
+        "(?:(?:de|deze|dit|het|dat) )?(?<!een )(?:berichten|notitie|tekst|aantekeningen|werkinformatie|project|team|vak|opleiding|organisatie|studie)(?: hieronder)?",
+      ),
+      /\[plak[^\]\n]*\]?/,
+      // Material behind a colon: "wie vraagt wat? Sanne: kun je …?"
+      /(?<=[^.?!:\n]:\s*)[^\s:][^\n]*\?/,
     ),
   },
   doel: {
     label: "Doel",
     tip: "Zeg waar het voor is: wat moet de lezer doen of weten?",
     examples: '"Ik wil dat mijn team weet wat er verandert." of "om te kiezen welke offerte we nemen"',
-    ...has(/\b(doel|zodat|omdat|waarom|voor (een|de|het|mijn|ons|onze)|ik wil dat|om te)\b/i),
+    ...has([word("ik wil dat|we willen dat|zodat|om te|omdat|waarom"), "[.?!;,\\n]"], [word("doel"), "[.?!;\\n]"], [
+      word("voor (?:een|de|het|mijn|ons|onze)"),
+      STOP,
+    ]),
   },
   lezer: {
     label: "Lezer",
     tip: "Zeg wie het leest, bijvoorbeeld een klant, je docent of iemand die nieuw is.",
     examples: '"voor een nieuwe collega" of "Mail aan de klant"',
+    // Only the person, not the words after it: those are often the task again.
     ...has(
-      /\b(lezer|klant(en)?|docent|collega('s|s)?|team|leidinggevende|manager|student(en)?|groep(sgenoten)?|iemand die|alsof|aan \[?\w+)\b/i,
+      // "Bedoeld voor …" and "de lezer is …" say it outright.
+      word(
+        `(?<=(?:bedoeld|bestemd|(?:dit|het|tekst|mail|uitleg) is) )voor (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})|` +
+          `(?<=(?:doelgroep|lezers?)(?: is| zijn|:) )(?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})`,
+      ),
+      [word("alsof (?:ik|je|jij)"), STOP],
+      // Someone described with "die" runs to the end of that description, "en" included.
+      [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],
+      // "Je bent een docent" is a role, not the reader.
+      word(`(?<!je bent (?:een |mijn )?)(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
+      // "Een tekst over mijn moeder" is about them, not for them.
+      word(
+        `(?<!(?:over|van|ben) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
+      ),
+      /(?<![\p{L}\p{N}])aan (?!het |tafel|de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
+      word("ik (?:heb|ben|weet|werk) (?:[\\p{L}\\p{N}]+ ){0,4}(?:nog nooit|nieuw|niks|niets|weinig (?:ervaring|kennis|verstand)|beginner|leek)(?: [\\p{L}\\p{N}]+){0,3}"),
+      word("alsof"),
     ),
   },
   toon: {
     label: "Toon",
     tip: "Zeg hoe het moet klinken: kort, vriendelijk, formeel of los.",
     examples: '"Houd het vriendelijk." of "niet te formeel"',
-    ...has(/\b(toon|vriendelijk\w*|formeel|informeel|zakelijk\w*|kort\w*|los|beleefd\w*|streng\w*|eerlijk\w*|grappig\w*|enthousiast\w*|rustig\w*)\b/i),
+    ...has(
+      word(
+        "(?:niet te |een beetje )?(?:toon|vriendelijk\\p{L}*|(?:in)?form(?:eel|ele?r?)|zakelijk\\p{L}*|kort\\p{L}*|los|beleefd\\p{L}*|streng\\p{L}*|eerlijk\\p{L}*|grappig\\p{L}*|enthousiast\\p{L}*|rustig\\p{L}*|warm|luchtig\\p{L}*)(?: toon)?(?: graag)?",
+      ),
+    ),
   },
   vorm: {
     label: "Vorm",
     tip: "Zeg hoe het antwoord eruit moet zien: lengte, punten, tabel of kopjes.",
     examples: '"Maximaal 10 regels, in drie kopjes." of "als tabel"',
     ...has(
-      /\b(\d+|één|twee|drie|vier|vijf)[ -]?(korte? )?(\w+ )?(zin(nen)?|punt(en)?|regels?|woorden|versies|ideeën|vragen|dingen|tips|kopjes|variaties)\b|\b(tabel|lijst(je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|maximaal|kort\w*|één voor één|eerste versie|vaste achtergrond|oefenvragen)\b/i,
+      word(
+        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
+      ),
+      word(
+        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort\\p{L}*(?: graag)?",
+      ),
     ),
   },
   voorbeeld: {
     label: "Voorbeeld",
     tip: "Plak een voorbeeld erbij, met namen weggehaald.",
     examples: '"Hieronder staat mijn mail van vorige week." of "Zoals dit: Hoi allen, drie dingetjes."',
-    ...has(/\bvoorbeeld\b|\bzoals (dit|deze|hieronder)\b|\bhieronder staat\b/i),
+    ...has([word("hieronder staat|zoals (?:dit|deze|hieronder)|(?:dit is )?(?:een |mijn )?voorbeeld"), TASK_END]),
   },
   overnemen: {
     label: "Wat overnemen",
     tip: "Zeg wat de assistent van je voorbeeld moet overnemen: de opbouw, de toon of de vorm.",
     examples: '"Neem de opbouw en de toon over." of "Gebruik alleen dezelfde indeling."',
-    ...has(/\b(overnemen|neem .+ over|neem .* over|dezelfde|hetzelfde (soort)?|in mijn stijl|opbouw|alleen (voor )?(de )?(stijl|vorm))/i),
+    ...has(word("neem [^.?!\\n]+? over"), [
+      word("dezelfde|hetzelfde|in mijn stijl|alleen (?:voor )?(?:de )?(?:stijl|vorm)"),
+      TASK_END,
+    ], word("(?:de )?opbouw|overnemen")),
   },
   vragen: {
     label: "Eerst vragen",
     tip: "Weet je het nog niet precies? Vraag de assistent om je eerst een paar vragen te stellen.",
     examples: '"Stel me eerst een paar vragen." of "Vraag door als je iets mist."',
-    ...has(/\bstel (me |mij )?(eerst )?.*vragen\b|\bvraag (me|mij)\b|\beerst .*vragen\b|\bvragen die je nodig hebt\b/i),
+    ...has(word("stel (?:me |mij )?(?:eerst )?[^.?!\\n]*?vragen"), [word("vraag (?:me|mij|door)"), STOP], word("eerst [^.?!\\n]*?vragen|vragen die je nodig hebt")),
   },
   eerlijk: {
     label: "Niet verzinnen",
     tip: 'Voeg toe: "Verzin niets. Zeg het als je iets niet weet of niet zeker bent."',
     examples: '"Verzin niets." of "Zet bij twijfel: navragen."',
     ...has(
-      /verzin niets|niet verzinnen|niet zeker|navragen|eerlijk|niet (goed )?(weet|kon lezen|duidelijk)|(wat )?(ik )?zelf (moet )?(controleren|checken)/i,
+      [word("verzin (?:(?:er|zelf|dan|maar|alsjeblieft|aub|svp|echt|ook|verder) )*(?:niets|niks|geen)"), STOP],
+      word("(?:niets|niks|niet|geen \\p{L}+) (?:zelf )?(?:verzinnen|gokken|raden)|gok niet|raad niet"),
+      [word("zeg (?:het |er |dan )?(?:eerlijk |erbij )?(?:als|dat|wat) je [^.?!;,\\n]*?niet"), STOP],
+      [word("(?:zet )?bij twijfel"), "[.?!;,\\n]"],
+      word("niet zeker|navragen|eerlijk|niet (?:goed )?(?:weet|kon lezen|duidelijk)|(?:wat )?(?:ik )?zelf (?:moet )?(?:controleren|checken)"),
     ),
   },
   bron: {
     label: "Terug te checken",
     tip: "Vraag bij elk punt de zin uit de bron, dan kun je het nakijken.",
     examples: '"Zet bij elk punt de zin uit de tekst." of "Zeg waar dat staat."',
-    ...has(/\b(zin|regel|citaat|bron|passage)\b.*\b(tekst|steunt|baseert|bron)\b|\bwaar .*(staat|op baseert)\b|\b(met|noem) (de )?bron/i),
+    ...has(
+      word("(?:zet |geef |noem )?(?:bij elke? \\p{L}+ )?(?:de |het )?(?:zin|regel|citaat|bron|passage) [^.?!\\n]*?(?:tekst|steunt|baseert|bron)"),
+      word("waar [^.?!\\n]*?(?:staat|op baseert)|(?:met|noem) (?:de )?bron(?:nen|vermelding)?"),
+    ),
   },
 };
 

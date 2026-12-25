@@ -24,6 +24,8 @@ export type CoachFeedback = {
   parts: CoachPart[];
   /** Things to look at that are not part of the rubric. */
   warnings: string[];
+  /** Made with fixed word rules, which can miss a part that is there. */
+  simple?: boolean;
 };
 
 /**

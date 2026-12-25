@@ -52,8 +52,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   // The tapped option stays lit for a moment, so the choice is seen before the screen changes.
   const [pressed, setPressed] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const leaving = useRef(false);
   useLayoutEffect(
     () => () => {
+      leaving.current = false;
       clearTimeout(timer.current);
       setPressed(null);
       setStep(0);
@@ -63,8 +65,25 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
 
   useEffect(() => track("start_viewed", {}), []);
 
+  // Every question is a step in the browser's history, so its back button goes to the previous one.
+  useEffect(() => {
+    const back = (event: PopStateEvent) => {
+      if (leaving.current) return router.push(`/les/${GUEST_LEVEL_ID}`);
+      clearTimeout(timer.current);
+      setPressed(null);
+      setStep((event.state as { question?: number } | null)?.question ?? 0);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [router]);
+
+  function next() {
+    window.history.pushState({ question: step + 1 }, "");
+    setStep(step + 1);
+  }
+
   function pick(label: string, answer: Answers) {
-    if (pressed) return;
+    if (pressed || leaving.current) return;
     setPressed(label);
     timer.current = setTimeout(() => {
       setPressed(null);
@@ -76,10 +95,12 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     const all = { ...answers, ...answer };
     setAnswers(all);
     track("start_answered", { step, ...answer });
-    if (step < questions.length) return setStep(step + 1);
+    if (step < questions.length) return next();
     onLeave();
     writeDevice({ ...readDevice(), ...all, onboarded: true });
-    router.push(`/les/${GUEST_LEVEL_ID}`);
+    // Takes the questions out of the history first, so "back" from the lesson needs one tap and not four.
+    leaving.current = true;
+    window.history.go(-questions.length);
   }
 
   if (step === 0) {
@@ -93,7 +114,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           <p className="text-lg text-balance">{brand.tagline}</p>
           <BenefitList />
         </div>
-        <button type="button" className="btn" onClick={() => setStep(1)}>
+        <button type="button" className="btn" onClick={next}>
           Begin
         </button>
         <Link href="/inloggen" className="textlink">
@@ -105,8 +126,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   }
 
   const question = questions[step - 1];
+  /** Picked before, seen again after going back. */
+  const isChosen = (answer: Answers) => (Object.keys(answer) as (keyof Answers)[]).every((key) => answers[key] === answer[key]);
   // Right after the choice, say where it comes back.
-  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}!`;
+  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}. Nu je tempo!`;
   const line = (step === 3 && goalLine) || question.line;
   return (
     <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6">
@@ -115,11 +138,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           type="button"
           aria-label="Terug"
           className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
-          onClick={() => {
-            clearTimeout(timer.current);
-            setPressed(null);
-            setStep(step - 1);
-          }}
+          onClick={() => leaving.current || window.history.back()}
         >
           ←
         </button>
@@ -147,7 +166,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
             key={o.label}
             type="button"
             className="opt min-h-16 items-center text-lg"
-            aria-pressed={pressed === o.label}
+            aria-pressed={pressed ? pressed === o.label : isChosen(o.answer)}
             onClick={() => pick(o.label, o.answer)}
           >
             <OptionIcon name={o.icon} />
