@@ -48,22 +48,32 @@ const questions: { title: string; pose: Pose; line: string; options: { label: st
   },
 ];
 
+/** What a history entry remembers, so a reload stays on its question with the answers given. */
+const saved = () => window.history.state as { question?: number; answers?: Answers } | null;
+
+type Props = { signedIn: boolean; onLeave: () => void; onDone: () => void };
+
 /**
  * Welcome, three questions, what that gets you, then into the first lesson. No account needed.
  * Someone who made an account without them starts at the first question, and goes to the path
  * when there is already something on it. From the landing page a new visitor skips the welcome.
  */
-export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; onLeave: () => void; onDone: () => void }) {
-  const router = useRouter();
-  const account = useAccount();
+export function StartFlow(props: Props) {
   // Only rendered in the browser, so reading the address needs no Suspense boundary and cannot mismatch.
   // Not window.location: after a tap on a link it still has the old address during this render.
   const skip = skipsWelcome(useSearchParams());
+  // Next keeps "/" and "/?start" alive as one page: each address gets a flow of its own.
+  return <Flow key={String(skip)} skip={skip} {...props} />;
+}
+
+function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
+  const router = useRouter();
+  const account = useAccount();
   const fromLanding = skip && !signedIn;
   const first = firstStep(signedIn, signedIn && !!readDevice().personaAsked, skip);
-  const [step, setStep] = useState(first);
+  const [step, setStep] = useState(() => Math.max(first, saved()?.question ?? first));
   // An account already has a choice of examples: show it as the current one.
-  const [answers, setAnswers] = useState<Answers>(() => (signedIn ? { persona: readDevice().persona } : {}));
+  const [answers, setAnswers] = useState<Answers>(() => saved()?.answers ?? (signedIn ? { persona: readDevice().persona } : {}));
   // The tapped option stays lit for a moment, so the choice is seen before the screen changes.
   const [pressed, setPressed] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -82,8 +92,8 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
   useEffect(() => {
     if (signedIn) return;
     const via = sourceOf(window.location.search);
-    track("start_viewed", via ? { via } : {});
-  }, [signedIn]);
+    track("start_viewed", { intro: !skip, ...(via && { via }) });
+  }, [signedIn, skip]);
 
   // Every step starts at the top, also when the one before it was scrolled on a small phone.
   // With braces: newer browsers return a promise from scrollTo, which React would take for a cleanup.
@@ -104,9 +114,9 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
     return () => window.removeEventListener("popstate", back);
   }, [router, first, onDone]);
 
-  function next() {
+  function next(given: Answers = answers) {
     const after = Math.min(step, questions.length) + 1;
-    window.history.pushState({ question: after }, "");
+    window.history.pushState({ question: after, answers: given }, "");
     setStep(after);
   }
 
@@ -132,7 +142,7 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
     if (!signedIn) track("start_answered", { step: Math.min(step, questions.length), ...answer });
     // With levels already done there is no first level to announce.
     else if (answer.goal && Object.keys(readDevice().progress.completed).length > 0) return finish(all, "path");
-    next();
+    next(all);
   }
 
   function finish(all: Answers, to: "lesson" | "path") {
@@ -158,7 +168,7 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
           <BenefitList />
         </div>
         <div className="dock">
-          <button type="button" className="btn" onClick={next}>
+          <button type="button" className="btn" onClick={() => next()}>
             Begin
           </button>
         </div>
@@ -174,7 +184,7 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
     return <PlanScreen goal={answers.goal} focus={answers.focus ?? null} onBack={() => leaving.current || window.history.back()} onStart={() => finish(answers, "lesson")} />;
   }
 
-  // A reload on the plan screen loses the answers; going back to its history entry then shows the last question.
+  // Past the last question without a goal there is no plan to show: then the last question.
   const at = Math.min(step, questions.length);
   const question = questions[at - 1];
   /** Picked before, seen again after going back. */
