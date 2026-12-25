@@ -29,7 +29,7 @@ import {
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { levelOf } from "@/lib/review";
-import { planScroll, wholeBlocks } from "@/lib/scroll";
+import { clearOfEdge, planScroll, wholeBlocks } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
 import { clearRun, readDevice, readRun, useDevice, useHydrated, writeDevice, writeRun } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
@@ -234,6 +234,8 @@ export function Run({
   const [folded, setFolded] = useState(false);
   // The letter of a wrong pick that ended up behind the sheet: the sheet then names it.
   const [hiddenPick, setHiddenPick] = useState<string | null>(null);
+  // The same for the right answer after a mistake.
+  const [hiddenRight, setHiddenRight] = useState<string | null>(null);
   const lastAction = useRef(0);
 
   useEffect(() => {
@@ -285,12 +287,21 @@ export function Run({
       const question = root.querySelector("h1");
       // A few pixels under the header still count as out of view: nobody can read them.
       if (question && question.getBoundingClientRect().bottom <= top + QUESTION_SLIVER) setAsked(true);
-      const pick = root.querySelector("button[data-wrong] > em");
-      // Behind the sheet or its "Meer" strip.
-      if (pick && pick.getBoundingClientRect().bottom > sheet.getBoundingClientRect().top - STRIP) setHiddenPick(pick.textContent);
+      // The letter of an option that is under the header, or behind the sheet or its "Meer" strip.
+      const unseen = (mark: string) => {
+        const em = root.querySelector(`button[${mark}] > em`);
+        // Ticks, where more than one is right, name nothing.
+        if (!em || !/^\w$/.test(em.textContent ?? "")) return null;
+        const { bottom } = em.getBoundingClientRect();
+        return bottom > sheet.getBoundingClientRect().top - STRIP || bottom <= top + QUESTION_SLIVER ? em.textContent : null;
+      };
+      const pick = unseen("data-wrong");
+      if (pick) setHiddenPick(pick);
+      const answer = !checked.ok && unseen("data-right");
+      if (answer) setHiddenRight(answer);
     });
     return () => cancelAnimationFrame(frame);
-  }, [checked, folded, asked, crowded, hiddenPick]);
+  }, [checked, folded, asked, crowded, hiddenPick, hiddenRight]);
 
   if (reviewed) return <ReviewDone result={reviewed} />;
   if (result) {
@@ -361,6 +372,7 @@ export function Run({
     setAsked(false);
     setCrowded(false);
     setHiddenPick(null);
+    setHiddenRight(null);
     setAgain(missed.includes(after.queue[0]));
     setAnswer(null);
     setChecked(null);
@@ -573,11 +585,12 @@ export function Run({
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
           better={!checked.ok && answer ? betterParts(puzzle, answer) : []}
-          // "Vul aan" says nothing without the screen it belongs to.
-          question={asked && !crowded && puzzle.question !== "Vul aan" ? puzzle.question.replace(/\*\*?|`/g, "") : null}
+          // These say nothing without the screen they belong to.
+          question={asked && !crowded && !BARE_QUESTIONS.includes(puzzle.question) ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
           folded={folded}
           picked={hiddenPick}
+          right={hiddenRight}
           onNext={next}
         />
       ) : (
@@ -598,6 +611,9 @@ const QUESTION_SLIVER = 12;
 const STRIP_AND_EDGE = 62;
 /** Less than this between header and sheet, and the answers can no longer be read by scrolling. */
 const MIN_ROOM = 120;
+
+/** Questions that the sheet does not repeat. */
+const BARE_QUESTIONS = ["Vul aan", "Waar of niet waar?"];
 
 /** The × that leaves a level: its glyph starts on the left margin of the text. */
 const CROSS = "grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted";
@@ -640,7 +656,8 @@ function showAnswer(root: HTMLElement, room: number, header: number): boolean {
   const { fits } = plan;
   const answer = [targets.wrong[0], targets.missed[0] ?? targets.right].filter((b) => b !== undefined);
   const most = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-  const by = wholeBlocks(plan.by, boxes(LINES), Math.min(...answer.map((b) => b.top)), most);
+  const lines = boxes(LINES);
+  const by = clearOfEdge(wholeBlocks(plan.by, lines, Math.min(...answer.map((b) => b.top)), most), lines);
   if (by) window.scrollBy(0, by);
   return fits;
 }
@@ -656,6 +673,7 @@ function FeedbackSheet({
   turn,
   folded,
   picked,
+  right,
   onNext,
 }: {
   ok: boolean;
@@ -675,6 +693,8 @@ function FeedbackSheet({
   folded: boolean;
   /** The learner's own wrong pick, when it is out of view. */
   picked: string | null;
+  /** The right answer's letter, when that one is out of view after a mistake. */
+  right: string | null;
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -706,7 +726,9 @@ function FeedbackSheet({
           </button>
         )}
       </div>
-      {picked && <p className="font-extrabold">Jij koos {picked}.</p>}
+      {(picked || right) && (
+        <p className="font-extrabold">{[picked && `Jij koos ${picked}.`, right && `Goed is ${right}.`].filter(Boolean).join(" ")}</p>
+      )}
       {better.length > 0 ? (
         // Never cut off: this is the answer to their own mistake.
         <div className="sheet-text flex max-h-none flex-col gap-1">

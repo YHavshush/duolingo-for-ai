@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planScroll, wholeBlocks } from "./scroll";
+import { clearOfEdge, planScroll, wholeBlocks } from "./scroll";
 
 const box = (top: number, height = 60) => ({ top, bottom: top + height });
 
@@ -48,5 +48,16 @@ describe("wholeBlocks", () => {
   });
   it("leaves a scroll that cuts nothing", () => {
     expect(wholeBlocks(80, [question], 300)).toBe(80);
+  });
+});
+
+describe("clearOfEdge", () => {
+  it("scrolls less when a block would start in the fade under the header", () => {
+    expect(clearOfEdge(10, [box(10)])).toBe(2);
+    expect(clearOfEdge(10, [box(17)])).toBe(9);
+  });
+  it("leaves a block that starts below the fade, or no scroll at all", () => {
+    expect(clearOfEdge(10, [box(18)])).toBe(10);
+    expect(clearOfEdge(0, [box(0)])).toBe(0);
   });
 });

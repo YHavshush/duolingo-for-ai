@@ -25,7 +25,9 @@ const welkAccount = (situatie: string) =>
     why: "de regels verschillen per account. Hoe lang het antwoord wordt en welke stand je kiest, komt daarna.",
   });
 
-const minder = "ongeveer dezelfde hulp, minder gegevens. Ook een naam alleen wijst iemand aan. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
+// Names the option it is about: the right one can be out of view.
+const minder = (naam: string) =>
+  `met '${naam}' krijg je ongeveer dezelfde hulp en deel je minder gegevens. Ook een naam alleen wijst iemand aan. Kijk ook of de tekst zelf iemand herkenbaar maakt.`;
 
 const overAccount = (regels: [string, boolean, string]) =>
   waarNietWaar([
@@ -79,7 +81,7 @@ export default level({
           "Beantwoord de klacht van J. de Wit over de late levering, zonder adres en klantnummer.",
         ],
         correct: "b",
-        why: minder,
+        why: minder("klant A"),
       }),
       beter({
         question: "Welke prompt is de beste?",
@@ -90,11 +92,11 @@ export default level({
           "Vat samen wat Tim uit jaar 2 van Logistiek in het interview over bezorgen zei.",
         ],
         correct: "a",
-        why: minder,
+        why: minder("deelnemer 1"),
       }),
     ),
     per(
-      welkAccount("Je hebt een privé-account en een werkaccount. Je wilt antwoord op een klantmail laten schrijven."),
+      welkAccount("Je hebt een privé-account en een werkaccount. Je wilt een antwoord op een klantmail laten schrijven."),
       welkAccount("Je hebt een eigen account en een account van je bijbaan. Je wilt hulp met interviews voor je studie."),
     ),
     withTip(

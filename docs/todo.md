@@ -28,6 +28,14 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Kopie van de app op Cloudflare bouwen en testen, en melden of die slaagt.
 - [ ] GitHub-repo hernoemen naar Luktie: aan Yonathan melden als de lopende taken klaar zijn.
 - [ ] PostHog: projectnaam aanpassen vóór de lancering en de gebeurtenis `server_crashed` controleren.
+- [ ] Jouw beurt: de kop van de eenvoudige feedback is vijf regels en mist een punt in het lijstje (punt 2). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] Toestemmingsvel en privacypagina zeggen niet hetzelfde over wie je tekst nakijkt (punt 3). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] Jouw beurt: robotje half uit beeld en de voorbeeldknop niet te zien op 390 x 664 (punt 5, ook hand7-16). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] Verschillende aanhalingstekens in vragen, uitleg en Jouw beurt: overal gekrulde dubbele (punt 6). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] Pijl terug staat niet op dezelfde plek als het kruisje, op plan, startvragen en privacy (punt 7). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] Eindscherm eerste level: "herhaling." alleen op een regel en de reeks staat er twee keer (punt 8). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] 0.1, kaart "AI is breder dan chatten": "Daar gaat deze cursus over" is onduidelijk; lestekst, wacht op akkoord van Yonathan (punt 11). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] 0.1, laatste vraag: antwoorden passen niet bij de vraag; lestekst, wacht op akkoord van Yonathan (punt 12). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
 
 ## Afgehandeld
 - [x] Algemene UI-reviewer en todo-regel in de toolkit: samengevoegd op 25 december, alleen algemene regels (besluit van Yonathan).

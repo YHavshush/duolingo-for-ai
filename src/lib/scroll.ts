@@ -49,3 +49,12 @@ export function wholeBlocks(by: number, blocks: Box[], answer: number, most = In
   if (!cut || by <= 0) return to;
   return cut.bottom <= Math.min(answer, most) ? cut.bottom : cut.top;
 }
+
+/** The fade under the header (`.soft-under`). */
+const SOFT_EDGE = 8;
+
+/** A block that would start inside that fade loses its top edge: scroll that much less. */
+export function clearOfEdge(by: number, blocks: Box[]): number {
+  const faded = by > 0 ? blocks.find((b) => b.top >= by && b.top < by + SOFT_EDGE) : undefined;
+  return faded ? faded.top - SOFT_EDGE : by;
+}
