@@ -12,6 +12,8 @@
   iPhone 660 to 780 px high, and there the text must stay full size.
 */
 @custom-variant short (@media (max-height: 640px));
+/* An iPhone with Safari's bars: drawings and gaps get smaller so the buttons stay in view. Never the text. */
+@custom-variant snug (@media (max-height: 700px));
 
 @theme static {
   --font-display: var(--font-fredoka, ui-rounded), "Segoe UI", system-ui, sans-serif;
@@ -318,6 +320,16 @@
     padding: 8px 10px;
     text-align: center;
     font-size: var(--text-sm);
+  }
+
+  /* A main button that stays in view, on a backdrop so text never shows through around it. */
+  .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: -1.25rem;
+    padding: 8px 1.25rem 12px;
+    background: var(--color-bg);
   }
 
   /* Fade and "Meer" button above a sticky bottom bar. */

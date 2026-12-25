@@ -27,7 +27,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     const opener = document.activeElement;
     dialog.showModal();
     openedAt.current = performance.now();
-    dialog.querySelector<HTMLElement>("[data-first]")?.focus();
+    dialog.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
+    // showModal focuses the first button, which scrolls a tall sheet past its own start.
+    dialog.scrollTop = 0;
     // The page behind it stays where it is.
     const { style } = document.documentElement;
     style.overflow = "hidden";

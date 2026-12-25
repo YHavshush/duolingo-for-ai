@@ -357,7 +357,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
                 <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
                 <div className="bubble bubble-left !text-base short:!py-1 short:after:hidden">
                   <p className="eyebrow">Tip</p>
-                  <Explained text={slot.tip} className="font-body font-normal" />
+                  <Explained text={slot.tip} className="font-body" />
                 </div>
               </div>
             )}
