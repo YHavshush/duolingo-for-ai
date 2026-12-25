@@ -156,6 +156,11 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"voor een nieuwe collega" of "Mail aan de klant"',
     // Only the person, not the words after it: those are often the task again.
     ...has(
+      // "Bedoeld voor …" and "de lezer is …" say it outright.
+      word(
+        `(?<=(?:bedoeld|bestemd|is) )voor (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})|` +
+          `(?<=(?:doelgroep|lezers?)(?: is| zijn|:) )(?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})`,
+      ),
       [word("alsof (?:ik|je|jij)"), STOP],
       // Someone described with "die" runs to the end of that description, "en" included.
       [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],

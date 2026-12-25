@@ -72,8 +72,12 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
           ))}
         </ul>
       )}
-      {feedback.simple && missing.length > 0 && (
-        <p className="text-sm text-ink-muted">Ik let op vaste woorden. Staat iets er al in, dan mag je die tip overslaan.</p>
+      {feedback.simple && (
+        <p className="text-sm text-ink-muted">
+          {missing.length > 0
+            ? "Ik let op vaste woorden. Staat iets er al in, dan mag je die tip overslaan."
+            : "Ik let op vaste woorden, dus een kleur kan er weleens naast zitten."}
+        </p>
       )}
       {feedback.warnings.map((w) => (
         <p key={w} className="quote text-sm">

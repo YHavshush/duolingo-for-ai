@@ -180,6 +180,12 @@ describe("plain Dutch as people type it", () => {
     expect(parts("0.1", "Kun je voor iemand die niks weet in 3 korte zinnen uitleggen wat je bent?").lezer).toBe("voor iemand die niks weet");
   });
 
+  it("lets the reader that is named as such win", () => {
+    const baas = "Schrijf drie zinnen over wat je voor iemand op kantoor kan doen. De tekst is bedoeld voor mijn baas.";
+    expect(parts("0.1", baas).lezer).toBe("voor mijn baas");
+    expect(parts("0.1", "Leg aan iemand uit wat AI is. De lezer is een nieuwe collega.").lezer).toBe("een nieuwe collega");
+  });
+
   it("does not take other words for the reader or the context", () => {
     expect(parts("0.1", "Je bent een docent. Leg uit wat AI is.").lezer).toBeFalsy();
     expect(parts("0.1", "Vat mijn berichten van vandaag die belangrijk zijn samen").lezer).toBeFalsy();
