@@ -1,0 +1,7 @@
+{
+  "report": "20261225T040315-hand10.md",
+  "files": {
+    "src/lib/coach/rubric.ts": "83c101b3b13aca0c",
+    "src/lib/scene/read.ts": "82e6a51ecd76523a"
+  }
+}
