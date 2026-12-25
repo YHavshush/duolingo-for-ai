@@ -63,6 +63,8 @@ export function SettingsScreen() {
     setError(null);
     try {
       await account.linkStats(on);
+      // Without measuring it cannot go back on: the row is gone too.
+      if (!on && !measuring) setSheet(null);
     } catch {
       setError("Dat opslaan lukte niet. Probeer het zo nog eens.");
     }
@@ -91,7 +93,7 @@ export function SettingsScreen() {
   return (
     <main className="flex min-h-dvh flex-col gap-5 px-4 pt-3 pb-10">
       <header className="flex items-center gap-1">
-        <Link href="/account" aria-label="Terug naar je account" className="grid h-11 w-11 place-items-center">
+        <Link href="/account" aria-label="Terug naar je account" className="-ml-2.5 grid h-11 w-11 place-items-center">
           <Icon name="back" size={24} />
         </Link>
         <h1 className="text-xl">Instellingen</h1>
@@ -129,7 +131,7 @@ export function SettingsScreen() {
         <Row
           icon="spark"
           label="AI-feedback"
-          hint="Je prompt gaat naar Cloudflare. Uit: de app kijkt zelf."
+          hint="Bij “Jouw beurt”. Aan: je prompt gaat naar Cloudflare Workers AI (Gemma van Google). Uit: simpele tips van de app."
           on={device.consent === true}
           onClick={() => account.updateSettings({ consent: device.consent !== true })}
         />
@@ -138,7 +140,7 @@ export function SettingsScreen() {
             icon="chart"
             tint="green"
             label="Gebruik meten"
-            hint="Wat je in de app doet. Nooit wat je typt."
+            hint="Wat je in de app doet, om hem beter te maken. Nooit wat je typt, je naam of je mailadres."
             on={measuring}
             onClick={() => {
               chooseStats(!measuring);
@@ -153,7 +155,10 @@ export function SettingsScreen() {
             tint="orange"
             label={LINK_LABEL}
             value={account.statsLink ? "Aan" : "Uit"}
-            onClick={() => setSheet("link")}
+            onClick={() => {
+              setError(null);
+              setSheet("link");
+            }}
           />
         )}
         <Row icon="shield" tint="green" label="Lees alles over privacy" href="/privacy" newTab />
@@ -182,7 +187,7 @@ export function SettingsScreen() {
 
       {sheet === "persona" && (
         <Choice
-          title="Voorbeelden voor"
+          title="Wat doe je?"
           value={device.persona}
           options={PERSONAS.map((id) => ({ id, label: personaLabels[id] }))}
           onPick={(persona) => account.updateSettings({ persona })}
@@ -227,7 +232,7 @@ export function SettingsScreen() {
           <button type="button" className="btn btn-err" disabled={busy} onClick={() => void remove()}>
             {busy ? "Bezig…" : "Ja, verwijder alles"}
           </button>
-          <button type="button" className="btn btn-sec" disabled={busy} onClick={close}>
+          <button type="button" className="btn btn-sec" disabled={busy} onClick={close} data-first>
             Annuleren
           </button>
         </Modal>

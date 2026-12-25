@@ -98,7 +98,7 @@ export function ReminderRow({ reminder }: { reminder: NonNullable<ReturnType<typ
         <Modal title="Herinnering" onClose={() => setOpen(false)}>
           <Toggle
             label="Dagelijkse herinnering"
-            hint="Eén mailtje per dag, alleen als je nog niet geoefend hebt."
+            hint={`Eén mailtje per dag rond ${hourLabel(hour)}, alleen als je nog niet geoefend hebt.`}
             on={row?.enabled === true}
             onChange={(enabled) => change({ enabled, at_hour: hour })}
           />

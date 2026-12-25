@@ -11,7 +11,7 @@ import { Icon } from "./icons";
 import { focusLabels } from "./labels";
 import { Mascot } from "./Mascot";
 import { Row, Rows } from "./Rows";
-import { SkillBars } from "./SkillBars";
+import { SkillCards } from "./SkillCards";
 import { Flame } from "./ui";
 
 const weekdays = ["zo", "ma", "di", "wo", "do", "vr", "za"];
@@ -32,7 +32,7 @@ export function AccountScreen() {
     <main className="flex min-h-dvh flex-col gap-5 pb-10">
       <div className={`hero ${started ? "pb-18" : "pb-6"}`}>
         <header className="flex items-center gap-1 px-4 pt-3">
-          <Link href="/" aria-label="Terug naar het pad" className="grid h-11 w-11 place-items-center">
+          <Link href="/" aria-label="Terug naar het pad" className="-ml-2.5 grid h-11 w-11 place-items-center">
             <Icon name="back" size={24} />
           </Link>
           <h1 className="mr-auto text-xl">Account</h1>
@@ -40,7 +40,7 @@ export function AccountScreen() {
             <Icon name="gear" size={24} />
           </Link>
         </header>
-        <div className="flex items-center gap-4 px-5 pt-1">
+        <div className="flex items-center gap-4 px-5 pt-2">
           <span className="grid h-21 w-21 flex-none place-items-center rounded-full bg-accent-soft">
             <Mascot pose={started ? "proud" : "wave"} className="h-17 w-16" decorative />
           </span>
@@ -76,7 +76,7 @@ export function AccountScreen() {
           </p>
         )}
         {started ? (
-          <SkillBars progress={progress} />
+          <SkillCards progress={progress} />
         ) : (
           <section className="card flex flex-col items-center gap-3 text-center">
             <p className="text-lg font-extrabold">Hier komt jouw voortgang.</p>
@@ -118,7 +118,7 @@ function StreakBlock({ progress, today }: { progress: Progress; today: string })
       <ol className="mt-3 flex justify-between text-center">
         {lastSevenDays(progress, today).map(({ day, done }) => (
           <li key={day} className="flex flex-col items-center gap-1">
-            <span className={`day ${done ? "day-done" : ""}`} aria-hidden="true">
+            <span className={`day ${done ? "day-done" : ""} ${day === today ? "day-today" : ""}`} aria-hidden="true">
               {done ? "✓" : ""}
             </span>
             <span className="text-xs font-extrabold">{weekdays[new Date(`${day}T12:00:00`).getDay()]}</span>

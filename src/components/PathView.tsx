@@ -15,7 +15,7 @@ import { BonusCards } from "./scene/BonusCards";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
-import { BuildBadge, Chest, PATH_GAP, PATH_ROW, Ribbon } from "./PathArt";
+import { BuildBadge, Chest, Hills, PATH_GAP, PATH_ROW, Ribbon, View } from "./PathArt";
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
@@ -24,6 +24,9 @@ const sections = ["Kennismaken met AI", "Goed vragen"];
 /** Node centres as a share of the width: left and right in turn, so the ribbon swings. */
 const swing = [0.29, 0.64, 0.33, 0.61, 0.3, 0.63];
 const place = (i: number) => swing[i % swing.length];
+
+/** The light over a section: four kinds that repeat (globals.css). */
+const light = (section: number) => `light-${section % 4}`;
 
 export function PathView() {
   const hydrated = useHydrated();
@@ -44,10 +47,17 @@ export function PathView() {
   const finished = allDone(progress);
   const { currentRef, away } = useCurrentNode(hydrated ? target : null);
   const scrolled = useSyncExternalStore(onScroll, () => window.scrollY > 4, () => false);
+  const inView = useSyncExternalStore(onScroll, sectionInView, () => 0);
 
   return (
-    <main className="flex min-h-dvh flex-col pb-10">
-      <header className={`sticky top-0 z-20 bg-bg px-4 py-3 ${scrolled ? "border-b-2 border-border shadow-md" : "border-b-2 border-transparent"}`}>
+    <main className="light-0 relative isolate flex min-h-dvh flex-col">
+      <div className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-(--sky)" aria-hidden="true" />
+      <header className={`sticky top-0 z-20 px-4 py-3 ${light(inView)}`}>
+        {/* As wide as the window, in the colour of the sky below it. */}
+        <div
+          className={`absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b-2 bg-(--sky) transition-colors ${scrolled ? "border-(--edge) shadow-md" : "border-transparent"}`}
+          aria-hidden="true"
+        />
         <div className="flex items-center gap-2">
           <h1 className="mr-auto text-lg">{brand.name}</h1>
           <span className="pill" aria-label={`Reeks: ${streak} ${streak === 1 ? "dag" : "dagen"}`}>
@@ -110,8 +120,14 @@ export function PathView() {
         const currentIndex = inSection.findIndex((l) => l.id === target);
         const reached = inSection.findLastIndex((l) => l.id === target || canPlay(progress, l.id, guest));
         return (
-          <section key={title} aria-labelledby={`sectie-${section}`}>
-            <div className="relative z-1 mt-2 px-4">
+          <section
+            key={title}
+            className={`relative isolate pt-2 pb-12 ${light(section)} ${section === sections.length - 1 ? "flex-1" : ""}`}
+            aria-labelledby={`sectie-${section}`}
+            data-section={section}
+          >
+            <Hills first={section === 0} />
+            <div className="relative z-1 px-4">
               <div className="banner">
                 <div className="mr-auto">
                   <p className="text-xs font-extrabold">Sectie {section}</p>
@@ -131,6 +147,8 @@ export function PathView() {
               reached={reached}
               current={currentIndex < 0 ? null : { index: currentIndex, chest: inSection[currentIndex].kind === "check" }}
             />
+            {/* The sun: on the right, beside level 2, or level 4 when the robot stands there. */}
+            <span className={`absolute right-0 ${currentIndex === 1 ? "top-78" : "top-20"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
             <ol className="relative flex flex-col" style={{ gap: PATH_GAP }}>
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
@@ -191,6 +209,9 @@ export function PathView() {
                 );
                 return (
                   <li key={level.id} ref={level.id === target ? currentRef : undefined} className="relative">
+                    {/* Beside a node that stands on the other side; the robot goes first. */}
+                    {i === 2 && <View section={section} side="left" />}
+                    {i === (currentIndex === 7 ? 9 : 7) && <View section={section} side="right" />}
                     {robot && (
                       <Mascot
                         pose="wave"
@@ -202,7 +223,7 @@ export function PathView() {
                       <Link
                         href={`/aanmelden?next=/les/${level.id}`}
                         className="block"
-                        aria-label={`${name}: ${pathTitle(level)} (${state}). ${mascotLines.signup}`}
+                        aria-label={`${name}: ${pathTitle(level)} (${state}). ${mascotLines.signup}. Account maken`}
                       >
                         <span className={row} style={rowStyle}>
                           {content}
@@ -210,6 +231,7 @@ export function PathView() {
                         {/* On a card, so the ribbon passes behind it. */}
                         <span className="card mx-4 mt-6 block">
                           <MascotSays pose="carry" line={mascotLines.signup} size="h-16 w-16" />
+                          <span className="btn mt-2">Account maken</span>
                         </span>
                       </Link>
                     ) : open ? (
@@ -232,17 +254,21 @@ export function PathView() {
                 <BonusCards />
               </div>
             )}
+            {finished && section === sections.length - 1 && (
+              <MascotSays layout="column" pose="proud" line="Tot de volgende levels!" size="h-32 w-32" />
+            )}
           </section>
         );
       })}
 
-      {finished && <MascotSays layout="column" pose="proud" line="Tot de volgende levels!" size="h-32 w-32" />}
-
-      {/* A scrim, so the button does not sit loose on top of nodes and labels. */}
+      {/* A bar, so the button does not sit loose on top of nodes and labels. At the end of the path it stays below the last level. */}
       {away && target && (
-        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md bg-linear-to-t from-bg from-60% to-transparent px-4 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Link href={accountStep ? `/aanmelden?next=/les/${target}` : `/les/${target}`} className="btn rise">
-            Verder met {target.endsWith("check") ? "de sectie-check" : `level ${target}`}
+        <div className="sticky bottom-0 z-10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-t-2 border-(--edge) bg-surface" aria-hidden="true" />
+          <Link href={accountStep ? `/aanmelden?next=/les/${target}` : `/les/${target}`} className="btn">
+            {accountStep
+              ? "Account maken"
+              : `${progress.xp ? "Verder met" : "Start"} ${target.endsWith("check") ? "de sectie-check" : `level ${target}`}`}
           </Link>
         </div>
       )}
@@ -253,6 +279,13 @@ export function PathView() {
 function onScroll(notify: () => void) {
   window.addEventListener("scroll", notify, { passive: true });
   return () => window.removeEventListener("scroll", notify);
+}
+
+/** The section under the header. */
+function sectionInView(): number {
+  const edge = document.querySelector("main > header")?.getBoundingClientRect().bottom ?? 0;
+  const passed = [...document.querySelectorAll<HTMLElement>("[data-section]")].filter((el) => el.getBoundingClientRect().top < edge);
+  return Number(passed.at(-1)?.dataset.section ?? 0);
 }
 
 /** Opens the path at the current level, and says when that level is out of view. */

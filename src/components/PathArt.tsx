@@ -2,7 +2,67 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-/** Original inline drawings for the path: the ribbon and the check chest. */
+/** Original inline drawings for the path: the landscape, the ribbon and the check chest. */
+
+/**
+ * The hills behind a section, as wide as the window. The colours come from the section's `light`
+ * class in globals.css; from the second section on, its sky lies over the last hill of the one before.
+ */
+export function Hills({ first }: { first: boolean }) {
+  return (
+    <div className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2" aria-hidden="true">
+      {[first ? null : 0, 17, 38, 59, 80].map(
+        (top, i) =>
+          top !== null && (
+            <div key={i} className="absolute inset-x-0 bottom-0" style={{ top: `${top}%`, color: i ? `var(--hill-${i})` : "var(--sky)" }}>
+              <svg viewBox="0 0 390 36" preserveAspectRatio="none" className="absolute inset-x-0 -top-9 h-9 w-full" fill="currentColor">
+                <path d={i % 2 ? "M0 18Q98 -18 195 18T390 18V37H0Z" : "M0 18Q98 54 195 18T390 18V37H0Z"} />
+              </svg>
+              <div className="h-full bg-current" />
+            </div>
+          ),
+      )}
+    </div>
+  );
+}
+
+/** One small drawing per section. A new section only needs a new one here. */
+const views = [
+  <g key="trees" transform="translate(-12 0)">
+    <Tree />
+    <g transform="translate(30 12) scale(.7)">
+      <Tree />
+    </g>
+  </g>,
+  <g key="boat">
+    <path d="M-34 22q9-7 17 0t17 0 17 0 17 0" fill="none" stroke="#7fbcd6" strokeWidth="4" strokeLinecap="round" />
+    <path d="M-26 0h52q-5 17-16 17h-20Q-21 17-26 0Z" fill="#f5820a" />
+    <path d="M0-4v-36l22 36Z" fill="#fff" />
+    <path d="M-5-4v-26l-14 26Z" fill="#ffd23f" />
+  </g>,
+];
+
+function Tree() {
+  return (
+    <>
+      <rect x="-4" width="8" height="20" rx="3" fill="#a87b4f" />
+      <circle cy="-10" r="19" fill="#69b98a" />
+      <circle cx="-6" cy="-15" r="7" fill="#8fd0a8" />
+    </>
+  );
+}
+
+export function View({ section, side }: { section: number; side: "left" | "right" }) {
+  return (
+    <svg
+      viewBox="-38 -44 76 72"
+      className={`pointer-events-none absolute top-1/2 h-14 w-15 -translate-y-1/2 ${side === "left" ? "left-1" : "right-1"}`}
+      aria-hidden="true"
+    >
+      {views[section]}
+    </svg>
+  );
+}
 
 const ink = "var(--color-accent-strong)";
 const gold = "var(--color-flame-core)";
@@ -101,14 +161,14 @@ export function Ribbon({
       strokeLinecap="round"
       aria-hidden="true"
     >
-      <path d={all} stroke="var(--color-border)" strokeWidth="32" />
-      <path d={all} stroke="var(--color-surface-2)" strokeWidth="24" />
+      <path d={all} stroke="var(--edge)" strokeWidth="32" />
+      <path d={all} stroke="var(--color-surface)" strokeWidth="24" />
       <path d={done} stroke="var(--color-accent-strong)" strokeWidth="32" />
       <path d={done} stroke="var(--color-accent)" strokeWidth="24" />
       <path d={done} stroke="var(--color-on-accent)" strokeOpacity="0.6" strokeWidth="3" strokeDasharray="1 13" />
       {/* The same outline as the ring in globals.css. */}
       {ring && (
-        <ellipse cx={ring.x} cy={ring.y + (current.chest ? 1 : 3)} rx="45" ry={current.chest ? 43 : 45} fill="var(--color-bg)" />
+        <circle cx={ring.x} cy={ring.y + (current.chest ? 1 : 3)} r="45" fill="var(--color-surface)" />
       )}
     </svg>
   );

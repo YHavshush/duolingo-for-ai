@@ -6,6 +6,7 @@
 - `days.play.ts`: de laatste vraag fout (dan eerst een andere vraag), halverwege verversen, de volgende dag, gemiste dagen, zonder internet, de bonuslevels, onbekende pagina's. Met animaties aan, op een klein scherm (360 x 600).
 - `mail.play.ts`: de dagelijkse herinnering (aanbod, instellen, wie een mail krijgt, stoppen via de link) en "Wachtwoord vergeten?" met de link uit de mail op een ander toestel. De mails gaan naar een testpostbus: http://localhost:8025.
 - `signout.play.ts`: uitloggen terwijl opslaan niet lukt.
+- `sheets.play.ts`: een blad sluit als je ernaast tikt, en de toetsenbordfocus gaat terug naar de rij.
 - `ai.play.ts`: de feedbackkaart met antwoorden van de echte AI. Draait alleen met `COACH_URL` (deellink van een preview), bijvoorbeeld `COACH_URL=… npm run play -- ai`. Doe dit na elke wijziging aan de feedback.
 - `player.ts`: de speler. Op elk scherm kijkt hij naar tekst of knoppen buiten beeld, te kleine knoppen, kapotte tekens en fouten in de console.
 

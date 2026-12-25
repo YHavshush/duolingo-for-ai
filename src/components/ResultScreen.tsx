@@ -104,7 +104,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       <MomentList moments={moments} />
       {check ? (
         <div className="w-full text-left">
-          <SkillBars progress={result.progress} compact />
+          <SkillBars progress={result.progress} />
         </div>
       ) : (
         <SkillGain skill={LEVEL_SKILL[level.id]} before={result.skillBefore} after={result.skillAfter} />
@@ -147,9 +147,7 @@ function SkillGain({ skill, before, after }: { skill: Skill; before: number; aft
         <span className="text-ink-muted">
           {up
             ? `Niveau ${now.level} gehaald`
-            : now.next === null
-              ? "Hoogste niveau"
-              : `${after - now.from}/${now.next - now.from} XP naar niveau ${now.level + 1}`}
+            : `${after - now.from}/${now.next - now.from} XP naar niveau ${now.level + 1}`}
         </span>
       </p>
       <div className="flex" aria-hidden="true">

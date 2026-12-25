@@ -58,7 +58,7 @@ export function Row({
       ) : (
         (href || onClick) && (
           <span className="-ml-2 text-ink-muted">
-            <Icon name="next" size={18} />
+            <Icon name={newTab ? "out" : "next"} size={18} />
           </span>
         )
       )}
