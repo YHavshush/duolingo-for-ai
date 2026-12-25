@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { Mascot } from "@/components/Mascot";
 import { brand, owner } from "@/config/brand";
-import { Road, Town } from "./art";
+import { Road, Town, Turn } from "./art";
 import antwoord from "./screens/antwoord.png";
 import plan from "./screens/plan.png";
 import voorbeeld from "./screens/voorbeeld.png";
@@ -33,7 +33,7 @@ const stops: Stop[] = [
       { from: "me", text: "Wat moet ik deze week doen?" },
       { from: "ai", dim: true, text: "Dat weet ik niet. Ik ken je agenda en je mails niet." },
       { from: "me", text: <>Maak een <T>weekoverzicht</T> van <C>deze mails en notulen</C>, in <V>5{"\u00a0"}punten</V>, met wie en wanneer.</> },
-      { from: "ai", text: "Sanne maakt dinsdag de offerte voor Zuid. Mark levert woensdag de planning van Noord…" },
+      { from: "ai", text: <>1.{"\u00a0"}Sanne: offerte Zuid, dinsdag.<br />2.{"\u00a0"}Mark: planning Noord, woensdag…</> },
     ],
   },
   {
@@ -56,7 +56,7 @@ const stops: Stop[] = [
     chat: [
       { from: "me", text: "Schrijf een mail over de deadline." },
       { from: "ai", dim: true, text: "Beste [naam], de deadline verschuift naar [datum]." },
-      { from: "me", text: <>Schrijf <T>een mail</T> aan een klant die <C>al twee weken wacht</C> op ons rapport. Het wordt donderdag. <V>Kort</V>, met excuses.</> },
+      { from: "me", text: <>Schrijf <T>een mail</T> aan onze klant Karin, die <C>al twee weken wacht</C> op ons rapport. Het wordt donderdag. <V>Kort</V>, met excuses.</> },
       { from: "ai", text: "Beste Karin, sorry dat je zo lang moet wachten. Donderdag heb je het rapport…" },
     ],
   },
@@ -69,7 +69,7 @@ const stops: Stop[] = [
       { from: "me", text: "Geef me een recept." },
       { from: "ai", dim: true, text: "Wat dacht je van spaghetti bolognese?" },
       { from: "me", text: <>Geef me <T>3 recepten</T> voor <C>vier mensen, zonder noten</C>. <V>Binnen 30 minuten klaar</V>.</> },
-      { from: "ai", text: "1.\u00a0Romige tomatenpasta. 2.\u00a0Wraps met kip. 3.\u00a0Groentecurry met rijst…" },
+      { from: "ai", text: <>1.{"\u00a0"}Romige tomatenpasta.<br />2.{"\u00a0"}Wraps met kip.<br />3.{"\u00a0"}Groentecurry met rijst…</> },
     ],
   },
   {
@@ -125,22 +125,14 @@ export default function WelkomPage() {
             <Link href="/" className={s.btn}>
               {start}
             </Link>
-            <p className={s.small}>Gratis tijdens de test. Je eerste les doe je zonder account.</p>
+            <p className={s.small}>Gratis in de testfase. Je eerste les doe je zonder account.</p>
           </div>
           <Town />
           <Mascot pose="wave" decorative className={s.bot} />
         </header>
 
         {/* On a phone the road runs along the left side: this brings it there from the middle of the street. */}
-        <svg className={s.turn} aria-hidden="true">
-          {[
-            ["#9fb2ec", 30],
-            ["#fff", 24],
-            ["#7d97f2", 3],
-          ].map(([colour, width]) => (
-            <line key={colour} x1="50%" y1="0" x2="58" y2="100%" stroke={String(colour)} strokeWidth={width} strokeLinecap="round" strokeDasharray={width === 3 ? "14 14" : undefined} />
-          ))}
-        </svg>
+        <Turn />
 
         <div className={s.wrap}>
           {stops.map((stop, i) => (

@@ -108,13 +108,29 @@ export function Town({ night = false }: { night?: boolean }) {
   );
 }
 
+/** On a phone the road runs along the left side: this bend brings it there from the middle of the street. */
+export function Turn() {
+  return (
+    <svg className={s.turn} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {[
+        { colour: "#9fb2ec", width: 30 },
+        { colour: "#fff", width: 24 },
+        { colour: "#7d97f2", width: 3, dash: "14 14" },
+      ].map(({ colour, width, dash }) => (
+        <path key={colour} d="M100 0C100 55 0 45 0 100" stroke={colour} strokeWidth={width} strokeDasharray={dash} />
+      ))}
+    </svg>
+  );
+}
+
 /** The road of one stop: it enters and leaves in the middle and bends to the side of its time. The last one stops there. */
 export function Road({ left, end = false }: { left: boolean; end?: boolean }) {
   const wide = left ? 26 : 74;
   const narrow = left ? 30 : 70;
   const paths = [
     { view: s.wide, d: `M50 0C50 25 ${wide} 25 ${wide} 50${end ? "" : "S50 75 50 100"}`, widths: [58, 50, 5] },
-    { view: s.narrow, d: `M50 0V6C50 16 ${narrow} 14 ${narrow} 24${end ? "" : "S50 40 50 50V100"}`, widths: [30, 24, 3] },
+    // On a phone the time sits near the top, so the last stretch is a short straight piece down to it.
+    { view: end ? `${s.narrow} ${s.last}` : s.narrow, d: end ? "M50 0V100" : `M50 0V6C50 16 ${narrow} 14 ${narrow} 24S50 40 50 50V100`, widths: [30, 24, 3] },
   ];
   return (
     <>
