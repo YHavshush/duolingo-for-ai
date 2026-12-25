@@ -314,6 +314,10 @@ export async function start(p: Player, persona: Persona, measure = true) {
     await p.closeup(`vraag${i + 1}`, page.locator("main:visible"));
     await (typeof choice === "number" ? options.nth(choice) : options.filter({ hasText: choice })).click();
   }
+  await p.button("Start je eerste level").waitFor();
+  await p.look("plan");
+  await p.closeup("plan", page.locator("main:visible"));
+  await p.button("Start je eerste level").click();
   if (!measure && p.events.length !== before) p.problem("measured after \"Liever niet\"");
 }
 
