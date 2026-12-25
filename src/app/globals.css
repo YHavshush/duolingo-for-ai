@@ -721,7 +721,7 @@
     box-shadow: 0 0 0 100vmax var(--color-bg);
   }
   /* The robot's star would be yellow on yellow. */
-  .party > div > svg {
+  .party .bounce {
     --color-flame-core: #ffffff;
   }
   .party-pill {

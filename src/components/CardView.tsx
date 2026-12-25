@@ -1,5 +1,6 @@
 import type { Card, Example, Exchange, MockScreen, Persona } from "@/content/types";
 import { cardHeading } from "@/lib/cards";
+import { splitTable } from "@/lib/text";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
 import type { Pose } from "./Mascot";
@@ -32,9 +33,11 @@ export function CardView({
 }) {
   if (card.example) return <ExampleCard example={card.example[persona]} text={card.text[persona]} />;
   const { heading, body } = cardHeading(text ?? card.text[persona]);
+  // A table is the picture: the robot would push it off a phone.
+  const table = splitTable(body) !== null;
   return (
     <div className="rise flex flex-col gap-4">
-      {!card.screen && (
+      {!card.screen && !table && (
         <MascotSays
           layout="column"
           pose={poses[turn % poses.length]}
@@ -46,7 +49,7 @@ export function CardView({
       {body && (
         <div className="card flex flex-col gap-2">
           {heading ? <h2 className="text-xl">{heading}</h2> : <p className="eyebrow">{title}</p>}
-          <Rich text={body} className="in-colour text-lg" />
+          <Rich text={body} className={`in-colour ${table ? "" : "text-lg"}`} />
           {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
         </div>
       )}
