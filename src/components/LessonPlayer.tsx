@@ -149,7 +149,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
             {check ? pathTitle(level) : level.title}
           </h1>
           {!check && level.learn && <p className="text-lg">Je leert {level.learn}</p>}
-          {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten mag, ze komen terug.</p>}
+          {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten maken mag: die vragen komen terug.</p>}
           <p className="text-sm font-bold text-ink-muted">
             {count} vragen, ongeveer {minutes} minuten
           </p>

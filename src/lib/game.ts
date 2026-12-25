@@ -44,7 +44,8 @@ export function isStrongPick(gap: BuildGap, pick: GapPick | null | undefined): b
 
 /** The words a pick puts in the gap. */
 export function pickText(gap: BuildGap, pick: GapPick): string {
-  return "text" in pick ? pick.text.trim() : (gap.options.find((o) => o.id === pick.optionId)?.text ?? "");
+  // The sentence around the gap brings its own full stop.
+  return "text" in pick ? pick.text.trim().replace(/\.+$/, "") : (gap.options.find((o) => o.id === pick.optionId)?.text ?? "");
 }
 
 /** What the player filled in. The type follows the puzzle type. */

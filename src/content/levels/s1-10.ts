@@ -1,7 +1,7 @@
 import { beter, bouw, card, checkEerst, jouwBeurt, kloptDit, level, per, says, stuurBij } from "../builders";
 
 const bronKantoor = [
-  'Berichten van vorige week; "vandaag" = maandag.',
+  'Berichten van vorige week. Het is vandaag maandag.',
   'Sanne (ma): "Noord: het ontwerp is af. Ik wil het volgende week donderdag naar de klant sturen."',
   'Mark (di): "Zuid loopt een week achter. We wachten op cijfers van de leverancier."',
   'Fatima (wo): "Ik ben volgende week maandag en dinsdag vrij."',
@@ -38,7 +38,7 @@ const waarHoort = "zeg waar het wél hoort en wat mag blijven.";
 export default level({
   id: "1.10",
   title: "Alles samen",
-  learn: "met alles wat je nu kunt in een paar minuten een echt overzicht te maken en te checken.",
+  learn: "in een paar minuten een echt overzicht te maken en te checken, met alles wat je nu kunt.",
   source: per(bronKantoor, bronStudent),
   cards: [
     card(
@@ -164,7 +164,7 @@ export default level({
   remember: {
     title: "Alles samen",
     points: [
-      { icon: "layers", text: "Je bouwstenen zijn **taak**, **context** en **vorm**. Als het helpt ook een rol, toon of voorbeeld. De volgorde is vrij." },
+      { icon: "layers", text: "Je bouwstenen zijn **taak**, **context** en **vorm**. Als het helpt ook een rol, toon of voorbeeld. Zet ze in de volgorde die jij wilt." },
       { icon: "refresh", text: "Daarna komt **bijsturen** en **checken**." },
       { icon: "star", text: "**Bewaar** je goede prompt. Dan ben je volgende week sneller klaar." },
     ],

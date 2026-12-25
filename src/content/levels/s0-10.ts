@@ -103,7 +103,7 @@ export default level({
       source: "Bij werkaccount X wordt standaard niet op jullie data getraind. Privé kies je zelf.",
       tool: "Copilot",
       sentences: [
-        "Het werkaccount traint standaard niet op jullie data.",
+        "Bij een werkaccount wordt standaard niet getraind op jullie data.",
         "Je mag er dus een klantmail in plakken.",
         "Privé maak je zelf de keuze.",
       ],

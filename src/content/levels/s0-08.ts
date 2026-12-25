@@ -59,11 +59,11 @@ export default level({
       }),
       beter({
         question: nieuwGesprek,
-        context: "Je vroeg uitleg over Statistiek en wilt nu een recept.",
+        context: "Je vroeg uitleg over statistiek en wilt nu een recept.",
         options: [
-          "In een nieuw gesprek, zodat Statistiek niet meespeelt bij het recept.",
+          "In een nieuw gesprek, zodat statistiek niet meespeelt bij het recept.",
           "In hetzelfde gesprek, zodat je jezelf niet opnieuw hoeft uit te leggen.",
-          "In hetzelfde gesprek, en je typt erbij: vergeet Statistiek.",
+          "In hetzelfde gesprek, en je typt erbij: vergeet statistiek.",
         ],
         correct: "a",
         why: 'één onderwerp per gesprek houdt het helder. Ook als je "vergeet dat" typt, blijft het oude in het gesprek staan.',
@@ -121,7 +121,7 @@ export default level({
         }),
         beter({
           question: "Welke vaste instructie werkt over een maand nog?",
-          options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project Marketing. Antwoord in punten.", "Leg het net zo uit als gisteren. Antwoord in punten."],
+          options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project marketing. Antwoord in punten.", "Leg het net zo uit als gisteren. Antwoord in punten."],
           correct: "b",
           followUp: "Waar begin ik vandaag mee?",
           outputs: [

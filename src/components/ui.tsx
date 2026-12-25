@@ -86,7 +86,20 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
     if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
     if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) return <q key={i}>{part.slice(1, -1)}</q>;
-    return <Fragment key={i}>{part}</Fragment>;
+    // "AI-assistent" stays in one piece at the end of a line.
+    return (
+      <Fragment key={i}>
+        {part.split(/(AI-\p{L}+)/gu).map((piece, j) =>
+          j % 2 ? (
+            <span key={j} className="whitespace-nowrap">
+              {piece}
+            </span>
+          ) : (
+            piece
+          ),
+        )}
+      </Fragment>
+    );
   });
 }
 
