@@ -138,7 +138,7 @@ describe("cloudflare coach", () => {
     });
 
     it("does not call it a good start when no part is found", async () => {
-      expect(await review("Goed bezig!", { taak: false, context: false, vorm: false })).toBe(
+      expect(await review("Goed bezig!", { taak: false, context: false, vorm: false }, "vergadering morgen")).toBe(
         "Voeg nog toe: “Taak”, “Context” en “Vorm”.",
       );
     });
@@ -165,6 +165,11 @@ describe("cloudflare coach", () => {
       "De taak is nog niet helder.",
       "Goed, je mist de vorm.",
       "Vergeet de vorm niet.",
+      "Noem ook de vorm.",
+      "Noem nog je context.",
+      "Goede vraag, maar zonder vorm.",
+      "Er staat geen context in.",
+      "Je kunt de vorm nog beter toevoegen.",
     ])("says that all is there when the model still complains: %s", async (summary) => {
       expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
     });
@@ -195,6 +200,82 @@ describe("cloudflare coach", () => {
       expect(await review("Dit past nog niet bij de opdracht: je sterke zinnen helpen niet.", all)).toBe(
         "Dit past nog niet bij de opdracht: lees de opdracht hierboven nog eens.",
       );
+    });
+  });
+
+  describe("what the word rules see for sure", () => {
+    const answered = async (levelId: string, prompt: string, parts: object[], summary = "Mooie start.") => {
+      fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
+      return getCoach().review({ levelId, persona: "kantoor", prompt });
+    };
+    const local = (levelId: string, prompt: string, id: string) =>
+      reviewLocally({ levelId, persona: "kantoor", prompt }).parts.find((p) => p.id === id)!;
+
+    it("counts the task, with the local quote and without the model's tip", async () => {
+      const prompt = "ik doe elke week mails, notulen en de planning, waar kan je bij helpen en wat moet ik nog nakijke";
+      const feedback = await answered("0.6", prompt, [
+        { id: "taak", found: false, tip: "Zeg wat de assistent moet doen." },
+        { id: "context", found: true },
+        { id: "controleren", found: true },
+      ]);
+      const taak = feedback.parts.find((p) => p.id === "taak");
+      expect(taak).toEqual(local("0.6", prompt, "taak"));
+      expect(taak).toEqual({ id: "taak", label: "Taak", found: true, quote: "kan je bij helpen" });
+      expect(feedback.summary).toBe("Mooie start.");
+    });
+
+    it("counts the form", async () => {
+      const feedback = await answered("0.10", "checklist ai", [
+        { id: "taak", found: false },
+        { id: "vorm", found: false, tip: "Zeg hoe het eruit moet zien." },
+      ]);
+      expect(feedback.parts[1]).toEqual({ id: "vorm", label: "Vorm", found: true, quote: "checklist" });
+      expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
+      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Taak”.");
+    });
+
+    it("never takes away a part the model found", async () => {
+      const feedback = await answered("0.10", "vergadering morgen", [
+        { id: "taak", found: true },
+        { id: "vorm", found: true },
+      ]);
+      expect(feedback.parts.map((p) => p.found)).toEqual([true, true]);
+    });
+
+    it("leaves every other part to the model", async () => {
+      const prompt = "Schrijf een vriendelijke mail aan een klant.";
+      expect(local("1.5", prompt, "lezer").found).toBe(true);
+      expect(local("1.5", prompt, "toon").found).toBe(true);
+      const feedback = await answered("1.5", prompt, [
+        { id: "taak", found: false },
+        { id: "lezer", found: false },
+        { id: "toon", found: false },
+      ]);
+      expect(feedback.parts.map((p) => p.found)).toEqual([true, false, false]);
+    });
+
+    it("keeps the off-task message", async () => {
+      const off = "Dit past nog niet bij de opdracht: vraag om een checklist.";
+      const feedback = await answered("0.10", "Schrijf 3 tips.", [
+        { id: "taak", found: false },
+        { id: "vorm", found: false },
+      ], off);
+      expect(feedback.summary).toBe(off);
+      expect(feedback.parts.map((p) => p.found)).toEqual([true, true]);
+    });
+
+    it.each([
+      ["zeg hoe het moet klinken.", "Zeg hoe het moet klinken."],
+      ["  één toon is genoeg.", "Één toon is genoeg."],
+      ['"kort" mag ook.', '"Kort" mag ook.'],
+      ["3 woorden is genoeg.", "3 woorden is genoeg."],
+    ])("starts the model's tip with a capital: %s", async (tip, shown) => {
+      const feedback = await answered("1.5", input.prompt, [
+        { id: "taak", found: true },
+        { id: "lezer", found: true },
+        { id: "toon", found: false, tip },
+      ]);
+      expect(feedback.parts[2].tip).toBe(shown);
     });
   });
 

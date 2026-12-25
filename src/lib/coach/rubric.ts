@@ -71,7 +71,7 @@ const word = (source: string) => new RegExp(WORD + "(?:" + source + ")" + END, "
 const NOT_A_NOUN = "(?<!(?:de|het|een|mijn|onze|deze|die|dit|ik|we|wij) )";
 const TASKS =
   // Split verbs first, so the words are the whole instruction ("vat … samen").
-  "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|" +
+  "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|test (?:me|mij)|" +
   "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
   "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
   "beschrijf|orden|sorteer|bekijk|" +
@@ -82,12 +82,22 @@ const WEAK_TASKS =
   "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
 const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 
+/** "Ik kan je helpen" offers help, it asks for none. */
+const OFFER = /(?<![\p{L}\p{N}])(?:ik|we|wij) (?:kan|kun|kunnen) (?:je|jij|jou|u)(?: \p{L}+){0,3}? helpen(?![\p{L}\p{N}])/giu;
+
+/** The same rules, blind to such an offer. The full stop keeps the quotes pieces of the prompt. */
+const noOffer = ({ find, test }: ReturnType<typeof has>) => ({
+  find: (prompt: string) => find(prompt.replace(OFFER, ".")),
+  test: (prompt: string) => test(prompt.replace(OFFER, ".")),
+});
+
 /** Ways to say "check it yourself"; "na moet kijken" is the split form. */
 const VERIFY =
   "(?:controleren|controleer|dubbelchecken|dubbelcheck|checken|check|nagaan|nakijken|nakijk|nalopen|natrekken|verifiëren|na (?:moet |kan )?(?:kijken|gaan|lopen|trekken))";
 
 /** The clause stops here: in "na de vergadering" the word "na" is not the end of "nakijken". */
-const CLAUSE_CLOSES = "(?=[^\\S\\n]*(?:[.,;:?!…)\"'”’–—\\n]|$))";
+const CLAUSE_CLOSES =
+  "(?=[^\\S\\n]*(?:[.,;:?!…)\"'”’–—\\n]|$)|[^\\S\\n]+-|-(?![\\p{L}\\p{N}])|[^\\S\\n]+(?:en|of|per|voordat|als)(?![\\p{L}\\p{N}]))";
 
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
@@ -108,7 +118,7 @@ export const PARTS: Record<PartId, Part> = {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has(
+    ...noOffer(has(
       // A whole question first: "kun je … vertellen wat je bent".
       [word(`(?:kun|kan|wil|zou) (?:je|jij|u) [^.?!\\n]*?${ASKED}`), TASK_END],
       [VERB, TASK_END],
@@ -122,7 +132,7 @@ export const PARTS: Record<PartId, Part> = {
       /[^.?!;:\n]+(?=\?)/,
       [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END],
       [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"],
-    ),
+    )),
   },
   context: {
     label: "Context",

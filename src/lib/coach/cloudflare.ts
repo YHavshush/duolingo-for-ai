@@ -80,6 +80,9 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isText = (value: unknown, max: number): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 
+/** With a capital on the first word, also behind a quote mark; "3 woorden" stays as it is. */
+const capitalised = (text: string) => text.replace(/^[^\p{L}\p{N}]*\p{L}/u, (start) => start.toUpperCase());
+
 /** Validates the model's JSON. Ids, labels and order always come from our rubric. */
 export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   // Models sometimes wrap JSON in a code block or a sentence.
@@ -89,6 +92,7 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   }
   const rubric = RUBRICS[input.levelId];
   const answers: unknown[] = data.parts;
+  const local = reviewLocally(input);
   // Parts outside the rubric are ignored: only what the level asks is read.
   const parts = rubric.map((id): CoachPart => {
     const same = answers.filter(isObject).filter((a) => a.id === id);
@@ -104,16 +108,20 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
       if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
       return { id, label, found: true, ...(quote ? { quote } : {}) };
     }
-    return { id, label, found: false, tip: isText(answer.tip, 300) ? answer.tip.trim() : tip };
+    // The model's verdict on these two varies per call, so a match of the word rules counts.
+    const sure = (id === "taak" || id === "vorm") && local.parts.find((p) => p.id === id && p.found);
+    if (sure) return sure;
+    return { id, label, found: false, tip: isText(answer.tip, 300) ? capitalised(answer.tip.trim()) : tip };
   });
   const extra = data.warnings.filter((w): w is string => isText(w, 300)).slice(0, 2);
   // The privacy and blanks checks stay rule-based, so the model cannot drop them.
-  const warnings = [...new Set([...reviewLocally(input).warnings, ...extra])];
+  const warnings = [...new Set([...local.warnings, ...extra])];
   return { summary: honest(data.summary.trim(), parts, input.prompt), parts, warnings };
 }
 
 /** Words with which a model summary still asks for something. */
-const STILL_ASKS = /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|vergeet|nog niet|nog geen)(?!\p{L})/iu;
+const STILL_ASKS =
+  /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|geen|zonder)(?!\p{L})/iu;
 
 /**
  * The summary must not contradict the list, and reading Dutch with word rules to find out goes

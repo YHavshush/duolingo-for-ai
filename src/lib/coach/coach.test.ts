@@ -134,6 +134,13 @@ describe("local coach", () => {
     "Wat kijk ik zelf na?",
     "Wat loop ik zelf nog na",
     "Zeg wat ga ik zelf na, en waarom.",
+    "Wat kijk ik zelf na - en waarom",
+    "Wat kijk ik zelf na- graag kort",
+    "Wat loop ik zelf na en wat niet",
+    "Wat ga ik zelf na of niet",
+    "Wat kijk ik zelf na per taak",
+    "Wat kijk ik zelf na voordat ik het verstuur",
+    "Wat kijk ik zelf na als het klaar is",
   ])("sees in 0.6 that the learner asks what to check: %s", (prompt) => {
     const part = review("0.6", prompt).parts.find((p) => p.id === "controleren");
     expect(part).toMatchObject({ label: "Zelf controleren", found: true });
@@ -149,6 +156,9 @@ describe("local coach", () => {
     "Ik ga het zelf controleren.",
     "Wat ga ik zelf na de vergadering doen?",
     "Wat loop ik zelf na het werk?",
+    "Wat kijk ik zelf na een vergadering?",
+    "Wat loop ik zelf na-middags?",
+    "Wat loop ik zelf na alsnog?",
   ])("does not see that question in 0.6 in: %s", (prompt) => {
     expect(missing("0.6", prompt)).toContain("controleren");
   });
@@ -176,6 +186,38 @@ describe("local coach", () => {
       expect(missing("0.10", `Geef 4 ${prefix}-vragen`)).not.toContain("vorm");
     },
   );
+
+  it.each([
+    "waar kan je bij helpen",
+    "waar kun je helpen",
+    "waar kun je me mee helpen",
+    "waar kan je me bij helpen",
+    "ik doe de planning, waar kan je bij helpen",
+    "ik doe de planning waar kun je me bij helpen en wat niet",
+    "test me",
+    "test mij",
+    "ik ben 2e jaars marketing test me",
+    "over veilig ai gebruik, nu test mij",
+  ])("sees the task in: %s", (prompt) => {
+    expect(missing("0.6", prompt)).not.toContain("taak");
+  });
+
+  it.each([
+    "ik kan je helpen",
+    "ik kan je daar niet bij helpen",
+    "we kunnen je helpen met de planning",
+    "Hoi",
+    "asdf asdf",
+    "teamdag",
+    "morgen is de test",
+  ])("sees no task in: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("taak");
+  });
+
+  it("still sees the task next to an offer to help", () => {
+    expect(missing("0.6", "ik kan je helpen, maar schrijf eerst een mail")).not.toContain("taak");
+    expect(missing("0.6", "ik wil je vragen mij te helpen")).not.toContain("taak");
+  });
 
   it("asks “Niet verzinnen” only on the other levels", () => {
     expect(RUBRICS["0.6"]).toEqual(["taak", "context", "controleren"]);
