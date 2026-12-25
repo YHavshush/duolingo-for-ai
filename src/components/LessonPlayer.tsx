@@ -10,6 +10,7 @@ import {
   accuracyPct,
   checkAnswer,
   dueCard,
+  gradeItems,
   isComplete,
   isFinished,
   lessonXp,
@@ -23,7 +24,7 @@ import {
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { levelOf } from "@/lib/review";
-import { planScroll } from "@/lib/scroll";
+import { planScroll, wholeBlocks } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
@@ -134,8 +135,8 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
   // Roughly half a minute per question, plus the cards.
   const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length + (level.remember ? 1 : 0)) * 0.4));
   return (
-    <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
-      <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+    <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
+      <Link href="/" aria-label="Sluiten" className="-ml-1 grid h-12 w-11 place-items-center text-2xl text-ink-muted">
         ×
       </Link>
       <div className="flex flex-1 flex-col justify-center gap-5 pb-5">
@@ -152,7 +153,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
             {check ? pathTitle(level) : level.title}
           </h1>
           {!check && level.learn && <p className="text-lg">Je leert {level.learn}</p>}
-          {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten mag, ze komen terug.</p>}
+          {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten maken mag: die vragen komen terug.</p>}
           <p className="text-sm font-bold text-ink-muted">
             {count} vragen, ongeveer {minutes} minuten
           </p>
@@ -191,6 +192,7 @@ export function Run({
   const [step, setStep] = useState<"result" | "card" | "question" | "yourTurn">("result");
   const section = useRef<HTMLElement>(null);
   const [materialOpen, setMaterialOpen] = useState(false);
+  const [stopping, setStopping] = useState(false);
   /** The levels whose material was read: a review can hold questions from more than one. */
   const [materialRead, setMaterialRead] = useState<string[]>([]);
   // The explanation folds away when the answer does not fit above the sheet.
@@ -202,7 +204,13 @@ export function Run({
   }, []);
 
   // Next keeps a left page alive: an open sheet must not come back with it.
-  useLayoutEffect(() => () => setMaterialOpen(false), []);
+  useLayoutEffect(
+    () => () => {
+      setMaterialOpen(false);
+      setStopping(false);
+    },
+    [],
+  );
 
   // After checking, the mistake and the right answer must sit above the sheet.
   useEffect(() => {
@@ -211,9 +219,10 @@ export function Run({
       const root = section.current;
       const sheet = document.querySelector("footer.sheet");
       if (!root || !sheet) return;
-      // Room for the "Meer" button on top of the sheet.
-      const room = window.innerHeight - sheet.getBoundingClientRect().height - 40;
-      const fits = showAnswer(root, room);
+      // Between the header and the sheet, with room for the "Meer" button on top of the sheet.
+      const top = root.previousElementSibling?.getBoundingClientRect().height ?? 0;
+      const room = window.innerHeight - sheet.getBoundingClientRect().height - 40 - top;
+      const fits = showAnswer(root, room, top);
       if (!fits && !folded) setFolded(true);
     });
     return () => cancelAnimationFrame(frame);
@@ -353,10 +362,18 @@ export function Run({
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-3 pr-5 pl-4 pt-3 pb-2">
-        <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
-          ×
-        </Link>
+      {/* Stays in view: how far you are and the way out, also after "Controleer" scrolled the question. */}
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg pr-5 pl-4 pt-3 pb-2">
+        {tried.length ? (
+          // Closing throws the answers away, so ask first.
+          <button type="button" aria-label="Sluiten" className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted" onClick={() => setStopping(true)}>
+            ×
+          </button>
+        ) : (
+          <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
+            ×
+          </Link>
+        )}
         <div
           className="track"
           role="progressbar"
@@ -411,9 +428,11 @@ export function Run({
             )}
             {puzzle.source &&
               (puzzle.type === "klopt-dit" ? (
-                // Compact, so the sentences to tap start high on the screen.
-                <div className="quote source" role="region" aria-label="Bron" tabIndex={0}>
-                  <Rich text={puzzle.source} />
+                // One message per block, so you find back who said what.
+                <div className="quote source flex flex-col gap-2" role="region" aria-label="Bron">
+                  {puzzle.source.split("\n").map((line, i) => (
+                    <Rich key={i} text={line} />
+                  ))}
                 </div>
               ) : (
                 <Rich text={puzzle.source} className="quote" />
@@ -432,10 +451,29 @@ export function Run({
       {/* Shown once by itself at the first question, so nobody plays past the material. */}
       {source && (materialOpen || (!materialRead.includes(owner.id) && !card)) && (
         <Modal title={review ? "Materiaal bij deze vraag" : "Materiaal bij dit level"} onClose={closeMaterial}>
-          <Rich text={source} className="quote" />
-          <button type="button" className="btn" onClick={closeMaterial}>
-            Sluiten
+          {/* One message per block, so you find back who said what. */}
+          <div className="quote flex flex-col gap-3">
+            {source.split("\n").map((line, i) => (
+              <Rich key={i} text={line} />
+            ))}
+          </div>
+          <div className="modal-dock">
+            <button type="button" className="btn" onClick={closeMaterial}>
+              Sluiten
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {stopping && (
+        <Modal title="Nu stoppen?" onClose={() => setStopping(false)}>
+          <p>{review ? "Dan begint de herhaling de volgende keer opnieuw." : "Dan begin je dit level de volgende keer opnieuw."}</p>
+          <button type="button" className="btn" onClick={() => setStopping(false)}>
+            Doorgaan
           </button>
+          <Link href="/" className="btn btn-sec" onClick={onFinished}>
+            Stoppen
+          </Link>
         </Modal>
       )}
 
@@ -448,6 +486,8 @@ export function Run({
       ) : checked ? (
         <FeedbackSheet
           ok={checked.ok}
+          ownWords={!!answer && "picks" in answer && answer.picks.some((p) => !!p && "text" in p)}
+          partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
           turn={turn}
@@ -482,24 +522,35 @@ function Footer({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Things with a line of text to cut through. No containers: a list or card as a whole held the scroll back. */
+const LINES = "h1, p, .opt";
+
 /** Scrolls the mistake and the right answer into the room above the sheet (see planScroll). */
-function showAnswer(root: HTMLElement, room: number): boolean {
-  const boxes = (query: string) => [...root.querySelectorAll(query)].map((el) => el.getBoundingClientRect());
-  const { by, fits } = planScroll(
-    {
-      wrong: boxes("[data-wrong]"),
-      missed: boxes("[data-missed]"),
-      right: boxes("[data-right]")[0],
-      more: boxes("[data-more]")[0],
-    },
-    room,
-  );
+function showAnswer(root: HTMLElement, room: number, header: number): boolean {
+  // Measured from under the header, which covers the top of the screen.
+  const boxes = (query: string) =>
+    [...root.querySelectorAll(query)].map((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return { top: top - header, bottom: bottom - header };
+    });
+  const targets = {
+    wrong: boxes("[data-wrong]"),
+    missed: boxes("[data-missed]"),
+    right: boxes("[data-right]")[0],
+    more: boxes("[data-more]")[0],
+  };
+  const plan = planScroll(targets, room);
+  const { fits } = plan;
+  const answer = [targets.wrong[0], targets.missed[0] ?? targets.right].filter((b) => b !== undefined);
+  const by = wholeBlocks(plan.by, boxes(LINES), Math.min(...answer.map((b) => b.top)));
   if (by) window.scrollBy(0, by);
   return fits;
 }
 
 function FeedbackSheet({
   ok,
+  ownWords,
+  partly,
   comeback,
   why,
   turn,
@@ -507,6 +558,10 @@ function FeedbackSheet({
   onNext,
 }: {
   ok: boolean;
+  /** Passed with words the app can't judge. */
+  ownWords: boolean;
+  /** Wrong, but some of the items were right. */
+  partly: boolean;
   /** Missed before, right now. */
   comeback: boolean;
   why: string | null;
@@ -516,11 +571,15 @@ function FeedbackSheet({
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const title = comeback
+  const title = ok && ownWords
+    ? "Lees je eigen woorden na"
+    : comeback
     ? "Nu heb je hem!"
     : ok
       ? pickLine(turn % 3 === 0 ? mascotLines.cheer : mascotLines.praise, turn)
-      : pickLine(mascotLines.wrong, turn);
+      : partly
+        ? "Nog niet helemaal"
+        : pickLine(mascotLines.wrong, turn);
   const pose: Pose = ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
     <footer className={`sheet sticky bottom-0 ${ok ? "sheet-ok" : "sheet-err"}`}>
@@ -533,16 +592,16 @@ function FeedbackSheet({
         <h2 className="mr-auto text-lg">{title}</h2>
         {why && folded && (
           <button type="button" className="textlink flex-none text-sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-            Waarom?
+            {open ? "Verberg" : "Waarom?"}
           </button>
         )}
       </div>
       {why && (!folded || open) && (
-        <p className="sheet-text text-sm">
+        <p className="sheet-text">
           <strong>Waarom:</strong> {capital(why)}
         </p>
       )}
-      {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
+      {!ok && <p className="mb-2 font-extrabold">Deze vraag komt straks terug.</p>}
       <NextButton className={ok ? "btn-ok" : "btn-err"} onClick={onNext}>
         Verder
       </NextButton>

@@ -68,6 +68,7 @@ export default level({
     per(
       beter({
         question: "Welke prompt is de beste?",
+        context: "Je wilt een klacht beantwoorden en zo min mogelijk persoonsgegevens delen.",
         options: [
           "Beantwoord de klacht van J. de Wit, Kerkstraat 8, klant 4471, over de late levering.",
           "Beantwoord de klacht van 'klant A' over de late levering van vorige week.",
@@ -78,6 +79,7 @@ export default level({
       }),
       beter({
         question: "Welke prompt is de beste?",
+        context: "Je wilt een interview samenvatten en zo min mogelijk persoonsgegevens delen.",
         options: [
           "Vat samen wat 'deelnemer 1' in het interview over bezorgen zei.",
           "Vat samen wat Tim Bos (21, hbo Logistiek) in het interview over bezorgen zei.",
@@ -103,7 +105,7 @@ export default level({
       source: "Bij werkaccount X wordt standaard niet op jullie data getraind. Privé kies je zelf.",
       tool: "Copilot",
       sentences: [
-        "Het werkaccount traint standaard niet op jullie data.",
+        "Bij een werkaccount wordt standaard niet getraind op jullie data.",
         "Je mag er dus een klantmail in plakken.",
         "Privé maak je zelf de keuze.",
       ],

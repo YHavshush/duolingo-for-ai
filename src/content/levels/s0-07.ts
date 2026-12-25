@@ -29,7 +29,7 @@ export default level({
     card(0, "**Snel of nadenken.** Een **model** is de motor van de assistent. Vaak kun je kiezen hoe hij werkt.", {
       tiles: [
         { icon: "bolt", title: "Snelle stand", text: "Voor gewone en kleine klussen." },
-        { icon: "clock", title: "Nadenk-stand", text: "Neemt meer tijd, beter bij lastige vragen." },
+        { icon: "clock", title: "Nadenkstand", text: "Neemt meer tijd, beter bij lastige vragen." },
       ],
       foot: "Nadenken is een instelling, geen aparte assistent.",
     }),
@@ -40,14 +40,14 @@ export default level({
       beter({
         question: "Welke is beter?",
         context: 'Je wilt "bedankt, tot dinsdag" netjes opschrijven voor een klant.',
-        options: ["De nadenk-stand, omdat de toon naar een klant ertoe doet.", "De snelle stand, omdat het om één kort, gewoon zinnetje gaat."],
+        options: ["De nadenkstand, omdat de toon naar een klant ertoe doet.", "De snelle stand, omdat het om één kort, gewoon zinnetje gaat."],
         correct: "b",
         why: "belangrijk is niet hetzelfde als lastig. Eén zinnetje vraagt geen extra denktijd. De toon lees je zelf na.",
       }),
       beter({
         question: "Welke is beter?",
         context: "Je zoekt een spelfout in één zin van je verslag.",
-        options: ["De snelle stand, omdat het om één korte, gewone zin gaat.", "De nadenk-stand, omdat een spelfout in je verslag ertoe doet."],
+        options: ["De snelle stand, omdat het om één korte, gewone zin gaat.", "De nadenkstand, omdat een spelfout in je verslag ertoe doet."],
         correct: "a",
         why: "belangrijk is niet hetzelfde als lastig. Eén korte zin vraagt geen extra denktijd.",
       }),

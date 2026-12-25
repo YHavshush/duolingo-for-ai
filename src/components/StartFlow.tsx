@@ -177,7 +177,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           <i style={{ width: `${Math.max(((at - 1) / questions.length) * 100, 8)}%` }} />
         </div>
       </header>
-      <div key={at} className="rise my-auto flex flex-col gap-4 snug:gap-2">
+      <div key={at} className="rise my-auto flex flex-col gap-4 snug:gap-3">
         <MascotSays
           pose={pressed ? "cheer" : question.pose}
           line={pressed ? "Goed gekozen!" : line}

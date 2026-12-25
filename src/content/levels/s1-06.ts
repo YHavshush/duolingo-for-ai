@@ -36,9 +36,9 @@ export default level({
         context: "Je schrijft elke vrijdag een weekbericht. Het moet klinken zoals altijd.",
         source: "Deze week: ontwerp Noord af; Zuid wacht op cijfers; vrijdag borrel.",
         options: [
-          "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [3 punten]",
-          'Schrijf het weekbericht zoals dit: "Hoi allen! Drie dingetjes: … Fijn weekend!" [3 punten]',
-          "Schrijf het weekbericht in mijn eigen stijl: informeel, met een grapje. [3 punten]",
+          "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [punten]",
+          'Schrijf het weekbericht zoals dit: "Hoi allen! Drie dingetjes: … Fijn weekend!" [punten]',
+          "Schrijf het weekbericht in mijn eigen stijl: informeel, met een grapje. [punten]",
         ],
         correct: "b",
         outputs: [
@@ -122,7 +122,7 @@ export default level({
   },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
-    "Hieronder staat een bericht dat ik eerder schreef (namen weggehaald). Neem de opbouw en toon over, niet de inhoud.\nVoorbeeld: [plak]\nNieuwe inhoud: [3 punten]",
+    "Hieronder staat een bericht dat ik eerder schreef (namen weggehaald). Neem de opbouw en toon over, niet de inhoud.\nVoorbeeld: [plak]\nNieuwe inhoud: [punten]",
     "Hieronder staat een stuk samenvatting in mijn stijl. Maak van mijn nieuwe aantekeningen hetzelfde soort samenvatting.\nVoorbeeld: [plak]\nNieuwe aantekeningen: [plak]",
   ),
 });

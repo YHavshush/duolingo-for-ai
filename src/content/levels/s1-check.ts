@@ -138,14 +138,14 @@ export default level({
       checkEerst({
         question: "Welke vraag stel je eerst?",
         context: "Je gebruikt je werkaccount. Voor een rooster wil je de vrije dagen van collega's plakken, mét namen, want die heb je nodig.",
-        options: ["Mag dit van mijn werk in dit account?", "Staat training uit in dit account?", "Is de lijst niet te lang om te plakken?"],
+        options: ["Mag dit van mijn werk in dit account?", "Leert de AI van wat ik in dit account plak?", "Is de lijst niet te lang om te plakken?"],
         correct: "a",
         why: mag,
       }),
       checkEerst({
         question: "Welke vraag stel je eerst?",
         context: "Je gebruikt je eigen account. Je wilt de cijfers van je groepsgenoten plakken, mét namen, om de taken te verdelen.",
-        options: ["Mag dit van mijn opleiding en mijn groep?", "Staat training uit in dit account?", "Is de lijst niet te lang om te plakken?"],
+        options: ["Mag dit van mijn opleiding en mijn groep?", "Leert de AI van wat ik in dit account plak?", "Is de lijst niet te lang om te plakken?"],
         correct: "a",
         why: mag,
       }),

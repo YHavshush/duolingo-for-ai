@@ -73,7 +73,7 @@ export default level({
     title: "Je AI-assistent",
     points: [
       { icon: "chat", text: "Een **AI-assistent** is een programma waar je in gewone taal mee praat. Programmeren hoeft niet." },
-      { icon: "motor", text: "De motor erachter is een **taalmodel** (vakwoord: LLM). Dat voorspelt tekst, geleerd van heel veel voorbeelden. De assistent is de app eromheen." },
+      { icon: "motor", text: "De motor erachter is een **taalmodel** (vakwoord: LLM). Dat voorspelt tekst. Het heeft dat geleerd van heel veel voorbeelden. De assistent is de app eromheen." },
       { icon: "grid", text: "ChatGPT, Gemini, Copilot en Claude zijn **assistenten**. Je spamfilter gebruikt vaak ook AI, maar voor één vaste taak." },
     ],
   },

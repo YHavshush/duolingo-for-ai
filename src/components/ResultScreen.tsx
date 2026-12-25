@@ -85,7 +85,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       )}
       {/* One ending: "Je hebt alles gehaald" already says what comes next. */}
       {check && !moments.some((m) => m.id === "all-done") && (
-        <p className="font-extrabold">{level.section === 0 ? "Op naar Sectie 1." : "Sectie 2 komt eraan."}</p>
+        <p className="font-extrabold">{level.section === 0 ? "Hierna wacht Sectie 1." : "Sectie 2 komt eraan."}</p>
       )}
       {!check && level.outro && <p className="card">{level.outro}</p>}
       {/* Last, so that nothing above it moves when it appears. */}

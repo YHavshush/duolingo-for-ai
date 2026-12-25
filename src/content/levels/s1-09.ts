@@ -95,7 +95,7 @@ export default level({
     ),
     waarNietWaar([
       ["Heb ik zelf de juiste bron geplakt, dan klopt de samenvatting ook.", false, "Ook dan kan een dag, naam of voorstel verschuiven."],
-      ["Kijkt de assistent het eigen werk na, dan is het goed gecontroleerd.", false, "Het helpt, maar jij doet de laatste controle."],
+      ["Kijkt de assistent zijn eigen werk na, dan is het goed gecontroleerd.", false, "Het helpt, maar jij doet de laatste controle."],
       ["Vraag je 'dit klopt toch?', dan krijg je een betrouwbare controle.", false, "De assistent praat je soms na. Vraag liever wat er níet klopt."],
       ["Bij belangrijke cijfers kijk ik zelf in de bron.", true, "Jij stuurt ze door, dus jij bent verantwoordelijk."],
     ]),

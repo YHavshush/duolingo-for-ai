@@ -37,3 +37,13 @@ export function planScroll({ wrong, missed, right, more }: Targets, room: number
   // Move only as far as needed.
   return { by: top < 0 ? top : Math.max(0, bottom - room), fits: true };
 }
+
+/**
+ * A scroll that would cut a block in half under the header: scroll on until it is gone, or less
+ * far when that would push the answer (at `answer`) under the header.
+ */
+export function wholeBlocks(by: number, blocks: Box[], answer: number): number {
+  const cut = blocks.find((b) => b.top < by && b.bottom > by);
+  if (!cut || by <= 0) return by;
+  return cut.bottom <= answer ? cut.bottom : cut.top;
+}

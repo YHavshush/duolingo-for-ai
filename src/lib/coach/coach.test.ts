@@ -151,3 +151,22 @@ describe("local coach", () => {
     await expect(getCoach().review({ ...input, levelId: "7.7" })).rejects.toThrow("No rubric");
   });
 });
+
+describe("points from the ui review", () => {
+  const found = (levelId: string, prompt: string, id: string) =>
+    reviewLocally({ levelId, persona: "kantoor", prompt }).parts.find((p) => p.id === id)?.found;
+
+  it("sees a source asked for in everyday words", () => {
+    expect(found("1.9", "vat het verslag samen en zet bij elk punt de zin uit het verslag waar je het vandaan hebt", "bron")).toBe(true);
+  });
+
+  it("sees what the reader has to do as the goal", () => {
+    expect(found("1.3", "Schrijf een mail aan de leverancier. Ze moeten vandaag nog iemand sturen.", "doel")).toBe(true);
+  });
+
+  it("does not ask to fill in a place for pasted material", () => {
+    const warned = (prompt: string) => reviewLocally({ levelId: "1.2", persona: "kantoor", prompt }).warnings.length;
+    expect(warned("Vat deze mail samen: [mail van de klant]")).toBe(0);
+    expect(warned("Leg [onderwerp] uit in 3 zinnen")).toBe(1);
+  });
+});

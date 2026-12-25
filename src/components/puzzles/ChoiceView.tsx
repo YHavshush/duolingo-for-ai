@@ -1,12 +1,11 @@
 "use client";
 
-import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, Tool, TrueToSourcePuzzle } from "@/content/types";
-import { shuffled } from "@/lib/game";
+import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, TrueToSourcePuzzle } from "@/content/types";
+import { shuffled, toolFor } from "@/lib/game";
 import { answerLines, capital } from "@/lib/text";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
-const TOOLS: Tool[] = ["ChatGPT", "Gemini", "Copilot", "Claude"];
 const LETTERS = "ABCDEFGH";
 
 type Choice = BetterPuzzle | CheckFirstPuzzle | SteerPuzzle | TrueToSourcePuzzle;
@@ -33,13 +32,11 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
       {options.map((o, i) => {
         const output = checked ? outputs?.[o.id] : undefined;
         const right = o.id === puzzle.correctId;
-        // Examples without a fixed tool rotate the name, so no assistant is "the" one.
-        const tool = output?.tool ?? TOOLS[(seed + i) % TOOLS.length];
         // What this option gives back stays with the option, so both are read together.
         const result = output && (
           <div className="quote output" data-more={right ? "" : undefined}>
             <p className="eyebrow">
-              {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {tool}
+              {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {toolFor(puzzle)}
             </p>
             <Rich text={answerLines(capital(output.text))} />
           </div>
@@ -73,7 +70,13 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
               onClick={() => onAnswer({ type: puzzle.type, choiceId: o.id })}
             >
               <em>{letter(i)}</em>
-              <span>{o.text}</span>
+              <span>
+                {o.text}
+                {/* In words: green on the sentence that is wrong reads as "this one is right". */}
+                {checked && numbered && (right || chosen === o.id) && (
+                  <span className="block text-sm font-extrabold">{right ? "Deze moest je hebben" : "Deze zin klopt wel"}</span>
+                )}
+              </span>
             </button>
             {result}
           </div>

@@ -57,9 +57,9 @@ export default level({
       }),
       stuurBij({
         question: teAlgemeen,
-        context: 'Je vroeg `Geef ideeën voor ons project Marketing.` en kreeg: "Social media, duurzaamheid, sport." Jullie zijn met drie en moeten zelf studenten ondervragen.',
+        context: 'Je vroeg `Geef ideeën voor ons project marketing.` en kreeg: "Social media, duurzaamheid, sport." Jullie zijn met drie en moeten zelf studenten ondervragen.',
         options: [
-          "Geef 3 andere ideeën voor ons project Marketing, met uitleg.",
+          "Geef 3 andere ideeën voor ons project marketing, met uitleg.",
           "Geef 3 ideeën voor Marketing over grote bedrijven in het buitenland.",
           "Kun je 2 ideeën geven die we met z'n drieën bij studenten kunnen navragen?",
         ],

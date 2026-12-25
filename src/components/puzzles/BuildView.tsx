@@ -16,7 +16,13 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
   const text = puzzle.template.split("___");
   const gap = puzzle.gaps[open];
   const step = useRef<HTMLDivElement>(null);
-  const strong = puzzle.gaps.filter((g, i) => isStrongPick(g, picks[i])).length;
+  // Own words pass unless they are vague, but the app can't judge them, so it never calls them strong.
+  const isOwn = (i: number) => {
+    const pick = picks[i];
+    return !!pick && "text" in pick && isStrongPick(puzzle.gaps[i], pick);
+  };
+  const strong = puzzle.gaps.filter((g, i) => isStrongPick(g, picks[i]) && !isOwn(i)).length;
+  const ownCount = puzzle.gaps.filter((_, i) => isOwn(i)).length;
 
   // All options of the open step must be in view, also on a small phone. Not before the first
   // pick: the screen then starts at the question.
@@ -42,7 +48,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
 
   return (
     <div className="flex flex-col gap-4 short:gap-2">
-      <p className="card build whitespace-pre-line" data-wrong={grades && strong < puzzle.gaps.length ? "" : undefined}>
+      <p className="card build whitespace-pre-line" data-wrong={grades && strong + ownCount < puzzle.gaps.length ? "" : undefined}>
         {text.map((part, i) => (
           <span key={i}>
             {part}
@@ -65,7 +71,8 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
               >
                 {grades && (
                   <>
-                    <Mark ok={grades[i]} />{" "}
+                    {/* Own words pass, but the app can't judge them: a pencil, never a tick. */}
+                    {isOwn(i) ? <span aria-hidden="true">✎</span> : <Mark ok={grades[i]} />}{" "}
                   </>
                 )}
                 {picks[i] ? pickText(puzzle.gaps[i], picks[i]) : gapLabels[puzzle.gaps[i].part]}
@@ -83,11 +90,13 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
             return (
               <li key={i} className={`part-${g.part} flex flex-col gap-1 text-center text-xs font-extrabold`}>
                 <span className="partbar" aria-hidden="true">
-                  <i style={{ width: good ? "100%" : "18%" }} />
+                  <i style={{ width: isOwn(i) ? "50%" : good ? "100%" : "18%" }} />
                 </span>
                 <span>
                   {gapLabels[g.part]}
-                  <span className={good ? "text-success-ink" : "text-error-ink"}>: {good ? "Sterk" : "Vaag"}</span>
+                  <span className={isOwn(i) ? "text-ink-muted" : good ? "text-success-ink" : "text-error-ink"}>
+                    : {isOwn(i) ? "Eigen tekst" : good ? "Sterk" : "Vaag"}
+                  </span>
                 </span>
               </li>
             );
@@ -148,7 +157,9 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
         <div className="quote flex flex-col gap-1" role="status" data-right="">
           <p className="font-extrabold">
             {strong} van {puzzle.gaps.length} onderdelen sterk
+            {ownCount > 0 && `, ${ownCount} in je eigen woorden`}
           </p>
+          {ownCount > 0 && <p className="text-sm">Lees je eigen woorden na: zouden ze genoeg zijn voor iemand die niets weet?</p>}
           {puzzle.gaps.map((g, i) =>
             grades[i] ? null : (
               <p key={i} className="text-sm">

@@ -331,21 +331,24 @@
     padding: 8px 1.25rem 12px;
     background: var(--color-bg);
   }
-
-  /* Fade and "Meer" button above a sticky bottom bar. */
-  .more-below {
+  /* Soft edge, so a line that scrolls behind the button never looks cut in half. */
+  .dock::before {
+    content: "";
     position: absolute;
     inset-inline: 0;
     bottom: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    height: 36px;
+    height: 14px;
     background: linear-gradient(to top, var(--color-bg), transparent);
     pointer-events: none;
   }
+
+  /* "Meer" button on top of a sticky bottom bar, in a strip of its own: it covers no text or button. */
+  .more-below {
+    display: flex;
+    justify-content: center;
+    padding-block: 2px 8px;
+  }
   .more-below button {
-    pointer-events: auto;
     min-height: 34px;
     padding: 2px 16px;
     border: 2px solid var(--color-accent-border);
@@ -382,18 +385,11 @@
     font-weight: 800;
   }
   /* Messages to check against: small and at most a third of the screen, then they scroll. */
+  /* The whole source on the page: in a box of its own, the proof could sit unseen below its edge. */
   .source {
-    max-height: 28dvh;
-    overflow-y: auto;
     flex: none;
-    font-size: 0.8125rem;
+    font-size: var(--text-base);
     line-height: 1.45;
-    /* A shade at the bottom edge while there is more to read. */
-    background:
-      linear-gradient(transparent, var(--color-surface-2) 70%) center bottom / 100% 28px no-repeat local,
-      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.22), transparent) center bottom / 100% 10px no-repeat
-        scroll,
-      var(--color-surface-2);
   }
 
   .card {
@@ -498,6 +494,7 @@
   }
   .track > i {
     display: block;
+    min-width: 16px;
     height: 100%;
     border-radius: var(--radius-full);
     background: var(--color-accent);
@@ -569,6 +566,15 @@
     }
   }
   /* The closing button of a tall sheet stays in view. */
+  .modal-dock::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 28px;
+    background: linear-gradient(to top, var(--color-surface), transparent);
+    pointer-events: none;
+  }
   .modal-dock {
     position: sticky;
     bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));

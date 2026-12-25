@@ -145,7 +145,9 @@ export const PARTS: Record<PartId, Part> = {
     label: "Doel",
     tip: "Zeg waar het voor is: wat moet de lezer doen of weten?",
     examples: '"Ik wil dat mijn team weet wat er verandert." of "om te kiezen welke offerte we nemen"',
-    ...has([word("ik wil dat|we willen dat|zodat|om te|omdat|waarom"), "[.?!;,\\n]"], [word("doel"), "[.?!;\\n]"], [
+    ...has([word("ik wil dat|we willen dat|zodat|om te|omdat|waarom"), "[.?!;,\\n]"], [word("doel"), "[.?!;\\n]"],
+      // What the reader has to do: "ze moeten vandaag iemand sturen".
+      word("(?:ze|hij|zij|u) (?:moet|moeten)(?: \\p{L}+){0,4} (?:sturen|doen|weten|komen|bellen|reageren|beslissen|kiezen)"), [
       word("voor (?:een|de|het|mijn|ons|onze)"),
       STOP,
     ]),
@@ -237,7 +239,7 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"Zet bij elk punt de zin uit de tekst." of "Zeg waar dat staat."',
     ...has(
       word("(?:zet |geef |noem )?(?:bij elke? \\p{L}+ )?(?:de |het )?(?:zin|regel|citaat|bron|passage) [^.?!\\n]*?(?:tekst|steunt|baseert|bron)"),
-      word("waar [^.?!\\n]*?(?:staat|op baseert)|(?:met|noem) (?:de )?bron(?:nen|vermelding)?"),
+      word("waar [^.?!\\n]*?(?:staat|op baseert|vandaan \\p{L}+)|(?:met|noem) (?:de )?bron(?:nen|vermelding)?"),
     ),
   },
 };

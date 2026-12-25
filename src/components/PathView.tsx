@@ -314,7 +314,7 @@ function useCurrentNode(target: string | null) {
       if (!target || !node) return;
       const box = node.getBoundingClientRect();
       if (bonus) setAway(box.bottom < 0 || box.top > window.innerHeight);
-      else if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
+      else if (box.top < 0 || box.bottom > window.innerHeight) node.scrollIntoView({ block: "center" });
       observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
       observer.observe(node);
     });
