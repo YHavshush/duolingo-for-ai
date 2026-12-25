@@ -57,7 +57,7 @@ describe("plain Dutch as people type it", () => {
       context: "ik doe marketing jaar 2",
       eerlijk: "zeg eerlijk wat je niet weet",
     });
-    expect(parts("0.check", "stel me 5 korte vragen over veilig ai gebruik, een voor een, en wacht op mijn antwoord. ik ben 2e jaars marketing")).toEqual({
+    expect(parts("0.2", "stel me 5 korte vragen over veilig ai gebruik, een voor een, en wacht op mijn antwoord. ik ben 2e jaars marketing")).toEqual({
       taak: "stel me 5 korte vragen over veilig ai gebruik",
       context: "ik ben 2e jaars marketing",
       vorm: "5 korte vragen",

@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { levels } from "@/content/levels";
+import { EXAMPLES } from "@/content/tasks";
 import { PERSONAS } from "@/content/types";
 import { getCoach } from ".";
 import { marks, segments, shownQuote, verbatim } from "./quote";
 import { reviewLocally } from "./local";
-import { RUBRICS } from "./rubric";
+import { PARTS, RUBRICS } from "./rubric";
 
 const review = (levelId: string, prompt: string) => reviewLocally({ levelId, persona: "kantoor", prompt });
 const missing = (levelId: string, prompt: string) =>
@@ -99,6 +101,54 @@ describe("local coach", () => {
     }
   });
 
+  it("accepts every example the app shows on “Jouw beurt”", () => {
+    expect(levels).toHaveLength(22);
+    for (const level of levels) {
+      for (const persona of PERSONAS) {
+        const prompt = EXAMPLES[level.id] ?? level.yourTurn[persona].prompt;
+        // A blank the learner still has to fill in may leave the context or the task open.
+        const allowed = /\[[^\]\n]+\]/.test(prompt) ? ["context", "taak"] : [];
+        const wrong = missing(level.id, prompt).filter((id) => !allowed.includes(id));
+        expect(wrong, `${level.id} ${persona}: ${prompt}`).toEqual([]);
+      }
+    }
+  });
+
+  it("asks no context for the checklist of 0.10 and the questions of the section test", () => {
+    expect(RUBRICS["0.10"]).toEqual(["taak", "vorm"]);
+    expect(RUBRICS["0.check"]).toEqual(["taak", "vorm"]);
+  });
+
+  it.each([
+    "Zeg per taak waarmee je kunt helpen en wat ik zelf moet controleren.",
+    "Wat moet ik zelf nakijken?",
+    "Wat moet ik zelf checken bij elke taak?",
+    "Zet erbij wat ik zelf nog moet checken.",
+    "Welke punten moet ik zelf nog even nalopen?",
+    "Waar kun je mee helpen, en wat ik zelf controleer.",
+    "Zeg wat ik zelf na moet kijken.",
+  ])("sees in 0.6 that the learner asks what to check: %s", (prompt) => {
+    const part = review("0.6", prompt).parts.find((p) => p.id === "controleren");
+    expect(part).toMatchObject({ label: "Zelf controleren", found: true });
+    // No quote when the task already shows these words.
+    if (part!.quote) expect(prompt).toContain(part!.quote);
+  });
+
+  it.each([
+    "Help me met mijn week",
+    "Verzin niets.",
+    "Controleer mijn planning.",
+    "Wat moet ik vandaag doen?",
+    "Ik ga het zelf controleren.",
+  ])("does not see that question in 0.6 in: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("controleren");
+  });
+
+  it("asks “Niet verzinnen” only on the other levels", () => {
+    expect(RUBRICS["0.6"]).toEqual(["taak", "context", "controleren"]);
+    for (const id of ["0.5", "0.8", "0.9", "1.10"]) expect(RUBRICS[id]).toContain("eerlijk");
+  });
+
   it("does not accept the deliberately vague first prompt of 1.8", () => {
     const level = levels.find((l) => l.id === "1.8")!;
     for (const persona of PERSONAS) {
@@ -168,5 +218,13 @@ describe("points from the ui review", () => {
     const warned = (prompt: string) => reviewLocally({ levelId: "1.2", persona: "kantoor", prompt }).warnings.length;
     expect(warned("Vat deze mail samen: [mail van de klant]")).toBe(0);
     expect(warned("Leg [onderwerp] uit in 3 zinnen")).toBe(1);
+  });
+});
+
+describe("part colours", () => {
+  it("gives every prompt part a .part-<id> colour rule in globals.css", () => {
+    const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+    const withoutRule = Object.keys(PARTS).filter((id) => !new RegExp(`\\.part-${id}\\b`).test(css));
+    expect(withoutRule).toEqual([]);
   });
 });

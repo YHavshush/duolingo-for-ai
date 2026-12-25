@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { POST as ANSWER } from "@/app/api/coach/answer/route";
 import { POST } from "@/app/api/coach/route";
 import { getCoach } from ".";
-import { buildMessages, CLOUDFLARE_MODEL, TIMEOUT_MS } from "./cloudflare";
+import { buildMessages, CLOUDFLARE_MODEL, HEDGE_MS, TIMEOUT_MS } from "./cloudflare";
 import { reviewLocally } from "./local";
 import { LIMIT_PER_MINUTE, allowRequest } from "./rateLimit";
 import { PARTS, RUBRICS } from "./rubric";
@@ -169,8 +169,129 @@ describe("coach instructions", () => {
     expect(content).toContain("Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.");
   });
 
+  it("asks no more than the assignment does", () => {
+    const content = system("0.9");
+    expect(content).toContain("Vraag niet meer dan de opdracht vraagt.");
+    expect(content).toMatch(/"Vorm": een aantal of soort uitkomst .* is genoeg\. Eis geen extra opmaak/);
+    expect(content).toMatch(/"Context": .* je werk, studie of materiaal .* genoeg/);
+    // Vague prompts and unfilled blanks stay as they were.
+    expect(content).toMatch(/alleen een moment of persoon \(“mijn week”, “mijn collega”\) is geen context/i);
+    expect(content).toMatch(/lege plek tussen \[haakjes\].* geen context en geen taak/);
+  });
+
   it("asks to say first that a strong prompt is strong", () => {
     expect(system("1.10")).toContain("begin de summary dan met dat het een sterke prompt is");
+  });
+});
+
+describe("a model call that hangs", () => {
+  let stats: MockInstance<typeof console.warn>;
+  let limit: AbortController;
+  const signals: AbortSignal[] = [];
+  const answers: { resolve: (r: Response) => void; reject: (e: unknown) => void }[] = [];
+
+  beforeEach(() => {
+    stats = vi.mocked(console.warn).mockClear();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    limit = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(limit.signal);
+    signals.length = 0;
+    answers.length = 0;
+    fetchMock.mockImplementation(
+      (_, init) =>
+        new Promise((resolve, reject) => {
+          signals.push(init!.signal!);
+          answers.push({ resolve, reject });
+          init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason));
+        }),
+    );
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const giveUp = () => limit.abort(new DOMException("timed out", "TimeoutError"));
+  const ok = () => reply(JSON.stringify(good));
+  const fromModel = { summary: good.summary };
+
+  it("gets one call while the first is still in time", async () => {
+    const pending = getCoach().review(input);
+    await vi.advanceTimersByTimeAsync(HEDGE_MS - 1);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    answers[0].resolve(ok());
+    await expect(pending).resolves.toMatchObject(fromModel);
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["the second", 1, 0],
+    ["the first, still", 0, 1],
+  ])("gets a second, identical call, and %s answer wins", async (_, winner, loser) => {
+    const pending = getCoach().review(input);
+    await vi.advanceTimersByTimeAsync(HEDGE_MS);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toBe(fetchMock.mock.calls[0][0]);
+    expect(fetchMock.mock.calls[1][1]!.body).toBe(fetchMock.mock.calls[0][1]!.body);
+    answers[winner].resolve(ok());
+    await expect(pending).resolves.toMatchObject(fromModel);
+    expect(signals[loser].aborted).toBe(true);
+  });
+
+  it.each([
+    ["an error", () => reply("", 500)],
+    ["unusable feedback", () => reply("geen JSON")],
+  ])("waits for the other call after %s", async (_, bad) => {
+    const pending = getCoach().review(input);
+    await vi.advanceTimersByTimeAsync(HEDGE_MS);
+    answers[0].resolve(bad());
+    await vi.advanceTimersByTimeAsync(0);
+    answers[1].resolve(ok());
+    await expect(pending).resolves.toMatchObject(fromModel);
+  });
+
+  it("falls back when both calls reach the one time limit", async () => {
+    const pending = getCoach().review(input);
+    await vi.advanceTimersByTimeAsync(HEDGE_MS);
+    giveUp();
+    await expect(pending).resolves.toEqual(reviewLocally(input));
+    expect(AbortSignal.timeout).toHaveBeenCalledExactlyOnceWith(TIMEOUT_MS);
+    expect(signals.map((s) => s.aborted)).toEqual([true, true]);
+  });
+
+  it.each([
+    ["a rate limit", () => answers[0].resolve(reply("", 429))],
+    ["a server error", () => answers[0].resolve(reply("", 500))],
+    ["no connection", () => answers[0].reject(new TypeError("fetch failed"))],
+  ])("is not tried again after a fast failure: %s", async (_, fail) => {
+    const pending = getCoach().review(input);
+    fail();
+    await expect(pending).resolves.toEqual(reviewLocally(input));
+    await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("measures one review once, however many calls it took", async () => {
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
+    const pending = getCoach().review(input);
+    await vi.advanceTimersByTimeAsync(HEDGE_MS);
+    answers[1].resolve(ok());
+    await pending;
+    // Outside a request `after` throws, and each event that was to be sent is logged by name.
+    const events = stats.mock.calls.filter(([message]) => message === "Stats failed ($ai_generation):");
+    expect(events).toHaveLength(1);
+  });
+
+  it("also gives the example answer a second call", async () => {
+    const pending = ANSWER(
+      new Request("http://test/api/coach/answer", {
+        method: "POST",
+        headers: { "x-forwarded-for": "192.0.2.250" },
+        body: JSON.stringify({ prompt: "Maak een overzicht.", aiConsent: true }),
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(HEDGE_MS);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    answers[1].resolve(reply("Antwoord."));
+    expect(await (await pending).json()).toEqual({ answer: "Antwoord." });
   });
 });
 

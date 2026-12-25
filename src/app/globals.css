@@ -1103,7 +1103,7 @@
   .part-voorbeeld { --part: light-dark(#7a5c00, #f0c74a); }
   .part-overnemen { --part: light-dark(#52701a, #b4d965); }
   .part-vragen { --part: light-dark(#0c6b9e, #6cc7f5); }
-  .part-eerlijk { --part: light-dark(#b4174a, #ff8cab); }
+  .part-eerlijk, .part-controleren { --part: light-dark(#b4174a, #ff8cab); }
   .part-bron { --part: light-dark(#4b3fb5, #aaa2ff); }
   .part-zin { --part: light-dark(#4a5478, #aab4da); }
   .mark {

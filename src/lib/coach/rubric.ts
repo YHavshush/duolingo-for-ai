@@ -12,6 +12,7 @@ export type PartId =
   | "overnemen"
   | "vragen"
   | "eerlijk"
+  | "controleren"
   | "bron";
 
 type Part = {
@@ -81,6 +82,10 @@ const WEAK_TASKS =
   "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
 const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 
+/** Ways to say "check it yourself"; "na moet kijken" is the split form. */
+const VERIFY =
+  "(?:controleren|controleer|checken|check|nagaan|nakijken|nakijk|nalopen|natrekken|verifiëren|na (?:moet |kan )?(?:kijken|gaan|lopen|trekken))";
+
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
 
@@ -119,7 +124,8 @@ export const PARTS: Record<PartId, Part> = {
   context: {
     label: "Context",
     tip: "Vertel wat er speelt: wie je bent, waar het over gaat of welk materiaal je hebt.",
-    examples: '"Je bent mijn assistent. Gebruik de berichten hieronder." of "Ik begin maandag aan een nieuw project."',
+    examples:
+      '"Ik begin maandag aan een nieuw project.", "Gebruik de berichten van mijn team hieronder." of kort "op mijn werk" of "over mijn opleiding"',
     ...has(
       [
         word(
@@ -190,7 +196,7 @@ export const PARTS: Record<PartId, Part> = {
   vorm: {
     label: "Vorm",
     tip: "Zeg hoe het antwoord eruit moet zien: lengte, punten, tabel of kopjes.",
-    examples: '"Maximaal 10 regels, in drie kopjes." of "als tabel"',
+    examples: '"Maximaal 10 regels, in drie kopjes.", "als tabel", "noem 3 tips" of "maak een checklist"',
     ...has(
       word(
         `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
@@ -233,6 +239,13 @@ export const PARTS: Record<PartId, Part> = {
       word("niet zeker|navragen|eerlijk|niet (?:goed )?(?:weet|kon lezen|duidelijk)|(?:wat )?(?:ik )?zelf (?:moet )?(?:controleren|checken)"),
     ),
   },
+  controleren: {
+    label: "Zelf controleren",
+    tip: 'Vraag erbij: "Wat moet ik zelf controleren?"',
+    examples: '"Wat moet ik zelf controleren?" of "Zeg per taak wat ik zelf moet nakijken."',
+    // A question about what "ik" has to check; "ik ga het zelf controleren" asks nothing.
+    ...has(word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? ik(?: \\p{L}+){0,5}? ${VERIFY}`)),
+  },
   bron: {
     label: "Terug te checken",
     tip: "Vraag bij elk punt de zin uit de bron, dan kun je het nakijken.",
@@ -251,12 +264,12 @@ export const RUBRICS: Record<string, PartId[]> = {
   "0.3": ["taak", "context"],
   "0.4": ["taak", "context"],
   "0.5": ["taak", "context", "eerlijk"],
-  "0.6": ["taak", "context", "eerlijk"],
+  "0.6": ["taak", "context", "controleren"],
   "0.7": ["zin", "context", "taak"],
   "0.8": ["context", "vorm", "eerlijk"],
   "0.9": ["taak", "vorm", "eerlijk"],
-  "0.10": ["taak", "context", "vorm"],
-  "0.check": ["taak", "context", "vorm"],
+  "0.10": ["taak", "vorm"],
+  "0.check": ["taak", "vorm"],
   "1.1": ["zin", "context", "vragen"],
   "1.2": ["zin", "taak"],
   "1.3": ["taak", "context", "doel"],

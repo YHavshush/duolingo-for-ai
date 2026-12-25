@@ -14,6 +14,8 @@ import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type Pro
 
 export const CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 export const TIMEOUT_MS = 20_000;
+/** A call with no answer by now probably hangs: most good answers are there within 5 s. */
+export const HEDGE_MS = 8_000;
 
 export type CloudflareConfig = { accountId: string; token: string };
 
@@ -37,6 +39,10 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
     "Zo beoordeel je:",
     "- Kijk naar de betekenis, niet naar bepaalde woorden. De voorbeelden hierboven zijn niet de enige goede vormen.",
     '- Zet "found" op true als de betekenis van een onderdeel erin zit, ook als het kort is of anders gezegd. Een zin kan meerdere onderdelen tegelijk bevatten.',
+    "- De opdracht is de maat. Vraag niet meer dan de opdracht vraagt.",
+    '- "Vorm": een aantal of soort uitkomst dat de opdracht vraagt en de prompt noemt, is genoeg. Eis geen extra opmaak zoals bullets of kopjes.',
+    '- "Context": vraagt de opdracht alleen dat het over je werk, studie of materiaal gaat, dan is dat noemen genoeg. Vraagt zij om te vertellen wat je doet of wat er speelt, dan moet dat erin staan.',
+    "- Alleen een moment of persoon (“mijn week”, “mijn collega”) is geen context. Een nog niet ingevulde lege plek tussen [haakjes] is geen context en geen taak.",
     "- De prompt mag in elke taal zijn en wordt op dezelfde manier beoordeeld. Is hij niet in het Nederlands, zeg dan in de summary vriendelijk dat Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.",
     `- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met "${OFF_TASK}" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.`,
     "- De summary noemt alleen als ontbrekend wat bij de onderdelen op false staat.",
@@ -129,32 +135,59 @@ function readUsage(body: unknown, usage: Usage) {
   if (typeof counts.completion_tokens === "number") usage.output = counts.completion_tokens;
 }
 
-/** One chat completion. Throws on a timeout, a non-2xx status or a response without text. */
-async function complete(
+/**
+ * Runs `attempt`, and after HEDGE_MS without an answer a second time next to it. The first success
+ * wins and the other call is aborted; a failure before that is final. TIMEOUT_MS covers both.
+ */
+async function hedged<T>(attempt: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const done = new AbortController();
+  const signal = AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), done.signal]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const first = attempt(signal);
+    const slow = new Promise<null>((resolve) => (timer = setTimeout(resolve, HEDGE_MS, null)));
+    const early = await Promise.race([first.then((value) => ({ value })), slow]);
+    if (early) return early.value;
+    // When both fail, the first call's reason is the one to report.
+    return await Promise.any([first, attempt(signal)]).catch((error: AggregateError) => {
+      throw error.errors[0];
+    });
+  } finally {
+    clearTimeout(timer);
+    done.abort();
+  }
+}
+
+/**
+ * One chat completion, turned into a result by `read`. Throws on a timeout, a non-2xx status,
+ * a response without text or text that `read` refuses.
+ */
+async function complete<T>(
   { accountId, token }: CloudflareConfig,
   messages: { role: string; content: string }[],
   options: { max_completion_tokens: number; temperature: number },
   usage: Usage,
-): Promise<string> {
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_MODEL}`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages,
-        ...options,
-        // Thinking would eat the time and token budget.
-        chat_template_kwargs: { enable_thinking: false },
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "no-store",
-    },
-  );
-  if (!response.ok) throw new ModelHttpError(response.status);
-  const body: unknown = await response.json();
-  readUsage(body, usage);
-  return answerText(body);
+  read: (text: string) => T,
+): Promise<T> {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_MODEL}`;
+  const request = {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messages,
+      ...options,
+      // Thinking would eat the time and token budget.
+      chat_template_kwargs: { enable_thinking: false },
+    }),
+    cache: "no-store",
+  } as const;
+  return hedged(async (signal) => {
+    const response = await fetch(url, { ...request, signal });
+    if (!response.ok) throw new ModelHttpError(response.status);
+    const body: unknown = await response.json();
+    readUsage(body, usage);
+    return read(answerText(body));
+  });
 }
 
 const ANSWER_SYSTEM = [
@@ -171,11 +204,13 @@ export async function cloudflareAnswer(config: CloudflareConfig, prompt: string)
     { role: "system", content: ANSWER_SYSTEM },
     { role: "user", content: prompt.trim() },
   ];
-  return measureModel({ model: CLOUDFLARE_MODEL, task: "example" }, async (usage) => {
-    const text = (await complete(config, messages, { max_completion_tokens: 350, temperature: 0.7 }, usage)).trim();
-    if (!text) throw new Error("Empty answer");
-    return text;
-  });
+  return measureModel({ model: CLOUDFLARE_MODEL, task: "example" }, (usage) =>
+    complete(config, messages, { max_completion_tokens: 350, temperature: 0.7 }, usage, (answer) => {
+      const text = answer.trim();
+      if (!text) throw new Error("Empty answer");
+      return text;
+    }),
+  );
 }
 
 export function cloudflareCoach(config: CloudflareConfig): PromptCoach {
@@ -184,10 +219,11 @@ export function cloudflareCoach(config: CloudflareConfig): PromptCoach {
       if (!RUBRICS[input.levelId]) throw new Error(`No rubric for level "${input.levelId}"`);
       const messages = buildMessages(input, `leerlingprompt-${crypto.randomUUID()}`);
       // Checking the answer is inside, so unusable feedback counts as an error too.
-      return measureModel({ model: CLOUDFLARE_MODEL, task: "feedback", level: input.levelId }, async (usage) => {
-        const text = await complete(config, messages, { max_completion_tokens: 800, temperature: 0.2 }, usage);
-        return parseFeedback(text, input);
-      });
+      return measureModel({ model: CLOUDFLARE_MODEL, task: "feedback", level: input.levelId }, (usage) =>
+        complete(config, messages, { max_completion_tokens: 800, temperature: 0.2 }, usage, (text) =>
+          parseFeedback(text, input),
+        ),
+      );
     },
   };
 }
