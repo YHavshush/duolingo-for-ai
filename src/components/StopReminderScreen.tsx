@@ -4,16 +4,18 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { isStopToken } from "@/lib/reminder";
+import { useAccount } from "./AccountProvider";
 import { Message } from "./PasswordScreen";
 
 /** Where the link in a reminder mail leads. */
 export function StopReminderScreen() {
   const token = useSearchParams().get("stop");
+  const guest = useAccount().status === "guest";
   if (!isStopToken(token)) {
     return (
-      <Message pose="idle" title="Herinneringen uitzetten?" text="Dat kan bij Account, onder Instellingen.">
-        <Link href="/account" className="btn">
-          Naar Account
+      <Message pose="idle" title="Herinneringen uitzetten?" text={guest ? "Log in, dan kan dat bij Instellingen." : "Dat kan bij Instellingen."}>
+        <Link href={guest ? "/inloggen?next=/instellingen" : "/instellingen"} className="btn">
+          {guest ? "Inloggen" : "Naar Instellingen"}
         </Link>
       </Message>
     );
@@ -40,7 +42,7 @@ function Stop({ token }: { token: string }) {
       <Message
         pose="wave"
         title="Gelukt, je krijgt geen herinneringen meer."
-        text="Toch weer aanzetten? Dat kan bij Account, onder Instellingen."
+        text="Toch weer aanzetten? Dat kan bij Instellingen."
       >
         <Link href="/" className="btn">
           Naar het pad

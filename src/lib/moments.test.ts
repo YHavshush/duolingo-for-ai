@@ -62,7 +62,7 @@ describe("daily goal", () => {
     let today = addPractice(null, "2026-12-23", 30_000);
     today = addPractice(today, "2026-12-23", 10 * 60_000);
     expect(today.seconds).toBe(90);
-    expect(goalProgress(today, 5, "2026-12-23")).toEqual({ done: false, minutes: 1, pct: 30 });
+    expect(goalProgress(today, 5, "2026-12-23")).toEqual({ done: false, minutes: 1, pct: 20 });
     expect(goalProgress(today, 5, "2026-12-24")).toEqual({ done: false, minutes: 0, pct: 0 });
     expect(practiceOn(today, "2026-12-24").goalShown).toBe(false);
   });

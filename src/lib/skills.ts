@@ -37,26 +37,59 @@ export const LEVEL_SKILL: Record<string, Skill> = {
   "1.check": "vragen",
 };
 
-/** XP at which level 1, 2, 3 … of a skill starts. */
-export const THRESHOLDS = [0, 50, 150, 300, 500];
+/** What you can do after each level, for the skill cards. Every new level needs its own line. */
+export const LEVEL_CAN: Record<string, string> = {
+  "0.1": "Je weet wat een AI-assistent is.",
+  "0.2": "Je weet welke assistent jij kunt gebruiken.",
+  "0.3": "Je vindt de weg op het scherm van een assistent.",
+  "0.4": "Je stelt een vraag en vraagt daarna door.",
+  "0.5": "Je weet dat een vlot antwoord toch fout kan zijn.",
+  "0.6": "Je weet wat je zelf controleert.",
+  "0.7": "Je kiest tussen een snel antwoord en langer nadenken.",
+  "0.8": "Je weet wat AI onthoudt en wanneer je opnieuw begint.",
+  "0.9": "Je geeft ook bestanden, foto's en spraak mee.",
+  "0.10": "Je weet wat je nagaat voor je iets deelt.",
+  "0.check": "Je past de basis toe in nieuwe situaties.",
+  "1.1": "Je praat in hele zinnen, als tegen een nieuwe collega.",
+  "1.2": "Je zegt precies wat AI moet maken.",
+  "1.3": "Je geeft de achtergrond mee die AI nodig heeft.",
+  "1.4": "Je zegt hoe lang het wordt en hoe het eruitziet.",
+  "1.5": "Je zegt wie het leest en hoe het moet klinken.",
+  "1.6": "Je laat met een voorbeeld zien wat je bedoelt.",
+  "1.7": "Je praat door tot het antwoord goed is.",
+  "1.8": "Je herkent vijf veelgemaakte fouten.",
+  "1.9": "Je legt een antwoord naast de bron.",
+  "1.10": "Je maakt een echt overzicht en checkt het.",
+  "1.check": "Je schrijft zelf een complete prompt.",
+};
+
+/** The line of the furthest finished level of a skill, or where the skill starts. */
+export function skillLine(progress: Progress, skill: Skill): string {
+  const ids = Object.keys(LEVEL_SKILL).filter((id) => LEVEL_SKILL[id] === skill);
+  const last = ids.findLast((id) => progress.completed[id]);
+  return last ? LEVEL_CAN[last] : `Hier begin je mee in level ${ids[0]}.`;
+}
+
+/** XP at which a level starts: 0, 50, 150, 300, 500, 750 … Each step takes 50 XP more, without end. */
+const startOf = (level: number) => 25 * level * (level - 1);
 
 export type SkillLevel = {
   xp: number;
   level: number;
   /** XP at which this level started. */
   from: number;
-  /** XP at which the next level starts; null at the highest. */
-  next: number | null;
+  /** XP at which the next level starts. */
+  next: number;
   /** How far into the current level, 0..100. */
   pct: number;
 };
 
 export function skillLevel(xp: number): SkillLevel {
-  const level = THRESHOLDS.filter((t) => xp >= t).length;
-  const from = THRESHOLDS[level - 1];
-  const next = THRESHOLDS[level] ?? null;
-  const pct = next === null ? 100 : Math.round(((xp - from) / (next - from)) * 100);
-  return { xp, level, from, next, pct };
+  let level = 1;
+  while (xp >= startOf(level + 1)) level++;
+  const from = startOf(level);
+  const next = startOf(level + 1);
+  return { xp, level, from, next, pct: Math.round(((xp - from) / (next - from)) * 100) };
 }
 
 /** Each finished level adds its best XP to its skill. */

@@ -49,6 +49,8 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
     </ul>
   );
 
+  const comeback = result.accuracy < 100 && <p className="text-sm">Je foute vragen komen morgen terug in een korte herhaling.</p>;
+
   return (
     <main
       // A section finish holds more (chest and four skills), so it is tighter at every height.
@@ -70,14 +72,15 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Xp xp={result.xp} className="text-[3.75rem] leading-none short:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
           <div className="mt-2">{pills}</div>
-          {result.accuracy < 100 && <p className="text-sm">Je foute vragen komen morgen terug in een korte herhaling.</p>}
+          {comeback}
         </div>
       )}
       {check && pills}
+      {check && comeback}
       <MomentList moments={moments} />
       {check && (
         <div className="w-full text-left">
-          <SkillBars progress={result.progress} compact />
+          <SkillBars progress={result.progress} />
         </div>
       )}
       {/* One ending: "Je hebt alles gehaald" already says what comes next. */}

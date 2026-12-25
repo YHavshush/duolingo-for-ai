@@ -1,29 +1,17 @@
 import type { Progress } from "@/lib/progress";
 import { SKILLS, skillLabels, skillLevel, skillXp } from "@/lib/skills";
 
-export function SkillBars({
-  progress,
-  compact = false,
-}: {
-  progress: Progress;
-  /** Two columns without the XP lines, for a screen that has to fit more. */
-  compact?: boolean;
-}) {
+/** The four skills in two columns, for a result screen. */
+export function SkillBars({ progress }: { progress: Progress }) {
   const xp = skillXp(progress);
   return (
-    <section className={`card flex flex-col ${compact ? "gap-2 !py-2" : "gap-3"}`} aria-labelledby="skills">
-      <h2 id="skills" className={compact ? "sr-only" : "text-lg"}>
-        Vaardigheden
-      </h2>
-      <ul className={compact ? "grid grid-cols-2 gap-x-4 gap-y-2" : "flex flex-col gap-3"}>
+    <section className="card !py-2" aria-label="Vaardigheden">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
         {SKILLS.map((id) => {
           const skill = skillLevel(xp[id]);
           return (
             <li key={id} className="flex flex-col gap-1">
-              <div className={`flex justify-between gap-2 font-extrabold ${compact ? "text-xs whitespace-nowrap" : "text-sm"}`}>
-                <span>{skillLabels[id]}</span>
-                {!compact && <span className="text-ink-muted">Niveau {skill.level}</span>}
-              </div>
+              <span className="text-xs font-extrabold whitespace-nowrap">{skillLabels[id]}</span>
               {/* .track grows with flex: 1, so it needs a row of its own. */}
               <div className="flex items-center gap-2">
                 <div
@@ -36,13 +24,8 @@ export function SkillBars({
                 >
                   <i style={{ width: `${skill.pct}%` }} />
                 </div>
-                {compact && <span className="text-xs font-extrabold text-ink-muted">Niv. {skill.level}</span>}
+                <span className="text-xs font-extrabold text-ink-muted">Niv. {skill.level}</span>
               </div>
-              <small className={compact ? "sr-only" : "text-xs text-ink-muted"}>
-                {skill.next === null
-                  ? `${skill.xp} XP, hoogste niveau`
-                  : `${skill.xp - skill.from} van ${skill.next - skill.from} XP naar niveau ${skill.level + 1}`}
-              </small>
             </li>
           );
         })}
