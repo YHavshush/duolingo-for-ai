@@ -199,7 +199,7 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"Maximaal 10 regels, in drie kopjes.", "als tabel", "noem 3 tips" of "maak een checklist"',
     ...has(
       word(
-        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
+        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|dingen|titels|namen|voorbeelden|kopjes|variaties|alinea['’]?s?|bullets?|(?:\\p{L}+-?)?(?:vragen|punten|taken|tips|stappen))`,
       ),
       word(
         "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort\\p{L}*(?: graag)?",
@@ -244,7 +244,13 @@ export const PARTS: Record<PartId, Part> = {
     tip: 'Vraag erbij: "Wat moet ik zelf controleren?"',
     examples: '"Wat moet ik zelf controleren?" of "Zeg per taak wat ik zelf moet nakijken."',
     // A question about what "ik" (or "je zelf", the assignment's own wording) has to check; "ik ga het zelf controleren" asks nothing.
-    ...has(word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:ik|je zelf)(?: \\p{L}+){0,5}? ${VERIFY}`)),
+    ...has(
+      word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:ik|je zelf)(?: \\p{L}+){0,5}? ${VERIFY}`),
+      // The question order: "wat check ik zelf?", "wat kijk ik zelf na?".
+      word(
+        `(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:(?:controleer|dubbelcheck|check|verifieer) (?:ik|je) zelf|(?:kijk|loop|ga|trek) (?:ik|je) zelf(?: \\p{L}+){0,3}? na)`,
+      ),
+    ),
   },
   bron: {
     label: "Terug te checken",

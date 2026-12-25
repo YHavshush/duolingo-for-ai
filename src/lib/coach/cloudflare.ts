@@ -47,6 +47,7 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
     ...asks("vorm", '- "Vorm": een aantal of soort uitkomst dat de opdracht vraagt en de prompt noemt, is genoeg, zoals "3 dingen", "4 vragen" of "een checklist". Eis geen extra opmaak zoals bullets of kopjes.'),
     ...asks("context", '- "Context": vraagt de opdracht alleen dat het over je werk, studie of materiaal gaat, dan is dat noemen genoeg (zoals "mijn organisatie en mijn team" of "mijn opleiding"). Vraagt zij om te vertellen wat je doet of wat er speelt, dan moet dat erin staan.'),
     ...asks("context", "- Alleen een moment of persoon (“mijn week”, “mijn collega”) is geen context."),
+    ...asks("taak", '- "Taak": vraagt de prompt om iets dat bij de opdracht hoort, dan is dat genoeg, ook als vraag of heel kort, zoals "waar kun je bij helpen?" of "test mij".'),
     `- Een nog niet ingevulde lege plek tussen [haakjes] is geen ${blank}.`,
     "- De prompt mag in elke taal zijn en wordt op dezelfde manier beoordeeld. Is hij niet in het Nederlands, zeg dan in de summary vriendelijk dat Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.",
     `- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met "${OFF_TASK}" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.`,
@@ -111,15 +112,37 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   return { summary: honest(data.summary.trim(), parts), parts, warnings };
 }
 
-/** "Een sterke prompt" next to a part that is missing, or for another task, only confuses. */
+/** Words after which a summary names what is missing or has to be added. */
+const COMPLAINT = /\b(?:mist|mis je|missen|ontbreekt|ontbreken|voeg(?=.*\btoe\b)|noem (?:nog|ook)|nog geen|zonder|vergeet)\b/gi;
+/** A next clause about what is there ends the complaint: "…, de taak is wel duidelijk". */
+const PRESENT = /(?:[,;:]| maar | en )(?=[^,;:]*\b(?:is|zijn|staat|staan|wel|aanwezig)\b).*/i;
+
+/** Whether this sentence asks for one of these parts. */
+const complains = (sentence: string, labels: string[]) =>
+  Array.from(sentence.matchAll(COMPLAINT)).some((m) => {
+    const named = sentence.slice(m.index + m[0].length).replace(PRESENT, "");
+    return labels.some((label) => new RegExp(`\\b${label}\\b`, "i").test(named));
+  });
+
+/**
+ * A summary must not contradict the list: "een sterke prompt" next to a part that is missing or for
+ * another task, or a request for a part that is there or that the level does not ask.
+ */
 function honest(summary: string, parts: CoachPart[]): string {
-  if (!/\bsterke?\b/i.test(summary)) return summary;
-  if (summary.startsWith(OFF_TASK)) {
-    const kept = summary.split(/(?<=[.!?])\s+/).filter((sentence) => !/\bsterke?\b/i.test(sentence)).join(" ");
-    return kept.startsWith(OFF_TASK) ? kept : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
+  const missing = parts.filter((p) => !p.found).map((p) => p.label);
+  const present = Object.values(PARTS).map((p) => p.label).filter((label) => !missing.includes(label));
+  const offTask = summary.startsWith(OFF_TASK);
+  const strong = (sentence: string) => /\bsterke?\b/i.test(sentence) && (offTask || missing.length > 0);
+  const sentences = summary.split(/(?<=[.!?])\s+/);
+  const kept = sentences.filter((sentence) => !strong(sentence) && !complains(sentence, present));
+  if (kept.length === sentences.length) return summary;
+  if (offTask) {
+    const rest = kept.join(" ");
+    return rest.startsWith(OFF_TASK) ? rest : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
   }
-  const missing = parts.filter((p) => !p.found).map((p) => `“${p.label}”`);
-  return missing.length ? `Goed begin! Voeg nog toe: ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")}.` : summary;
+  if (!missing.length) return "Goed gedaan! Alles zit erin.";
+  const names = missing.map((label) => `“${label}”`).join(", ").replace(/, ([^,]*)$/, " en $1");
+  return `Goed begin! Voeg nog toe: ${names}.`;
 }
 
 /** The REST API wraps the model output in `result`; Gemma 4 answers in the chat-completions shape. */

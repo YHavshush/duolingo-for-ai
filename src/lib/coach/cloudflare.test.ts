@@ -108,6 +108,52 @@ describe("cloudflare coach", () => {
     );
   });
 
+  describe("a summary that asks for a part that is not missing", () => {
+    const review = async (levelId: string, summary: string, found: Record<string, boolean>) => {
+      const parts = Object.entries(found).map(([id, value]) => ({ id, found: value }));
+      fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
+      return (await getCoach().review({ levelId, persona: "kantoor", prompt: "checklist ai" })).summary;
+    };
+
+    it.each([
+      "Voeg een taak en vorm toe.",
+      "Je mist nog een vorm.",
+      "Er ontbreekt een taak en een vorm.",
+      "Goed bezig. Je hebt nog geen vorm.",
+      "Zonder Vorm weet de assistent te weinig.",
+    ])("is replaced by what is really missing: %s", async (summary) => {
+      expect(await review("0.10", summary, { taak: false, vorm: true })).toBe("Goed begin! Voeg nog toe: “Taak”.");
+    });
+
+    it("also when it names a part the level does not ask", async () => {
+      const summary = "Voeg nog context toe.";
+      expect(await review("0.10", summary, { taak: false, vorm: true })).toBe("Goed begin! Voeg nog toe: “Taak”.");
+    });
+
+    it.each([
+      "Je taak is duidelijk, maar je mist context en een vorm.",
+      "Je mist nog context, de taak en de vorm zijn wel aanwezig.",
+      "Voeg nog context en een vorm toe, dan is je taak compleet.",
+      "De taak is er. Voeg nog context en een vorm toe.",
+    ])("leaves a correct one alone: %s", async (summary) => {
+      expect(await review("0.2", summary, { taak: true, context: false, vorm: false })).toBe(summary);
+    });
+
+    it("says that all is there when nothing is missing", async () => {
+      expect(await review("0.10", "Voeg een taak en vorm toe.", { taak: true, vorm: true })).toBe(
+        "Goed gedaan! Alles zit erin.",
+      );
+    });
+
+    it("keeps the off-task message without the wrong sentence", async () => {
+      const off = "Dit past nog niet bij de opdracht: vraag om een checklist.";
+      expect(await review("0.10", `${off} Voeg ook een vorm toe.`, { taak: false, vorm: true })).toBe(off);
+      expect(
+        await review("0.10", "Dit past nog niet bij de opdracht: je mist een vorm.", { taak: false, vorm: true }),
+      ).toBe("Dit past nog niet bij de opdracht: lees de opdracht hierboven nog eens.");
+    });
+  });
+
   it("keeps the rule-based privacy warning", async () => {
     fetchMock.mockResolvedValue(reply(JSON.stringify(good)));
     const prompt = "Mail jan@voorbeeld.nl dat het overleg niet doorgaat.";
@@ -207,6 +253,14 @@ describe("coach instructions", () => {
         expect(content, levelId).not.toContain(`"${id}"`);
       }
       expect(content.split("Beoordeel en noem alleen deze onderdelen"), levelId).toHaveLength(2);
+    }
+  });
+
+  it("counts a question or a few words as the task, only where the level asks one", () => {
+    const line =
+      '- "Taak": vraagt de prompt om iets dat bij de opdracht hoort, dan is dat genoeg, ook als vraag of heel kort, zoals "waar kun je bij helpen?" of "test mij".';
+    for (const [levelId, rubric] of Object.entries(RUBRICS)) {
+      expect(system(levelId).split("\n").includes(line), levelId).toBe(rubric.includes("taak"));
     }
   });
 

@@ -129,6 +129,9 @@ describe("local coach", () => {
     "Zeg wat ik zelf na moet kijken.",
     "Wat moet ik zelf dubbelchecken?",
     "Zeg wat je zelf moet controleren.",
+    "Wat controleer ik zelf?",
+    "Wat check ik zelf?",
+    "Wat kijk ik zelf na?",
   ])("sees in 0.6 that the learner asks what to check: %s", (prompt) => {
     const part = review("0.6", prompt).parts.find((p) => p.id === "controleren");
     expect(part).toMatchObject({ label: "Zelf controleren", found: true });
@@ -144,6 +147,14 @@ describe("local coach", () => {
     "Ik ga het zelf controleren.",
   ])("does not see that question in 0.6 in: %s", (prompt) => {
     expect(missing("0.6", prompt)).toContain("controleren");
+  });
+
+  it.each([
+    ["0.10", "Geef me 4 controlevragen voordat ik werkinformatie deel."],
+    ["0.10", "Geef 4 check-vragen voor ik data deel"],
+    ["0.check", "Stel me 5 meerkeuzevragen over veilig AI-gebruik."],
+  ])("counts a compound of the thing asked as the form in %s: %s", (levelId, prompt) => {
+    expect(missing(levelId, prompt)).not.toContain("vorm");
   });
 
   it("asks “Niet verzinnen” only on the other levels", () => {
