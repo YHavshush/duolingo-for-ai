@@ -21,7 +21,16 @@ export const metadata: Metadata = {
 const fanSizes = "(min-width: 600px) 280px, 60vw";
 
 /** `show` is how much of the phone stands above the panel's lower edge, in phone widths. */
-const blocks = [
+const blocks: {
+  title: string;
+  text: string;
+  src: typeof plan;
+  alt: string;
+  tone: string;
+  show: number;
+  bar?: string;
+  foot?: string;
+}[] = [
   {
     title: "Je leert door te doen",
     text: "Je kiest, vult in en verbetert. Daarna zie je meteen waarom iets klopt.",
@@ -41,10 +50,8 @@ const blocks = [
   {
     title: "Elke dag een klein stapje",
     text: "22 levels, van wat AI is tot je eigen weekoverzicht.",
-    src: route,
-    bar: "#fff6e0",
-    foot: "#f3efe6",
-    alt: "Scherm uit de app: het leerpad met drie levels gedaan en het volgende level klaar om te starten.",
+    src: plan,
+    alt: "Scherm uit de app: je plan, met 22 levels en wat je na hoeveel dagen kunt.",
     tone: s.green,
     show: 1.72,
   },
@@ -94,8 +101,10 @@ export default function KortPage() {
               className={s.front}
             />
             <Phone
-              src={plan}
-              alt="Scherm uit de app: je plan, met 22 levels en wat je na hoeveel dagen kunt."
+              src={route}
+              bar="#fff6e0"
+              foot="#f3efe6"
+              alt="Scherm uit de app: het leerpad met drie levels gedaan en het volgende level klaar om te starten."
               sizes={fanSizes}
               className={`${s.side} ${s.right}`}
             />

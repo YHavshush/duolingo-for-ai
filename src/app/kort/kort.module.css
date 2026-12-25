@@ -23,7 +23,7 @@
 }
 :global(body):has(.page) {
   overflow-x: clip;
-  background: #2348e0;
+  /* No background here: Next keeps the left page in the DOM, so this painted the app's start screen blue. */
 }
 .page a:focus-visible {
   outline: 3px solid #fff;
