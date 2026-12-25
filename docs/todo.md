@@ -12,6 +12,10 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Bonusrondes: tekstwolkjes en grote taart liggen over figuren en kalender (hand10-14, 18, 39, 52). Eén ontwerpklus.
 - [ ] Bonusronde maandag: "zaterdagmiddag" wordt 6:00, en een uitroepteken valt weg uit je tekst op de taart (hand10-6, 51).
 - [ ] 1.8, vraag 1: vijf antwoorden met elk vijf knoppen is veel scrollen op een telefoon. Terug naar drie, met akkoord van Yonathan.
+- [ ] De hele app is na de fixes in drie rondes met de hand bekeken, zonder zware punten. Nog te bekijken: Jouw beurt, de eindschermen (ook in donker), 1.9 en 1.10. Gebeurt bij de handcontrole van de goedgekeurde teksten en het dagdoel.
+- [ ] Rest van de derde ronde (`docs/ui-reviews/20261225T192722-hand-slot3.md`, punten 2 en 4 t/m 15): vraag herhalen in 0.1, eigen foute antwoord in beeld, ruimte tussen stukken in de bouwvraag, tikvlak "Meer", linkerlijn. Plus uit de codereview: in 1.1 en 1.6 houdt antwoord B zijn aanhalingstekens niet, A en C wel; na een foute bouwvraag ontbreekt het waarom.
+- [ ] Keuze van Yonathan, klein: volgorde in 0.1 (hand7-6), robot half in beeld op Jouw beurt (hand7-16), vette woorden op de kaart van 0.10 (hand7-18), uitleg op laptop midden of boven (hand7-20), doelregel op het plan (hand8-2, uirev6-2), voorbeeldantwoord inklappen (hand-merge-2), woorden bij de herinnering (hand10-28), melding bij de schakelaar (hand10-47).
+- [ ] Gast na 0.1 met drie herhaalvragen: nameten of de route verspringt (hand-merge-1).
 - [ ] Een oude wachtwoordlink meldt zich pas na het invullen (A25): eerder controleren verbruikt de link.
 - [ ] Voorbeeldantwoorden in 1.8 en 1.10 zijn ingekort, met een opmerking erbij (C8): herschrijven tot korte, hele antwoorden.
 - [ ] Landingspagina voor Luktie. (taak "Maak een landingspagina voor Luktie")
