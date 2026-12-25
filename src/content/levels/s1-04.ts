@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, says, stuurBij, vulAan, watIsDitStuk } from "../builders";
+import { beter, card, jouwBeurt, level, per, same, says, stuurBij, vulAan, watIsDitStuk } from "../builders";
 
 const tabel = "een tabel lees je in één keer.";
 
@@ -31,36 +31,47 @@ export default level({
   title: "Kies de vorm",
   learn: "te zeggen hoe het antwoord eruit moet zien: lengte en opmaak.",
   cards: [
-    card(0, "Dezelfde inhoud kan een lap tekst zijn, of een lijstje van 5 regels, of een tabel. Als je niets zegt, kiest de assistent zelf."),
-    card(1, 'Dit heet **Vorm**. Zeg wat je wilt: een lijst, tabel, mail of stappenplan. En hoe lang: "maximaal 5 punten", "ongeveer 100 woorden". Denk aan waar je het gaat gebruiken: op je telefoon, in een mail, op papier.'),
+    card(0, "Dit is de **vorm**: hoe het antwoord eruitziet. Zeg je niets, dan kiest de assistent zelf.", {
+      example: same({
+        part: "vorm",
+        talk: [
+          { label: "Zonder vorm", ask: "Wat neem ik mee naar de camping?", answer: "Je hebt een tent en een slaapzak nodig. Handig is ook een lamp, en vergeet je kussen niet." },
+          { label: "Met vorm", ask: "Wat neem ik mee naar de camping? **Een lijstje van 4.**", answer: "• Tent • Slaapzak • Lamp • Kussen", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
       beter({
-        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke is beter?",
+        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke prompt is de beste?",
         source: "Noord: op schema, volgende stap ontwerp naar klant. Zuid: week achter, wacht op cijfers van de leverancier.",
         options: [
           "Zet Noord en Zuid in een tabel: project, status, volgende stap. [gegevens]",
           "Schrijf over Noord en Zuid een verhaal: status en volgende stap. [gegevens]",
+          "Vat Noord en Zuid samen in één korte alinea. [gegevens]",
         ],
         correct: "a",
         outputs: [
           "| Project | Status | Volgende stap |\n|---|---|---|\n| Noord | op schema | ontwerp naar klant |\n| Zuid | week achter | wachten op cijfers leverancier |",
           '"Project Noord ligt op schema en het ontwerp gaat als volgende naar de klant. Bij Zuid is het beeld anders: …"',
+          '"Noord ligt op schema, het ontwerp gaat naar de klant. Zuid loopt een week achter en wacht op cijfers."',
         ],
         why: tabel,
       }),
       beter({
-        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke is beter?",
-        source: "Maaltijdbezorging: veel studenten gebruiken het, maar vaak gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
+        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke prompt is de beste?",
+        source: "Maaltijdbezorging: veel studenten gebruiken het, maar al door veel groepen gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
         options: [
           "Kun je deze twee onderwerpen in een lopende tekst vergelijken? [notities]",
           "Kun je deze twee onderwerpen in een tabel zetten: voordeel, nadeel? [notities]",
+          "Kun je deze twee onderwerpen kort samenvatten in vier zinnen? [notities]",
         ],
         correct: "b",
         outputs: [
           '"Maaltijdbezorging heeft als voordeel dat veel studenten het gebruiken. Daar staat tegenover dat…"',
-          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | vaak gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
+          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | al door veel groepen gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
+          '"Maaltijdbezorging wordt veel gebruikt, maar is al door veel groepen gekozen. Tweedehands kleding is actueel. …"',
         ],
         why: tabel,
       }),
@@ -108,6 +119,15 @@ export default level({
       stukken("In een appje van maximaal 40 woorden.", "Niet iedereen is er vrijdag.", "Vraag wie er donderdag kan werken."),
     ),
   ],
+  remember: {
+    title: "Vorm",
+    part: "vorm",
+    points: [
+      { icon: "list", text: "De **vorm** is hoe het antwoord eruitziet, zoals een lijst, tabel, mail of stappenplan." },
+      { icon: "ruler", text: 'Zeg ook hoe **lang**: "maximaal 5 punten" of "ongeveer 100 woorden".' },
+      { icon: "phone", text: "Denk aan **waar** je het gebruikt: op je telefoon, in een mail of op papier." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Ik moet dit uitleggen aan mijn team: [onderwerp].\nGeef me maximaal 5 punten, elk op één regel. Ik lees het voor in een overleg.",

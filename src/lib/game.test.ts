@@ -4,7 +4,7 @@ import {
   gradeItems,
   isComplete,
   isFinished,
-  isVague,
+  isVague, toolFor,
   lessonXp,
   nextStreak,
   recordAnswer,
@@ -230,5 +230,17 @@ describe("gradeItems", () => {
   it("gives no per-item marks for single choice", () => {
     const p = allPuzzles.find((q) => q.type === "welke-is-beter")!;
     expect(gradeItems(p, solve(p))).toEqual({});
+  });
+});
+
+describe("toolFor", () => {
+  const steer = allPuzzles.find((x) => x.type === "stuur-bij" && x.question.includes("Copilot"))!;
+
+  it("answers as the assistant the question names", () => {
+    expect(toolFor(steer)).toBe("Copilot");
+  });
+
+  it("gives every puzzle one assistant that stays when it comes back", () => {
+    for (const p of allPuzzles) expect(toolFor(structuredClone(p))).toBe(toolFor(p));
   });
 });

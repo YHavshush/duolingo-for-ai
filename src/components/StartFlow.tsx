@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import type { Persona } from "@/content/types";
 import { FOCUS_LEVEL, FOCUSES, type Focus } from "@/lib/focus";
+import { sourceOf } from "@/lib/share";
 import { GOALS, type Goal } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { BenefitList } from "./BenefitList";
@@ -64,7 +65,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     [],
   );
 
-  useEffect(() => track("start_viewed", {}), []);
+  useEffect(() => {
+    const via = sourceOf(window.location.search);
+    track("start_viewed", via ? { via } : {});
+  }, []);
 
   // Every step starts at the top, also when the one before it was scrolled on a small phone.
   // With braces: newer browsers return a promise from scrollTo, which React would take for a cleanup.
@@ -118,17 +122,19 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   if (step === 0) {
     return (
       <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center short:pt-3 short:pb-2">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4 short:gap-2">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4 snug:gap-2 short:gap-2">
           <div className="halo bounce">
-            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40 short:h-20 short:w-20" />
+            <MascotSays layout="column" pose="wave" line="Hoi! Zullen we oefenen?" size="h-40 w-40 snug:h-24 snug:w-24 short:h-20 short:w-20" />
           </div>
           <h1 className="text-3xl">{brand.name}</h1>
           <p className="text-lg text-balance">{brand.tagline}</p>
           <BenefitList />
         </div>
-        <button type="button" className="btn" onClick={next}>
-          Begin
-        </button>
+        <div className="dock">
+          <button type="button" className="btn" onClick={next}>
+            Begin
+          </button>
+        </div>
         <Link href="/inloggen" className="textlink">
           Ik heb al een account
         </Link>
@@ -150,7 +156,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}. Nu je tempo!`;
   const line = (at === 3 && goalLine) || question.line;
   return (
-    <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6">
+    <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6 snug:gap-2 snug:pb-3">
       <header className="flex items-center gap-3">
         <button
           type="button"
@@ -171,26 +177,26 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           <i style={{ width: `${Math.max(((at - 1) / questions.length) * 100, 8)}%` }} />
         </div>
       </header>
-      <div key={at} className="rise my-auto flex flex-col gap-4">
+      <div key={at} className="rise my-auto flex flex-col gap-4 snug:gap-3">
         <MascotSays
           pose={pressed ? "cheer" : question.pose}
           line={pressed ? "Goed gekozen!" : line}
           layout="column"
-          size="h-40 w-40 short:h-28 short:w-28"
+          size="h-40 w-40 snug:h-20 snug:w-20"
         />
         <h1 className="text-2xl">{question.title}</h1>
         {question.options.map((o) => (
           <button
             key={o.label}
             type="button"
-            className="opt min-h-16 items-center text-lg"
+            className="opt min-h-16 items-center text-lg snug:min-h-14"
             aria-pressed={pressed ? pressed === o.label : isChosen(o.answer)}
             onClick={() => pick(o.label, o.answer)}
           >
             <OptionIcon name={o.icon} />
             <span>
               {o.label}
-              {o.detail && <small className="block text-sm font-normal text-ink-muted">{o.detail}</small>}
+              {o.detail && <small className="block text-sm text-ink-muted">{o.detail}</small>}
             </span>
           </button>
         ))}

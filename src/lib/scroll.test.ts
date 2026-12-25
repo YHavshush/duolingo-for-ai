@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planScroll } from "./scroll";
+import { planScroll, wholeBlocks } from "./scroll";
 
 const box = (top: number, height = 60) => ({ top, bottom: top + height });
 
@@ -17,6 +17,11 @@ describe("planScroll", () => {
   it("starts at the wrong pick, not at a missed answer, when they do not fit together", () => {
     expect(planScroll({ wrong: [box(900)], missed: [box(100)] }, 400)).toEqual({ by: 892, fits: false });
   });
+  it("starts at the right answer when it is above the wrong pick and they do not fit together", () => {
+    // "Meer" points down to the pick; nothing points up.
+    expect(planScroll({ wrong: [box(900)], missed: [], right: box(100) }, 400)).toEqual({ by: 92, fits: false });
+    expect(planScroll({ wrong: [box(100)], missed: [], right: box(900) }, 400)).toEqual({ by: 92, fits: false });
+  });
   it("adds more mistakes only while they fit", () => {
     const { by } = planScroll({ wrong: [box(500), box(600), box(1500)], missed: [] }, 400);
     expect(by).toBe(260);
@@ -26,5 +31,19 @@ describe("planScroll", () => {
   });
   it("shows the whole example output when it fits", () => {
     expect(planScroll({ wrong: [], missed: [], right: box(500), more: box(570, 100) }, 400).by).toBe(270);
+  });
+});
+
+describe("wholeBlocks", () => {
+  // Boxes are measured from the line under the header; scrolling by `by` cuts whatever straddles it.
+  const question = box(10, 60);
+  it("scrolls a half-cut question fully away when the answer stays in view", () => {
+    expect(wholeBlocks(40, [question], 300)).toBe(70);
+  });
+  it("keeps the question whole when scrolling further would hide the answer", () => {
+    expect(wholeBlocks(40, [question], 50)).toBe(10);
+  });
+  it("leaves a scroll that cuts nothing", () => {
+    expect(wholeBlocks(80, [question], 300)).toBe(80);
   });
 });

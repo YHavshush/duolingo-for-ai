@@ -1,10 +1,29 @@
-import type { BuildGap, Card, Level, Persona, Puzzle, PuzzleSlot } from "@/content/types";
+import type { BuildGap, Card, Level, Persona, Puzzle, PuzzleSlot, Tool } from "@/content/types";
 
 export const XP_PER_CORRECT = 10;
 export const PERFECT_BONUS = 20;
 
 export function puzzleFor(slot: PuzzleSlot, persona: Persona): Puzzle {
   return slot[persona];
+}
+
+const TOOLS: Tool[] = ["ChatGPT", "Gemini", "Copilot", "Claude"];
+
+/**
+ * The one assistant that answers in a puzzle, so a brand never looks like the difference
+ * between two answers: the one the question names, else a fixed tool in the content, else one
+ * that follows from the question (the same again when the puzzle comes back).
+ */
+export function toolFor(puzzle: Puzzle): Tool {
+  const asked = `${puzzle.question} ${puzzle.context ?? ""}`;
+  const outputs =
+    puzzle.type === "welke-is-beter" ? puzzle.outputs : puzzle.type === "stuur-bij" ? puzzle.results : undefined;
+  const sum = [...asked].reduce((n, c) => n + c.charCodeAt(0), 0);
+  return (
+    TOOLS.find((t) => asked.includes(t)) ??
+    Object.values(outputs ?? {}).find((o) => o.tool)?.tool ??
+    TOOLS[sum % TOOLS.length]
+  );
 }
 
 /** What went into one "bouw" gap: an option, or the player's own words. */
@@ -25,7 +44,8 @@ export function isStrongPick(gap: BuildGap, pick: GapPick | null | undefined): b
 
 /** The words a pick puts in the gap. */
 export function pickText(gap: BuildGap, pick: GapPick): string {
-  return "text" in pick ? pick.text.trim() : (gap.options.find((o) => o.id === pick.optionId)?.text ?? "");
+  // The sentence around the gap brings its own full stop.
+  return "text" in pick ? pick.text.trim().replace(/\.+$/, "") : (gap.options.find((o) => o.id === pick.optionId)?.text ?? "");
 }
 
 /** What the player filled in. The type follows the puzzle type. */

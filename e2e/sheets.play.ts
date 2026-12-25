@@ -89,7 +89,7 @@ test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connect
     await page.goBack();
     await page.getByRole("link", { name: /nu aan de beurt/ }).click();
     await p.level("0.1", "kantoor", false);
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard("0.1");
     await page.locator("textarea:visible").fill("ik doe de administratie. vertel wie je bent");
     await p.look("your-turn");
     await p.setOffline(true);

@@ -16,11 +16,11 @@ const pdf = (context: string) =>
 const functie = (eerste: string, laatste: string) =>
   welkeFunctie({
     question: "Welke functie past?",
-    targets: ["Op internet zoeken", "Nieuw gesprek", "Nadenk-stand"],
+    targets: ["Op internet zoeken", "Nieuw gesprek", "Nadenkstand"],
     items: [
       [eerste, "Op internet zoeken"],
       ["Iets heel anders vragen dan net.", "Nieuw gesprek"],
-      [laatste, "Nadenk-stand"],
+      [laatste, "Nadenkstand"],
     ],
     why: "voor informatie van nu moet de assistent zoeken. Een ander onderwerp begint schoon in een nieuw gesprek. Veel stappen vragen om nadenken.",
   });
@@ -53,7 +53,7 @@ const foto = (context: string) =>
 
 export default level({
   id: "0.check",
-  title: "Ben je klaar voor Goed vragen?",
+  title: "Klaar voor sectie 1, 'Goed vragen'?",
   learn: "laten zien dat je de basis in nieuwe situaties kunt toepassen.",
   cards: [
     card(0, "**Tijd voor de check.** Je krijgt nieuwe situaties over alles uit deze sectie. Fout? Je leest waarom, en de vraag komt terug. Daarna ga je door naar **Goed vragen**."),

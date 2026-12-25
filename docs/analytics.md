@@ -27,14 +27,17 @@ Every event also has `environment` and `version`; those from the browser have `l
 | Event | When | Properties |
 | --- | --- | --- |
 | `day_active` | first use on a day, per device | `day` (0 = first day), `signed_in` |
-| `start_viewed`, `start_answered` | start screen, each start question | `step` 1–3 with `persona`, `focus` or `goal` |
+| `start_viewed` | start screen | `via`, when the link had one |
+| `start_answered` | each start question | `step` 1–3 with `persona`, `focus` or `goal` |
 | `lesson_started`, `lesson_finished` | "Start", last question right | `level`, `persona`, `signed_in`, `replay`; finished also `accuracy`, `mistakes` |
 | `question_answered` | each "Controleer" | `level`, `puzzle`, `type`, `ok`, `first_try` |
+| `review_finished` | last question of a review right | `questions`, `missed` (its answers are not in `question_answered`) |
 | `prompt_checked`, `prompt_failed`, `prompt_skipped` | "Jouw beurt" | `level`; checked also `ai`, `found`, `total` |
 | `save_offered` | "Bewaar je voortgang", after each lesson a guest finishes | |
 | `signup_viewed`, `signup_done`, `signup_failed` | sign-up form | `confirm_email`; `reason` |
 | `login_done`, `login_failed` | login form | `reason` |
 | `bonus_played` | a bonus run ended | `round`, `mistakes` |
+| `app_shared` | "Stuur Luktie door" was used | `way`: `sheet` (phone or laptop share sheet) or `copy` |
 | `app_crashed` | a screen (`where` = `screen`), the whole app (`app`), a click (`script`) or a promise breaks | `kind` of error, `at` (file:line:column in the built code), `screen`, `level` |
 | `server_crashed` (server) | a page or route breaks on the server | `kind`, `at`, `route`, `type` |
 | `coach_used` (server) | feedback given to somebody who said yes to AI | `level`, `coach` (`model` or `simple`), `reason` |
@@ -43,6 +46,9 @@ Every event also has `environment` and `version`; those from the browser have `l
 The server events get a new random id each time, so they can't be tied to a device and the switch does not apply to them. They never hold the prompt or the answer. They fill PostHog's AI observability pages. PostHog's own wizard was not used (PR 5): it sends e-mail addresses.
 
 There is no "quit" event: phones close apps without warning. Quitting is a `lesson_started` without a `lesson_finished`; the last `question_answered` shows where.
+
+### Links that tell where people come from
+Add `?via=whatsapp`, `?via=linkedin` or `?via=werkgever` to the address of the app; the share button uses `?via=gedeeld`. The list is `SOURCES` in `src/lib/share.ts`, and anything else is ignored. In PostHog: a funnel from `start_viewed` to `lesson_started`, broken down by `via`.
 
 ### Reading AI errors
 `timeout` (over 20 s), `busy` (Cloudflare 429, usually the daily free allowance), `http_error`, `network`, `bad_answer` (answer we could not use), `limit` (over 10 requests a minute from one address).

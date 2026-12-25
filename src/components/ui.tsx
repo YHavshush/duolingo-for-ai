@@ -1,6 +1,25 @@
 import { Fragment, type ReactNode } from "react";
 import { splitTable } from "@/lib/text";
 
+const PARTS = ["taak", "context", "vorm", "resultaat", "lezer", "toon", "voorbeeld"];
+
+/** An explanation in plain text: the words in ** ** stand out by colour, a building block in its own colour. */
+export function Explained({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <p className={className}>
+      {text.split(/\*\*([^*]+)\*\*/g).map((part, i) => {
+        if (i % 2 === 0) return part;
+        const own = PARTS.find((p) => p === part.toLowerCase());
+        return (
+          <span key={i} className={own ? `part-${own} mark` : "text-accent-ink"}>
+            {part}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
 /** Light markdown from the content: **bold**, *italic*, `quoted`, "- " lists and newlines, and a table. */
 export function Rich({ text, className = "" }: { text: string; className?: string }) {
   const split = splitTable(text);
@@ -13,7 +32,25 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
       </>
     );
   }
-  return <p className={`whitespace-pre-line ${className}`}>{inline(text.replace(/^- /gm, "• "))}</p>;
+  const lines = text.split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
+  return (
+    <p className={`whitespace-pre-line ${className}`}>
+      {lines.map(({ line, item }, i) =>
+        item ? (
+          // The second line of an item starts under its text, not under the bullet.
+          <span key={i} className="flex gap-1.5">
+            <span>{item[1]}•</span>
+            <span className="min-w-0">{inline(item[2])}</span>
+          </span>
+        ) : (
+          <Fragment key={i}>
+            {inline(line)}
+            {i < lines.length - 1 && !(line && lines[i + 1].item) && "\n"}
+          </Fragment>
+        ),
+      )}
+    </p>
+  );
 }
 
 function Table({ head, rows, className }: { head: string[]; rows: string[][]; className: string }) {
@@ -49,8 +86,33 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
     if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
     if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) return <q key={i}>{part.slice(1, -1)}</q>;
-    return <Fragment key={i}>{part}</Fragment>;
+    // "AI-assistent" stays in one piece at the end of a line.
+    return (
+      <Fragment key={i}>
+        {part.split(/(AI-\p{L}+)/gu).map((piece, j) =>
+          j % 2 ? (
+            <span key={j} className="whitespace-nowrap">
+              {piece}
+            </span>
+          ) : (
+            piece
+          ),
+        )}
+      </Fragment>
+    );
   });
+}
+
+/** Marks the button that was tapped, on its corner so a narrow button keeps its word on one line. */
+export function Picked({ ok }: { ok: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute -top-2 right-0 grid h-5 w-5 place-items-center rounded-full border-2 border-current bg-surface text-xs font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}
+    >
+      {ok ? "✓" : "✗"}
+    </span>
+  );
 }
 
 /** Right or wrong for one item: icon and colour, with the same in words for screen readers. */

@@ -45,7 +45,7 @@ export default function PrivacyPage() {
 
       <Part title="Wat op je apparaat blijft">
         <p>
-          Je voortgang, je leerdoel, je oefentijd van vandaag, welke AI-hulp je koos, de extra eindes die je vond, je instellingen en het nummer voor onze metingen. En een cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
+          Je voortgang, je leerdoel, je oefentijd van vandaag, de vragen die je nog herhaalt, welke AI-hulp je koos, de extra eindes die je vond, je instellingen en het nummer voor onze metingen. En een cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
         </p>
       </Part>
 
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
 
       <Part title="Meten hoe de app gebruikt wordt">
         <p>
-          We meten welke levels je doet, wat je goed hebt, wat je kiest, of je terugkomt, of aanmelden en inloggen lukt en of er iets stukgaat. Dat doen we omdat we de app willen verbeteren (ons gerechtvaardigd belang). We meten nooit wat je typt, je naam of je e-mailadres.
+          We meten via wat voor link je binnenkomt (bijvoorbeeld van LinkedIn of een collega), welke levels je doet, wat je goed hebt, wat je kiest, of je de app doorstuurt, of je terugkomt, of aanmelden en inloggen lukt en of er iets stukgaat. Dat doen we omdat we de app willen verbeteren (ons gerechtvaardigd belang). We meten nooit wat je typt, je naam of je e-mailadres.
         </p>
         <p>
           Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. Alleen als je bij Instellingen “Help {brand.name} beter maken” aanzet, koppelen we het aan je account. Dan tellen we je op al je apparaten als één persoon, ook met wat je op dit apparaat al deed. Het nummer blijft dan bestaan tot je de koppeling uitzet of je account verwijdert. De metingen zelf worden na ongeveer een jaar gewist. Stop je met de koppeling, dan blijft wat al gemeten is tot die tijd staan, zonder link met je account.
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
       </Part>
 
       <p className="text-sm text-ink-muted">
-        Laatst gewijzigd op 24 december 2026. Verandert er iets belangrijks, dan zeggen we dat in de app.
+        Laatst gewijzigd op 25 december 2026. Verandert er iets belangrijks, dan zeggen we dat in de app.
       </p>
     </main>
   );

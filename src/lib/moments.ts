@@ -36,12 +36,6 @@ function daysBetween(from: string, to: string): number {
   return Math.round((at(to) - at(from)) / 86_400_000);
 }
 
-/** The Dutch weekday name of the day after `day`. */
-export function nextWeekday(day: string): string {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat("nl-NL", { weekday: "long" }).format(new Date(y, m - 1, d + 1, 12));
-}
-
 /**
  * What finishing a lesson does to the streak: the very first day, a fresh start after a
  * missed day, a day added, or nothing (already practised today).
@@ -108,7 +102,7 @@ export function resultMoments(run: {
   const change = streakChange(before, day);
 
   if (change === "first") {
-    out.push({ id: "streak", text: `Je reeks begint. Kom ${nextWeekday(day)} terug, dan staat hij op 2.` });
+    out.push({ id: "streak", text: `Je reeks begint. Kom morgen terug, dan staat hij op 2.` });
   } else if (change === "up" && MILESTONES[after.streak]) {
     out.push({ id: "streak", text: MILESTONES[after.streak] });
   }
@@ -127,7 +121,7 @@ export function resultMoments(run: {
   for (const skill of SKILLS) {
     const level = skillLevel(xpAfter[skill]).level;
     if (level > skillLevel(xpBefore[skill]).level) {
-      out.push({ id: "skill", text: `Niveau ${level} gehaald: “${skillLabels[skill]}”. ${SKILL_TAILS[skill]}` });
+      out.push({ id: "skill", text: `Vaardigheid “${skillLabels[skill]}” is nu niveau ${level}. ${SKILL_TAILS[skill]}` });
     }
   }
 
@@ -139,10 +133,10 @@ export function resultMoments(run: {
 
 /**
  * The moments to list on the result screen: what the screen already says elsewhere is left
- * out. A section finish says so itself; a level shows its skill level-up on the skill card.
+ * out. A section finish says so itself.
  */
 export function listedMoments(moments: Moment[], check: boolean): Moment[] {
-  return moments.filter((m) => m.id !== (check ? "section" : "skill"));
+  return moments.filter((m) => !check || m.id !== "section");
 }
 
 /** The streak card on the path. */
@@ -152,7 +146,7 @@ export function pathStreak(p: Progress, day: string): PathStreak | null {
   if (!p.lastDay) return null;
   const gap = daysBetween(p.lastDay, day);
   if (gap <= 0) return { kind: "safe", text: "Je reeks is veilig voor vandaag." };
-  if (gap === 1) return { kind: "continue", text: `Nog één level en je reeks staat op ${p.streak + 1}.` };
+  if (gap === 1) return { kind: "continue", text: `Oefen vandaag en je reeks staat op ${p.streak + 1}.` };
   return { kind: "comeback", text: "Fijn dat je er weer bent. Je reeks begint opnieuw, je XP en levels staan er nog." };
 }
 

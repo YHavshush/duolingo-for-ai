@@ -112,8 +112,15 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6">
-      <p className="eyebrow">Jouw beurt</p>
+    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-3 pb-5">
+      <div className="-mb-2 flex min-h-11 items-center justify-between gap-3">
+        <p className="eyebrow">Jouw beurt</p>
+        {!tried && (
+          <button type="button" className="textlink flex-none" onClick={done}>
+            Overslaan
+          </button>
+        )}
+      </div>
       <h1 className="text-xl">Schrijf zelf een prompt voor deze opdracht</h1>
       <p className="card text-lg">{task}</p>
       {hasBlank(task) && blankHint}
@@ -227,20 +234,14 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       )}
 
       <div className="flex-1" />
-      {/* Only "Verder" sticks: a sticky "Overslaan" would just cover the screen. */}
-      <div className={`-mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${tried ? "sticky bottom-0" : ""}`}>
-        {tried && <MoreBelow />}
-        {tried ? (
+      {tried && (
+        <div className="sticky bottom-0 -mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <MoreBelow />
           <button type="button" className="btn" onClick={done}>
             Verder
           </button>
-        ) : (
-          <button type="button" className="textlink w-full" onClick={done}>
-            Overslaan
-          </button>
-        )}
-      </div>
-
+        </div>
+      )}
       {asking && (
         <ConsentSheet
           onClose={() => setAsking(false)}

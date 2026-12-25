@@ -1,9 +1,11 @@
-import type { Card, MockScreen, Persona } from "@/content/types";
+import type { Card, Example, Exchange, MockScreen, Persona } from "@/content/types";
 import { cardHeading } from "@/lib/cards";
+import { splitTable } from "@/lib/text";
+import { KeepIcon } from "./KeepIcon";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
 import type { Pose } from "./Mascot";
-import { Rich } from "./ui";
+import { Explained, Rich } from "./ui";
 
 // No "think" pose here: its worried face reads as something being wrong.
 const poses: Pose[] = ["wave", "proud", "carry"];
@@ -30,10 +32,14 @@ export function CardView({
   /** Heading for a card that has none of its own. */
   title: string;
 }) {
+  if (card.tiles) return <TileCard card={card} persona={persona} />;
+  if (card.example) return <ExampleCard example={card.example[persona]} text={card.text[persona]} />;
   const { heading, body } = cardHeading(text ?? card.text[persona]);
+  // A table is the picture: the robot would push it off a phone.
+  const table = splitTable(body) !== null;
   return (
     <div className="rise flex flex-col gap-4">
-      {!card.screen && (
+      {!card.screen && !table && (
         <MascotSays
           layout="column"
           pose={poses[turn % poses.length]}
@@ -45,13 +51,89 @@ export function CardView({
       {body && (
         <div className="card flex flex-col gap-2">
           {heading ? <h2 className="text-xl">{heading}</h2> : <p className="eyebrow">{title}</p>}
-          <Rich text={body} className="text-lg" />
+          <Rich text={body} className={`in-colour ${table ? "" : "text-lg"}`} />
           {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
         </div>
       )}
     </div>
   );
 }
+/** A heading and a few points to look at, instead of a paragraph to get through. */
+function TileCard({ card, persona }: { card: Card; persona: Persona }) {
+  const { heading, body } = cardHeading(card.text[persona]);
+  return (
+    <div className="rise flex flex-col gap-3 short:gap-2">
+      <div>
+        <h1 className="text-2xl short:text-xl">{heading}</h1>
+        {body && <Rich text={body} className="in-colour text-lg short:text-base" />}
+      </div>
+      <ul className="flex flex-col gap-3 short:gap-2">
+        {card.tiles!.map(({ icon, title, text }) => (
+          <li key={title} className="flex items-center gap-3 rounded-md bg-surface-2 px-3 py-3 short:py-1.5">
+            {icon && (
+              <span className="chip chip-accent bg-surface">
+                <KeepIcon name={icon} className="h-6 w-6" />
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block leading-snug font-extrabold">{title}</span>
+              {text && <Rich text={text} className="in-colour leading-snug short:text-base" />}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {card.foot && <Rich text={card.foot} className="in-colour text-lg short:text-base" />}
+      {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
+    </div>
+  );
+}
+
+/** A short chat first: the learner sees what the level is about before reading a word on it. */
+function ExampleCard({ example, text }: { example: Example; text: string }) {
+  const { part = "taak", title = "Zie je het verschil?", talk } = example;
+  return (
+    <div className={`rise part-${part} flex flex-col gap-5 short:gap-2`}>
+      <div>
+        <p className="eyebrow">Voorbeeld</p>
+        <h1 className="text-2xl short:text-lg">{title}</h1>
+      </div>
+      {talk.map((exchange) => (
+        <ExchangeCard key={exchange.label} {...exchange} />
+      ))}
+      <Explained text={text} className="text-lg whitespace-pre-line short:text-base [&_span]:font-extrabold" />
+    </div>
+  );
+}
+
+function ExchangeCard({ label, ask, answer, good }: Exchange) {
+  return (
+    <section className={`card flex flex-col gap-2 short:gap-1 short:!px-2.5 short:!py-1.5 ${good ? "example-good rise delay-2" : ""}`}>
+      <h2 className="text-sm">{label}</h2>
+      <p className="talk talk-ask short:text-base">
+        <span className="sr-only">Jij: </span>
+        <Marked text={ask} />
+      </p>
+      <p className="talk talk-answer short:text-base">
+        <span className="sr-only">Assistent: </span>
+        <Marked text={answer} />
+      </p>
+    </section>
+  );
+}
+
+/** The words in ** ** get the colour of the example's part. */
+function Marked({ text }: { text: string }) {
+  return text.split(/\*\*([^*]+)\*\*/g).map((piece, i) =>
+    i % 2 ? (
+      <span key={i} className="mark">
+        {piece}
+      </span>
+    ) : (
+      piece
+    ),
+  );
+}
+
 /** The generic assistant screen with numbered call-outs. */
 function ScreenDrawing({ screen }: { screen: MockScreen }) {
   const mark = (n: number) => (
@@ -61,11 +143,12 @@ function ScreenDrawing({ screen }: { screen: MockScreen }) {
   );
   return (
     <figure className="flex flex-col gap-3">
+      <h1 className="text-xl">Zo ziet zo’n scherm eruit</h1>
       <div className="flex h-56 gap-2 rounded-lg border-4 border-border bg-bg p-2 text-sm font-bold" aria-hidden="true">
         <div className="flex w-32 flex-none flex-col gap-2 rounded-md bg-surface-2 p-2">
           {screen.sidebar.map((item, i) => (
             <span key={item} className="flex items-center gap-1 leading-tight">
-              {i === screen.sidebar.length - 1 && mark(4)}
+              {mark(i + 1)}
               {item}
             </span>
           ))}
@@ -75,9 +158,9 @@ function ScreenDrawing({ screen }: { screen: MockScreen }) {
             {screen.modelPicker} ▾ {mark(3)}
           </span>
           <span className="flex items-center gap-1 rounded-full border-2 border-border bg-surface px-2 py-2">
-            + {mark(2)}
+            + {mark(4)}
             <span className="min-w-0 flex-1 truncate text-ink-muted">Typ…</span>
-            {mark(1)}
+            {mark(5)}
           </span>
         </div>
       </div>

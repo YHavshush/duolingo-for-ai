@@ -2,6 +2,7 @@ import { getLevel } from "@/content/levels";
 import { PERSONAS, type Persona, type PuzzleType } from "@/content/types";
 import { ROUND_IDS, type RoundId } from "@/lib/scene/rounds";
 import { FOCUSES, type Focus } from "@/lib/focus";
+import { SOURCES, type ShareWay, type Source } from "@/lib/share";
 import { GOALS, type Goal } from "@/lib/sync";
 import { CODE_PLACE, CRASH_KINDS, SCREENS, type CrashKind, type Screen } from "./crash";
 import { AUTH_ERRORS, type AuthError } from "./errors";
@@ -10,7 +11,8 @@ import { AUTH_ERRORS, type AuthError } from "./errors";
 export type Events = {
   /** Once per device per day. `day` is 0 on the first day, 1 the day after, and so on. */
   day_active: { day: number; signed_in: boolean };
-  start_viewed: Record<never, never>;
+  /** `via`: the kind of link somebody came in with, when it was one of ours. */
+  start_viewed: { via?: Source };
   start_answered: { step: number; persona?: Persona; focus?: Focus; goal?: Goal };
   /** The "Bewaar je voortgang" screen after a guest's first lesson. */
   save_offered: Record<never, never>;
@@ -23,10 +25,14 @@ export type Events = {
   question_answered: { level: string; puzzle: string; type: PuzzleType; ok: boolean; first_try: boolean };
   /** `accuracy`: percentage right on the first try. */
   lesson_finished: { level: string; persona: Persona; signed_in: boolean; replay: boolean; accuracy: number; mistakes: number };
+  /** `missed`: wrong on the first try, so they come back once more. */
+  review_finished: { questions: number; missed: number };
   prompt_checked: { level: string; ai: boolean; found: number; total: number };
   prompt_failed: { level: string };
   prompt_skipped: { level: string };
   bonus_played: { round: RoundId; mistakes: number };
+  /** The link was passed on: through the share sheet or copied. Never to whom. */
+  app_shared: { way: ShareWay };
   /** Something broke. `at`: file, line and column in our built code. */
   app_crashed: { where: "screen" | "app" | "script" | "promise"; kind: CrashKind; at?: string; screen: Screen; level?: string };
 };
@@ -52,7 +58,7 @@ const reason = oneOf(AUTH_ERRORS);
 
 const CHECKS: { [E in EventName]: { [P in keyof Required<Events[E]>]: Check } } = {
   day_active: { day: count, signed_in: flag },
-  start_viewed: {},
+  start_viewed: { via: optional(oneOf(SOURCES)) },
   start_answered: {
     step: oneOf([1, 2, 3]),
     persona: optional(persona),
@@ -74,10 +80,12 @@ const CHECKS: { [E in EventName]: { [P in keyof Required<Events[E]>]: Check } } 
     first_try: flag,
   },
   lesson_finished: { level, persona, signed_in: flag, replay: flag, accuracy: count, mistakes: count },
+  review_finished: { questions: count, missed: count },
   prompt_checked: { level, ai: flag, found: count, total: count },
   prompt_failed: { level },
   prompt_skipped: { level },
   bonus_played: { round: oneOf(ROUND_IDS), mistakes: count },
+  app_shared: { way: oneOf(["sheet", "copy"]) },
   app_crashed: {
     where: oneOf(["screen", "app", "script", "promise"]),
     kind: oneOf(CRASH_KINDS),

@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, says, stuurBij, vulAan, watMist } from "../builders";
+import { beter, card, jouwBeurt, level, per, same, says, stuurBij, vulAan, watMist } from "../builders";
 
 const gewoonte = "de assistent kan jouw gewoonte niet raden, maar wel zien in een voorbeeld.";
 
@@ -19,40 +19,51 @@ export default level({
   title: "Geef een voorbeeld",
   learn: "met een voorbeeld te laten zien wat je bedoelt.",
   cards: [
-    card(0, "Probeer je eigen schrijfstijl eens uit te leggen. Lastig, hè?\nLaten zien is vaak makkelijker."),
-    card(1, 'Een **Voorbeeld** laat zien wat moeilijk uit te leggen is: je stijl, je indeling. Zeg wat de assistent moet overnemen: "Neem de opbouw en de toon over, niet de inhoud." Haal eerst namen en privé-dingen weg.'),
+    card(0, "Je eigen stijl uitleggen is lastig. Laten zien is vaak makkelijker, met een **voorbeeld**.", {
+      example: same({
+        part: "voorbeeld",
+        talk: [
+          { label: "Zonder voorbeeld", ask: "Schrijf in mijn stijl dat ik later ben.", answer: "Beste allemaal, ik ben helaas iets later aanwezig." },
+          { label: "Met voorbeeld", ask: 'Schrijf dat ik later ben, zoals dit: **"Hoi! Bus gemist, tot zo 👋"**', answer: "Hoi! Ben iets later, tot zo 👋", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
-        context: "Je schrijft elke vrijdag een weekbericht.",
+        question: "Welke prompt is de beste?",
+        context: "Je schrijft elke vrijdag een weekbericht. Het moet klinken zoals altijd.",
         source: "Deze week: ontwerp Noord af; Zuid wacht op cijfers; vrijdag borrel.",
         options: [
-          "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [3 punten]",
-          'Schrijf het weekbericht zoals dit: "Hoi allen! Drie dingetjes: … Fijn weekend!" [3 punten]',
+          "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [punten]",
+          'Schrijf het weekbericht zoals dit: "Hoi allen! Drie dingetjes: … Fijn weekend!" [punten]',
+          "Schrijf het weekbericht in mijn eigen stijl: informeel, met een grapje. [punten]",
         ],
         correct: "b",
         outputs: [
           '"Hallo collega\'s! Deze week: het ontwerp van Noord is af, Zuid wacht op cijfers en vrijdag is de borrel. Gezellig!"',
           '"Hoi allen! Drie dingetjes: 1) Noord: ontwerp is af. 2) Zuid: we wachten op cijfers. 3) Vrijdag borrel. Fijn weekend!"',
+          '"Goedemorgen toppers! Het ontwerp van Noord is af, Zuid wacht op cijfers (geduld!) en vrijdag is er borrel."',
         ],
-        why: gewoonte,
+        why: `${gewoonte} Ook 'in mijn eigen stijl' zegt niet hoe dat klinkt.`,
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke prompt is de beste?",
         context: "Je maakt samenvattingen in een vaste vorm.",
         source: "Doelgroep = mensen die je wilt bereiken, bijvoorbeeld studenten die eten bestellen.",
         options: [
           'Vat dit samen als: "BEGRIP – uitleg in 1 zin – voorbeeld". [aantekeningen]',
           "Kun je dit samenvatten zoals ik altijd doe, overzichtelijk? [aantekeningen]",
+          "Vat dit kort en overzichtelijk samen, met kopjes. [aantekeningen]",
         ],
         correct: "a",
         outputs: [
           '"DOELGROEP – de mensen die je wilt bereiken – studenten die eten bestellen."',
           '"**In het kort:** de les ging over de doelgroep: de mensen die je wilt bereiken, zoals studenten die eten bestellen."',
+          '"**Wat is het?** Mensen die je wilt bereiken. **Bijvoorbeeld?** Studenten die eten bestellen."',
         ],
-        why: gewoonte,
+        why: `${gewoonte} Ook 'kort, met kopjes' zegt niet wat jouw vaste vorm is.`,
       }),
     ),
     vulAan({
@@ -100,9 +111,18 @@ export default level({
       }),
     ),
   ],
+  remember: {
+    title: "Voorbeeld",
+    part: "voorbeeld",
+    points: [
+      { icon: "eye", text: "Een **voorbeeld** laat zien wat lastig uit te leggen is, zoals je stijl of je indeling." },
+      { icon: "layers", text: 'Zeg wat de assistent **overneemt**: "Neem de opbouw en de toon over, niet de inhoud."' },
+      { icon: "pencil", text: "Geef de **nieuwe informatie** zelf. Haal eerst namen en privé-dingen uit je voorbeeld." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
-    "Hieronder staat een bericht dat ik eerder schreef (namen weggehaald). Neem de opbouw en toon over, niet de inhoud.\nVoorbeeld: [plak]\nNieuwe inhoud: [3 punten]",
+    "Hieronder staat een bericht dat ik eerder schreef (namen weggehaald). Neem de opbouw en toon over, niet de inhoud.\nVoorbeeld: [plak]\nNieuwe inhoud: [punten]",
     "Hieronder staat een stuk samenvatting in mijn stijl. Maak van mijn nieuwe aantekeningen hetzelfde soort samenvatting.\nVoorbeeld: [plak]\nNieuwe aantekeningen: [plak]",
   ),
 });

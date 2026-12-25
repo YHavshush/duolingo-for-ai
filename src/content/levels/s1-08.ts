@@ -5,7 +5,7 @@ const [algemeen, lengte, vorm, toon, fout] = fouten;
 
 const herken = (items: [string, string][]) =>
   watIsDitStuk({
-    question: "Label elk antwoord met een fout.",
+    question: "Wat is er mis met elk antwoord?",
     targets: fouten,
     items,
     why: "weet je welke fout het is, dan weet je wat je moet zeggen.",
@@ -20,7 +20,6 @@ export default level({
   learn: "vijf veelvoorkomende fouten te herkennen en te herstellen.",
   cards: [
     card(0, "Vijf dingen gaan vaak mis: **te algemeen**, **verkeerde lengte**, **verkeerde vorm**, **verkeerde toon**, en **klinkt zeker, maar fout**."),
-    card(1, "**Zo los je ze op:**\n- Te algemeen? Geef context.\n- Verkeerde lengte? Noem een aantal.\n- Verkeerde vorm? Zeg welke je wilt.\n- Verkeerde toon? Zeg wie het leest.\n- Klinkt zeker, maar fout? Geef de bron mee, vraag wat onzeker is en check zelf."),
   ],
   puzzles: [
     per(
@@ -58,9 +57,9 @@ export default level({
       }),
       stuurBij({
         question: teAlgemeen,
-        context: 'Je vroeg `Geef ideeën voor ons project Marketing.` en kreeg: "Social media, duurzaamheid, sport." Jullie zijn met drie en moeten zelf studenten ondervragen.',
+        context: 'Je vroeg `Geef ideeën voor ons project marketing.` en kreeg: "Social media, duurzaamheid, sport." Jullie zijn met drie en moeten zelf studenten ondervragen.',
         options: [
-          "Geef 3 andere ideeën voor ons project Marketing, met uitleg.",
+          "Geef 3 andere ideeën voor ons project marketing, met uitleg.",
           "Geef 3 ideeën voor Marketing over grote bedrijven in het buitenland.",
           "Kun je 2 ideeën geven die we met z'n drieën bij studenten kunnen navragen?",
         ],
@@ -74,12 +73,13 @@ export default level({
       }),
     ),
     beter({
-      question: "ChatGPT noemt een percentage, maar jij hebt geen bron gegeven. Welk vervolgbericht is beter?",
-      options: ["Waar komt dit getal vandaan? Dan open ik de bron zelf.", "Kun je dit getal nog eens controleren en opnieuw geven?"],
+      question: "ChatGPT noemt een percentage, maar jij hebt geen bron gegeven. Welk vervolgbericht is het best?",
+      options: ["Waar komt dit getal vandaan? Dan open ik de bron zelf.", "Kun je dit getal nog eens controleren en opnieuw geven?", "Weet je zeker dat dit percentage klopt?"],
       correct: "a",
       outputs: [
         says("ChatGPT", '"Ik kan hier geen bron voor laten zien. Zie het als een schatting en zoek het na."'),
         says("ChatGPT", '"Ik heb het gecontroleerd: het is ongeveer 30 procent." (nog steeds zonder bewijs)'),
+        says("ChatGPT", '"Ja, dit percentage klopt." (ook zonder bewijs)'),
       ],
       why: "nog een keer vragen is geen controle. Vraag waar het vandaan komt, en open die bron zelf. Krijg je een bron, kijk dan of die bestaat en het getal echt noemt.",
     }),
@@ -89,6 +89,14 @@ export default level({
       ["Als de assistent op internet zoekt, hoef ik de bron niet meer te openen.", false, "De assistent kan de pagina verkeerd lezen of een zwakke bron kiezen."],
     ]),
   ],
+  remember: {
+    title: "Vijf fouten",
+    points: [
+      { icon: "target", text: "**Te algemeen?** Geef context. **Verkeerde lengte?** Noem een aantal." },
+      { icon: "list", text: "**Verkeerde vorm?** Zeg welke je wilt. **Verkeerde toon?** Zeg wie het leest." },
+      { icon: "alert", text: "**Klinkt zeker, maar fout?** Geef de bron mee, vraag wat onzeker is en check zelf." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Plak dit in ChatGPT, Gemini, Copilot of Claude.",
     "Geef me tips voor [werksituatie].",

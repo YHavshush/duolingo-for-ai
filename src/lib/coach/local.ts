@@ -5,6 +5,9 @@ import type { CoachFeedback, CoachInput, PromptCoach } from "./types";
 const EMAIL = /[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
 const LONG_NUMBER = /\b(?:\+31|0)[\s-]?\d(?:[\s-]?\d){8}\b|\b\d{9}\b|\bNL\d{2}[A-Z]{4}\d{10}\b/i;
 
+/** A place for material that is pasted in, the way the lessons write it: nothing to fill in first. */
+const MATERIAL = /^\[(?:plak|(?:de |het )?(?:mail|tekst|bericht|notulen|verslag|gegevens|notities|aantekeningen))[^\]]*\]$/i;
+
 const MIN_QUOTE_WORDS = 3;
 const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
@@ -33,8 +36,8 @@ export function quoteAround(text: string, match: string, label: string): string 
 
 function warnings(prompt: string): string[] {
   const out: string[] = [];
-  const blanks = prompt.match(/\[[^\]]+\]/g);
-  if (blanks) out.push(`Vul eerst de stukken tussen haakjes in, zoals ${blanks[0]}.`);
+  const blanks = (prompt.match(/\[[^\]]+\]/g) ?? []).filter((b) => !MATERIAL.test(b));
+  if (blanks.length) out.push(`Vul eerst de stukken tussen haakjes in, zoals ${blanks[0]}.`);
   if (EMAIL.test(prompt) || LONG_NUMBER.test(prompt)) {
     out.push("Hier lijkt een e-mailadres of nummer te staan. Is dat nodig, en mag het in jouw account?");
   }
