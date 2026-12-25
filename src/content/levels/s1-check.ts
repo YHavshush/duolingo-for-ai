@@ -13,7 +13,7 @@ const afzeggen = (prompt: string) =>
       "Welke rol de assistent moet spelen",
     ],
     correct: ["Wat je afzegt en aan wie"],
-    why: "toon en lengte staan er al. De situatie niet.",
+    why: "toon en lengte staan er al, een rol is niet nodig. Wat je afzegt en aan wie, ontbreekt.",
   });
 
 const stukken = (taak: string, rol: string, context: string) =>
@@ -42,7 +42,7 @@ const kort = (context: string, results: [string, string, string]) =>
     ],
     correct: "a",
     results,
-    why: "noem hoe lang het mag zijn en wat erin moet blijven.",
+    why: "noem hoe lang het mag zijn en wat erin moet blijven, anders vallen dag en tijd weg.",
   });
 
 const mag = "het gaat over anderen. Training uitzetten is niet genoeg: eerst moet het mogen van je werk of opleiding.";
@@ -50,7 +50,7 @@ const mag = "het gaat over anderen. Training uitzetten is niet genoeg: eerst moe
 export default level({
   id: "1.check",
   title: "Sectie-check",
-  cards: [card(0, "Laatste ronde van Sectie 1. Laat zien wat je kunt!")],
+  cards: [card(0, "Laatste ronde van Sectie 1: er komen 8 vragen. Heb je er een fout, dan komt die terug.")],
   puzzles: [
     per(
       beter({
@@ -101,7 +101,7 @@ export default level({
       template: "Dit klinkt te ___. Neem de toon van mijn ___ over en gebruik de nieuwe ___.",
       chips: ["stijf", "voorbeeld", "dag", "lang", "rol"],
       answers: ["stijf", "voorbeeld", "dag"],
-      why: "zeg wat er mis is, wat de assistent moet overnemen en wat er nieuw is.",
+      why: "het klinkt stijf, niet lang: neem de toon van je voorbeeld over. Nieuw is alleen de dag, niet de rol.",
     }),
 
     per(
@@ -123,7 +123,7 @@ export default level({
         tool: "Claude",
         sentences: ["Er zijn minstens 8 aanmeldingen nodig.", "De training gaat dinsdag door.", "Je kunt je tot vrijdag daarvoor aanmelden."],
         correct: 2,
-        why: "er zit een voorwaarde aan. Het staat dus nog niet vast.",
+        why: "er zit een voorwaarde aan, dus het staat nog niet vast. De andere twee zinnen kloppen.",
       }),
       kloptDit({
         question: "Eén zin klopt niet met de bron. Tik die aan.",
@@ -131,7 +131,7 @@ export default level({
         tool: "ChatGPT",
         sentences: ["Er zijn minstens 8 aanmeldingen nodig.", "Het oefententamen gaat dinsdag door.", "Je kunt je tot vrijdag daarvoor aanmelden."],
         correct: 2,
-        why: "er zit een voorwaarde aan. Het staat dus nog niet vast.",
+        why: "er zit een voorwaarde aan, dus het staat nog niet vast. De andere twee zinnen kloppen.",
       }),
     ),
     per(

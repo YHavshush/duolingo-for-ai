@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import type { Level } from "@/content/types";
 import { listedMoments, sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
 import type { Progress } from "@/lib/progress";
+import { comebackLine } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { MomentList } from "./MomentList";
 import { MoreBelow } from "./MoreBelow";
@@ -49,12 +50,14 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
     </ul>
   );
 
-  const comeback = result.accuracy < 100 && <p className="text-sm">Je foute vragen komen morgen terug in een korte herhaling.</p>;
+  const missed = comebackLine(result.accuracy, level.puzzles.length);
+  const comeback = missed && <p className="text-sm">{missed}</p>;
 
   return (
     <main
-      // A section finish holds more (chest and four skills), so it is tighter at every height.
-      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8"}`}
+      // A section finish holds more (chest and four skills), so it is tighter at every height. A level
+      // is tighter on a phone with browser bars, so that the reminder offer is in view under it.
+      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8 snug:gap-2 snug:pt-2"}`}
     >
       <Confetti />
       {check ? (
@@ -67,11 +70,11 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Xp xp={result.xp} className="text-xl" />
         </>
       ) : (
-        <div className="my-auto flex flex-col items-center gap-3 short:gap-1">
-          <Mascot pose="cheer" className="bounce h-56 w-56 short:h-32 short:w-32" decorative />
-          <Xp xp={result.xp} className="text-[3.75rem] leading-none short:text-3xl" />
+        <div className="my-auto flex flex-col items-center gap-3 snug:gap-1">
+          <Mascot pose="cheer" className="bounce h-56 w-56 snug:h-24 snug:w-24" decorative />
+          <Xp xp={result.xp} className="text-[3.75rem] leading-none snug:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
-          <div className="mt-2">{pills}</div>
+          <div className="mt-2 snug:mt-0">{pills}</div>
           {comeback}
         </div>
       )}
@@ -91,7 +94,8 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {/* Last, so that nothing above it moves when it appears. */}
       {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
       {check && <div className="mb-auto" />}
-      <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
+      {/* As wide as the screen: the shadow of a card passing under it would show beside a narrower bar. */}
+      <div className="sticky bottom-0 w-[calc(100%+2.5rem)] bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />
         <NextButton onClick={onNext}>Verder</NextButton>
       </div>

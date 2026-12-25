@@ -16,6 +16,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
   const text = puzzle.template.split("___");
   const gap = puzzle.gaps[open];
   const step = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   // Own words pass unless they are vague, but the app can't judge them, so it never calls them strong.
   const isOwn = (i: number) => {
     const pick = picks[i];
@@ -32,6 +33,14 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
     const frame = requestAnimationFrame(() => step.current?.scrollIntoView({ block: "nearest" }));
     return () => cancelAnimationFrame(frame);
   }, [open, started]);
+
+  // The field and "Zet erin" both above the bottom bar, not only the field.
+  const typing = own !== null;
+  useEffect(() => {
+    if (!typing) return;
+    const frame = requestAnimationFrame(() => form.current?.scrollIntoView({ block: "nearest" }));
+    return () => cancelAnimationFrame(frame);
+  }, [typing]);
 
   function show(i: number) {
     setOpen(i);
@@ -58,7 +67,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
                 role="button"
                 tabIndex={checked ? -1 : 0}
                 aria-disabled={checked || undefined}
-                className={`gap part-${puzzle.gaps[i].part} ${picks[i] ? "gap-filled" : ""} ${!checked && open === i ? "gap-open" : ""}`}
+                className={`gap part-${puzzle.gaps[i].part} ${picks[i] ? "gap-filled" : ""} ${!checked && open === i ? "gap-open" : ""} ${grades && !grades[i] ? "gap-wrong" : ""}`}
                 aria-label={
                   grades ? undefined : `${gapLabels[puzzle.gaps[i].part]}: ${picks[i] ? pickText(puzzle.gaps[i], picks[i]) : "leeg"}`
                 }
@@ -88,15 +97,13 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
           {puzzle.gaps.map((g, i) => {
             const good = isStrongPick(g, picks[i]);
             return (
-              <li key={i} className={`part-${g.part} flex flex-col gap-1 text-center text-xs font-extrabold`}>
+              <li key={i} className={`part-${g.part} flex flex-col gap-1 text-center text-sm leading-tight font-extrabold`}>
                 <span className="partbar" aria-hidden="true">
                   <i style={{ width: isOwn(i) ? "50%" : good ? "100%" : "18%" }} />
                 </span>
-                <span>
-                  {gapLabels[g.part]}
-                  <span className={isOwn(i) ? "text-ink-muted" : good ? "text-success-ink" : "text-error-ink"}>
-                    : {isOwn(i) ? "Eigen tekst" : good ? "Sterk" : "Vaag"}
-                  </span>
+                <span>{gapLabels[g.part]}</span>
+                <span className={isOwn(i) ? "text-ink-muted" : good ? "text-success-ink" : "text-error-ink"}>
+                  {isOwn(i) ? "Eigen" : good ? "Sterk" : "Vaag"}
                 </span>
               </li>
             );
@@ -129,7 +136,8 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
             </button>
           ) : (
             <form
-              className="flex flex-col gap-2"
+              ref={form}
+              className="flex scroll-mb-36 flex-col gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (own.trim()) fill({ text: own });
@@ -159,7 +167,16 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
             {strong} van {puzzle.gaps.length} onderdelen sterk
             {ownCount > 0 && `, ${ownCount} in je eigen woorden`}
           </p>
-          {ownCount > 0 && <p className="text-sm">Lees je eigen woorden na: zouden ze genoeg zijn voor iemand die niets weet?</p>}
+          {/* The words themselves: by now the prompt above is often out of view. */}
+          {puzzle.gaps.map((g, i) => {
+            const pick = picks[i];
+            return !pick || !isOwn(i) ? null : (
+              <p key={i} className="text-sm">
+                <strong>Jouw woorden ({gapLabels[g.part]}):</strong> “{pickText(g, pick)}”
+              </p>
+            );
+          })}
+          {ownCount > 0 && <p className="text-sm">Zouden die genoeg zijn voor iemand die niets weet?</p>}
           {puzzle.gaps.map((g, i) =>
             grades[i] ? null : (
               <p key={i} className="text-sm">

@@ -8,7 +8,7 @@ import { PERSONAS, type Persona } from "@/content/types";
 import { afterAuth } from "@/lib/account";
 import { analyticsReady, track } from "@/lib/analytics";
 import { AUTH_ERRORS, type AuthError } from "@/lib/analytics/errors";
-import { useDevice } from "@/lib/store";
+import { readDevice, useDevice, writeDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
@@ -59,6 +59,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  // Back on the start screen the start questions ask work or study, so the form does not.
+  const askPersona = signup && !device.onboarded && next !== "/";
 
   useEffect(() => {
     if (signup) track("signup_viewed", {});
@@ -78,6 +80,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     try {
       if (signup) {
         const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim());
+        if (askPersona) writeDevice({ ...readDevice(), personaAsked: true });
         track("signup_done", { confirm_email: outcome === "confirm-email" });
         if (outcome === "confirm-email") {
           setConfirm(email);
@@ -151,7 +154,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             Wachtwoord vergeten?
           </Link>
         )}
-        {signup && !device.onboarded && (
+        {askPersona && (
           <fieldset>
             <legend className="mb-1 text-sm font-extrabold">Wat past bij jou?</legend>
             <div className="grid grid-cols-2 gap-3">

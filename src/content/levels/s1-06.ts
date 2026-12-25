@@ -8,11 +8,11 @@ const zoOok = (prompt: string) =>
     prompt,
     options: ["De nieuwe informatie", "Een tweede voorbeeld", "Een rol", "De lengte van het oude stuk"],
     correct: ["De nieuwe informatie"],
-    why: "een voorbeeld toont de vorm. De nieuwe inhoud moet jij geven.",
+    why: "een voorbeeld toont al de vorm: nog een voorbeeld, een rol of lengte helpt niet. De nieuwe inhoud moet jij geven.",
   });
 
 const oudeInhoud = "Claude nam uit je voorbeeld ook oude inhoud over. Wat stuur je?";
-const aWint = "A zegt waar het voorbeeld voor is én geeft de juiste informatie.";
+const aWint = "A zegt waar het voorbeeld voor is én geeft de juiste informatie. Alleen iets weghalen of de stijl veranderen doet dat niet.";
 
 export default level({
   id: "1.6",
@@ -72,7 +72,7 @@ export default level({
       template: 'Neem ___ van dit bericht over. Vervang ___ door "donderdag".',
       chips: ["de losse toon", "de oude datum", "de namen van toen", "het oude nieuws"],
       answers: ["de losse toon", "de oude datum"],
-      why: "van een voorbeeld neem je de stijl over. Wat veranderd is, geef je zelf.",
+      why: "neem alleen de stijl over, niet de namen of het nieuws van toen. Wat veranderd is, zoals de datum, geef je zelf.",
     }),
     per(zoOok("[oude uitnodiging geplakt] Doe deze ook zo."), zoOok("[oude samenvatting geplakt] Doe deze ook zo.")),
     per(

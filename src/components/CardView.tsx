@@ -159,7 +159,8 @@ function ScreenDrawing({ screen }: { screen: MockScreen }) {
           </span>
           <span className="flex items-center gap-1 rounded-full border-2 border-border bg-surface px-2 py-2">
             + {mark(4)}
-            <span className="min-w-0 flex-1 truncate text-ink-muted">Typ…</span>
+            {/* The mark stands by the text box it names, not at the far end where a send button sits. */}
+            <span className="min-w-0 truncate text-ink-muted">Typ…</span>
             {mark(5)}
           </span>
         </div>

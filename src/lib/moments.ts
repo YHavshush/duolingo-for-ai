@@ -76,7 +76,7 @@ const SECTION_DONE: Record<number, string> = {
 
 export const sectionDoneText = (section: number) => SECTION_DONE[section] ?? `Sectie ${section} klaar!`;
 
-export const ALL_DONE = "Je hebt alles gehaald. Nieuwe levels komen eraan. Herhaal intussen een level.";
+export const ALL_DONE = "Je hebt alles gehaald. Nieuwe levels komen eraan. Speel intussen een bonusronde bij Sectie 0.";
 
 export const allDone = (p: Progress) => levels.every((l) => p.completed[l.id] !== undefined);
 

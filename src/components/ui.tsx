@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { unquoteList } from "@/lib/game";
 import { splitTable } from "@/lib/text";
 
 const PARTS = ["taak", "context", "vorm", "resultaat", "lezer", "toon", "voorbeeld"];
@@ -32,7 +33,7 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
       </>
     );
   }
-  const lines = text.split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
+  const lines = unquoteList(text).split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
   return (
     <p className={`whitespace-pre-line ${className}`}>
       {lines.map(({ line, item }, i) =>

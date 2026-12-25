@@ -150,7 +150,7 @@ function Scene({ round }: { round: Round }) {
       await navigator.clipboard.writeText(order);
       setCopied("Gekopieerd");
     } catch {
-      setCopied("Kopiëren lukt niet, selecteer de tekst");
+      setCopied("Kopiëren lukt niet, selecteer je opdracht");
     }
   }
 
@@ -319,7 +319,7 @@ function Scene({ round }: { round: Round }) {
         </>
       )}
 
-      <p className="text-xs text-ink-muted">
+      <p className="text-sm text-ink-muted">
         De robot leest je tekst met vaste regels, niet met AI. Een ongewone zin kan hij missen.
       </p>
     </main>

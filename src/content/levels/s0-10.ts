@@ -9,7 +9,7 @@ const account = (werk: string) =>
       ["Ik gebruik het privé elke dag en loop steeds tegen de limiet aan.", "Betaald"],
       [werk, "Werkaccount"],
     ],
-    why: "kies op wat je echt gebruikt en wat er al geregeld is.",
+    why: "proberen kan gratis, betaald is voor veel gebruik. Is er al een account geregeld, gebruik dan dat.",
   });
 
 const welkAccount = (situatie: string) =>
@@ -22,7 +22,7 @@ const welkAccount = (situatie: string) =>
       "Welke stand geeft hier het beste antwoord?",
     ],
     correct: "b",
-    why: "de regels verschillen per account. Daarna haal je namen weg.",
+    why: "de regels verschillen per account. Namen weghalen en een stand kiezen komen daarna.",
   });
 
 const minder = "ongeveer dezelfde hulp, minder gegevens. Ook een naam alleen wijst iemand aan. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
@@ -30,11 +30,11 @@ const minder = "ongeveer dezelfde hulp, minder gegevens. Ook een naam alleen wij
 const stellingen = (regels: [string, boolean, string]) =>
   waarNietWaar([
     ["Is je limiet op, dan kun je alleen verder als je betaalt.", false, "vaak kun je ook wachten tot je tegoed weer aanvult. Ook betaalde abonnementen hebben limieten."],
-    ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "kijk het na bij jouw dienst. Bij werkaccounts staat training meestal standaard uit, zoals bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team."],
+    ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "vaak staat dat bij de privacy-instellingen. Bij werkaccounts staat training meestal standaard uit, zoals bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team."],
     regels,
     ["Haal je de namen weg, dan is een tekst anoniem.", false, "een functie of verhaal kan iemand nog verraden."],
     ["Verwijder je een gesprek, dan is het bij de dienst ook meteen weg.", false, "de dienst kan het nog een tijd bewaren."],
-    ["Een tijdelijk gesprek komt meestal niet in je lijst met eerdere gesprekken.", true, "bewaard kan het nog wel even worden."],
+    ["Een tijdelijk gesprek komt meestal niet in je lijst met eerdere gesprekken.", true, "daar is het voor bedoeld. De dienst kan het nog wel even bewaren."],
   ]);
 
 export default level({
@@ -62,8 +62,8 @@ export default level({
   ],
   puzzles: [
     per(
-      account("Bureau Noord geeft alle collega's een account met een beheerder."),
-      account("Op je bijbaan krijgt iedereen een account met een beheerder."),
+      account("Bij Bureau Noord krijg ik een account met een beheerder."),
+      account("Op mijn bijbaan krijg ik een account met een beheerder."),
     ),
     per(
       beter({
@@ -106,11 +106,11 @@ export default level({
       tool: "Copilot",
       sentences: [
         "Bij een werkaccount wordt standaard niet getraind op jullie data.",
-        "Je mag er dus een klantmail in plakken.",
+        "Je mag er dus een mail met namen in plakken.",
         "Privé maak je zelf de keuze.",
       ],
       correct: 2,
-      why: "dat staat er niet. Niet trainen is iets anders dan mogen: wat mag, bepaalt ook je organisatie.",
+      why: "de andere twee staan in de bron, wat je mag plakken niet. Niet trainen is iets anders dan mogen: dat bepaalt ook je organisatie.",
     }),
   ],
   remember: {

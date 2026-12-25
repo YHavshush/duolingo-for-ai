@@ -93,7 +93,7 @@ export function PasswordScreen() {
         ←
       </Link>
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
-        <Mascot pose={error ? "oops" : "think"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
+        <Mascot pose={error ? "oops" : "idle"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
         <h1 className="text-center text-xl">{choosing ? "Kies een nieuw wachtwoord" : "Wachtwoord vergeten?"}</h1>
         {!choosing && (dead || fromLink) && (
           <p role="alert" className="card text-sm">

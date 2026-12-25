@@ -27,6 +27,8 @@ const shapes = {
   fork: <path d="M12 21v-7M12 14L5 7M12 14l7-7M5 12V6h6M19 12V6h-6" />,
   heart: <path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11Z" />,
   cards: <path d="M9 3.5h9.500v13H9ZM5 7.500v13h9.500" />,
+  star: <path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8Z" />,
+  cup: <path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v5M8 20h8" />,
 } as const;
 
 export type IconName = keyof typeof shapes | "gear";

@@ -43,7 +43,7 @@ test.skipIf(!COACH)("feedback from the real AI", async () => {
       const task = await card.locator("li.part-taak").allInnerTexts();
       if (task.some((t) => /“\S+”/.test(t))) p.problem(`${name}: the task is one loose word: ${task}`);
       const heading = await card.getByRole("heading").innerText();
-      if (/sterk/i.test(heading) && (await card.getByText("mist nog").count())) p.problem(`${name}: called strong while a part is missing`);
+      if (/sterk/i.test(heading) && (await card.getByText("kun je nog toevoegen").count())) p.problem(`${name}: called strong while a part is missing`);
       if (await card.getByText("Hele zinnen:").count()) p.problem(`${name}: whole sentences are listed as a part`);
     }
   } finally {

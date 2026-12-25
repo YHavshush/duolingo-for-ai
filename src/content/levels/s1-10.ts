@@ -27,13 +27,13 @@ const welkAccount = (context: string) =>
     context,
     options: ["Kan ik de namen vervangen door letters?", "Kan de assistent zoveel berichten in één keer aan?", "In welk account zit ik nu?"],
     correct: "c",
-    why: "het account bepaalt wie erbij kan en welke regels gelden. Daarna kijk je wat je kunt weghalen.",
+    why: "het account bepaalt wie erbij kan en welke regels gelden. Namen vervangen en de lengte komen daarna.",
   });
 
 const nietInBron = (source: string, sentences: string[], why: string) =>
   kloptDit({ question: "Tik op de zin die niet uit de bron komt.", source, sentences, correct: 3, why });
 
-const waarHoort = "zeg waar het wél hoort en wat mag blijven.";
+const waarHoort = "zeg bij welk kopje het wél hoort en dat de rest mag blijven. Weghalen of een fout kopje helpt niet.";
 
 export default level({
   id: "1.10",
@@ -90,12 +90,12 @@ export default level({
       nietInBron(
         bronKantoor,
         ["Fatima is maandag en dinsdag vrij.", "Zuid wacht op cijfers van de leverancier.", "Het ontwerp van Noord is naar de klant gestuurd.", "Om 14:00 belt de klant van Noord."],
-        "Sanne wil het deze week donderdag sturen. Het is pas maandag.",
+        "Sanne wil het donderdag pas sturen: het is nog maandag. De andere zinnen staan in de berichten.",
       ),
       nietInBron(
         bronStudent,
         ["Lees hoofdstuk 3 voor donderdag.", "Noor kan woensdag niet.", "Daan heeft de enquête rondgestuurd.", "De inleiding moet vrijdag af."],
-        "Daan wil de enquête woensdag sturen. Dat is nog niet gebeurd.",
+        "Daan wil de enquête woensdag pas sturen, dat is nog niet gebeurd. De andere zinnen staan in de tekst.",
       ),
     ),
     per(

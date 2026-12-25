@@ -189,6 +189,85 @@ export function lessonXp(correct: number, mistakes: number): number {
   return correct * XP_PER_CORRECT + (mistakes === 0 ? PERFECT_BONUS : 0);
 }
 
+/**
+ * How full the bar of a level is, 0..1. A question answered right is one step. An explanation, or
+ * an answer that doesn't count, adds a nudge that gets smaller and never reaches the next step,
+ * so the bar always moves, never goes back and is only full at the end.
+ */
+export function barShare(right: number, nudges: number, total: number): number {
+  if (right >= total) return 1;
+  return (right + 1 - 0.75 ** nudges) / total;
+}
+
+/** The questions the bar counts, a checked answer included. All of them only when nothing is left. */
+export function barDone(run: LessonRun, ok: boolean | null, total: number): number {
+  const after = ok === null ? run : recordAnswer(run, ok);
+  return isFinished(after) ? total : Math.min(after.correct, total - 1);
+}
+
+/** The nudges after checking an answer: from zero again only when the bar takes a whole step, or it would go back. */
+export function barNudges(run: LessonRun, ok: boolean, nudges: number, total: number): number {
+  return barDone(run, ok, total) > barDone(run, null, total) ? 0 : nudges + 1;
+}
+
+/** A level left halfway, kept so that a reload continues at the same question. */
+export type SavedRun = {
+  persona: Persona;
+  /** The account the answers belong to; null for a guest. */
+  owner: string | null;
+  run: LessonRun;
+  seenCards: number;
+  page: number;
+  tried: string[];
+  missed: string[];
+  turn: number;
+  nudges: number;
+  /** The current question was missed before. */
+  again: boolean;
+  materialRead: string[];
+  /** Set when the answer was checked and "Verder" not yet tapped. */
+  checked: { answer: Answer; ok: boolean } | null;
+};
+
+/**
+ * The saved run, or null when it can't be trusted: another learner or persona, or questions that
+ * left or joined the level since. A checked answer that no longer grades the same is asked again.
+ */
+export function restoreRun(level: Level, persona: Persona, owner: string | null, raw: unknown): SavedRun | null {
+  try {
+    const saved = raw as SavedRun;
+    if (saved.persona !== persona || saved.owner !== owner) return null;
+    const { queue, done } = saved.run;
+    const ids = level.puzzles.map((p) => p.id);
+    const kept = new Set([...queue, ...done]);
+    if (!queue.length || kept.size !== ids.length || !ids.every((id) => kept.has(id))) return null;
+    if (![saved.tried, saved.missed, saved.materialRead].every(Array.isArray)) return null;
+    const puzzle = puzzleFor(level.puzzles[ids.indexOf(queue[0])], persona);
+    const { checked } = saved;
+    const same = checked && isComplete(puzzle, checked.answer) && checkAnswer(puzzle, checked.answer) === checked.ok;
+    return { ...saved, seenCards: Math.min(saved.seenCards, level.cards.length), checked: same ? checked : null };
+  } catch {
+    return null;
+  }
+}
+
+/** A remark in brackets after a quoted answer is about the answer, not part of it. */
+export function splitRemark(text: string): { answer: string; remark?: string } {
+  const found = /^([\s\S]*["”])\s*\(([^()]+)\)\.?$/.exec(text.trim());
+  return found ? { answer: found[1], remark: found[2] } : { answer: text };
+}
+
+/** A quoted answer that is a list loses its quote marks: `"• ` reads as a typing error. */
+export function unquoteList(text: string): string {
+  return text.replace(/^["“]((?:[-•] [^\n]*\n)*[-•] [^\n]*?)["”]$/gm, "$1");
+}
+
+/** The punctuation a sentence part starts with, which must stay on the line of the gap before it. */
+export function leadingPunctuation(text: string): [mark: string, rest: string] {
+  const [mark = ""] = /^[.,;:!?)]+/.exec(text) ?? [];
+  return [mark, text.slice(mark.length)];
+}
+
 /** Days are local calendar dates as "YYYY-MM-DD". */
 function dayNumber(day: string): number {
   const [y, m, d] = day.split("-").map(Number);

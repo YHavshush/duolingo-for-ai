@@ -4,17 +4,18 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Sits on top of a sticky bottom bar: a button while there is still something to read underneath
- * it. It has a strip of its own, so it covers nothing. The strip stays as long as the page is
- * too long for the screen: taking it away at the end would make the page jump under a finger.
+ * it. It hangs in a strip above the bar, and the bar keeps that much room above itself (see
+ * globals.css). At the end the strip turns invisible, so the bar shows no empty top. The room
+ * stays as long as the page is too long for the screen: taking it away at the end would make the
+ * page jump under a finger.
  */
 export function MoreBelow() {
   const state = useSyncExternalStore(subscribe, read, () => "fits" as const);
   if (state === "fits") return null;
   return (
-    <div className="more-below">
+    <div className={`more-below ${state === "end" ? "invisible" : ""}`}>
       <button
         type="button"
-        className={state === "end" ? "invisible" : ""}
         onClick={() => window.scrollBy({ top: window.innerHeight * 0.45, behavior: "smooth" })}
       >
         Meer <span aria-hidden="true">↓</span>

@@ -8,7 +8,7 @@ const herken = (items: [string, string][]) =>
     question: "Wat is er mis met elk antwoord?",
     targets: fouten,
     items,
-    why: "weet je welke fout het is, dan weet je wat je moet zeggen.",
+    why: "leg elk antwoord naast de vraag en de bron. Kijk wat niet past, ook als het antwoord zeker klinkt.",
   });
 
 const scherp = 'algemeen wordt scherp door jouw situatie, niet door "meer" of "andere".';

@@ -26,7 +26,7 @@ export function AppQuestionScreen({ question, onNext }: { question: NonNullable<
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-5 pt-6 pb-6">
       <div className="my-auto flex flex-col gap-4">
-        <MascotSays pose="wave" line="Nog één vraagje." size="h-24 w-24" />
+        <MascotSays pose="wave" line="Nog even dit." size="h-24 w-24" />
         <h1 className="text-xl">{question.question}</h1>
         {options(question.options, first, (o) => {
           setFirst(o);

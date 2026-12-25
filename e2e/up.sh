@@ -34,9 +34,10 @@ if ! docker ps --filter "label=luktie=$version" --format '{{.Names}}' | grep -qx
     supabase/gotrue:v2.186.0 >/dev/null
   for _ in $(seq 60); do curl -sf localhost:9999/health >/dev/null && break; sleep 1; done
   cat $migrations | sql
+  # From 14.18 on: older ones can refuse a token that was just made ("JWT issued at future", a 401 right after sign-up).
   docker run -d --name luktie-rest --label "luktie=$version" --network luktie -p 127.0.0.1:3001:3000 \
     -e PGRST_DB_URI="postgres://authenticator:$db@luktie-db:5432/postgres" -e PGRST_DB_SCHEMAS=public \
-    -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$jwt" postgrest/postgrest:v14.1 >/dev/null
+    -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$jwt" postgrest/postgrest:v14.18 >/dev/null
 fi
 
 for name in gateway next; do

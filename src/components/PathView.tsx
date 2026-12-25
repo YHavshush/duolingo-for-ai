@@ -13,7 +13,7 @@ import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { bonusVisit } from "@/lib/scene/found";
 import { BonusCards } from "./scene/BonusCards";
-import { PlayIcon } from "./icons";
+import { Icon, PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { ReviewLink } from "./ReviewLink";
@@ -113,8 +113,8 @@ export function PathView() {
         )}
         {finished && (
           <div className="card mt-2 mb-4 flex items-center gap-3">
-            <span className="chip chip-flame text-lg" aria-hidden="true">
-              🏆
+            <span className="chip chip-flame" aria-hidden="true">
+              <Icon name="cup" />
             </span>
             <p className="font-extrabold">{ALL_DONE}</p>
           </div>

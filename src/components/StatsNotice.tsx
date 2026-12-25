@@ -40,7 +40,7 @@ export function StatsNotice() {
   return (
     <>
       <p className="text-sm text-ink-muted">
-        We meten hoe de app gebruikt wordt.{" "}
+        We meten het gebruik.{" "}
         <button type="button" className="cursor-pointer py-2 underline" onClick={() => setOpen(true)}>
           Wat precies?
         </button>

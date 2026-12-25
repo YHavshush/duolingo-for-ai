@@ -10,7 +10,7 @@ const foto = (context: string) =>
       ["model-picker", "Modelkiezer"],
       ["new-chat", "Nieuwe chat"],
     ],
-    why: "zo geef je bestanden en foto's mee.",
+    why: "met de + of paperclip geef je bestanden en foto's mee.",
   });
 
 const gisteren = (historyTitle: string) =>
@@ -24,7 +24,7 @@ const gisteren = (historyTitle: string) =>
       ["attach", "+"],
       ["model-picker", "Modelkiezer"],
     ],
-    why: "daar staan je eerdere gesprekken.",
+    why: 'onder "Eerdere gesprekken" open je het weer. "Nieuwe chat" begint juist leeg.',
   });
 
 export default level({
@@ -69,7 +69,7 @@ export default level({
           ["history", "Eerdere gesprekken"],
           ["send", "Verzendpijl"],
         ],
-        why: "daar zie je welk model of welke stand aanstaat. Soms staat de knop ergens anders, of zie je hem niet.",
+        why: "bij de modelkiezer zie je welk model of welke stand aanstaat. Soms staat de knop ergens anders, of zie je hem niet.",
       }),
     ),
     waarTikJe({

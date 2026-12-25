@@ -31,8 +31,8 @@ export const TASKS: Record<string, PerPersona<string>> = {
     student: "Vertel over een groepsproject dat je gaat doen en vraag welke dingen mensen dan vaak vergeten.",
   },
   "0.8": {
-    kantoor: "Vraag om een korte vaste achtergrond over je rol en je team die je kunt hergebruiken, zonder namen en zonder verzinsels.",
-    student: "Vraag om een korte vaste achtergrond over je opleiding en project die je kunt hergebruiken, zonder namen en zonder verzinsels.",
+    kantoor: "Laat de assistent een korte tekst over je rol en team maken die je steeds opnieuw kunt plakken, zonder namen en zonder verzinsels.",
+    student: "Laat de assistent een korte tekst over je opleiding en project maken die je steeds opnieuw kunt plakken, zonder namen en zonder verzinsels.",
   },
   "0.9": {
     kantoor: "Vraag de assistent om een foto van je notitie uit te typen, er een actielijstje van te maken en te zeggen wat hij niet goed kon lezen.",

@@ -19,7 +19,7 @@
   --font-display: var(--font-fredoka, ui-rounded), "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-nunito, ui-rounded), "Segoe UI", system-ui, sans-serif;
   --text-xs: 0.875rem;
-  --text-sm: 0.9375rem;
+  --text-sm: 1rem;
   --text-base: 1.0625rem;
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
@@ -271,6 +271,10 @@
   .opt:disabled {
     cursor: default;
   }
+  /* The first line of an answer sits level with the middle of its letter. */
+  .opt > em + span {
+    margin-top: calc((28px - 1lh) / 2);
+  }
   .opt > em {
     display: grid;
     place-items: center;
@@ -342,11 +346,37 @@
     pointer-events: none;
   }
 
-  /* "Meer" button on top of a sticky bottom bar, in a strip of its own: it covers no text or button. */
+  /* "Meer" button on top of a sticky bottom bar, in a strip of its own: it covers no text or button.
+     The strip hangs above the bar, which keeps the same room free above itself. */
   .more-below {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
     display: flex;
     justify-content: center;
     padding-block: 2px 8px;
+    background: var(--color-bg);
+  }
+  :has(> .more-below) {
+    margin-top: 44px;
+  }
+  /* Soft edges where a long page runs under the top or bottom bar. */
+  .more-below::before,
+  .soft-under::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  .more-below::before {
+    bottom: 100%;
+    height: 14px;
+    background: linear-gradient(to top, var(--color-bg), transparent);
+  }
+  .soft-under::after {
+    top: 100%;
+    height: 8px;
+    background: linear-gradient(to bottom, var(--color-bg), transparent);
   }
   .more-below button {
     min-height: 34px;
@@ -457,7 +487,8 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    /* Room for the focus outline, so it does not touch the label. */
+    gap: 6px;
     font-weight: 800;
     font-size: var(--text-sm);
   }
@@ -480,6 +511,9 @@
     background-position: right 14px center;
     background-size: 20px;
     background-repeat: no-repeat;
+  }
+  .input:focus-visible {
+    outline-offset: 1px;
   }
   .input::placeholder {
     color: var(--color-ink-muted);
@@ -540,6 +574,14 @@
     max-height: 20dvh;
     overflow-y: auto;
   }
+  /* Own words: passed, but not judged. */
+  .sheet-own {
+    background: var(--color-surface-2);
+  }
+  .sheet-own .sheet-mark {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
   .sheet-err {
     background: var(--color-error-soft);
   }
@@ -571,7 +613,8 @@
     position: absolute;
     inset-inline: 0;
     bottom: 100%;
-    height: 28px;
+    /* As high as the gap above the button: at the end of the text it fades nothing. */
+    height: 12px;
     background: linear-gradient(to top, var(--color-surface), transparent);
     pointer-events: none;
   }
@@ -1103,7 +1146,8 @@
   .part-voorbeeld { --part: light-dark(#7a5c00, #f0c74a); }
   .part-overnemen { --part: light-dark(#52701a, #b4d965); }
   .part-vragen { --part: light-dark(#0c6b9e, #6cc7f5); }
-  .part-eerlijk { --part: light-dark(#b4174a, #ff8cab); }
+  /* Brown: the red of a wrong answer would read as a mistake. */
+  .part-eerlijk { --part: light-dark(#7a4a2b, #d9ad8c); }
   .part-bron { --part: light-dark(#4b3fb5, #aaa2ff); }
   .part-zin { --part: light-dark(#4a5478, #aab4da); }
   .mark {
@@ -1125,32 +1169,38 @@
   /* A gap flows with the sentence: a tint and an underline, no box, so a wrapped choice stays
      one piece. Dashed is empty, solid is filled, the stronger tint is the open one. */
   .build {
-    line-height: 2.1;
+    line-height: 1.75;
   }
   @variant short {
     /* The options of the first step start at the question, so the prompt is tighter. */
     .card.build {
       padding-block: 10px;
-      line-height: 1.85;
-      font-size: 0.875rem;
+      line-height: 1.7;
+      font-size: 1rem;
     }
   }
   .gap {
-    padding: 3px 3px;
+    padding: 2px;
     border-bottom: 3px dashed var(--part);
     border-radius: 4px;
     background: color-mix(in srgb, var(--part) 16%, var(--color-surface));
     color: var(--color-ink);
     font-weight: 800;
     cursor: pointer;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
+    /* Over two lines the ends stay open, so it reads as one piece and not as two answers. */
+    -webkit-box-decoration-break: slice;
+    box-decoration-break: slice;
   }
   .gap-filled {
     border-style: solid;
   }
   .gap-open {
     background: color-mix(in srgb, var(--part) 38%, var(--color-surface));
+  }
+  /* A red cross on the green or blue of its part reads both ways. */
+  .gap-wrong {
+    border-bottom-color: var(--color-error);
+    background: var(--color-surface-2);
   }
   .gap[aria-disabled="true"] {
     cursor: default;

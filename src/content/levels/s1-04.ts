@@ -1,6 +1,6 @@
 import { beter, card, jouwBeurt, level, per, same, says, stuurBij, vulAan, watIsDitStuk } from "../builders";
 
-const tabel = "een tabel lees je in één keer.";
+const tabel = "een tabel lees je in één keer. Lopende tekst moet je eerst helemaal lezen.";
 
 const checklist = (template: string) =>
   vulAan({
@@ -8,11 +8,11 @@ const checklist = (template: string) =>
     template,
     chips: ["een checklist", "een verhaal", "7", "40", "op één A4", "als boekje"],
     answers: ["een checklist", "7", "op één A4"],
-    why: "vorm, aantal en plek samen geven een antwoord dat past.",
+    why: "om af te vinken op één blad: een checklist, 7 punten, op één A4. Een verhaal kun je niet afvinken, en 40 punten of een boekje is te lang.",
   });
 
 const pagina = "Claude gaf een antwoord van een hele pagina. Je leest het op je telefoon. Wat stuur je?";
-const korter = 'alleen "korter" is niet genoeg. Zeg hoeveel, en wat niet mag wegvallen.';
+const korter = "3 punten is genoeg, 10 is nog te veel. En wat vandaag moet, mag niet wegvallen.";
 
 const stukken = (vorm: string, context: string, taak: string) =>
   watIsDitStuk({

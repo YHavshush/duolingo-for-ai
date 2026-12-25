@@ -38,14 +38,14 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke stand past beter bij deze klus?",
         context: 'Je wilt "bedankt, tot dinsdag" netjes opschrijven voor een klant.',
         options: ["De nadenkstand, omdat de toon naar een klant ertoe doet.", "De snelle stand, omdat het om één kort, gewoon zinnetje gaat."],
         correct: "b",
         why: "belangrijk is niet hetzelfde als lastig. Eén zinnetje vraagt geen extra denktijd. De toon lees je zelf na.",
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke stand past beter bij deze klus?",
         context: "Je zoekt een spelfout in één zin van je verslag.",
         options: ["De snelle stand, omdat het om één korte, gewone zin gaat.", "De nadenkstand, omdat een spelfout in je verslag ertoe doet."],
         correct: "a",
@@ -80,7 +80,7 @@ export default level({
       template: "In de nadenk-stand is de assistent meestal ___, maar beter bij ___ vragen.",
       chips: ["trager", "lastige", "sneller", "korte"],
       answers: ["trager", "lastige"],
-      why: "je ruilt snelheid voor meer zorg.",
+      why: "nadenken kost tijd, dus hij is trager. Die tijd loont bij lastige vragen, niet bij korte.",
     }),
     stuurBij({
       question: "In de snelle stand is het antwoord op een lastige vraag te oppervlakkig. Wat doe je?",
@@ -91,12 +91,12 @@ export default level({
       ],
       correct: "b",
       results: ["ongeveer hetzelfde antwoord.", "meer kans op een grondig antwoord.", "meer tekst, niet grondiger."],
-      why: "zeg wat je mist en zet de nadenk-stand aan als die er is.",
+      why: "nog eens of langer maakt het niet beter. Zeg wat je mist en zet de nadenk-stand aan, als die er is.",
     }),
     waarNietWaar([
       ["Voor een kort mailtje is het zwaarste model de beste keuze.", false, "het is vaak trager en kan meer van je limiet kosten."],
-      ["In de nadenk-stand kan de assistent nog steeds fouten maken.", true, "blijf controleren."],
-      ["Gebruikt je collega dezelfde app, dan zien jullie dezelfde keuzes.", false, "dat hangt ook af van abonnement en beheerder."],
+      ["In de nadenk-stand kan de assistent nog steeds fouten maken.", true, "langer nadenken haalt niet alle fouten eruit. Blijf controleren."],
+      ["Gebruikt iemand anders dezelfde app, dan zien jullie dezelfde keuzes.", false, "dat hangt ook af van abonnement en beheerder."],
     ]),
   ],
   remember: {

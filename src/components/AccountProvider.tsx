@@ -6,7 +6,7 @@ import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
 import { applyLessonResult, applyReviewResult, type Progress } from "@/lib/progress";
 import { addMissed, finishReview } from "@/lib/review";
-import { readDevice, writeDevice } from "@/lib/store";
+import { clearRuns, readDevice, writeDevice } from "@/lib/store";
 import { forgetVisitor, newLink } from "@/lib/analytics";
 import { readLink, type StatsLink } from "@/lib/analytics/visitor";
 import { forgetAssistant } from "@/lib/assistant";
@@ -23,6 +23,10 @@ type Account = {
   statsLink: StatsLink | null;
   /** Last save to the account failed; progress is still on this device. */
   saveFailed: boolean;
+  /** The account has been read and saved since this person signed in here. */
+  synced: boolean;
+  /** The account was just deleted here: the start screen says so. */
+  deleted: boolean;
   /** `missed`: the questions that were wrong on the first try. They come back on a later day. */
   finishLesson: (levelId: string, result: { xp: number; accuracy: number; missed: string[] }) => Progress;
   finishReview: (result: { xp: number; asked: string[]; missed: string[] }) => Progress;
@@ -59,6 +63,7 @@ function clearDevice() {
   writeDevice(emptyDevice);
   forgetAssistant();
   forgetFound();
+  clearRuns();
 }
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
@@ -106,6 +111,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     statsLink: null,
   });
   const [saveFailed, setSaveFailed] = useState(false);
+  const [synced, setSynced] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const userRef = useRef<User | null>(null);
   // Saves run one after the other, so an older one can never overwrite a newer one.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -118,6 +125,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       try {
         await sync(supabase, user, () => userRef.current?.id === user.id);
         setSaveFailed(false);
+        if (userRef.current?.id === user.id) setSynced(true);
         return true;
       } catch (error) {
         console.warn("Saving progress failed", error);
@@ -136,6 +144,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const user = session?.user ?? null;
       const changed = user?.id !== userRef.current?.id;
       userRef.current = user;
+      if (user) setDeleted(false);
+      if (changed) setSynced(false);
       if (event === "SIGNED_OUT") {
         clearDevice();
         setSaveFailed(false);
@@ -163,6 +173,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return {
       ...auth,
       saveFailed,
+      synced,
+      deleted,
       finishLesson(levelId, { missed, ...result }) {
         const device = readDevice();
         const now = new Date();
@@ -245,9 +257,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         await queue.current;
         await deleteAccount(client());
         clearDevice();
+        setDeleted(true);
       },
     };
-  }, [auth, saveFailed, supabase, save]);
+  }, [auth, saveFailed, synced, deleted, supabase, save]);
 
   return <Context value={account}>{children}</Context>;
 }

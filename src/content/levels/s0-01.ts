@@ -38,7 +38,7 @@ export default level({
         "Een programma dat alles weet en daarom altijd het goede antwoord geeft.",
       ],
       correct: "b",
-      why: "een assistent kan soms zoeken, maar maakt vooral zelf tekst. Die tekst kan ook fout zijn.",
+      why: "hij weet niet alles: ook zijn tekst kan fout zijn. Zoeken kan soms, maar hij maakt vooral zelf tekst.",
     }),
     withTip(
       "Een **taalmodel** is het programma dat de tekst van de assistent maakt.",
@@ -54,7 +54,7 @@ export default level({
       template: "Je ___ gebruikt vaak AI voor één vaste taak. Met een ___ praat je, voor allerlei klussen. De motor daarachter is een ___.",
       chips: ["spamfilter", "assistent", "taalmodel", "website", "database"],
       answers: ["spamfilter", "assistent", "taalmodel"],
-      why: "beide gebruiken AI. Een spamfilter doet één ding, met een assistent praat je over van alles.",
+      why: "een spamfilter doet één ding, met een assistent praat je over van alles. Een taalmodel maakt de tekst en is geen website of database.",
     }),
     per(
       sorteerDit([

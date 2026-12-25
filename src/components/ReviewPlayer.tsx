@@ -54,7 +54,7 @@ export function ReviewPlayer() {
   const minutes = Math.ceil(slots.length / 2);
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
-      <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+      <Link href="/" aria-label="Sluiten" className="-ml-0.5 grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
         ×
       </Link>
       <div className="flex flex-1 flex-col justify-center gap-5 pb-5">

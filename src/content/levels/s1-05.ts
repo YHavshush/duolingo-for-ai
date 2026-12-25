@@ -10,7 +10,7 @@ const stukken = (context: string, rol: string, taak: string, vorm: string) =>
       [taak, "Taak"],
       [vorm, "Vorm"],
     ],
-    why: "nu ken je de vier bouwstenen: Rol, Taak, Context en Vorm. Je hebt ze niet altijd alle vier nodig.",
+    why: "Rol is wie de assistent speelt, Taak wat de assistent doet, Context jouw situatie, Vorm lengte en opmaak. Je hebt ze niet altijd alle vier nodig.",
   });
 
 const stijf = (schreef: string, a: string, b: string, c: string) =>
@@ -24,7 +24,7 @@ const stijf = (schreef: string, a: string, b: string, c: string) =>
     ],
     correct: "c",
     results: [says("Copilot", `"${a}"`), says("Copilot", `"${b}"`), says("Copilot", `"${c}"`)],
-    why: "C zegt wie leest én hoe het moet klinken.",
+    why: "C zegt wie leest én hoe het moet klinken. Alleen vriendelijker of korter blijft het stijf.",
   });
 
 export default level({
