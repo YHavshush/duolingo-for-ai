@@ -40,7 +40,8 @@ test.concurrent("signing out while saving fails", async () => {
       const device = JSON.parse(localStorage.getItem("progress:v2")!);
       const now = new Date();
       const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-      localStorage.setItem("progress:v2", JSON.stringify({ ...device, today: { day, seconds: 150, goalShown: false } }));
+      // The part the account holds stays as it is, so the day comes to 150 seconds on both.
+      localStorage.setItem("progress:v2", JSON.stringify({ ...device, today: { ...device.today, day, seconds: 150, goalShown: false } }));
     });
     await page.reload();
     await p.button("Uitloggen").click();

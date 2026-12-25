@@ -57,6 +57,18 @@ export type Answer =
   | { type: "waar-of-niet-waar"; values: Record<string, boolean> }
   | { type: "wat-is-dit-stuk" | "koppel" | "sorteer" | "welke-functie"; mapping: Record<string, string> };
 
+/** The sentence that had to be tapped, in the words of its question: "Goed is 2" reads as "2 is true". */
+export function nameSentence(question: string, number: string): string {
+  const wrong = /met de bron/.test(question)
+    ? "klopt niet met de bron"
+    : /uit de bron/.test(question)
+      ? "komt niet uit de bron"
+      : /in de bron/.test(question)
+        ? "staat niet in de bron"
+        : "is fout";
+  return `Zin ${number} ${wrong}.`;
+}
+
 export function checkAnswer(puzzle: Puzzle, answer: Answer): boolean {
   if (answer.type !== puzzle.type) return false;
   switch (puzzle.type) {
@@ -265,6 +277,12 @@ export function unquoteList(text: string): string {
   return text
     .replace(/^["“]((?:[-•] [^\n]*\n)*[-•] [^\n]*?)["”]$/gm, "$1")
     .replace(/^["“](\*\*[^*\n]+:\*\*[\s\S]*)["”]$/, "$1");
+}
+
+/** The answers under one question look alike: when one of them loses its quote marks, they all do. */
+export function unquoteAlike(answers: string[]): string[] {
+  if (answers.every((a) => unquoteList(a) === a)) return answers;
+  return answers.map((a) => a.replace(/^["“]([\s\S]*)["”]$/, "$1"));
 }
 
 /** The punctuation a sentence part starts with, which must stay on the line of the gap before it. */

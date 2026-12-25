@@ -7,6 +7,7 @@ import { addFound, bonusVisit, readFound, useFound } from "@/lib/scene/found";
 import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
 import { useAccount } from "../AccountProvider";
+import { useDevice } from "@/lib/store";
 import { paintRest, part, type Stage } from "./paint";
 import { perform } from "./perform";
 import styles from "./scene.module.css";
@@ -50,6 +51,8 @@ function Gate({ title, text, children }: { title: string; text?: string; childre
 type Report = { outcome: Outcome; order: string; fresh: string | undefined };
 
 function Scene({ round }: { round: Round }) {
+  const account = useAccount();
+  const thisDeviceOnly = !useDevice().inAccount;
   const uid = useId().replace(/[^\w-]/g, "");
   const found = useFound()[round.id];
   const [text, setText] = useState(round.start);
@@ -124,7 +127,10 @@ function Scene({ round }: { round: Round }) {
     // One new ending per attempt.
     const known = readFound()[round.id];
     const fresh = outcome.endings.find((id) => !known.includes(id));
-    if (fresh) addFound(round.id, fresh);
+    if (fresh) {
+      addFound(round.id, fresh);
+      account.saveEnding();
+    }
     showRef.current = null;
     lastRef.current = outcome;
     setLastMistakes(outcome.mistakes);
@@ -311,7 +317,7 @@ function Scene({ round }: { round: Round }) {
 
           <section className="flex flex-col gap-2">
             <h2 className="text-lg">
-              {found.length} van {round.endings.length} eindes op dit apparaat
+              {found.length} van {round.endings.length} eindes {thisDeviceOnly ? "op dit apparaat" : "gevonden"}
             </h2>
             <p className="text-sm">Per keer vind je hoogstens één nieuw einde. Andere fouten geven andere eindes.</p>
             <ul className="grid grid-cols-2 gap-2">

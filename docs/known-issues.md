@@ -28,7 +28,7 @@
 - 2026-12-23 · Workers AI free allocation is 10,000 Neurons per day, reset at 00:00 UTC (estimate: several hundred reviews). After that Cloudflare answers 429 and learners silently get the rule-based coach until the reset. On Workers Paid, use above the allocation is billed instead. The only sign is a `Coach fallback:` line in the server logs.
 - 2026-12-23 · `/api/coach` allows 10 requests per minute per IP, then answers with the local coach. The counter is in memory, so per server instance only: not a hard cap. A whole office or school behind one IP shares it.
 - 2026-12-23 · The answer to "Welke assistent ga jij gebruiken?" (level 0.2) stays on the device and is not used yet (0.3 wants a tool-specific line).
-- 2026-12-24 · Daily goal time and the "shown once" flag are device-only (no database column). Practice time counts lesson steps only (not "Jouw beurt"), at most 60 s per step.
+- 2026-12-24 · Today's practice time follows the account (migration `20261225200000_practice_and_found.sql`, applied to the live project on 2026-12-25); the "shown once" flag stays on the device. When a write gets no answer and another device adds time before the next read, the unanswered time may be dropped rather than counted twice. Practice time counts lesson steps only (not "Jouw beurt"), at most 60 s per step.
 
 ## Content to confirm (Yonathan)
 - 2026-12-23 · 0.10 Sorteer has 3 bins; a Waar/niet waar group re-queues as one puzzle. Both are built that way.
@@ -47,7 +47,7 @@
 ## Account and settings (23 Dec)
 - 2026-12-24 · Sign-up, login, sync to a second device, sign-out and account deletion run in `npm run play` against a real Supabase login and database in Docker, with the repo's migrations. Not yet done with an account on the live project.
 - A setting (goal, office or student, AI feedback) that could not be saved is not sent again: the next sync takes the account's old value back. The learner does see “Opslaan lukt nu niet”. A "no" to AI feedback does hold on the device itself, but another device may still see the old "yes".
-- Bonus endings live on the device only, so signing out clears them for good. Keeping them needs a column in the account.
+- Bonus endings follow the account since the same migration. What could not be stored yet stays on the device after signing out, for the same account (`src/lib/parked.ts`).
 - Not tested: Safari or a real iPhone (no WebKit in the cloud session), sound by ear.
 - The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
 - With a forced light or dark theme the browser's status bar colour still follows the system.

@@ -73,7 +73,7 @@ describe("daily goal", () => {
     const goal = "Dagdoel gehaald: 5 minuten. Meer mag, hoeft niet.";
     expect(texts(moments(before, "0.2", "2026-12-23", { goal: 5, today }))).toContain(goal);
     // Minutes are counted per device, so with an account the line says which.
-    expect(texts(moments(before, "0.2", "2026-12-23", { goal: 5, today, signedIn: true }))).toContain(
+    expect(texts(moments(before, "0.2", "2026-12-23", { goal: 5, today, thisDeviceOnly: true }))).toContain(
       "Dagdoel gehaald: 5 minuten op dit apparaat. Meer mag, hoeft niet.",
     );
     expect(texts(moments(before, "0.2", "2026-12-23", { goal: 5, today: { ...today, goalShown: true } }))).not.toContain(goal);

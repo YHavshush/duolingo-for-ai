@@ -25,9 +25,9 @@ const welkAccount = (context: string) =>
   checkEerst({
     question: "Welke vraag stel je eerst?",
     context,
-    options: ["Kan ik de namen vervangen door letters?", "Kan de assistent zoveel berichten in één keer aan?", "In welk account zit ik nu?"],
+    options: ["Welke kopjes wil ik in het overzicht?", "Kan de assistent zoveel berichten in één keer aan?", "In welk account zit ik nu?"],
     correct: "c",
-    why: "het account bepaalt wie erbij kan en welke regels gelden. Namen vervangen en de lengte komen daarna.",
+    why: "het account bepaalt wie erbij kan en welke regels gelden. De kopjes en de lengte komen daarna.",
   });
 
 const nietInBron = (source: string, sentences: string[], why: string) =>
@@ -146,7 +146,7 @@ export default level({
           ["vorm", "iets overzichtelijks", "een overzicht in punten, per project", "drie kopjes: afwezig, projecten, mijn taken"],
           ["resultaat", "Doe je best.", "Na het lezen weet ik wat ik vandaag moet doen.", "Verzin niets en zet bij twijfel \"navragen\"."],
         ],
-        why: "zeg wat er speelt, hoe het eruit moet zien en waar het goed genoeg voor moet zijn.",
+        why: "zeg wat er speelt, hoe het eruit moet zien en wanneer het antwoord goed is.",
       }),
       bouw({
         question: "Bouw je studieprompt. Kies bij elk vak het sterkste stuk.",
@@ -157,7 +157,7 @@ export default level({
           ["vorm", "iets overzichtelijks", "de les in 5 punten en mijn to-dolijst", "drie kopjes: les, mijn taken, open vragen"],
           ["resultaat", "Doe je best.", "Na het lezen weet ik wat ik vandaag moet doen.", "Verzin niets en zet bij twijfel \"navragen\"."],
         ],
-        why: "zeg wat er speelt, hoe het eruit moet zien en waar het goed genoeg voor moet zijn.",
+        why: "zeg wat er speelt, hoe het eruit moet zien en wanneer het antwoord goed is.",
       }),
     ),
   ],

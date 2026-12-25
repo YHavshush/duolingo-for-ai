@@ -9,7 +9,7 @@ export function SkillCards({ progress }: { progress: Progress }) {
   const xp = skillXp(progress);
   return (
     <section aria-labelledby="skills">
-      <h2 id="skills" className="mx-1 mb-2 text-lg">
+      <h2 id="skills" className="mb-2 text-lg">
         Wat je al kunt
       </h2>
       <ul className="flex flex-col gap-2.5">

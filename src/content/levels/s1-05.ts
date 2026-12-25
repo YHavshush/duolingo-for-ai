@@ -27,6 +27,15 @@ const stijf = (voor: string, schreef: string, a: string, b: string, c: string) =
     why: "C zegt wie leest én hoe het moet klinken. Alleen vriendelijker of korter blijft het stijf.",
   });
 
+const rol = (wie: string) =>
+  waarNietWaar([
+    ["Zonder rol wordt een antwoord meestal slecht.", false, "Een duidelijke taak en context zijn vaak genoeg."],
+    [`Met de rol '${wie}' kun je de assistent je werk laten testen.`, true, "Je krijgt kritischere vragen."],
+    ["Vraag je om een formele toon, dan weet de assistent ook voor wie het is.", false, '"Formeel" zegt hoe het klinkt, niet wie leest of wat die al weet.'],
+  ]);
+
+const rolTip = (wie: string) => `Je kunt ook een **rol** geven: "Kijk mee als een ${wie}." Dat helpt, maar is niet altijd nodig.`;
+
 export default level({
   id: "1.5",
   title: "Toon en lezer",
@@ -109,11 +118,7 @@ export default level({
         "Hey, ik ben iets later!",
       ),
     ),
-    waarNietWaar([
-      ["Zonder rol wordt een antwoord meestal slecht.", false, "Een duidelijke taak en context zijn vaak genoeg."],
-      ["Met de rol 'strenge docent' kun je de assistent je werk laten testen.", true, "Je krijgt kritischere vragen."],
-      ["Vraag je om een formele toon, dan weet de assistent ook voor wie het is.", false, '"Formeel" zegt hoe het klinkt, niet wie leest of wat die al weet.'],
-    ]),
+    per(rol("kritische klant"), rol("strenge docent")),
   ],
   remember: {
     title: "Lezer en toon",
@@ -121,7 +126,7 @@ export default level({
     points: [
       { icon: "person", text: "Noem de **lezer**, zoals een klant, een collega of je docent." },
       { icon: "chat", text: "Noem de **toon**: kort, vriendelijk, los of formeel." },
-      { icon: "star", text: 'Je kunt ook een **rol** geven: "Kijk mee als een strenge docent." Dat helpt, maar is niet altijd nodig.' },
+      { icon: "star", text: per(rolTip("kritische klant"), rolTip("strenge docent")) },
     ],
   },
   yourTurn: jouwBeurt(

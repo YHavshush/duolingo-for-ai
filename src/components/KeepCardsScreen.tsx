@@ -46,7 +46,7 @@ export function KeepCardsScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-5 pt-4 pb-8">
-      <Link href="/account" aria-label="Terug naar je account" className="-ml-2.5 grid h-11 w-11 place-items-center">
+      <Link href="/account" aria-label="Terug naar je account" className="-ml-4 grid h-11 w-11 place-items-center">
         <Icon name="back" size={24} />
       </Link>
       <div>
