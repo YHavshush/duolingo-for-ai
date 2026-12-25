@@ -81,6 +81,7 @@ const LABELS = [
   /\ser (?:moet|mag|komt?)\s+(?!(?:geen|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)\s+op(?=\s(?:te )?(?:staan|komen)|[.,!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+(?!(?:dat|geen|zonder|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?!de taart|het op|hem op)(?:er\s+)?([^.,;:!?]{2,40}?)\s+(?:erop|op)(?=[\s.,!?])/i,
+  /\s[Mm]et\s+(\p{Lu}[^.,;:!?]{2,40}?)\s+erop(?=[\s.,!?])/u,
   /\s(gefeliciteerd,?[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i,
 ];
 
@@ -141,7 +142,7 @@ export function readCake(raw: string): CakeOrder {
       `|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}${nuts}` +
       `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit)`,
   ).test(rest);
-  const wantsNuts = !noNuts && new RegExp(`(?<!\\w)(?:met|extra|veel|vol|wel|en|plus) (?:\\w+ )?${nuts}`).test(rest);
+  const wantsNuts = !noNuts && new RegExp(`(?<!\\w)(?:met|extra|veel|vol|wel|en|plus) (?:\\w+ )?${nuts}|${nuts} (?:zijn|mogen) (?:wel |ook )?(?:prima|goed|oké|ok|lekker|welkom|erop|er op)`).test(rest);
   const has = (word: string) => new RegExp(`(?<!geen |zonder )${word}`).test(rest);
 
   return {

@@ -135,6 +135,23 @@ describe("plain Dutch as people type it", () => {
     expect(lezer("Schrijf aan Fatima dat het overleg niet doorgaat")).toBe("aan Fatima");
   });
 
+  it("reads a request that comes after an introduction", () => {
+    const found = parts("0.1", "Mijn tante werkt al jaren bij de gemeente en heeft nog nooit met AI gewerkt. Kun je haar in drie zinnetjes uitleggen wat voor ding jij bent, zonder moeilijke termen?");
+    expect(found.taak).toBe("Kun je haar in drie zinnetjes uitleggen wat voor ding jij bent");
+    expect(found.lezer).toBe("Mijn tante");
+  });
+
+  it.each([
+    ["Ik zit met mijn vader aan tafel. Kun jij hem vertellen wat jij bent?", "mijn vader"],
+    ["Mag ik een uitleg van drie zinnen over wat je bent, bedoeld voor de receptie?", "voor de receptie"],
+    ["Beschrijf jezelf alsof je tegen een kind van 10 praat", "alsof je tegen een kind van 10 praat"],
+    ["Kun je mij uitleggen wat jij bent? Ik heb nog nooit AI gebruikt.", "Ik heb nog nooit AI gebruikt"],
+    ["Vertel mijn schoonzus wat AI is. Ze werkt in de zorg.", "mijn schoonzus"],
+  ])("knows the reader in: %s", (prompt, lezer) => {
+    expect(parts("0.1", prompt).lezer).toBe(lezer);
+    expect(parts("0.1", prompt).taak).toBeTruthy();
+  });
+
   it("does not take other words for the reader or the context", () => {
     expect(parts("0.1", "Vat mijn berichten van vandaag die belangrijk zijn samen").lezer).toBeFalsy();
     expect(parts("0.1", "Ik ben zelf moeder van twee. Schrijf een tekst over mijn moeder").lezer).toBeFalsy();

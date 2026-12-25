@@ -26,7 +26,7 @@ type Part = {
 
 /** Where a group of words ends: a comma or full stop, or a word that starts something new. */
 const STOP = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:en|maar|zodat|omdat|want)\\s)";
-const TASK_END = `${STOP}|\\s(?=(?:voor|waar\\p{L}*|die|met|aan|als|alsof|om te|zoals)\\s)`;
+const TASK_END = `${STOP}|(?<! wat)\\s(?=(?:voor|waar\\p{L}*|die|met|aan|als|alsof|om te|zoals)\\s)`;
 /** After "die …" the description runs on, also over "en" and "met". */
 const CLAUSE_END = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)";
 const MIN_WORDS = 3;
@@ -81,9 +81,9 @@ const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien
 const OUR = "(?:mijn|ons|onze)";
 
 /** Who may read it. */
-const FAMILY = "(?:\\p{L}*(?:moeder|vader|buurman|buurvrouw)|oma|opa|zus|broer|vrouw|kinderen)";
+const FAMILY = "(?:\\p{L}*(?:moeder|vader|buurman|buurvrouw)|\\p{L}*zus|oma|opa|tante|oom|broer|vrouw|man|partner|kinderen)";
 const PERSON =
-  "(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|receptionist(?:e)?|publiek|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|vriend(?:in|en)?|iemand)";
+  "(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|receptionist(?:e)?|publiek|groep(?:sgenoten)?|medewerkers?|beginners?|receptie|afdeling|ouders|ouderen|stagiair|vriend(?:in|en)?|iemand)";
 
 export const PARTS: Record<PartId, Part> = {
   zin: {
@@ -96,7 +96,7 @@ export const PARTS: Record<PartId, Part> = {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has([VERB, TASK_END], /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/, /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END], [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"]),
+    ...has([VERB, TASK_END], [word("(?:kun|kan|wil|zou) je|mag ik"), TASK_END], /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/, /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END], [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"]),
   },
   context: {
     label: "Context",
@@ -138,15 +138,16 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"voor een nieuwe collega" of "Mail aan de klant"',
     // Only the person, not the words after it: those are often the task again.
     ...has(
-      [word("alsof ik"), STOP],
+      [word("alsof (?:ik|je|jij)"), STOP],
       // Someone described with "die" runs to the end of that description, "en" included.
       [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],
       word(`(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
       // "Een tekst over mijn moeder" is about them, not for them.
       word(
-        `(?<!(?:over|van|ben|met) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
+        `(?<!(?:over|van|ben) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
       ),
-      /(?<![\p{L}\p{N}])aan (?!het |de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
+      /(?<![\p{L}\p{N}])aan (?!het |tafel|de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
+      word("ik (?:heb|ben|weet|werk) (?:[\\p{L}\\p{N}]+ ){0,4}(?:nog nooit|nieuw|niks|niets|weinig|beginner|leek)(?: [\\p{L}\\p{N}]+){0,3}"),
       word("alsof"),
     ),
   },

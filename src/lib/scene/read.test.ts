@@ -217,8 +217,16 @@ describe("orders that look like their opposite", () => {
     expect(readCake("Een taart. Let op: noten erop graag").noNuts).toBe(false);
     expect(readCake("Een taart. Let op: noten zijn gevaarlijk voor Sanne").noNuts).toBe(true);
   });
+  it("hears that nuts are fine", () => {
+    expect(readCake("Een taart voor 12 man, noten zijn prima")).toMatchObject({ noNuts: false, wantsNuts: true });
+    expect(readCake("Een taart voor 12 man, noten zijn niet goed")).toMatchObject({ noNuts: true, wantsNuts: false });
+  });
   it("does not write a reason on the cake", () => {
     expect(readCake("Een taart. Er mogen geen noten op staan: Sanne is allergisch").text).toBeNull();
+  });
+  it("reads the text in 'met … erop', but not the topping", () => {
+    expect(readCake("Een taart met Van harte Sanne erop").text).toBe("Van harte Sanne");
+    expect(readCake("Een taart met aardbeien erop").text).toBeNull();
   });
   it("hears who may not know", () => {
     expect(readWeek("Maak een overzicht. Vertel het Fatima niet.").secret).toBe(true);
