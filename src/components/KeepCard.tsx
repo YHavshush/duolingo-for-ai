@@ -6,6 +6,7 @@ import type { KeepCard as Card, Level } from "@/content/types";
 import { keepColour, keepNumber } from "@/lib/keep";
 import { KeepIcon } from "./KeepIcon";
 import { Mascot } from "./Mascot";
+import { NextButton } from "./NextButton";
 import { Explained } from "./ui";
 
 /** The card of one level: its subject and the three things to remember. */
@@ -15,7 +16,7 @@ export function KeepCard({ level, card }: { level: Level; card: Card }) {
       <div className="keep-art grid h-28 place-items-center short:h-20 [@media(max-height:680px)]:hidden">
         <Mascot pose="proud" className="h-26 w-26 short:h-19 short:w-19" decorative />
       </div>
-      <h2 className="px-1 text-2xl text-white short:text-xl">{card.title}</h2>
+      <h2 className="text-2xl text-white short:text-xl">{card.title}</h2>
       <ul className="flex flex-col gap-2 short:gap-1.5">
         {card.points.map(({ icon, text }) => (
           <li key={text} className="flex items-center gap-3 rounded-md bg-surface px-3 py-2.5 short:py-1.5">
@@ -45,9 +46,7 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
       <div className="deal my-auto">
         <KeepCard level={level} card={card} />
       </div>
-      <button type="button" className="btn" onClick={onNext}>
-        {isNew ? "Kaart bewaren" : "Verder"}
-      </button>
+      <NextButton onClick={onNext}>{isNew ? "Kaart bewaren" : "Verder"}</NextButton>
     </main>
   );
 }

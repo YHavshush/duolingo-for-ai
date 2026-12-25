@@ -36,7 +36,7 @@ export default level({
       screen: {
         sidebar: ["Nieuwe chat", "Eerdere gesprekken"],
         modelPicker: "Snel",
-        callouts: ["Hier typ je", "Hier voeg je iets toe", "Hier kies je model of stand", "Hier vind je oude gesprekken"],
+        callouts: ["Hier begin je opnieuw", "Hier vind je oude gesprekken", "Hier kies je model of stand", "Hier voeg je iets toe", "Hier typ je"],
         caption: 'De knop "Nieuwe chat" heet soms "New chat".',
       },
     }),
@@ -69,7 +69,7 @@ export default level({
           ["history", "Eerdere gesprekken"],
           ["send", "Verzendpijl"],
         ],
-        why: "daar staat de naam van het model. Soms staat hij ergens anders, of zie je hem niet.",
+        why: "daar zie je welk model of welke stand aanstaat. Soms staat de knop ergens anders, of zie je hem niet.",
       }),
     ),
     waarTikJe({

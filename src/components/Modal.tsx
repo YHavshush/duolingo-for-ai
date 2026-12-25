@@ -9,7 +9,13 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    return () => dialog.close();
+    // The page behind it stays where it is.
+    const { style } = document.documentElement;
+    style.overflow = "hidden";
+    return () => {
+      style.overflow = "";
+      dialog.close();
+    };
   }, []);
 
   return (
@@ -20,6 +26,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       onCancel={(e) => {
         e.preventDefault();
         onClose();
+      }}
+      onClick={(e) => {
+        // A tap beside the sheet lands on the dialog itself, outside its box.
+        if (e.target === ref.current && e.clientY < ref.current.getBoundingClientRect().top) onClose();
       }}
     >
       <div className="flex flex-col gap-3">

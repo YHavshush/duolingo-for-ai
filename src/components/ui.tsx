@@ -32,7 +32,25 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
       </>
     );
   }
-  return <p className={`whitespace-pre-line ${className}`}>{inline(text.replace(/^- /gm, "• "))}</p>;
+  const lines = text.split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
+  return (
+    <p className={`whitespace-pre-line ${className}`}>
+      {lines.map(({ line, item }, i) =>
+        item ? (
+          // The second line of an item starts under its text, not under the bullet.
+          <span key={i} className="flex gap-1.5">
+            <span>{item[1]}•</span>
+            <span className="min-w-0">{inline(item[2])}</span>
+          </span>
+        ) : (
+          <Fragment key={i}>
+            {inline(line)}
+            {i < lines.length - 1 && !(line && lines[i + 1].item) && "\n"}
+          </Fragment>
+        ),
+      )}
+    </p>
+  );
 }
 
 function Table({ head, rows, className }: { head: string[]; rows: string[][]; className: string }) {

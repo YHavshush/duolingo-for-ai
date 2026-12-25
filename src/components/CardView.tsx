@@ -113,7 +113,7 @@ function ScreenDrawing({ screen }: { screen: MockScreen }) {
         <div className="flex w-32 flex-none flex-col gap-2 rounded-md bg-surface-2 p-2">
           {screen.sidebar.map((item, i) => (
             <span key={item} className="flex items-center gap-1 leading-tight">
-              {i === screen.sidebar.length - 1 && mark(4)}
+              {mark(i + 1)}
               {item}
             </span>
           ))}
@@ -123,9 +123,9 @@ function ScreenDrawing({ screen }: { screen: MockScreen }) {
             {screen.modelPicker} ▾ {mark(3)}
           </span>
           <span className="flex items-center gap-1 rounded-full border-2 border-border bg-surface px-2 py-2">
-            + {mark(2)}
+            + {mark(4)}
             <span className="min-w-0 flex-1 truncate text-ink-muted">Typ…</span>
-            {mark(1)}
+            {mark(5)}
           </span>
         </div>
       </div>

@@ -3,13 +3,13 @@ import { beter, card, jouwBeurt, kloptDit, level, per, same, says, stuurBij, vul
 const berichten =
   "Sanne: kun je de offerte voor Zuid vrijdag nakijken?\nMark: overleg Noord is verplaatst naar donderdag 10.00.\nFatima: ik mis nog jouw uren.";
 
-const vul = (template: string, answers: string[]) =>
+const vul = (template: string, answers: string[], why: string) =>
   vulAan({
     question: "Vul aan",
     template,
     chips: ["berichten", "vraag", "begrip", "voorbeeld", "bijlage", "adres"],
     answers,
-    why: "duidelijke woorden geven een bruikbaar antwoord.",
+    why,
   });
 
 export default level({
@@ -65,7 +65,7 @@ export default level({
     ),
     per(
       stuurBij({
-        question: "In dit lijstje van Claude zie je niet wat het eerst af moet. Wat stuur je?",
+        question: "In dit lijstje van Copilot zie je niet wat het eerst af moet. Wat stuur je?",
         source: "- Sanne: offerte Zuid nakijken, vrijdag.\n- Mark: overleg Noord, donderdag 10.00.\n- Fatima: jouw uren, geen datum genoemd.",
         options: [
           "Zet de punten op alfabet, op naam van de collega.",
@@ -74,9 +74,9 @@ export default level({
         ],
         correct: "b",
         results: [
-          says("Claude", "Claude sorteert op naam. Wat haast heeft, zie je niet."),
-          says("Claude", "Claude zet de punten op datum en meldt waar geen datum is."),
-          says("Claude", "Claude kort in. De volgorde blijft gelijk."),
+          says("Copilot", "Copilot sorteert op naam. Wat haast heeft, zie je niet."),
+          says("Copilot", "Copilot zet de punten op datum en meldt waar geen datum is."),
+          says("Copilot", "Copilot kort in. De volgorde blijft gelijk."),
         ],
         why: "je wilt zien wat het eerst af moet, dus vraag om volgorde op datum. Op naam of korter lost dat niet op.",
       }),
@@ -98,8 +98,8 @@ export default level({
       }),
     ),
     per(
-      vul("Maak van deze ___ een lijstje met per persoon de ___.", ["berichten", "vraag"]),
-      vul("Leg dit ___ uit in gewone taal, met een ___.", ["begrip", "voorbeeld"]),
+      vul("Maak van deze ___ een lijstje met per persoon de ___.", ["berichten", "vraag"], "je wilt weten wat iedereen je vraagt. Zeg waar het lijstje over gaat en wat erin moet."),
+      vul("Leg dit ___ uit in gewone taal, met een ___.", ["begrip", "voorbeeld"], "je wilt één woord snappen. Zeg wat je uitgelegd wilt hebben en wat erbij helpt."),
     ),
     per(
       kloptDit({

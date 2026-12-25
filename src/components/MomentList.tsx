@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import type { Moment, MomentId } from "@/lib/moments";
+import { Flame } from "./ui";
 
-const art: Record<MomentId, { icon: string; chip: string }> = {
-  streak: { icon: "🔥", chip: "chip-flame" },
+const art: Record<MomentId, { icon: ReactNode; chip: string }> = {
+  streak: { icon: <Flame size={22} />, chip: "chip-flame" },
   "first-level": { icon: "🎉", chip: "chip-accent" },
   perfect: { icon: "⭐", chip: "chip-flame" },
   goal: { icon: "🎯", chip: "chip-success" },
