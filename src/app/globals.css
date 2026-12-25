@@ -7,8 +7,11 @@
   Declared once here; the default is light "blauw". Accents and dark mode only override.
   Accent: data-accent="blauw|violet|koraal|teal" on <html>.
 */
-/* Small phones (360x740): result screens and puzzles tighten up. */
-@custom-variant short (@media (max-height: 800px));
+/*
+  Only truly small screens tighten up (360x640, iPhone SE). Safari's bars leave a normal
+  iPhone 660 to 780 px high, and there the text must stay full size.
+*/
+@custom-variant short (@media (max-height: 640px));
 
 @theme static {
   --font-display: var(--font-fredoka, ui-rounded), "Segoe UI", system-ui, sans-serif;
@@ -180,7 +183,8 @@
   body {
     background: var(--color-bg);
     color: var(--color-ink);
-    font: 400 var(--text-base) / 1.5 var(--font-body);
+    /* Semibold like the design mockups: the regular weight read as thin on a phone. */
+    font: 600 var(--text-base) / 1.5 var(--font-body);
     -webkit-font-smoothing: antialiased;
     /* Long links or typed words wrap instead of widening the page. */
     overflow-wrap: break-word;
@@ -1000,7 +1004,7 @@
   }
   .in-colour strong {
     color: var(--color-accent-ink);
-    font-weight: inherit;
+    font-weight: 800;
   }
 
   /* A soft tinted shape behind a drawing or header. */

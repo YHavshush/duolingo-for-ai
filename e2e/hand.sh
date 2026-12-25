@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Use the app by hand in a real browser that stays open between commands. For the ui-reviewer agent.
 #   export HAND_OUT=/tmp/my-review              a folder of your own; the report goes in it too
-#   bash e2e/hand.sh phone-light open [url]     a new, empty device: phone, small or laptop, light or dark
+#   bash e2e/hand.sh phone-light open [url]     a new, empty device: phone, large, small or laptop, light or dark
 #   bash e2e/hand.sh phone-light look start     sharp screenshot; the path is printed
 #   bash e2e/hand.sh phone-light click e12      any other command: npx playwright cli --help
 # COACH_URL=<share link of a Vercel preview> gives the local app the real AI feedback of that preview.
@@ -19,10 +19,12 @@ session=$screen-$(cksum <<<"$out" | cut -d" " -f1)
 hand() { npx --no-install playwright cli -s="$session" "$@"; }
 
 case ${screen%-*} in
-  phone) width=390 height=844 mobile=true ;;
+  # The visible part of an iPhone in Safari, bars shown (iPhone 13, and the Pro Max size).
+  phone) width=390 height=664 mobile=true ;;
+  large) width=430 height=776 mobile=true ;;
   small) width=360 height=640 mobile=true ;;
   laptop) width=1440 height=900 mobile=false ;;
-  *) echo "Kies phone, small of laptop"; exit 1 ;;
+  *) echo "Kies phone, large, small of laptop"; exit 1 ;;
 esac
 case ${screen##*-} in light | dark) ;; *) echo "Kies light of dark"; exit 1 ;; esac
 

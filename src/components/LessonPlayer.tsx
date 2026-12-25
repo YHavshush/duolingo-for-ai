@@ -355,7 +355,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
             {slot.tip && !repeat && (
               <div className="flex items-center gap-3">
                 <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
-                <div className="bubble bubble-left !text-sm short:!py-1 short:after:hidden">
+                <div className="bubble bubble-left !text-base short:!py-1 short:after:hidden">
                   <p className="eyebrow">Tip</p>
                   <Explained text={slot.tip} className="font-body font-normal" />
                 </div>

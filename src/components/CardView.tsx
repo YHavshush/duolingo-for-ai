@@ -65,7 +65,7 @@ function TileCard({ card, persona }: { card: Card; persona: Persona }) {
     <div className="rise flex flex-col gap-3 short:gap-2">
       <div>
         <h1 className="text-2xl short:text-xl">{heading}</h1>
-        {body && <Rich text={body} className="in-colour text-lg short:text-sm" />}
+        {body && <Rich text={body} className="in-colour text-lg short:text-base" />}
       </div>
       <ul className="flex flex-col gap-3 short:gap-2">
         {card.tiles!.map(({ icon, title, text }) => (
@@ -77,12 +77,12 @@ function TileCard({ card, persona }: { card: Card; persona: Persona }) {
             )}
             <span className="min-w-0">
               <span className="block leading-snug font-extrabold">{title}</span>
-              {text && <Rich text={text} className="in-colour leading-snug short:text-sm" />}
+              {text && <Rich text={text} className="in-colour leading-snug short:text-base" />}
             </span>
           </li>
         ))}
       </ul>
-      {card.foot && <Rich text={card.foot} className="in-colour text-lg short:text-sm" />}
+      {card.foot && <Rich text={card.foot} className="in-colour text-lg short:text-base" />}
       {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
     </div>
   );
@@ -92,7 +92,7 @@ function TileCard({ card, persona }: { card: Card; persona: Persona }) {
 function ExampleCard({ example, text }: { example: Example; text: string }) {
   const { part = "taak", title = "Zie je het verschil?", talk } = example;
   return (
-    <div className={`rise part-${part} flex flex-col gap-4 short:gap-2`}>
+    <div className={`rise part-${part} flex flex-col gap-5 short:gap-2`}>
       <div>
         <p className="eyebrow">Voorbeeld</p>
         <h1 className="text-2xl short:text-lg">{title}</h1>
@@ -100,7 +100,7 @@ function ExampleCard({ example, text }: { example: Example; text: string }) {
       {talk.map((exchange) => (
         <ExchangeCard key={exchange.label} {...exchange} />
       ))}
-      <Explained text={text} className="text-lg whitespace-pre-line short:text-sm" />
+      <Explained text={text} className="text-lg whitespace-pre-line short:text-base [&_span]:font-extrabold" />
     </div>
   );
 }
@@ -109,11 +109,11 @@ function ExchangeCard({ label, ask, answer, good }: Exchange) {
   return (
     <section className={`card flex flex-col gap-2 short:gap-1 short:!px-2.5 short:!py-1.5 ${good ? "example-good rise delay-2" : ""}`}>
       <h2 className="text-sm">{label}</h2>
-      <p className="talk talk-ask short:text-sm">
+      <p className="talk talk-ask short:text-base">
         <span className="sr-only">Jij: </span>
         <Marked text={ask} />
       </p>
-      <p className="talk talk-answer short:text-sm">
+      <p className="talk talk-answer short:text-base">
         <span className="sr-only">Assistent: </span>
         <Marked text={answer} />
       </p>
