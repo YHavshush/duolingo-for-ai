@@ -1,0 +1,21 @@
+{
+  "report": "20261225T112333-hand7.md",
+  "files": {
+    "src/app/globals.css": "f01007b17868158e",
+    "src/components/CardView.tsx": "6d057e7ac2d7552f",
+    "src/components/KeepCard.tsx": "3b48f43274c48925",
+    "src/components/KeepCardsScreen.tsx": "d7ba97124a32f844",
+    "src/components/LessonPlayer.tsx": "8b625d5cc6cd4cf2",
+    "src/components/Modal.tsx": "5c353f7b6ec336f1",
+    "src/components/MomentList.tsx": "a53b4d40ec83c29a",
+    "src/components/PlanScreen.tsx": "894728c51284ad9d",
+    "src/components/StartFlow.tsx": "3fd7601a80d89f15",
+    "src/content/levels/s0-01.ts": "89676f50bca9ed8a",
+    "src/content/levels/s0-02.ts": "de85b552226b5315",
+    "src/content/levels/s0-05.ts": "adfc2793886466ef",
+    "src/content/levels/s0-07.ts": "09fccbe9e0f3ad2d",
+    "src/content/levels/s0-08.ts": "924ac0ce27dcd843",
+    "src/content/levels/s0-10.ts": "2b23ea5c9f021e13",
+    "src/content/types.ts": "f35e9b5394e95a37"
+  }
+}
