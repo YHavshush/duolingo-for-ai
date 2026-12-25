@@ -1,6 +1,7 @@
 import type { Card, Example, Exchange, MockScreen, Persona } from "@/content/types";
 import { cardHeading } from "@/lib/cards";
 import { splitTable } from "@/lib/text";
+import { KeepIcon } from "./KeepIcon";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
 import type { Pose } from "./Mascot";
@@ -31,6 +32,7 @@ export function CardView({
   /** Heading for a card that has none of its own. */
   title: string;
 }) {
+  if (card.tiles) return <TileCard card={card} persona={persona} />;
   if (card.example) return <ExampleCard example={card.example[persona]} text={card.text[persona]} />;
   const { heading, body } = cardHeading(text ?? card.text[persona]);
   // A table is the picture: the robot would push it off a phone.
@@ -56,6 +58,34 @@ export function CardView({
     </div>
   );
 }
+/** A heading and a few points to look at, instead of a paragraph to get through. */
+function TileCard({ card, persona }: { card: Card; persona: Persona }) {
+  const { heading, body } = cardHeading(card.text[persona]);
+  return (
+    <div className="rise flex flex-col gap-3 short:gap-2">
+      <div>
+        <h1 className="text-2xl short:text-xl">{heading}</h1>
+        {body && <Rich text={body} className="in-colour text-lg short:text-sm" />}
+      </div>
+      <ul className="flex flex-col gap-3 short:gap-2">
+        {card.tiles!.map(({ icon, title, text }) => (
+          <li key={title} className="card flex items-center gap-3 !py-3 short:!py-1.5">
+            <span className="chip chip-accent">
+              <KeepIcon name={icon} className="h-6 w-6" />
+            </span>
+            <span className="min-w-0">
+              <span className="block leading-snug font-extrabold">{title}</span>
+              {text && <Rich text={text} className="in-colour leading-snug short:text-sm" />}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {card.foot && <Rich text={card.foot} className="in-colour text-lg short:text-sm" />}
+      {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
+    </div>
+  );
+}
+
 /** A short chat first: the learner sees what the level is about before reading a word on it. */
 function ExampleCard({ example, text }: { example: Example; text: string }) {
   const { part = "taak", title = "Zie je het verschil?", talk } = example;

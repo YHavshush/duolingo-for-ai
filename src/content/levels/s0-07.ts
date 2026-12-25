@@ -26,7 +26,13 @@ export default level({
   title: "Modellen: snel of nadenken",
   learn: "wanneer een snelle stand genoeg is en wanneer je de assistent laat nadenken.",
   cards: [
-    card(0, "Een **model** is de motor van de assistent. Vaak kun je kiezen hoe hij werkt:\n- **Snelle stand:** voor gewone en kleine klussen.\n- **Nadenk-stand:** neemt meer tijd, beter bij lastige vragen.\n\nNadenken is een instelling, geen aparte assistent."),
+    card(0, "**Snel of nadenken.** Een **model** is de motor van de assistent. Vaak kun je kiezen hoe hij werkt.", {
+      tiles: [
+        { icon: "bolt", title: "Snelle stand", text: "Voor gewone en kleine klussen." },
+        { icon: "clock", title: "Nadenk-stand", text: "Neemt meer tijd, beter bij lastige vragen." },
+      ],
+      foot: "Nadenken is een instelling, geen aparte assistent.",
+    }),
     card(2, familieKaart),
   ],
   puzzles: [

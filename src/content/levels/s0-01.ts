@@ -21,7 +21,13 @@ export default level({
         ],
       }),
     }),
-    card(3, "**AI is breder dan chatten.** Je spamfilter en je navigatie gebruiken vaak ook AI. Die doen **één vaste taak**. Een **assistent** is AI waar je mee praat, voor allerlei klussen. Daar gaat deze cursus over."),
+    card(3, "**AI is breder dan chatten.**", {
+      tiles: [
+        { icon: "bolt", title: "Eén vaste taak", text: "Je spamfilter en je navigatie gebruiken vaak ook AI." },
+        { icon: "chat", title: "Allerlei klussen", text: "Een **assistent** is AI waar je mee praat." },
+      ],
+      foot: "Daar gaat deze cursus over.",
+    }),
   ],
   puzzles: [
     beter({

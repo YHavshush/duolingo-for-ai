@@ -125,6 +125,17 @@ describe("curriculum", () => {
 
   for (const level of levels) {
     describe(`level ${level.id}`, () => {
+      it("never shows an explanation as one block of text", () => {
+        for (const card of level.cards) {
+          for (const persona of PERSONAS) {
+            const text = card.text[persona];
+            if (card.example || card.screen || card.tiles || /\|---/.test(text)) continue;
+            expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(30);
+            expect(text).not.toMatch(/\n(- |\d\. )/);
+          }
+        }
+      });
+
       it("has a title, puzzles and cards placed between them", () => {
         expect(level.title).not.toBe("");
         if (level.kind === "level") expect(level.learn).toBeTruthy();
