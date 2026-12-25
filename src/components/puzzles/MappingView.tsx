@@ -2,6 +2,7 @@
 
 import type { FeaturePuzzle, LabelPuzzle, MatchPuzzle, SortPuzzle } from "@/content/types";
 import { gradeItems, shuffled } from "@/lib/game";
+import { Picked } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 type Mapping = LabelPuzzle | MatchPuzzle | SortPuzzle | FeaturePuzzle;
@@ -29,7 +30,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
                 <button
                   key={t.id}
                   type="button"
-                  className={`opt opt-small !min-h-11 !px-1 !py-1 break-words ${puzzle.targets.length === 3 || short ? "text-xs" : ""}`}
+                  className={`opt opt-small relative !min-h-11 !px-1 !py-1 break-words ${puzzle.targets.length === 3 || short ? "text-xs" : ""}`}
                   disabled={checked}
                   aria-pressed={chosen === t.id}
                   data-state={
@@ -37,7 +38,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
                   }
                   onClick={() => onAnswer({ type: puzzle.type, mapping: { ...mapping, [item.id]: t.id } })}
                 >
-                  {checked && chosen === t.id && <span aria-hidden="true">{t.id === item.targetId ? "✓ " : "✗ "}</span>}
+                  {checked && chosen === t.id && <Picked ok={t.id === item.targetId} />}
                   {t.text}
                 </button>
               ))}

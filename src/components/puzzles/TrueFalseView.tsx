@@ -3,6 +3,7 @@
 import type { TrueFalsePuzzle } from "@/content/types";
 import { gradeItems } from "@/lib/game";
 import { capital } from "@/lib/text";
+import { Picked } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** waar-of-niet-waar: judge every statement; each gets its own "waarom". */
@@ -26,7 +27,7 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
                 <button
                   key={String(option)}
                   type="button"
-                  className="opt opt-small"
+                  className="opt opt-small relative"
                   disabled={checked}
                   aria-pressed={value === option}
                   data-state={
@@ -35,7 +36,7 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
                   onClick={() => onAnswer({ type: "waar-of-niet-waar", values: { ...values, [s.id]: option } })}
                 >
                   {/* The tick sits on what was tapped: before the sentence it read as "this sentence is true". */}
-                  {checked && value === option && <span aria-hidden="true">{option === s.isTrue ? "✓ " : "✗ "}</span>}
+                  {checked && value === option && <Picked ok={option === s.isTrue} />}
                   {option ? "Waar" : "Niet waar"}
                 </button>
               ))}

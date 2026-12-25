@@ -103,6 +103,18 @@ function inline(text: string): ReactNode[] {
   });
 }
 
+/** Marks the button that was tapped, on its corner so a narrow button keeps its word on one line. */
+export function Picked({ ok }: { ok: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute -top-2 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-current bg-surface text-xs font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}
+    >
+      {ok ? "✓" : "✗"}
+    </span>
+  );
+}
+
 /** Right or wrong for one item: icon and colour, with the same in words for screen readers. */
 export function Mark({ ok }: { ok: boolean }) {
   return (
