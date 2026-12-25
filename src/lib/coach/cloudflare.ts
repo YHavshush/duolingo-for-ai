@@ -95,7 +95,8 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const local = reviewLocally(input);
   const summary = data.summary.trim();
   // The word rules may overrule the model on the task only, and not on another task, nor on what an unfilled blank says.
-  const bare = unfilledBlanks(input.prompt).reduce((rest, blank) => rest.replace(blank, " "), input.prompt);
+  const marked = unfilledBlanks(input.prompt).reduce((rest, blank) => rest.replace(blank, "[]"), input.prompt);
+  const bare = marked.replaceAll("[]", " ");
   const seen = summary.startsWith(OFF_TASK) ? [] : reviewLocally({ ...input, prompt: bare }).parts;
   let overruled = false;
   // Parts outside the rubric are ignored: only what the level asks is read.
@@ -116,7 +117,7 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
     // The model's verdict on the task varies per call, so a match of the word rules counts there,
     // but only for a clear request: a verb in a description is not one. The form is always the
     // model's verdict, so a missing form stays missing.
-    const sure = id === "taak" && clearRequest(bare) && seen.find((p) => p.id === id && p.found);
+    const sure = id === "taak" && clearRequest(marked) && seen.find((p) => p.id === id && p.found);
     if (sure) {
       overruled = true;
       const quote = verbatim(input.prompt.trim(), sure.quote);
@@ -130,9 +131,14 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   return { summary: honest(summary, parts, input.prompt, overruled), parts, warnings };
 }
 
+/** What a summary can say is not there: "geen namen" or "zonder probleem" is no complaint. */
+const PART_NAMES = [...Object.values(PARTS).map((part) => part.label), "controleren"].join("|");
+
 /** Words with which a model summary still asks for something. */
-const STILL_ASKS =
-  /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|nog geen)(?!\p{L})/iu;
+const STILL_ASKS = new RegExp(
+  `(?<!\\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|nog geen|(?:geen|zonder) (?:${PART_NAMES}))(?!\\p{L})`,
+  "iu",
+);
 
 /**
  * The summary must not contradict the list, and reading Dutch with word rules to find out goes

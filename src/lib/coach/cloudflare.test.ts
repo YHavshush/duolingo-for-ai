@@ -167,6 +167,10 @@ describe("cloudflare coach", () => {
       "Vergeet de vorm niet.",
       "Noem ook de vorm.",
       "Noem nog je context.",
+      "Goede vraag, maar zonder vorm.",
+      "Er staat geen context in.",
+      "Goede vraag, maar zonder context.",
+      "Sterke prompt, maar je noemt geen context.",
       "Je kunt de vorm nog beter toevoegen.",
     ])("says that all is there when the model still complains: %s", async (summary) => {
       expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
@@ -235,6 +239,17 @@ describe("cloudflare coach", () => {
       "Ik kan je helpen met de planning.",
       "Ik wil je iets vertellen over mijn werk.",
       "Hoi?",
+      "Ik werk aan de balie, daar kan je veel klanten krijgen.",
+      "Bij ons kan je tot vijf uur terecht.",
+      "Ik werk aan de balie en soms wil je even rust.",
+      "Ik werk aan de balie, weet je wel?",
+      "Ik ben nieuw op kantoor, snap je?",
+      "Ik ben nieuw op kantoor, oke?",
+      "Ik ben nieuw op kantoor, oké?",
+      "Ik ben nieuw op kantoor, toch?",
+      "Ik ben nieuw op kantoor, hè?",
+      "Ik werk op kantoor en\nhelp klanten aan de balie.",
+      "Ik werk op kantoor,\nhelp klanten aan de balie.",
     ])("keeps the task missing for a description: %s", async (prompt) => {
       // The local coach's own verdict is not what counts here.
       const feedback = await noTask(prompt);
@@ -256,6 +271,15 @@ describe("cloudflare coach", () => {
       "Ik sta aan de balie.\nStel een agenda op",
       "Hoi, maak een agenda",
       "Plan een teamdag",
+      "Kun je een mail schrijven aan een klant?",
+      "Ik werk aan de balie. Kun je een mail schrijven?",
+      "Ik werk aan de balie, kun je een mail schrijven",
+      "Welke stappen moet ik nemen?",
+      "Vat dit verslag samen.",
+      "Kun je me helpen, oke?",
+      "Mijn taken:\n- mails\n- agenda\nMaak een planning.",
+      "ik sta aan de balie\nstel een agenda op",
+      "Hoi,\nmaak een agenda",
     ])("counts the task of a clear request: %s", async (prompt) => {
       const feedback = await noTask(prompt);
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: true });
@@ -270,11 +294,27 @@ describe("cloudflare coach", () => {
       },
     );
 
-    it.each(["[vraag]", "[schrijf hier je vraag]", "[taak] als [checklist of tabel]"])(
+    it.each([
+      "[vraag]",
+      "[schrijf hier je vraag]",
+      "[taak] als [checklist of tabel]",
+      "Kun je [taak]",
+      "Help me [taak]",
+      "Kun je [wat je wilt]?",
+      "Kun je [taak] voor mij doen?",
+    ])(
       "does not let an unfilled blank overrule the task: %s",
       async (prompt) => {
         const feedback = await noTask(prompt);
         expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
+      },
+    );
+
+    it.each(["Kun je een mail schrijven aan [naam]?", "Kun je [naam] mailen dat het later wordt?"])(
+      "counts a task next to a blank: %s",
+      async (prompt) => {
+        const feedback = await noTask(prompt);
+        expect(feedback.parts[0]).toMatchObject({ id: "taak", found: true });
       },
     );
 

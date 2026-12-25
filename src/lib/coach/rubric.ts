@@ -102,10 +102,15 @@ const QUESTION = new RegExp(
   "u",
 );
 
+/** Dutch asks with the verb first: "kun je" opens a clause, or follows a question word that does. */
+const OPENS_CLAUSE =
+  "(?<=(?:^|[.?!;:,\\n•]|(?:^|\\s)[-–—*])\\s*(?:(?:hoi|hallo|hey|hi|alsjeblieft|aub|svp),?\\s+)?" +
+  "(?:(?:waar(?:mee|voor|bij|in|op|aan|over|om)?|wat|hoe|wanneer|welke?(?: \\p{L}+)?)\\s+)?)";
+
 /** What clearly asks for something. A verb inside a description ("en help klanten") does not. */
 const REQUESTS = [
   QUESTION,
-  word("(?<!(?:ik|we|wij) )(?:kun|kan|wil|zou) (?:je|jij|u)"),
+  new RegExp(`${OPENS_CLAUSE}(?:kun|kan|wil|zou) (?:je|jij|u)${END}`, "iu"),
   word("(?:help|test) (?:me|mij)"),
   // An instruction verb that opens the prompt or a sentence, also after a greeting.
   new RegExp(
@@ -114,7 +119,25 @@ const REQUESTS = [
   ),
 ];
 
-export const clearRequest = (prompt: string) => REQUESTS.some((request) => request.test(prompt));
+/** "…, snap je?" asks for nothing. */
+const TAG = /[,.!…]\s*(?:weet je(?: wel)?|snap je(?: wel)?|begrijp je|ok|oke|oké|okay|toch|hè|hé|he|ja|of niet)\s*\?+/giu;
+
+/** A line break inside a sentence: after a word that cannot end one, or a comma before a small letter. */
+const WRAPPED = [
+  /(?<=(?<!\p{L})(?:en|of|maar|want|omdat|zodat|dat|die|als|de|een|mijn|onze|ik|we|wij|om|te|van|naar|met))[^\S\n]*\n[^\S\n]*/giu,
+  /(?<=,)[^\S\n]*\n[^\S\n]*(?=\p{Ll})/gu,
+];
+
+/** "Kun je [taak]?": what is asked is still to be filled in. `[]` marks a blank. */
+const BLANK_REQUEST =
+  /(?:(?:kun|kan|wil|zou) (?:je|jij|u)|help (?:me|mij))(?: (?:me|mij|even|eens|alsjeblieft|aub|svp))*(?:\s*\[\])+(?: (?:voor (?:me|mij)|doen|even|alsjeblieft|aub|svp))*(?=\s*(?:[.?!;,\n]|$))/giu;
+
+/** Takes the prompt with each unfilled blank written as `[]`. */
+export function clearRequest(prompt: string): boolean {
+  const oneLine = WRAPPED.reduce((text, wrap) => text.replace(wrap, " "), prompt);
+  const text = oneLine.replace(TAG, ".").replace(BLANK_REQUEST, ".").replaceAll("[]", " ");
+  return REQUESTS.some((request) => request.test(text));
+}
 
 /** Ways to say "check it yourself"; "na moet kijken" is the split form. */
 const VERIFY =
