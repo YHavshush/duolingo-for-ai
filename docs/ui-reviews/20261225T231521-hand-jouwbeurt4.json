@@ -1,0 +1,9 @@
+{
+  "report": "20261225T231521-hand-jouwbeurt4.md",
+  "files": {
+    "src/app/globals.css": "6eea0227f889a11a",
+    "src/lib/coach/cloudflare.ts": "7d1cf551cb9883af",
+    "src/lib/coach/local.ts": "1b6c92a58a3cdb54",
+    "src/lib/coach/rubric.ts": "fd80dc4f9caa3021"
+  }
+}
