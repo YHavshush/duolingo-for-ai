@@ -29,7 +29,11 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
   const rubric = RUBRICS[levelId];
   // A line about a part the level does not ask makes the model judge that part too.
   const asks = (id: PartId, line: string) => (rubric.includes(id) ? [line] : []);
-  const blank = (["context", "taak"] as const).filter((id) => rubric.includes(id)).join(" en geen ");
+  const blank = (["context", "taak"] as const).filter((id) => rubric.includes(id)).join(" of ");
+  // Only a level that asks for a task gets the example of what counts outside the brackets.
+  const blankTask = rubric.includes("taak")
+    ? ' Wat er buiten de haakjes staat, telt gewoon: "Geef maximaal 3 tips" is een taak, ook met een lege plek ervoor.'
+    : "";
   const parts = rubric.map(
     (id) => `- "${id}" (${PARTS[id].label}): ${PARTS[id].tip} Telt bijvoorbeeld: ${PARTS[id].examples}`,
   );
@@ -44,10 +48,10 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
     "- Kijk naar de betekenis, niet naar bepaalde woorden. De voorbeelden hierboven zijn niet de enige goede vormen.",
     '- Zet "found" op true als de betekenis van een onderdeel erin zit, ook als het kort is of anders gezegd. Een zin kan meerdere onderdelen tegelijk bevatten.',
     "- De opdracht is de maat. Vraag niet meer dan de opdracht vraagt.",
-    ...asks("vorm", '- "Vorm": een aantal of soort uitkomst dat de opdracht vraagt en de prompt noemt, is genoeg. Eis geen extra opmaak zoals bullets of kopjes.'),
-    ...asks("context", '- "Context": vraagt de opdracht alleen dat het over je werk, studie of materiaal gaat, dan is dat noemen genoeg. Vraagt zij om te vertellen wat je doet of wat er speelt, dan moet dat erin staan.'),
+    ...asks("vorm", '- "Vorm": een aantal of soort uitkomst dat de opdracht vraagt en de prompt noemt, is genoeg, zoals "3 dingen", "4 vragen" of "een checklist". Eis geen extra opmaak zoals bullets of kopjes.'),
+    ...asks("context", '- "Context": vraagt de opdracht alleen dat het over je werk, studie of materiaal gaat, dan is dat noemen genoeg (zoals "mijn organisatie en mijn team" of "mijn opleiding"). Vraagt zij om te vertellen wat je doet of wat er speelt, dan moet dat erin staan.'),
     ...asks("context", "- Alleen een moment of persoon (“mijn week”, “mijn collega”) is geen context."),
-    `- Een nog niet ingevulde lege plek tussen [haakjes] is geen ${blank}.`,
+    `- Een nog niet ingevulde lege plek tussen [haakjes] telt zelf niet als ${blank}.${blankTask}`,
     "- De prompt mag in elke taal zijn en wordt op dezelfde manier beoordeeld. Is hij niet in het Nederlands, zeg dan in de summary vriendelijk dat Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.",
     `- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met "${OFF_TASK}" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.`,
     "- De summary noemt alleen als ontbrekend wat bij de onderdelen op false staat.",
