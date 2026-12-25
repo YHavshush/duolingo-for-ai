@@ -17,10 +17,12 @@ import {
   puzzleFor,
   recordAnswer,
   startRun,
+  XP_PER_CORRECT,
   type Answer,
 } from "@/lib/game";
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
+import { levelOf } from "@/lib/review";
 import { planScroll } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
@@ -38,6 +40,7 @@ import { MoreBelow } from "./MoreBelow";
 import { NextButton } from "./NextButton";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
+import { ReviewDone, type ReviewResult } from "./ReviewDone";
 import { Explained, Rich } from "./ui";
 import { YourTurnScreen } from "./YourTurnScreen";
 
@@ -104,7 +107,7 @@ export function LessonPlayer({ level }: { level: Level }) {
   return <Intro level={level} persona={device.persona} onStart={start} />;
 }
 
-function Gate({
+export function Gate({
   title,
   text,
   pose = "idle",
@@ -162,7 +165,18 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
   );
 }
 
-function Run({ level, persona, onFinished }: { level: Level; persona: Persona; onFinished: () => void }) {
+export function Run({
+  level,
+  persona,
+  review = false,
+  onFinished,
+}: {
+  level: Level;
+  persona: Persona;
+  /** A review of missed questions: no level is finished, and it has its own ending. */
+  review?: boolean;
+  onFinished: () => void;
+}) {
   const account = useAccount();
   const [run, setRun] = useState(() => startRun(level));
   const [seenCards, setSeenCards] = useState(0);
@@ -173,9 +187,13 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [checked, setChecked] = useState<{ ok: boolean } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [reviewed, setReviewed] = useState<ReviewResult | null>(null);
   const [step, setStep] = useState<"result" | "card" | "question" | "yourTurn">("result");
   const section = useRef<HTMLElement>(null);
-  const [material, setMaterial] = useState<"unseen" | "open" | "closed">("unseen");
+  const [materialOpen, setMaterialOpen] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  /** The levels whose material was read: a review can hold questions from more than one. */
+  const [materialRead, setMaterialRead] = useState<string[]>([]);
   // The explanation folds away when the answer does not fit above the sheet.
   const [folded, setFolded] = useState(false);
   const lastAction = useRef(0);
@@ -185,7 +203,13 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   }, []);
 
   // Next keeps a left page alive: an open sheet must not come back with it.
-  useLayoutEffect(() => () => setMaterial((m) => (m === "open" ? "closed" : m)), []);
+  useLayoutEffect(
+    () => () => {
+      setMaterialOpen(false);
+      setStopping(false);
+    },
+    [],
+  );
 
   // After checking, the mistake and the right answer must sit above the sheet.
   useEffect(() => {
@@ -194,14 +218,16 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       const root = section.current;
       const sheet = document.querySelector("footer.sheet");
       if (!root || !sheet) return;
-      // Room for the "Meer" button on top of the sheet.
-      const room = window.innerHeight - sheet.getBoundingClientRect().height - 40;
-      const fits = showAnswer(root, room);
+      // Between the header and the sheet, with room for the "Meer" button on top of the sheet.
+      const top = root.previousElementSibling?.getBoundingClientRect().height ?? 0;
+      const room = window.innerHeight - sheet.getBoundingClientRect().height - 40 - top;
+      const fits = showAnswer(root, room, top);
       if (!fits && !folded) setFolded(true);
     });
     return () => cancelAnimationFrame(frame);
   }, [checked, folded]);
 
+  if (reviewed) return <ReviewDone result={reviewed} />;
   if (result) {
     const afterCard = () => setStep(level.appQuestion ? "question" : "yourTurn");
     if (step === "card" && level.remember) {
@@ -241,13 +267,16 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     practise(lastAction);
     const ok = checkAnswer(puzzle, answer);
     setChecked({ ok });
-    track("question_answered", {
-      level: level.id,
-      puzzle: slot.id,
-      type: puzzle.type,
-      ok,
-      first_try: !tried.includes(slot.id),
-    });
+    // Not in a review: its answers would mix with the first tries that say how hard a question is.
+    if (!review) {
+      track("question_answered", {
+        level: level.id,
+        puzzle: slot.id,
+        type: puzzle.type,
+        ok,
+        first_try: !tried.includes(slot.id),
+      });
+    }
     if (!tried.includes(slot.id)) setTried([...tried, slot.id]);
     if (!ok && !repeat && !missed.includes(slot.id)) setMissed([...missed, slot.id]);
     signal(ok ? "ok" : "wrong");
@@ -258,7 +287,8 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     practise(lastAction);
     const after = recordAnswer(run, checked.ok);
     if (isFinished(after)) {
-      finish(after.correct, after.mistakes);
+      if (review) finishReview(after.correct);
+      else finish(after.correct, after.mistakes);
       return;
     }
     setRun(after);
@@ -269,13 +299,24 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     window.scrollTo(0, 0);
   }
 
+  function finishReview(correct: number) {
+    onFinished();
+    const day = localDay();
+    const xp = correct * XP_PER_CORRECT;
+    const before = readDevice().progress;
+    const progress = account.finishReview({ xp, asked: level.puzzles.map((p) => p.id), missed });
+    track("review_finished", { questions: total, missed: missed.length });
+    setReviewed({ xp, missed: missed.length, streak: visibleStreak(progress, day), change: streakChange(before, day) });
+    signal("done");
+  }
+
   function finish(correct: number, mistakes: number) {
     onFinished();
     const day = localDay();
     const xp = lessonXp(correct, mistakes);
     const accuracy = accuracyPct(total, missed.length);
     const before = readDevice().progress;
-    const progress = account.finishLesson(level.id, { xp, accuracy });
+    const progress = account.finishLesson(level.id, { xp, accuracy, missed });
     track("lesson_finished", {
       level: level.id,
       persona,
@@ -310,14 +351,28 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     signal("done");
   }
 
-  const source = level.source?.[persona];
+  // A question in a review brings the material of its own level.
+  const owner = (review && levelOf(slot.id)) || level;
+  const source = owner.source?.[persona];
+  function closeMaterial() {
+    setMaterialOpen(false);
+    setMaterialRead([...materialRead, owner.id]);
+  }
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-3 pr-5 pl-4 pt-3 pb-2">
-        <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
-          ×
-        </Link>
+      {/* Stays in view: how far you are and the way out, also after "Controleer" scrolled the question. */}
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg pr-5 pl-4 pt-3 pb-2">
+        {tried.length ? (
+          // Closing throws the answers away, so ask first.
+          <button type="button" aria-label="Sluiten" className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted" onClick={() => setStopping(true)}>
+            ×
+          </button>
+        ) : (
+          <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
+            ×
+          </Link>
+        )}
         <div
           className="track"
           role="progressbar"
@@ -330,7 +385,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
         </div>
         {source && (
           // In the header, so the material costs no room on the screen.
-          <button type="button" className="pill min-h-11 flex-none cursor-pointer text-sm" onClick={() => setMaterial("open")}>
+          <button type="button" className="pill min-h-11 flex-none cursor-pointer text-sm" onClick={() => setMaterialOpen(true)}>
             <span aria-hidden="true">📄</span> Materiaal
           </button>
         )}
@@ -391,12 +446,24 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
       </section>
 
       {/* Shown once by itself at the first question, so nobody plays past the material. */}
-      {source && (material === "open" || (material === "unseen" && !card)) && (
-        <Modal title="Materiaal bij dit level" onClose={() => setMaterial("closed")}>
+      {source && (materialOpen || (!materialRead.includes(owner.id) && !card)) && (
+        <Modal title={review ? "Materiaal bij deze vraag" : "Materiaal bij dit level"} onClose={closeMaterial}>
           <Rich text={source} className="quote" />
-          <button type="button" className="btn" onClick={() => setMaterial("closed")}>
+          <button type="button" className="btn" onClick={closeMaterial}>
             Sluiten
           </button>
+        </Modal>
+      )}
+
+      {stopping && (
+        <Modal title="Nu stoppen?" onClose={() => setStopping(false)}>
+          <p>{review ? "Dan begint de herhaling de volgende keer opnieuw." : "Dan begin je dit level de volgende keer opnieuw."}</p>
+          <button type="button" className="btn" onClick={() => setStopping(false)}>
+            Doorgaan
+          </button>
+          <Link href="/" className="btn btn-sec" onClick={onFinished}>
+            Stoppen
+          </Link>
         </Modal>
       )}
 
@@ -444,8 +511,13 @@ function Footer({ children }: { children: React.ReactNode }) {
 }
 
 /** Scrolls the mistake and the right answer into the room above the sheet (see planScroll). */
-function showAnswer(root: HTMLElement, room: number): boolean {
-  const boxes = (query: string) => [...root.querySelectorAll(query)].map((el) => el.getBoundingClientRect());
+function showAnswer(root: HTMLElement, room: number, header: number): boolean {
+  // Measured from under the header, which covers the top of the screen.
+  const boxes = (query: string) =>
+    [...root.querySelectorAll(query)].map((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return { top: top - header, bottom: bottom - header };
+    });
   const { by, fits } = planScroll(
     {
       wrong: boxes("[data-wrong]"),
@@ -494,7 +566,7 @@ function FeedbackSheet({
         <h2 className="mr-auto text-lg">{title}</h2>
         {why && folded && (
           <button type="button" className="textlink flex-none text-sm" aria-expanded={open} onClick={() => setOpen(!open)}>
-            Waarom?
+            {open ? "Verberg" : "Waarom?"}
           </button>
         )}
       </div>

@@ -2,7 +2,7 @@ import { beter, card, kloptDit, level, per, same, says, waarNietWaar } from "../
 import type { Tool } from "../types";
 
 const check = (source: string, tool: Tool, sentences: string[], correct: number, why: string) =>
-  kloptDit({ question: "Tik de zin die niet klopt met de bron.", source, tool, sentences, correct, why });
+  kloptDit({ question: "Tik op de zin die niet klopt met de bron.", source, tool, sentences, correct, why });
 
 const [bronKantoor, bronStudent] = [
   "Overleg project Zuid. Mark stelt voor de start een week later te doen. Pieter gaat dit eerst met de klant bespreken. Fatima maakt de nieuwe planning als de klant akkoord is.",

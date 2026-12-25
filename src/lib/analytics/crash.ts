@@ -17,7 +17,7 @@ export const CRASH_KINDS = [
 export type CrashKind = (typeof CRASH_KINDS)[number];
 
 /** The first part of the address, never the whole: a link can carry a code. */
-export const SCREENS = ["start", "les", "bonus", "account", "aanmelden", "inloggen", "wachtwoord", "herinnering", "privacy", "other"] as const;
+export const SCREENS = ["start", "les", "herhaling", "bonus", "account", "aanmelden", "inloggen", "wachtwoord", "herinnering", "privacy", "other"] as const;
 export type Screen = (typeof SCREENS)[number];
 
 /** Exactly a place in our own built code, such as "0cz1d0mv5g_q7.js:1:2345". */

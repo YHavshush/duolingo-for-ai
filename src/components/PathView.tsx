@@ -16,6 +16,7 @@ import { BonusCards } from "./scene/BonusCards";
 import { PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
+import { ReviewLink } from "./ReviewLink";
 import { pathTitle } from "./pathTitles";
 import { BuildBadge, Chest, Hills, PATH_GAP, PATH_ROW, Ribbon, View } from "./PathArt";
 import { Flame } from "./ui";
@@ -74,11 +75,15 @@ export function PathView() {
         {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
         {/* In the header, so it stays in view although the path opens further down. */}
         {!finished && streakCard && (
-          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${streakCard.kind === "comeback" ? "rise" : ""}`}>
+          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${
+              // On a low screen the review line takes its place: the pill above still counts the days.
+              streakCard.kind === "comeback" ? "rise" : "short:has-[+a]:hidden"
+            }`}>
             <Flame size={18} className="flex-none" />
             {streakCard.text}
           </p>
         )}
+        {today && <ReviewLink day={today} />}
       </header>
 
       <div className="px-4">
@@ -309,7 +314,7 @@ function useCurrentNode(target: string | null) {
       if (!target || !node) return;
       const box = node.getBoundingClientRect();
       if (bonus) setAway(box.bottom < 0 || box.top > window.innerHeight);
-      else if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
+      else if (box.top < 0 || box.bottom > window.innerHeight) node.scrollIntoView({ block: "center" });
       observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
       observer.observe(node);
     });

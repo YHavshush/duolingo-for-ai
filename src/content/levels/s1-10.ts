@@ -19,7 +19,7 @@ const bronStudent = [
   'Noor: "Lisa, kun jij vandaag de vragen van Daan nakijken?"',
 ].join("\n");
 
-const nodig = "het goede bericht vraagt precies wat je nodig hebt, niet alles wat er gezegd is. Vraag je te weinig, dan moet je alsnog teruglezen.";
+const nodig = "de goede prompt vraagt precies wat je nodig hebt, niet alles wat er gezegd is. Vraag je te weinig, dan moet je alsnog teruglezen.";
 
 const welkAccount = (context: string) =>
   checkEerst({
@@ -31,7 +31,7 @@ const welkAccount = (context: string) =>
   });
 
 const nietInBron = (source: string, sentences: string[], why: string) =>
-  kloptDit({ question: "Tik de zin die niet uit de bron komt.", source, sentences, correct: 3, why });
+  kloptDit({ question: "Tik op de zin die niet uit de bron komt.", source, sentences, correct: 3, why });
 
 const waarHoort = "zeg waar het wél hoort en wat mag blijven.";
 
@@ -52,7 +52,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je begint je week en wilt in één minuut weten waar je staat. Welke is de beste?",
+        question: "Je begint je week en wilt in één minuut weten waar je staat. Welke prompt is de beste?",
         options: [
           "Maak een maandagoverzicht in punten: wat elke collega meldde. Verzin niets. [berichten]",
           "Maak een maandagoverzicht in punten: wie er niet is, stand per project, mijn taken. Verzin niets. [berichten]",
@@ -67,10 +67,10 @@ export default level({
         why: nodig,
       }),
       beter({
-        question: "Je wilt vanavond de les leren en je taken doen, zonder alles terug te lezen. Welke is de beste?",
+        question: "Je wilt vanavond de les leren en je taken doen, zonder alles terug te lezen. Welke prompt is de beste?",
         options: [
-          "Geef de les in 5 punten en mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
-          "Geef de les in 5 punten en alle appjes op volgorde. Ik ben Lisa. Verzin niets. [tekst]",
+          "Geef de les in het kort en mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
+          "Geef de les in het kort en alle appjes op volgorde. Ik ben Lisa. Verzin niets. [tekst]",
           "Geef alleen mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
         ],
         correct: "a",

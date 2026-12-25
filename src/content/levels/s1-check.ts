@@ -54,7 +54,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je nieuwe collega's zijn niet technisch en moeten leren printen.",
         options: [
           "Schrijf in 4 stappen hoe je print, voor de mensen van de IT-afdeling.",
@@ -70,7 +70,7 @@ export default level({
         why: lezer,
       }),
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je houdt een praatje van 5 minuten voor tweedejaars.",
         options: [
           "Geef 4 openingen voor mijn praatje van 5 minuten, voor tweedejaars.",

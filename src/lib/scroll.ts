@@ -16,7 +16,7 @@ const MARGIN = 8;
 /**
  * The first mistake comes first, then what was missed (or the right answer). The other boxes
  * join while everything still fits. `fits` is false when those first two do not fit together:
- * then the screen starts at the mistake.
+ * then the screen starts at the mistake, or at the one right answer when that is higher up.
  */
 export function planScroll({ wrong, missed, right, more }: Targets, room: number): { by: number; fits: boolean } {
   const answer = missed[0] ?? right;
@@ -26,7 +26,8 @@ export function planScroll({ wrong, missed, right, more }: Targets, room: number
   const fitsIn = (b: Box) => b.bottom - b.top + MARGIN <= room;
 
   let span = join(first, answer ?? first);
-  if (!fitsIn(span)) return { by: first.top - MARGIN, fits: false };
+  // One right answer above the pick goes first: "Meer" only points down.
+  if (!fitsIn(span)) return { by: (missed[0] ? first : span).top - MARGIN, fits: false };
   for (const box of [...wrong.slice(1), ...missed.slice(1)]) {
     if (fitsIn(join(span, box))) span = join(span, box);
   }

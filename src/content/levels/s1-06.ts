@@ -32,8 +32,8 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is de beste?",
-        context: "Je schrijft elke vrijdag een weekbericht.",
+        question: "Welke prompt is de beste?",
+        context: "Je schrijft elke vrijdag een weekbericht. Het moet klinken zoals altijd.",
         source: "Deze week: ontwerp Noord af; Zuid wacht op cijfers; vrijdag borrel.",
         options: [
           "Schrijf het weekbericht zoals ik het altijd doe, kort en gezellig. [3 punten]",
@@ -46,10 +46,10 @@ export default level({
           '"Hoi allen! Drie dingetjes: 1) Noord: ontwerp is af. 2) Zuid: we wachten op cijfers. 3) Vrijdag borrel. Fijn weekend!"',
           '"Goedemorgen toppers! Het ontwerp van Noord is af, Zuid wacht op cijfers (geduld!) en vrijdag is er borrel."',
         ],
-        why: gewoonte,
+        why: `${gewoonte} Ook 'in mijn eigen stijl' zegt niet hoe dat klinkt.`,
       }),
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je maakt samenvattingen in een vaste vorm.",
         source: "Doelgroep = mensen die je wilt bereiken, bijvoorbeeld studenten die eten bestellen.",
         options: [
@@ -63,7 +63,7 @@ export default level({
           '"**In het kort:** de les ging over de doelgroep: de mensen die je wilt bereiken, zoals studenten die eten bestellen."',
           '"**Wat is het?** Mensen die je wilt bereiken. **Bijvoorbeeld?** Studenten die eten bestellen."',
         ],
-        why: gewoonte,
+        why: `${gewoonte} Ook 'kort, met kopjes' zegt niet wat jouw vaste vorm is.`,
       }),
     ),
     vulAan({
