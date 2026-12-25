@@ -1,0 +1,52 @@
+import { plan, TOTALS, dayOf } from "@/lib/plan";
+import type { Focus } from "@/lib/focus";
+import type { Goal } from "@/lib/sync";
+import { MascotSays } from "./MascotSays";
+
+/** After the daily goal: what that pace gets you, and by when. */
+export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus: Focus | null; onBack: () => void; onStart: () => void }) {
+  const days = dayOf(TOTALS.levels, goal);
+  const stats = [
+    { n: TOTALS.levels, label: "levels", chip: "chip-accent" },
+    { n: TOTALS.questions, label: "vragen", chip: "chip-success" },
+    { n: TOTALS.levels, label: "zelf doen", chip: "chip-flame" },
+  ];
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-3 pb-6 text-center short:gap-2 short:pb-3">
+      <button type="button" aria-label="Terug" className="grid h-12 w-11 short:h-9 cursor-pointer place-items-center text-2xl text-ink-muted" onClick={onBack}>
+        ←
+      </button>
+      <div className="rise my-auto flex flex-col gap-3 short:gap-2">
+        <div className="bounce short:hidden">
+          <MascotSays layout="column" pose="cheer" line={`${goal} minuten per dag? Top!`} size="h-24 w-24" />
+        </div>
+        <h1 className="text-3xl text-balance short:text-2xl">
+          Over <span className="text-accent-ink">{days} dagen</span> kun jij dit
+        </h1>
+        <ul className="grid grid-cols-3 gap-2">
+          {stats.map((s) => (
+            <li key={s.label} className={`rounded-2xl px-1 py-2 ${s.chip}`}>
+              <b className="block text-3xl short:text-2xl">{s.n}</b>
+              <span className="text-sm font-bold">{s.label}</span>
+            </li>
+          ))}
+        </ul>
+        <ol className="card flex flex-col gap-3 text-left short:gap-2 short:p-3!">
+          {plan(goal, focus).map((step) => (
+            <li key={step.day} className="flex items-center gap-3 leading-tight">
+              <span className={`chip w-16! text-sm font-bold ${step.own ? "chip-flame" : "chip-accent"}`}>{step.day === 1 ? "Vandaag" : `Dag ${step.day}`}</span>
+              <span className="font-bold text-pretty">
+                {step.text}
+                {step.own && <small className="block text-sm font-normal text-ink-muted">Jouw doel</small>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
+      </div>
+      <button type="button" className="btn sticky bottom-3" onClick={onStart}>
+        Start level 1
+      </button>
+    </main>
+  );
+}

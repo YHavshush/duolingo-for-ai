@@ -83,6 +83,7 @@ test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connect
       await page.waitForTimeout(400);
       await page.locator("button.opt").first().click();
     }
+    await p.button("Start level 1").click();
     // The questions are out of the history: one step back from the lesson is the path.
     await p.button("Start").waitFor();
     await page.goBack();

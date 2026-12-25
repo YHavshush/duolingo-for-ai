@@ -15,6 +15,7 @@ import type { Pose } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { focusLabels, goalLabel, goalResults, personaLabels } from "./labels";
 import { OptionIcon, type OptionIconName } from "./OptionIcon";
+import { PlanScreen } from "./PlanScreen";
 import { StatsNotice } from "./StatsNotice";
 
 type Answers = { persona?: Persona; focus?: Focus; goal?: Goal };
@@ -44,7 +45,7 @@ const questions: { title: string; pose: Pose; line: string; options: { label: st
   },
 ];
 
-/** Welcome, three questions, then straight into the first lesson. No account needed. */
+/** Welcome, three questions, what that gets you, then into the first lesson. No account needed. */
 export function StartFlow({ onLeave }: { onLeave: () => void }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -95,12 +96,16 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     const all = { ...answers, ...answer };
     setAnswers(all);
     track("start_answered", { step, ...answer });
-    if (step < questions.length) return next();
+    next();
+  }
+
+  function start() {
+    if (leaving.current) return;
     onLeave();
-    writeDevice({ ...readDevice(), ...all, onboarded: true });
-    // Takes the questions out of the history first, so "back" from the lesson needs one tap and not four.
+    writeDevice({ ...readDevice(), ...answers, onboarded: true });
+    // Takes the questions and the plan out of the history first, so "back" from the lesson needs one tap.
     leaving.current = true;
-    window.history.go(-questions.length);
+    window.history.go(-(questions.length + 1));
   }
 
   if (step === 0) {
@@ -125,7 +130,11 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     );
   }
 
-  const question = questions[step - 1];
+  if (step > questions.length && answers.goal) {
+    return <PlanScreen goal={answers.goal} focus={answers.focus ?? null} onBack={() => leaving.current || window.history.back()} onStart={start} />;
+  }
+
+  const question = questions[Math.min(step, questions.length) - 1];
   /** Picked before, seen again after going back. */
   const isChosen = (answer: Answers) => (Object.keys(answer) as (keyof Answers)[]).every((key) => answers[key] === answer[key]);
   // Right after the choice, say where it comes back.
