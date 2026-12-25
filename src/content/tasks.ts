@@ -93,7 +93,9 @@ export const TASKS: Record<string, PerPersona<string>> = {
 };
 
 /**
- * Levels whose first prompt is weak on purpose: the example on "Jouw beurt" is then the
- * follow-up, which is the one that does what the assignment asks.
+ * Levels whose first prompt is weak on purpose: the example on "Jouw beurt" is then this one,
+ * which does what the assignment asks.
  */
-export const EXAMPLE_IS_FOLLOW_UP: ReadonlySet<string> = new Set(["1.8"]);
+export const EXAMPLES: Readonly<Record<string, string>> = {
+  "1.8": "Mijn situatie: [3 dingen]. Geef maximaal 3 tips die daarbij passen.",
+};

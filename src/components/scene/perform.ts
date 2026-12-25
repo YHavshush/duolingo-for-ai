@@ -2,7 +2,7 @@
 
 import { cakeBox, confetti, mouse } from "@/lib/scene/draw";
 import type { Outcome, Round } from "@/lib/scene/rounds";
-import { fill, paintPeople, paintReaction, paintRobot, paintRoom, part, type Stage } from "./paint";
+import { fill, paintPeople, paintReaction, paintRobot, paintRoom, part, type Stage, isTall } from "./paint";
 import type { Show } from "./show";
 import { tone, tune } from "./tone";
 
@@ -206,6 +206,8 @@ export async function perform({ show, stage, round, outcome, uid, say }: Run) {
       });
       tune(outcome.mistakes ? [392, 330] : [660, 880], 0.1, 0.14);
     }
+    // One speaks at a time.
+    if (isTall(stage, round)) say("");
     paintReaction(stage, round, reaction);
     void show.move(
       bubble,
@@ -228,6 +230,7 @@ export async function perform({ show, stage, round, outcome, uid, say }: Run) {
     }
     await show.wait(1500);
   }
+  if (isTall(stage, round)) bubble.hidden = true;
   say(
     outcome.mistakes
       ? outcome.mistakes === 1

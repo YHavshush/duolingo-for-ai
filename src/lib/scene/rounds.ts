@@ -139,10 +139,10 @@ function playCake(text: string): Outcome {
       : order.day && order.hour !== null
         ? `Op ${when}, zoals je zei. Er is niemand.`
         : order.day
-          ? `Ik zag geen tijd. Ik gokte: ${clock(hour)}. Er is niemand.`
+          ? `Ik zag geen uur. Ik gokte: ${clock(hour)}. Er is niemand.`
           : order.hour !== null
-            ? `Ik zag geen dag. Ik gokte: ${day}. Er is niemand.`
-            : `Ik zag geen dag en geen tijd. Ik gokte: ${when}. Er is niemand.`,
+            ? `Ik zag geen weekdag. Ik gokte: ${day}. Er is niemand.`
+            : `Ik zag geen weekdag en geen uur. Ik gokte: ${when}. Er is niemand.`,
     order.day
       ? order.hour === null && "Hoe laat? Zes uur ’s ochtends, lekker vroeg."
       : order.hour !== null
@@ -157,8 +157,10 @@ function playCake(text: string): Outcome {
         ? "Zonder noten. Mark kan ook mee-eten."
         : order.wantsNuts
           ? "Met noten, zoals je zei. Mark is allergisch."
-          : "Ik zag niets over noten. Er zitten er 14 op, en Mark is allergisch.",
-      !order.noNuts && !order.wantsNuts && "Iets over noten? Nee. Dan extra veel noten!",
+          : order.unclearNuts
+            ? "Je noemde noten, maar ik snapte niet hoe je het bedoelde. Er zitten er 14 op, en Mark is allergisch."
+            : "Ik zag niets over noten. Er zitten er 14 op, en Mark is allergisch.",
+      !order.noNuts && !order.wantsNuts && !order.unclearNuts && "Iets over noten? Nee. Dan extra veel noten!",
     );
   }
 
@@ -339,7 +341,7 @@ function playWeek(text: string): Outcome {
 /** What the robot says after it sees what went wrong. */
 const cakeTips: Record<CakeKey, string> = {
   Wat: "Zeg me eerst wat je wilt hebben. Bij “iets leuks” kan ik alles kiezen.",
-  Tekst: "Moeten het precies die woorden zijn? Zet ze er dan letterlijk in.",
+  Tekst: "Zet de tekst letterlijk in je opdracht, met de naam erbij.",
   Hoeveel: "Geef me een getal. “Een taart” zegt mij niet hoe groot.",
   Wanneer: "Zeg me de dag én de tijd. Ik ken je agenda niet.",
   Noten: "Zeg me ook wat er niet in mag. Dat weet alleen jij.",
@@ -483,7 +485,8 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playWeek,
     emptyRoom: weekRoom,
-    up: 142,
+    // Room for a speech bubble of two lines above the screen, also on a narrow phone.
+    up: 172,
     hat: null,
     gone: PIETER,
     win: {

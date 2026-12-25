@@ -11,6 +11,7 @@ import { isUnread, type Goal } from "@/lib/sync";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
+import { bonusVisit } from "@/lib/scene/found";
 import { BonusCards } from "./scene/BonusCards";
 import { PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
@@ -296,12 +297,19 @@ function useCurrentNode(target: string | null) {
 
   useLayoutEffect(() => {
     const node = currentRef.current;
-    if (!target || !node) return;
     let observer: IntersectionObserver | null = null;
     // After the router has set its own scroll position.
     const frame = requestAnimationFrame(() => {
+      const bonus = bonusVisit.open && document.getElementById("scene-bonus")?.parentElement;
+      if (bonus) {
+        bonusVisit.open = false;
+        bonus.scrollIntoView({ block: "center" });
+      }
+      // No node to go to once every level is done.
+      if (!target || !node) return;
       const box = node.getBoundingClientRect();
-      if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
+      if (bonus) setAway(box.bottom < 0 || box.top > window.innerHeight);
+      else if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
       observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
       observer.observe(node);
     });
