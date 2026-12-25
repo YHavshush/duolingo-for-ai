@@ -40,10 +40,12 @@ export function planScroll({ wrong, missed, right, more }: Targets, room: number
 
 /**
  * A scroll that would cut a block in half under the header: scroll on until it is gone, or less
- * far when that would push the answer (at `answer`) under the header.
+ * far when that would push the answer (at `answer`) under the header. `most` is how far the page
+ * can still scroll: asking for more would leave the block cut at the end of the page.
  */
-export function wholeBlocks(by: number, blocks: Box[], answer: number): number {
-  const cut = blocks.find((b) => b.top < by && b.bottom > by);
-  if (!cut || by <= 0) return by;
-  return cut.bottom <= answer ? cut.bottom : cut.top;
+export function wholeBlocks(by: number, blocks: Box[], answer: number, most = Infinity): number {
+  const to = Math.min(by, most);
+  const cut = blocks.find((b) => b.top < to && b.bottom > to);
+  if (!cut || by <= 0) return to;
+  return cut.bottom <= Math.min(answer, most) ? cut.bottom : cut.top;
 }

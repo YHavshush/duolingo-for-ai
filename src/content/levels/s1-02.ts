@@ -124,29 +124,32 @@ export default level({
       ["'Iets met een planning' is een duidelijke taak.", false, "Er staat niet of je iets wilt maken, controleren of uitgelegd krijgen."],
       ["Je kunt in één bericht ook twee taken geven, als je ze duidelijk noemt.", true, "Zet ze bijvoorbeeld als 1 en 2."],
     ]),
-    per(
-      bouw({
-        question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
-        context: "Na een lang overleg wil je weten wie wat moet doen.",
-        template: "Dit zijn mijn notulen.\n___.\n___.\nZet het ___.\n[plak notulen]",
-        gaps: [
-          ["taak", "Doe iets met de actiepunten", "Zet op een rij wie wat moet doen", "Haal de actiepunten eruit"],
-          ["context", "Het is voor werk", "Ik moet morgen mijn team bijpraten", "Ik was er zelf niet bij"],
-          ["vorm", "een beetje netjes neer", "in een tabel met naam, taak en datum", "in korte punten, per persoon"],
-        ],
-        why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
-      }),
-      bouw({
-        question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
-        context: "Je hebt aantekeningen van een college en over een week is de toets.",
-        template: "___ van deze aantekeningen.\n___.\nZet ___.\n[plak aantekeningen]",
-        gaps: [
-          ["taak", "Doe iets", "Maak 5 oefenvragen", "Maak een korte samenvatting"],
-          ["context", "Het is voor school", "Ik heb over een week een toets Marketing", "Ik was niet bij het college"],
-          ["vorm", "het een beetje handig neer", "de antwoorden pas onderaan", "alles in korte punten"],
-        ],
-        why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
-      }),
+    withTip(
+      "Context is wat er speelt. Vorm is hoe het antwoord eruitziet.",
+      per(
+        bouw({
+          question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
+          context: "Na een lang overleg wil je weten wie wat moet doen.",
+          template: "Dit zijn mijn notulen.\n___.\n___.\nZet het ___.\n[plak notulen]",
+          gaps: [
+            ["taak", "Doe iets met de actiepunten", "Zet op een rij wie wat moet doen", "Haal de actiepunten eruit"],
+            ["context", "Het is voor werk", "Ik moet morgen mijn team bijpraten", "Ik was er zelf niet bij"],
+            ["vorm", "een beetje netjes neer", "in een tabel met naam, taak en datum", "in korte punten, per persoon"],
+          ],
+          why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
+        }),
+        bouw({
+          question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
+          context: "Je hebt aantekeningen van een college en over een week is de toets.",
+          template: "___ van deze aantekeningen.\n___.\nZet ___.\n[plak aantekeningen]",
+          gaps: [
+            ["taak", "Doe iets", "Maak 5 oefenvragen", "Maak een korte samenvatting"],
+            ["context", "Het is voor school", "Ik heb over een week een toets Marketing", "Ik was niet bij het college"],
+            ["vorm", "het een beetje handig neer", "de antwoorden pas onderaan", "alles in korte punten"],
+          ],
+          why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
+        }),
+      ),
     ),
   ],
   remember: {

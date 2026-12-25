@@ -68,13 +68,12 @@ export function says(tool: Tool, text: string): Output {
 }
 
 export function beter(
-  input: ChoiceInput & { followUp?: string; outputs?: (string | Output)[] },
+  input: ChoiceInput & { outputs?: (string | Output)[] },
 ): BetterPuzzle {
-  const { outputs, followUp, ...rest } = input;
+  const { outputs, ...rest } = input;
   return {
     type: "welke-is-beter",
     ...choice(rest),
-    ...(followUp ? { followUp } : {}),
     ...(outputs ? { outputs: byLetter(outputs) } : {}),
   };
 }
@@ -143,6 +142,7 @@ export function watMist(input: {
 export function vulAan(input: {
   question: string;
   context?: string;
+  source?: string;
   template: string;
   chips: string[];
   answers: string[];
@@ -233,18 +233,21 @@ export function withTip(tip: string, puzzle: Puzzle | PerPersona<Puzzle>): PerPe
 type LevelInput = Omit<Level, "puzzles" | "kind" | "section" | "verify"> & {
   verify?: string[];
   /** A single puzzle is shared by both personas. */
-  puzzles: (Puzzle | (PerPersona<Puzzle> & { tip?: string }))[];
+  puzzles: ((Puzzle | (PerPersona<Puzzle> & { tip?: string })) & { id?: string })[];
 };
 
 export function level({ puzzles, verify = [], ...rest }: LevelInput): Level {
   const [section, number] = rest.id.split(".");
+  // A question added later has an id of its own and takes no number: saved reviews ask the same as before.
+  let numbered = 0;
   return {
     ...rest,
     section: Number(section),
     kind: number === "check" ? "check" : "level",
     verify,
-    puzzles: puzzles.map(
-      (p, i): PuzzleSlot => ({ id: `${rest.id}-p${i + 1}`, ...("type" in p ? same(p) : p) }),
-    ),
+    puzzles: puzzles.map(({ id, ...p }): PuzzleSlot => {
+      const slotId = id ?? `${rest.id}-p${++numbered}`;
+      return { id: slotId, ...("type" in p ? same(p) : p) };
+    }),
   };
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useFound } from "@/lib/scene/found";
+import { useDevice } from "@/lib/store";
 import { cake } from "@/lib/scene/draw";
 import { ROUND_IDS, ROUNDS, type RoundId } from "@/lib/scene/rounds";
 import { useAccount } from "../AccountProvider";
@@ -26,6 +27,7 @@ const cards: Record<RoundId, { name: string; line: string; view: string; art: st
 export function BonusCards() {
   const account = useAccount();
   const found = useFound();
+  const thisDeviceOnly = !useDevice().inAccount && account.status === "user";
   const won = (id: RoundId) => found[id].includes("goed");
   const guest = account.status === "guest";
 
@@ -49,7 +51,7 @@ export function BonusCards() {
             <span className="text-sm font-bold text-ink-muted">
               {found[id].length} van {ROUNDS[id].endings.length} eindes{" "}
               {/* A narrow card breaks before these words, not inside them. */}
-              {account.status === "user" ? <span className="whitespace-nowrap">op dit apparaat</span> : "gevonden"}
+              {thisDeviceOnly ? <span className="whitespace-nowrap">op dit apparaat</span> : "gevonden"}
             </span>
             {won(id) && <span className="text-sm font-extrabold text-success-ink">✓ Gehaald</span>}
             {guest && <span className="text-sm font-extrabold text-accent-ink">Op slot: maak eerst een account</span>}

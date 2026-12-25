@@ -49,6 +49,13 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
                     {/* The line goes through the word, not through the cross. */}
                     <span className={grades && !grades[i] ? "line-through" : ""}>{id ? text(id) : "\u00a0"}</span>
                   </button>
+                  {/* Beside the mistake: the whole sentence below can be out of view. */}
+                  {grades && !grades[i] && (
+                    <strong className="ml-1 text-success-ink">
+                      <span className="sr-only">Goed: </span>
+                      {text(puzzle.answerIds[i])}
+                    </strong>
+                  )}
                   {mark}
                 </span>
               )}

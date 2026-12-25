@@ -17,6 +17,7 @@ import {
   leadingPunctuation,
   restoreRun,
   splitRemark,
+  unquoteAlike,
   unquoteList,
   type Answer,
   type SavedRun,
@@ -340,6 +341,10 @@ describe("answer texts", () => {
     // Beside an unquoted list, an answer under bold labels is treated the same.
     expect(unquoteList('"**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?"')).toBe('**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?');
     expect(unquoteList('"**Proost!** Kom je ook?"')).toBe('"**Proost!** Kom je ook?"');
+  });
+  it("quotes the answers of one question alike", () => {
+    expect(unquoteAlike(['"Een zin."', '"**Kort:** de les."'])).toEqual(["Een zin.", "**Kort:** de les."]);
+    expect(unquoteAlike(['"Een zin."', '"Nog een."', "een lopende tekst."])).toEqual(['"Een zin."', '"Nog een."', "een lopende tekst."]);
   });
   it("finds the punctuation that belongs to the gap before it", () => {
     expect(leadingPunctuation(". En")).toEqual([".", " En"]);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BuildPuzzle } from "@/content/types";
 import { gradeItems, isStrongPick, pickText, shuffled, type GapPick } from "@/lib/game";
-import { gapLabels } from "../partLabels";
+import { beforeText, gapLabels } from "../partLabels";
 import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
@@ -57,7 +57,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
 
   return (
     <div className="flex flex-col gap-4 short:gap-2">
-      <p className="card build whitespace-pre-line" data-wrong={grades && strong + ownCount < puzzle.gaps.length ? "" : undefined}>
+      <p className={`card build whitespace-pre-line ${grades ? "!leading-[2.1]" : ""}`} data-wrong={grades && strong + ownCount < puzzle.gaps.length ? "" : undefined}>
         {text.map((part, i) => (
           <span key={i}>
             {part}
@@ -69,7 +69,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
                 aria-disabled={checked || undefined}
                 className={`gap part-${puzzle.gaps[i].part} ${picks[i] ? "gap-filled" : ""} ${!checked && open === i ? "gap-open" : ""} ${grades && !grades[i] ? "gap-wrong" : ""}`}
                 aria-label={
-                  grades ? undefined : `${gapLabels[puzzle.gaps[i].part]}: ${picks[i] ? pickText(puzzle.gaps[i], picks[i]) : "leeg"}`
+                  grades ? undefined : `${beforeText(gapLabels[puzzle.gaps[i].part])} ${picks[i] ? pickText(puzzle.gaps[i], picks[i]) : "leeg"}`
                 }
                 onClick={() => !checked && show(i)}
                 onKeyDown={(e) => {

@@ -1,7 +1,7 @@
 /**
- * What only this device knows about an account: today's practice time and the found bonus endings.
- * Signing out empties the device, so these wait here under the account's id until that same
- * account signs in again. Nobody else ever reads them.
+ * What an account does not hold yet: practice time and found bonus endings that could not be stored
+ * in it (offline, or a database without the columns). Signing out empties the device, so these wait
+ * here under the account's id until that same account signs in again. Nobody else ever reads them.
  */
 import { localDay } from "./game";
 import { practiceOn, type Today } from "./moments";
@@ -24,16 +24,24 @@ function read(userId: string): Partial<Parked> {
 /**
  * Call before the device is emptied. Adds to what was kept already, so a second call loses nothing.
  * Kept time that is still there was never put back (the account could not be read), so the
- * device's time was practised on top of it and the two are added up.
+ * device's time was practised on top of it and the two are added up. Only what the account does
+ * not hold is kept.
  */
 export function park(userId: string, day = localDay()) {
   const kept = read(userId);
   const before = practiceOn(kept.today, day);
-  const now = practiceOn(readDevice().today, day);
-  const today = { day, seconds: before.seconds + now.seconds, goalShown: before.goalShown || now.goalShown };
+  const { today: onDevice, inAccount } = readDevice();
+  const now = practiceOn(onDevice, day);
+  const seconds = before.seconds + Math.max(0, now.seconds - (now.stored ?? 0));
+  const today = { day, seconds, goalShown: before.goalShown || now.goalShown, sending: now.sending ?? before.sending };
   const found = readFound();
-  const both = Object.fromEntries(ROUND_IDS.map((id) => [id, [...new Set([...(kept.found?.[id] ?? []), ...found[id]])]]));
-  if (today.seconds === 0 && ROUND_IDS.every((id) => both[id].length === 0)) return;
+  const both = Object.fromEntries(
+    ROUND_IDS.map((id) => {
+      const unsaved = found[id].filter((ending) => !inAccount?.[id]?.includes(ending));
+      return [id, [...new Set([...(kept.found?.[id] ?? []), ...unsaved])]];
+    }),
+  );
+  if (seconds < 1 && !today.goalShown && ROUND_IDS.every((id) => both[id].length === 0)) return;
   try {
     localStorage.setItem(keyOf(userId), JSON.stringify({ today, found: both }));
   } catch {
@@ -50,7 +58,12 @@ export function unpark(userId: string, day = localDay()) {
     const since = practiceOn(device.today, day);
     writeDevice({
       ...device,
-      today: { day, seconds: since.seconds + kept.today.seconds, goalShown: since.goalShown || kept.today.goalShown },
+      today: {
+        ...since,
+        seconds: since.seconds + kept.today.seconds,
+        goalShown: since.goalShown || kept.today.goalShown,
+        sending: since.sending ?? kept.today.sending,
+      },
     });
   }
   for (const round of ROUND_IDS) for (const id of kept.found?.[round] ?? []) addFound(round, id);

@@ -232,6 +232,8 @@ export function Run({
   // After a right answer the explanation folds away when the answer does not fit above the sheet.
   // After a wrong one it is what you need, so it stays and the answers scroll.
   const [folded, setFolded] = useState(false);
+  // The letter of a wrong pick that ended up behind the sheet: the sheet then names it.
+  const [hiddenPick, setHiddenPick] = useState<string | null>(null);
   const lastAction = useRef(0);
 
   useEffect(() => {
@@ -281,10 +283,14 @@ export function Run({
       if (!fits && !folded && checked.ok) setFolded(true);
       else if (asked && room < MIN_ROOM) setCrowded(true);
       const question = root.querySelector("h1");
-      if (question && question.getBoundingClientRect().bottom <= top) setAsked(true);
+      // A few pixels under the header still count as out of view: nobody can read them.
+      if (question && question.getBoundingClientRect().bottom <= top + QUESTION_SLIVER) setAsked(true);
+      const pick = root.querySelector("button[data-wrong] > em");
+      // Behind the sheet or its "Meer" strip.
+      if (pick && pick.getBoundingClientRect().bottom > sheet.getBoundingClientRect().top - STRIP) setHiddenPick(pick.textContent);
     });
     return () => cancelAnimationFrame(frame);
-  }, [checked, folded, asked, crowded]);
+  }, [checked, folded, asked, crowded, hiddenPick]);
 
   if (reviewed) return <ReviewDone result={reviewed} />;
   if (result) {
@@ -354,6 +360,7 @@ export function Run({
     setFolded(false);
     setAsked(false);
     setCrowded(false);
+    setHiddenPick(null);
     setAgain(missed.includes(after.queue[0]));
     setAnswer(null);
     setChecked(null);
@@ -396,7 +403,7 @@ export function Run({
       goal: device.goal,
       today: device.today,
       day,
-      signedIn: account.status === "user",
+      thisDeviceOnly: account.status === "user" && !device.inAccount,
     });
     if (moments.some((m) => m.id === "goal")) {
       writeDevice({ ...device, today: { ...practiceOn(device.today, day), goalShown: true } });
@@ -459,7 +466,7 @@ export function Run({
       </header>
 
       {/* On a laptop the button follows the answers instead of sitting at the far bottom. */}
-      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-6 ${card ? "" : "lg:flex-none"}`}>
+      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-8 ${card ? "" : "lg:flex-none"}`}>
         {card ? (
           <div className="my-auto flex flex-col gap-4">
             <CardView
@@ -570,6 +577,7 @@ export function Run({
           question={asked && !crowded && puzzle.question !== "Vul aan" ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
           folded={folded}
+          picked={hiddenPick}
           onNext={next}
         />
       ) : (
@@ -583,6 +591,9 @@ export function Run({
   );
 }
 
+/** The "Meer" strip above the sheet, and how much of a question under the header cannot be read. */
+const STRIP = 44;
+const QUESTION_SLIVER = 12;
 /** The 44px "Meer" strip, its 14px soft edge and the 4px shadow under a card. */
 const STRIP_AND_EDGE = 62;
 /** Less than this between header and sheet, and the answers can no longer be read by scrolling. */
@@ -628,7 +639,8 @@ function showAnswer(root: HTMLElement, room: number, header: number): boolean {
   const plan = planScroll(targets, room);
   const { fits } = plan;
   const answer = [targets.wrong[0], targets.missed[0] ?? targets.right].filter((b) => b !== undefined);
-  const by = wholeBlocks(plan.by, boxes(LINES), Math.min(...answer.map((b) => b.top)));
+  const most = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+  const by = wholeBlocks(plan.by, boxes(LINES), Math.min(...answer.map((b) => b.top)), most);
   if (by) window.scrollBy(0, by);
   return fits;
 }
@@ -643,6 +655,7 @@ function FeedbackSheet({
   question,
   turn,
   folded,
+  picked,
   onNext,
 }: {
   ok: boolean;
@@ -660,6 +673,8 @@ function FeedbackSheet({
   turn: number;
   /** Too little room: the explanation waits behind a button. */
   folded: boolean;
+  /** The learner's own wrong pick, when it is out of view. */
+  picked: string | null;
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -691,6 +706,7 @@ function FeedbackSheet({
           </button>
         )}
       </div>
+      {picked && <p className="font-extrabold">Jij koos {picked}.</p>}
       {better.length > 0 ? (
         // Never cut off: this is the answer to their own mistake.
         <div className="sheet-text flex max-h-none flex-col gap-1">
@@ -699,6 +715,12 @@ function FeedbackSheet({
               <strong>Sterker ({label}):</strong> {text}
             </p>
           ))}
+          {/* With three weak pieces the sheet is full. */}
+          {why && better.length < 3 && (
+            <p>
+              <strong>Waarom:</strong> {capital(why)}
+            </p>
+          )}
         </div>
       ) : (
         why &&

@@ -267,6 +267,12 @@ export function unquoteList(text: string): string {
     .replace(/^["“](\*\*[^*\n]+:\*\*[\s\S]*)["”]$/, "$1");
 }
 
+/** The answers under one question look alike: when one of them loses its quote marks, they all do. */
+export function unquoteAlike(answers: string[]): string[] {
+  if (answers.every((a) => unquoteList(a) === a)) return answers;
+  return answers.map((a) => a.replace(/^["“]([\s\S]*)["”]$/, "$1"));
+}
+
 /** The punctuation a sentence part starts with, which must stay on the line of the gap before it. */
 export function leadingPunctuation(text: string): [mark: string, rest: string] {
   const [mark = ""] = /^[.,;:!?)]+/.exec(text) ?? [];

@@ -43,6 +43,9 @@ describe("wholeBlocks", () => {
   it("keeps the question whole when scrolling further would hide the answer", () => {
     expect(wholeBlocks(40, [question], 50)).toBe(10);
   });
+  it("scrolls less when the page ends before the question is gone", () => {
+    expect(wholeBlocks(90, [question], 300, 40)).toBe(10);
+  });
   it("leaves a scroll that cuts nothing", () => {
     expect(wholeBlocks(80, [question], 300)).toBe(80);
   });

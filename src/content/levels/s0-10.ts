@@ -17,21 +17,25 @@ const welkAccount = (situatie: string) =>
     question: "Wat check je eerst?",
     context: situatie,
     options: [
-      "Kan ik de namen en adressen er eerst uit halen?",
+      "Hoe lang mag het antwoord worden?",
       "In welk account zit ik nu, en past dat hierbij?",
       "Welke stand geeft hier het beste antwoord?",
     ],
     correct: "b",
-    why: "de regels verschillen per account. Namen weghalen en een stand kiezen komen daarna.",
+    why: "de regels verschillen per account. Hoe lang het antwoord wordt en welke stand je kiest, komt daarna.",
   });
 
 const minder = "ongeveer dezelfde hulp, minder gegevens. Ook een naam alleen wijst iemand aan. Kijk ook of de tekst zelf iemand herkenbaar maakt.";
 
-const stellingen = (regels: [string, boolean, string]) =>
+const overAccount = (regels: [string, boolean, string]) =>
   waarNietWaar([
     ["Is je limiet op, dan kun je alleen verder als je betaalt.", false, "vaak kun je ook wachten tot je tegoed weer aanvult. Ook betaalde abonnementen hebben limieten."],
     ["Bij een privé-account kun je in de instellingen vaak zelf kiezen over training.", true, "vaak staat dat bij de privacy-instellingen. Bij werkaccounts staat training meestal standaard uit, zoals bij Microsoft 365 Copilot, ChatGPT Business, Gemini in Workspace en Claude Team."],
     regels,
+  ]);
+
+const overGegevens = () =>
+  waarNietWaar([
     ["Haal je de namen weg, dan is een tekst anoniem.", false, "een functie of verhaal kan iemand nog verraden."],
     ["Verwijder je een gesprek, dan is het bij de dienst ook meteen weg.", false, "de dienst kan het nog een tijd bewaren."],
     ["Een tijdelijk gesprek komt meestal niet in je lijst met eerdere gesprekken.", true, "daar is het voor bedoeld. De dienst kan het nog wel even bewaren."],
@@ -96,10 +100,11 @@ export default level({
     withTip(
       "**Training** betekent hier: de maker gebruikt gesprekken om de modellen te verbeteren.",
       per(
-        stellingen(["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."]),
-        stellingen(["Mag je AI gebruiken voor je studie, dan mag je de tekst ook zo inleveren.", false, "dat verschilt per vak en per opdracht. Vraag het na, en ook of je het gebruik moet melden."]),
+        overAccount(["Voor bedrijfsinformatie is een AI-assistent niet bedoeld.", false, "dat hangt af van je account en de regels van je werk."]),
+        overAccount(["Mag je AI gebruiken voor je studie, dan mag je de tekst ook zo inleveren.", false, "dat verschilt per vak en per opdracht. Vraag het na, en ook of je het gebruik moet melden."]),
       ),
     ),
+    { ...overGegevens(), id: "0.10-p6" },
     kloptDit({
       question: "Eén zin staat niet in de bron. Tik die aan.",
       source: "Bij werkaccount X wordt standaard niet op jullie data getraind. Privé kies je zelf.",

@@ -37,8 +37,6 @@ type SingleChoice = Base & {
 
 export type BetterPuzzle = SingleChoice & {
   type: "welke-is-beter";
-  /** Later question that both outputs answer. */
-  followUp?: string;
   /** Example output per option id, shown after answering. */
   outputs?: Record<string, Output>;
 };
@@ -158,7 +156,7 @@ export const KEEP_ICONS = [
 export type KeepIconName = (typeof KEEP_ICONS)[number];
 
 /** The card a learner earns with a level: what everyone reads after the last question, also without a mistake. */
-export type KeepCard = { title: string; part?: PartName; points: { icon: KeepIconName; text: string }[] };
+export type KeepCard = { title: string; part?: PartName; points: { icon: KeepIconName; text: string | PerPersona<string> }[] };
 
 /** Description of the generic assistant screen drawn on a card. */
 export type MockScreen = {

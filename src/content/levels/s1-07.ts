@@ -25,10 +25,11 @@ const anders = (schreef: string) =>
     why: '"anders" kan van alles zijn. De opdracht of een rol herhalen zegt niet wat er moet veranderen.',
   });
 
-const punten = (situatie: string, ding: string) =>
+const punten = (lijst: string, bron: string, ding: string) =>
   vulAan({
     question: "Vul aan",
-    context: situatie,
+    context: `De assistent schreef:\n${lijst}`,
+    source: bron,
     template: `Punt 1 en 3 zijn ___. Punt 2 klopt niet: ${ding} is niet maandag maar ___. Pas alleen ___ aan.`,
     chips: ["goed", "fout", "woensdag", "vrijdag", "punt 2", "punt 1"],
     answers: ["goed", "woensdag", "punt 2"],
@@ -96,8 +97,8 @@ export default level({
     ]),
     per(anders("een mail aan de klant"), anders("een mail aan je docent")),
     per(
-      punten("Punt 1 en 3 kloppen. De levering is woensdag.", "de levering"),
-      punten("Punt 1 en 3 kloppen. De deadline is woensdag.", "de deadline"),
+      punten("1. Ontwerp is af.\n2. Levering is maandag.\n3. Mark belt de klant.", "In de mail staat: de levering is woensdag.", "de levering"),
+      punten("1. Onderwerp is gekozen.\n2. Deadline is maandag.\n3. Daan maakt de enquête.", "In de mail staat: de deadline is woensdag.", "de deadline"),
     ),
   ],
   remember: {

@@ -1,6 +1,7 @@
 import { emptyProgress, mergeProgress, type Progress } from "./progress";
 import type { Persona } from "@/content/types";
 import type { Focus } from "./focus";
+import type { Found } from "./scene/found";
 import type { Today } from "./moments";
 import type { ReviewItem } from "./review";
 
@@ -28,8 +29,10 @@ export type DeviceState = Settings & {
   personaAsked?: boolean;
   /** What the player most wants to learn. Kept on this device only: the database has no column for it. */
   focus: Focus | null;
-  /** Today's practice time for the daily goal. Kept on this device only. */
+  /** Today's practice time for the daily goal. It adds up with other devices in the account. */
   today: Today | null;
+  /** The endings the account holds. Null while time and endings are counted on this device only. */
+  inAccount: Found | null;
   /** Missed questions that come back on a later day. Kept on this device only. */
   review: ReviewItem[];
 };
@@ -43,6 +46,7 @@ export const emptyDevice: DeviceState = {
   onboarded: false,
   focus: null,
   today: null,
+  inAccount: null,
   review: [],
   progress: emptyProgress,
 };
@@ -127,6 +131,7 @@ export function mergeAccount(device: DeviceState, userId: string, profile: Profi
     personaAsked: local.personaAsked,
     focus: local.focus,
     today: local.today,
+    inAccount: local.inAccount,
     review: local.review,
     persona: profile.persona,
     experience: profile.experience ?? local.experience,

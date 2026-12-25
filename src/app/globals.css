@@ -381,7 +381,13 @@
     height: 8px;
     background: linear-gradient(to bottom, var(--color-bg), transparent);
   }
+  .more-below button::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
   .more-below button {
+    position: relative;
     min-height: 34px;
     padding: 2px 16px;
     border: 2px solid var(--color-accent-border);
@@ -438,6 +444,10 @@
     border-radius: var(--radius-md);
     padding: 16px;
     box-shadow: 0 var(--lip) 0 var(--color-border), var(--drop);
+  }
+  /* The same marks as the quotes typed in the lessons. */
+  q {
+    quotes: '"' '"';
   }
   .quote {
     background: var(--color-surface-2);
