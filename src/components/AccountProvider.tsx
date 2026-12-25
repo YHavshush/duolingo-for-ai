@@ -6,11 +6,12 @@ import type { Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
 import { applyLessonResult, applyReviewResult, type Progress } from "@/lib/progress";
 import { addMissed, finishReview } from "@/lib/review";
-import { readDevice, writeDevice } from "@/lib/store";
+import { clearRuns, readDevice, writeDevice } from "@/lib/store";
 import { forgetVisitor, newLink } from "@/lib/analytics";
 import { readLink, type StatsLink } from "@/lib/analytics/visitor";
 import { forgetAssistant } from "@/lib/assistant";
 import { forgetFound } from "@/lib/scene/found";
+import { dropParked, park, unpark } from "@/lib/parked";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
 import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
@@ -23,6 +24,10 @@ type Account = {
   statsLink: StatsLink | null;
   /** Last save to the account failed; progress is still on this device. */
   saveFailed: boolean;
+  /** The account has been read and saved since this person signed in here. */
+  synced: boolean;
+  /** The account was just deleted here: the start screen says so. */
+  deleted: boolean;
   /** `missed`: the questions that were wrong on the first try. They come back on a later day. */
   finishLesson: (levelId: string, result: { xp: number; accuracy: number; missed: string[] }) => Progress;
   finishReview: (result: { xp: number; asked: string[]; missed: string[] }) => Progress;
@@ -54,11 +59,17 @@ export function useAccount(): Account {
   return value;
 }
 
-/** Leaves nothing of this person behind for the next one on this device. */
-function clearDevice() {
+/**
+ * Leaves nothing of this person to be seen by the next one on this device. Today's practice time
+ * and the found endings wait for the same account (lib/parked.ts).
+ */
+function clearDevice(userId: string | undefined) {
+  const owner = readDevice().owner ?? userId;
+  if (owner) park(owner);
   writeDevice(emptyDevice);
   forgetAssistant();
   forgetFound();
+  clearRuns();
 }
 
 /** Reads the account, merges what is on this device into it, and writes the result back. */
@@ -77,6 +88,7 @@ async function sync(supabase: SupabaseClient, user: User, signedIn: () => boolea
   if (!signedIn()) return;
   const next = mergeAccount(readDevice(), user.id, profile.data, fromRows(profile.data, rows.data));
   writeDevice(next);
+  unpark(user.id);
 
   const { progress } = next;
   const levelRows = toRows(user.id, progress);
@@ -106,6 +118,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     statsLink: null,
   });
   const [saveFailed, setSaveFailed] = useState(false);
+  const [synced, setSynced] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const userRef = useRef<User | null>(null);
   // Saves run one after the other, so an older one can never overwrite a newer one.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -118,6 +132,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       try {
         await sync(supabase, user, () => userRef.current?.id === user.id);
         setSaveFailed(false);
+        if (userRef.current?.id === user.id) setSynced(true);
         return true;
       } catch (error) {
         console.warn("Saving progress failed", error);
@@ -134,10 +149,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
-      const changed = user?.id !== userRef.current?.id;
+      const before = userRef.current?.id;
+      const changed = user?.id !== before;
       userRef.current = user;
+      if (user) setDeleted(false);
+      if (changed) setSynced(false);
       if (event === "SIGNED_OUT") {
-        clearDevice();
+        clearDevice(before);
         setSaveFailed(false);
         // The next person on this device gets a number of their own.
         forgetVisitor();
@@ -163,6 +181,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     return {
       ...auth,
       saveFailed,
+      synced,
+      deleted,
       finishLesson(levelId, { missed, ...result }) {
         const device = readDevice();
         const now = new Date();
@@ -243,11 +263,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       async deleteAccount() {
         await queue.current;
+        const id = userRef.current?.id;
         await deleteAccount(client());
-        clearDevice();
+        clearDevice(id);
+        // After clearing, which keeps things for a sign-out.
+        if (id) dropParked(id);
+        setDeleted(true);
       },
     };
-  }, [auth, saveFailed, supabase, save]);
+  }, [auth, saveFailed, synced, deleted, supabase, save]);
 
   return <Context value={account}>{children}</Context>;
 }

@@ -80,7 +80,7 @@ export function Chest({ state }: { state: "locked" | "open" | "done" }) {
       <ellipse cx="40" cy="67" rx="34" ry="5" fill="rgb(11 20 64 / 0.16)" />
       {state === "done" ? (
         <>
-          <path d="M12 26 8 10q32-12 64 0l-4 16Z" fill={edge} />
+          <path d="M12 34 8 10q32-12 64 0l-4 24Z" fill={edge} />
           <circle cx="28" cy="31" r="8" fill={gold} stroke={flame} strokeWidth="2" />
           <circle cx="50" cy="29" r="9" fill={gold} stroke={flame} strokeWidth="2" />
           <path d="M40 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill={gold} stroke={flame} strokeWidth="1.5" />

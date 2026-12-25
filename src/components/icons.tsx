@@ -9,6 +9,7 @@ const shapes = {
     </>
   ),
   bag: <path d="M6.5 8h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3ZM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />,
+  cap: <path d="M2 9l10-5 10 5-10 5ZM6 11.500V17q6 4 12 0v-5.500" />,
   bell: <path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 21h4" />,
   moon: <path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" />,
   sound: <path d="M4 10v4h4l5 4V6L8 10ZM16.5 9q2 3 0 6" />,
@@ -27,6 +28,8 @@ const shapes = {
   fork: <path d="M12 21v-7M12 14L5 7M12 14l7-7M5 12V6h6M19 12V6h-6" />,
   heart: <path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11Z" />,
   cards: <path d="M9 3.5h9.500v13H9ZM5 7.500v13h9.500" />,
+  star: <path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8Z" />,
+  cup: <path d="M8 4h8v5a4 4 0 0 1-8 0ZM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v5M8 20h8" />,
 } as const;
 
 export type IconName = keyof typeof shapes | "gear";

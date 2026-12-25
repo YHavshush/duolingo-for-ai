@@ -90,7 +90,7 @@ describe("cloudflare coach", () => {
       fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
       return (await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt: "Kun je uitleggen wat AI is?" })).summary;
     };
-    expect(await answer("Dit is een sterke prompt.", false)).toBe("Goed begin! Dit mist nog: “Lezer”.");
+    expect(await answer("Dit is een sterke prompt.", false)).toBe("Goed begin! Voeg nog toe: “Lezer”.");
     expect(await answer("Dit is een sterke prompt.", true)).toBe("Dit is een sterke prompt.");
     expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg. Je prompt is wel sterk.", true)).toBe(
       "Dit past nog niet bij de opdracht: vraag om uitleg.",

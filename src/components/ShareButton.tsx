@@ -30,10 +30,11 @@ export function ShareButton() {
   return (
     <div className="flex w-full flex-col">
       <button type="button" className={`textlink ${ready ? "" : "pointer-events-none"}`} onClick={share}>
-        Stuur {brand.name} door
+        {result === "copy" ? "Gekopieerd. Plak het in een appje of mail." : `Stuur ${brand.name} door`}
       </button>
-      <p role="status" className="text-center text-base font-bold break-words text-ink-muted empty:hidden">
-        {result === "copy" && "Berichtje met link gekopieerd. Plak het in je bericht."}
+      {/* After copying the button says it, so this one is only read aloud. */}
+      <p role="status" className={result === "copy" ? "sr-only" : "text-center text-base font-bold break-words text-ink-muted empty:hidden"}>
+        {result === "copy" && "Link gekopieerd."}
         {result === "failed" && `Kopiëren lukt niet. Dit is de link: ${shareLink(window.location.origin)}`}
       </p>
     </div>

@@ -29,7 +29,7 @@ export function SkillCards({ progress }: { progress: Progress }) {
                 <div className="skill-bar" aria-hidden="true">
                   <i style={{ width: `${skill.pct}%` }} />
                 </div>
-                <p className="mt-1 text-xs font-bold">
+                <p className="mt-1 text-sm font-bold">
                   Nog {skill.next - skill.xp} XP tot niveau {skill.level + 1}
                 </p>
               </div>

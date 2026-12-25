@@ -57,8 +57,8 @@ export default level({
         correct: "a",
         outputs: [
           says("ChatGPT", '"Je test twee advertenties. Stel dat ze even goed zijn. Hoe vreemd is jouw verschil dan? Dat zegt de p-waarde. Klein getal: best vreemd."'),
-          says("ChatGPT", "drie korte zinnen vol vaktermen."),
-          says("ChatGPT", "een formule met symbolen, zonder uitleg in gewone woorden."),
+          says("ChatGPT", '"De p-waarde is de kans op minstens zo’n extreem resultaat onder de nulhypothese. Toets tweezijdig. Kies vooraf je alfa."'),
+          says("ChatGPT", '"De formule is: p = P(|T| ≥ |t| | H₀)."'),
         ],
         why: "je hoort het woord voor het eerst. Zeg dus dat het in gewone taal moet, niet voor een kenner.",
       }),
@@ -112,7 +112,7 @@ export default level({
           "Het overleg Noord is donderdag om 10.00.",
         ],
         correct: 2,
-        why: "Fatima noemt geen datum.",
+        why: "Fatima noemt geen datum. De andere twee zinnen staan wel in de berichten.",
       }),
       kloptDit({
         question: "Eén zin staat niet in de bron. Tik die aan.",
@@ -124,7 +124,7 @@ export default level({
           "Segmentatie levert vaak twee keer zoveel omzet op.",
         ],
         correct: 3,
-        why: "over omzet staat er niets.",
+        why: "over omzet staat er niets. De andere twee zinnen staan wel in de bron.",
       }),
     ),
     waarNietWaar([

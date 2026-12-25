@@ -24,6 +24,8 @@ export type DeviceState = Settings & {
   owner: string | null;
   progress: Progress;
   onboarded: boolean;
+  /** Work or study was picked while signing up here, so the start questions skip it. */
+  personaAsked?: boolean;
   /** What the player most wants to learn. Kept on this device only: the database has no column for it. */
   focus: Focus | null;
   /** Today's practice time for the daily goal. Kept on this device only. */
@@ -48,6 +50,15 @@ export const emptyDevice: DeviceState = {
 /** A first visit: nothing played and the start questions not answered. */
 export function isNewVisitor(device: DeviceState): boolean {
   return !device.onboarded && Object.keys(device.progress.completed).length === 0;
+}
+
+/**
+ * The start questions for an account made without them: nobody has said a daily goal, here or in it.
+ * Only the account itself can tell, so what this device cached is not enough to ask.
+ */
+export function startQuestions(device: DeviceState, read: "waiting" | "done" | "failed"): "ask" | "wait" | "no" {
+  if (device.owner === null || device.goal !== null || read === "failed") return "no";
+  return read === "done" ? "ask" : "wait";
 }
 
 /** Nothing here and the account not read yet: an empty path would look as if everything is lost. */
@@ -113,6 +124,7 @@ export function mergeAccount(device: DeviceState, userId: string, profile: Profi
   return {
     owner: userId,
     onboarded: true,
+    personaAsked: local.personaAsked,
     focus: local.focus,
     today: local.today,
     review: local.review,

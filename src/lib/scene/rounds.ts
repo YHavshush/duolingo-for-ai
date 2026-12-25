@@ -25,7 +25,7 @@ export type WeekKey = "Wat" | "Lengte" | "Wie" | "Vrij" | "Geheim";
 export type RowKey = CakeKey | WeekKey;
 
 /** One thing that went right or wrong. */
-export type Row = { key: RowKey; ok: boolean; text: string };
+export type Row = { key: RowKey; ok: boolean; text: string; tip?: string };
 
 /** Who says something: a colleague by number, the robot, the mouse or Pieter on the laptop. */
 export type Reaction = { at: number | "bot" | "mouse" | "pieter"; text: string };
@@ -60,7 +60,8 @@ export type Round = {
   start: string;
   ask: string;
   /** Things the learner knows and the robot does not. */
-  facts: { label: string; add: string; said: string; has: (text: string) => boolean }[];
+  /** `shown` replaces the label once the fact is in, when the learner's words differ from it. */
+  facts: { label: string; add: string; said: string; has: (text: string) => boolean; shown?: (text: string) => string }[];
   /** "Iets geks". */
   presets: { label: string; text: string }[];
   endings: { id: string; name: string; hint: string }[];
@@ -82,8 +83,8 @@ export type Round = {
 function tally() {
   const rows: Row[] = [];
   const guesses: string[] = [];
-  const add = (key: RowKey, ok: boolean, text: string, guess?: string | false) => {
-    rows.push({ key, ok, text });
+  const add = (key: RowKey, ok: boolean, text: string, guess?: string | false, tip?: string) => {
+    rows.push({ key, ok, text, ...(tip ? { tip } : {}) });
     if (guess) guesses.push(guess);
   };
   return { rows, guesses, add };
@@ -96,16 +97,23 @@ function playCake(text: string): Outcome {
   const count = order.count ?? 2;
   const label = order.text ?? "Taart";
   const there = day === "vrijdag" && hour >= 9 && hour <= 10.5;
+  const empty = "Er is niemand: het feestje is vrijdag om 10 uur.";
   const dark = hour < 7 || hour >= 19;
   const when = `${day} ${clock(hour)}`;
   const namesSanne = /sanne/i.test(order.text ?? "");
+  const noCake = /geen (?:\w*taart|cake|gebak)/i.test(text);
   const { rows, guesses, add } = tally();
 
   add(
     "Wat",
     order.cake,
-    order.cake ? "Taart, zoals je zei." : "Ik zag niet dat het taart moest zijn. Ik gokte: een cactus.",
+    order.cake
+      ? "Taart, zoals je zei."
+      : noCake
+        ? "Geen taart, zei je. Iets anders ken ik niet, dus het werd een cactus."
+        : "Ik zag niet dat het taart moest zijn. Ik gokte: een cactus.",
     !order.cake && "Wat precies? Dat lees ik niet. Een cactus is ook leuk.",
+    noCake ? "In dit level kan ik alleen taart regelen. Vraag er een voor Sanne." : undefined,
   );
   if (order.cake) {
     add(
@@ -137,12 +145,12 @@ function playCake(text: string): Outcome {
     there
       ? `Op ${when}. Iedereen is er.`
       : order.day && order.hour !== null
-        ? `Op ${when}, zoals je zei. Er is niemand.`
+        ? `Op ${when}, zoals je zei. ${empty}`
         : order.day
-          ? `Ik zag geen uur. Ik gokte: ${clock(hour)}. Er is niemand.`
+          ? `Ik zag geen uur. Ik gokte: ${clock(hour)}. ${empty}`
           : order.hour !== null
-            ? `Ik zag geen weekdag. Ik gokte: ${day}. Er is niemand.`
-            : `Ik zag geen weekdag en geen uur. Ik gokte: ${when}. Er is niemand.`,
+            ? `Ik zag geen weekdag. Ik gokte: ${day}. ${empty}`
+            : `Ik zag geen weekdag en geen uur. Ik gokte: ${when}. ${empty}`,
     order.day
       ? order.hour === null && "Hoe laat? Zes uur ’s ochtends, lekker vroeg."
       : order.hour !== null
@@ -161,6 +169,7 @@ function playCake(text: string): Outcome {
             ? "Je noemde noten, maar ik snapte niet hoe je het bedoelde. Er zitten er 14 op, en Mark is allergisch."
             : "Ik zag niets over noten. Er zitten er 14 op, en Mark is allergisch.",
       !order.noNuts && !order.wantsNuts && !order.unclearNuts && "Iets over noten? Nee. Dan extra veel noten!",
+      order.wantsNuts ? "Mark kan niet tegen noten. Vraag om een taart zonder." : undefined,
     );
   }
 
@@ -236,11 +245,12 @@ function playCake(text: string): Outcome {
   };
 }
 
-const weekRoom = () => walls + sheet(12, 76, "maandag") + clockFace(62, 146, 9 + 1 / 15) + board(null);
+/** Nine o'clock before the robot starts, four minutes later when it is done. */
+const weekRoom = (hour = 9 + 1 / 15) => walls + sheet(12, 76, "maandag") + clockFace(62, 146, hour) + board(null);
 
 function playWeek(text: string): Outcome {
   const order = readWeek(text);
-  const { overview, who, away, secret, points } = order;
+  const { overview, who, away, secret, points, all } = order;
   const long = overview && (!points || points > 10);
   const { rows, guesses, add } = tally();
   const endings: string[] = [];
@@ -261,8 +271,10 @@ function playWeek(text: string): Outcome {
         ? "Kort genoeg om te lezen."
         : points
           ? `${points} punten, zoals je zei. Niemand leest verder dan punt 6.`
-          : "Ik zag niet hoe lang het mocht zijn. Ik gokte: alles, dus 214 punten.",
-      long && !points && "Hoe lang? Gewoon alles. Dan mis je niets.",
+          : all
+            ? "Alles, zoals je zei. Niemand leest verder dan punt 6."
+            : "Ik zag niet hoe lang het mocht zijn. Ik gokte: alles, dus 214 punten.",
+      long && !points && !all && "Hoe lang? Gewoon alles. Dan mis je niets.",
     );
     add(
       "Wie",
@@ -327,7 +339,7 @@ function playWeek(text: string): Outcome {
     dark: false,
     huge: false,
     long,
-    room: weekRoom,
+    room: () => weekRoom(),
     prop: () => `<g>${board(spec)}${long ? paperRoll : ""}</g>`,
     mood: (i) => {
       if (!overview) return "meh";
@@ -392,6 +404,7 @@ export const ROUNDS: Record<RoundId, Round> = {
         add: "Zet erop: “Gefeliciteerd Sanne”.",
         said: "Die tekst zet ik erop!",
         has: (text) => /sanne/i.test(readCake(text).text ?? ""),
+        shown: (text) => `Op de taart: ${readCake(text).text}`,
       },
     ],
     presets: [
@@ -484,7 +497,7 @@ export const ROUNDS: Record<RoundId, Round> = {
       { id: "goed", name: "Klaar om 9.04 uur", hint: "Laat niets te gokken over" },
     ],
     play: playWeek,
-    emptyRoom: weekRoom,
+    emptyRoom: () => weekRoom(9),
     // Room for a speech bubble of two lines above the screen, also on a narrow phone.
     up: 172,
     hat: null,

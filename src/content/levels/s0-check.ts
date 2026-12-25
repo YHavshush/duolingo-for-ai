@@ -10,7 +10,7 @@ const pdf = (context: string) =>
       ["new-chat", "Nieuwe chat"],
       ["history", "Eerdere gesprekken"],
     ],
-    why: "zo voeg je bestanden toe.",
+    why: "met de + of paperclip voeg je bestanden toe.",
   });
 
 const functie = (eerste: string, laatste: string) =>
@@ -27,7 +27,7 @@ const functie = (eerste: string, laatste: string) =>
 
 const elkeKeer = (context: string) =>
   beter({
-    question: "Welke is beter?",
+    question: "Hoe gebruik je die uitleg het best opnieuw?",
     context,
     options: [
       "Elke week verder typen in hetzelfde, steeds langere gesprek.",
@@ -35,7 +35,7 @@ const elkeKeer = (context: string) =>
       "Die uitleg één keer bewaren, in een project of als tekst.",
     ],
     correct: "c",
-    why: "zo begin je met een schoon gesprek en weet je wat de assistent meekrijgt.",
+    why: "een steeds langer gesprek raakt vol en op het geheugen kun je niet rekenen. Bewaar je de uitleg, dan weet je wat de assistent meekrijgt.",
   });
 
 const foto = (context: string) =>
@@ -48,7 +48,7 @@ const foto = (context: string) =>
       "Wil ik de tabel op naam of op volgorde van inschrijven?",
     ],
     correct: "b",
-    why: "eerst of het mag. Dat hangt af van je account en de regels van je werk of opleiding.",
+    why: "eerst of het mag, daarna pas scherpte en volgorde. Dat hangt af van je account en de regels van je werk of opleiding.",
   });
 
 export default level({
@@ -71,7 +71,7 @@ export default level({
         tool: "Gemini",
         sentences: ["Pieter geeft de presentatie.", "De presentatie is woensdag.", "Sanne maakt de slides."],
         correct: 1,
-        why: "wie presenteert staat er niet.",
+        why: "wie presenteert staat er niet. De andere twee zinnen wel.",
       }),
       kloptDit({
         question: "Eén zin staat niet in de bron. Tik die aan.",
@@ -79,7 +79,7 @@ export default level({
         tool: "Claude",
         sentences: ["Inleveren is woensdag.", "Noor doet de inleiding.", "Jij doet de enquête.", "Daan doet de conclusie."],
         correct: 4,
-        why: "de conclusie wordt niet genoemd.",
+        why: "de conclusie wordt niet genoemd. De andere zinnen staan er wel.",
       }),
     ),
     stuurBij({
@@ -96,10 +96,10 @@ export default level({
         '"Ja, het klopt." Meer weet je nog niet.',
         "dezelfde schatting, netter opgeschreven.",
       ],
-      why: '"weet je het zeker?" levert geen bewijs op. Prijzen en bronnen kun je nakijken.',
+      why: '"weet je het zeker?" of een nette zin levert geen bewijs op. Prijzen en bronnen kun je nakijken.',
     }),
     waarNietWaar([
-      ["Een assistent kan een bron noemen die niet bestaat.", true, "open de bron zelf."],
+      ["Een assistent kan een bron noemen die niet bestaat.", true, "AI kan een bron verzinnen die echt lijkt. Open hem zelf."],
       ["Twee mensen met dezelfde app hebben dezelfde privacyregels.", false, "het hangt af van account, abonnement, instellingen en organisatie."],
       ["Een lang gesprek met het zwaarste model kan je limiet sneller opmaken.", true, "zware modellen en lange gesprekken kunnen meer van je tegoed kosten. Kies de snelle stand voor kleine klussen."],
       ["Stel je twee keer dezelfde vraag, dan krijg je precies hetzelfde antwoord.", false, "de assistent maakt het antwoord steeds opnieuw. Het kan dus anders zijn."],
