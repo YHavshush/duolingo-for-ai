@@ -1,6 +1,6 @@
 # CLAUDE.md  (toolkit v2026-12-21)
 - Stack: Next.js 16 + Tailwind v4 + TypeScript on Vercel; Supabase for accounts (planned). Checks used as "Done when": `npm run typecheck` `npm run lint` `npm test`.
-- Omega: Opus plans and briefs; scout, builder, engineer, reviewer (`.claude/agents/`) work. Every brief ends with a runnable "Done when:"; re-run it before accepting work. See omega.md.
+- Omega: the lead plans and briefs (Sonnet; Opus only if a plan is needed before anything can be built, or Sonnet failed twice); scout, builder, engineer, reviewer (`.claude/agents/`) work; building goes to builder or engineer. End a job by reporting who built and the cost per model (omega.md, Flow step 6). Every brief ends with a runnable "Done when:"; re-run it before accepting work. See omega.md.
 - Looping: spec, build, test, review, fix, repeat until checks pass. I set direction and review.
 - Lessons: read `docs/lessons.md` at session start. When I correct you, append one line (wrong, why, rule). If my feedback is vague (no reason or principle), say so and ask for the why before acting. See omega.md.
 - Screens and lessons: the `ui-reviewer` agent uses every change by hand before it goes to `beta-preview`. A check on the pull request and in the Vercel build refuses what it has not seen. How: `docs/ui-reviews/README.md`.
