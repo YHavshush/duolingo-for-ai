@@ -35,6 +35,31 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
         const right = o.id === puzzle.correctId;
         // Examples without a fixed tool rotate the name, so no assistant is "the" one.
         const tool = output?.tool ?? TOOLS[(seed + i) % TOOLS.length];
+        // What this option gives back stays with the option, so both are read together.
+        const result = output && (
+          <div className="quote output" data-more={right ? "" : undefined}>
+            <p className="eyebrow">
+              {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {tool}
+            </p>
+            <Rich text={answerLines(capital(output.text))} />
+          </div>
+        );
+        // After a mistake, an option that was neither picked nor right folds to one line:
+        // on a small phone the mistake and the right answer then stay in view together.
+        if (result && chosen !== puzzle.correctId && !right && chosen !== o.id) {
+          return (
+            <details key={o.id} className="group">
+              <summary className="opt list-none !py-2 [&::-webkit-details-marker]:hidden">
+                <em>{letter(i)}</em>
+                <span className="mr-auto min-w-0 truncate group-open:whitespace-normal">{o.text}</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="flex-none self-center text-ink-muted group-open:rotate-180" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div className="mt-2">{result}</div>
+            </details>
+          );
+        }
         return (
           <div key={o.id} className="flex flex-col gap-2">
             <button
@@ -50,18 +75,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
               <em>{letter(i)}</em>
               <span>{o.text}</span>
             </button>
-            {/* What this option gives back stays with the option, so both are read together. */}
-            {output && (
-              <div
-                className="quote output"
-                data-more={right ? "" : undefined}
-              >
-                <p className="eyebrow">
-                  {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {tool}
-                </p>
-                <Rich text={answerLines(capital(output.text))} />
-              </div>
-            )}
+            {result}
           </div>
         );
       })}
