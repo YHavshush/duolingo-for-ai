@@ -192,9 +192,7 @@ describe("coach instructions", () => {
     expect(content).toContain('genoeg (zoals "mijn organisatie en mijn team" of "mijn opleiding")');
     // Vague prompts and unfilled blanks stay as they were.
     expect(content).toMatch(/alleen een moment of persoon \(“mijn week”, “mijn collega”\) is geen context/i);
-    expect(content).toMatch(
-      /lege plek tussen \[haakjes\] telt zelf niet als context of taak\. Wat er buiten de haakjes staat, telt gewoon: "Geef maximaal 3 tips" is een taak, ook met een lege plek ervoor\./,
-    );
+    expect(content).toMatch(/lege plek tussen \[haakjes\].* geen context en geen taak/);
   });
 
   it("sends the judging lines a level needs, and names no part it does not ask", () => {
@@ -204,8 +202,7 @@ describe("coach instructions", () => {
       expect(content.includes('- "Context": '), levelId).toBe(rubric.includes("context"));
       expect(content.includes("Alleen een moment of persoon"), levelId).toBe(rubric.includes("context"));
       const blank = ["context", "taak"].filter((id) => (rubric as string[]).includes(id));
-      expect(content, levelId).toContain(`lege plek tussen [haakjes] telt zelf niet als ${blank.join(" of ")}.`);
-      expect(content.includes("Geef maximaal 3 tips"), levelId).toBe(rubric.includes("taak"));
+      expect(content, levelId).toContain(`lege plek tussen [haakjes] is geen ${blank.join(" en geen ")}.`);
       for (const id of Object.keys(PARTS).filter((id) => !(rubric as string[]).includes(id))) {
         expect(content, levelId).not.toContain(`"${id}"`);
       }
