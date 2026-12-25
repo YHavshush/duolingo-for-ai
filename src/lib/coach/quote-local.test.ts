@@ -122,6 +122,21 @@ describe("plain Dutch as people type it", () => {
     );
   });
 
+  it("stops the reader where the task goes on", () => {
+    expect(parts("0.1", "Leg mijn collega van 60 die weinig met computers doet uit wat een AI-assistent is").lezer).toBe(
+      "mijn collega van 60 die weinig met computers doet",
+    );
+  });
+
+  it("reads the task in other shapes", () => {
+    expect(parts("0.1", "Ik wil dat je in 3 korte zinnen vertelt wat jij bent, voor nieuwe collega's").taak).toBe(
+      "Ik wil dat je in 3 korte zinnen vertelt wat jij bent",
+    );
+    expect(parts("0.1", "Kun je aan mijn moeder uitleggen wat jij bent?").lezer).toBe("aan mijn moeder");
+    expect(parts("0.1", "Doe alsof ik je oma ben en leg uit wat AI is").lezer).toBe("alsof ik je oma ben");
+    expect(parts("1.3", "Schrijf een mail aan mijn klant. We verhuizen volgende week.").context).toBe("We verhuizen volgende week");
+  });
+
   it("knows a task after a polite word, and someone you know as the reader", () => {
     expect(parts("0.2", "Graag plan mijn week").taak).toBe("plan mijn week");
     expect(parts("0.2", "Alsjeblieft check mijn tekst").taak).toBe("check mijn tekst");

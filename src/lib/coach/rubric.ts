@@ -27,7 +27,9 @@ type Part = {
 /** Where a group of words ends: a comma or full stop, or a word that starts something new. */
 const STOP = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:en|maar|zodat|omdat|want)\\s)";
 const TASK_END = `${STOP}|\\s(?=(?:voor|waar\\p{L}*|die|met|aan|als|alsof|om te|zoals)\\s)`;
-const READER_END = `${STOP}|\\s(?=(?:over|met|dat|uit|wat|hoe|waar\\p{L}*)\\s)`;
+const READER_END = `${STOP}|\\s(?=(?:over|met|dat|uit|uitleggen|vertellen|wat|hoe|waar\\p{L}*|in (?:\\d+|één|twee|drie|vier|vijf))\\s)`;
+/** After "die …" the description runs on, also over "en" and "met". */
+const CLAUSE_END = "[.?!;,\\n]|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)";
 const MIN_WORDS = 3;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
@@ -90,7 +92,7 @@ export const PARTS: Record<PartId, Part> = {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has([VERB, TASK_END], /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/, /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END]),
+    ...has([VERB, TASK_END], /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/, /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END], [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"]),
   },
   context: {
     label: "Context",
@@ -99,7 +101,7 @@ export const PARTS: Record<PartId, Part> = {
     ...has(
       [
         word(
-          "(?<!(?:wat|die|dat|of|hoe|zodat|als|waar\\p{L}*) )(?:ik (?:ben|was|werk|studeer|doe|volg|heb|begin|zit|sta|leid|run|geef|organiseer|plan|zoek|moet|wil(?! dat)|ga|schrijf|maak)|(?:we|wij) (?:zijn|werken|hebben|doen|maken|gaan|moeten|willen(?! dat)))",
+          "(?<!(?:wat|die|dat|of|hoe|zodat|als|waar\\p{L}*) )(?:ik (?:ben|was|werk|studeer|doe|volg|heb|begin|zit|sta|leid|run|geef|organiseer|plan|zoek|moet|wil(?! dat)|ga|schrijf|maak)|(?:we|wij) (?!willen dat)\\p{L}+n)",
         ),
         STOP,
       ],
@@ -132,14 +134,14 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"voor een nieuwe collega" of "Mail aan de klant"',
     ...has(
       // Someone described with "die" runs to the end of that description, "en" included.
-      [word("(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze)|(?:(?:voor|aan|tegen|als) )?mijn) (?:[\\p{L}\\p{N}]+ ){1,4}die"), "[.?!;,\\n]"],
+      [word("(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze)|(?:(?:voor|aan|tegen|als) )?mijn) (?:[\\p{L}\\p{N}]+ ){1,4}die"), CLAUSE_END],
       [
         word(
           "(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|publiek|vriend(?:in|en)?|iemand)",
         ),
         READER_END,
       ],
-      word("alsof ik [^.?!;,\\n]+"),
+      [word("alsof ik"), STOP],
       [/(?<![\p{L}\p{N}])aan (?!het |de slag|de hand|\d)\[?[\p{L}\p{N}]+/u, READER_END],
       word("alsof"),
     ),

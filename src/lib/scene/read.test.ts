@@ -181,6 +181,7 @@ describe("orders as people type them", () => {
       "schrijf op de taart Gefeliciteerd Sanne",
       "zet er op: Gefeliciteerd Sanne",
       "er moet Gefeliciteerd Sanne op staan",
+      "er moet op staan: Gefeliciteerd Sanne",
     ]) {
       expect(readCake(`Bestel een taart voor 12 mensen en ${line}`).text, line).toBe("Gefeliciteerd Sanne");
       expect(readCake(`Bestel een taart en ${line}, voor vrijdag 15 uur`).text, line).toBe("Gefeliciteerd Sanne");

@@ -76,7 +76,7 @@ const LABELS = [
   /["“”„«]([^"“”„»]{1,40})["“”»]/,
   /[\s:]['‘](?!s\s)([^'’]{2,40})['’](?=[\s.,!?])/,
   // After a colon: one comma may belong to the text ("Gefeliciteerd, Sanne!").
-  /(?:tekst|opschrift|er ?op|op de taart)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
+  /(?:tekst|opschrift|er ?op|op de taart|op (?:te )?staan)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
   /(?:tekst|opschrift)\s+(?:op de taart\s+|erop\s+)?(?:is\s+|wordt\s+|moet zijn\s+)?([^.,;!?]{2,40}?)(?=\s+(?:voor|en|op|om)\s|[.,;!?]|\s*$)/i,
   /\ser (?:moet|mag|komt?)\s+(?!(?:geen|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)\s+op(?=\s(?:te )?(?:staan|komen)|[.,!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+(?!(?:dat|geen|zonder|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
