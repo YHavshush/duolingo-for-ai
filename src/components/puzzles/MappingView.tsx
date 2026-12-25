@@ -2,7 +2,6 @@
 
 import type { FeaturePuzzle, LabelPuzzle, MatchPuzzle, SortPuzzle } from "@/content/types";
 import { gradeItems, shuffled } from "@/lib/game";
-import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 type Mapping = LabelPuzzle | MatchPuzzle | SortPuzzle | FeaturePuzzle;
@@ -22,11 +21,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
         return (
           <li key={item.id} className="card flex flex-col gap-2 !p-3" data-wrong={grades && !grades[item.id] ? "" : undefined}>
             <p className="font-bold" id={`item-${item.id}`}>
-              {grades && (
-                <>
-                  <Mark ok={grades[item.id]} />{" "}
-                </>
-              )}
+              {grades && <span className="sr-only">{grades[item.id] ? "Goed beantwoord: " : "Fout beantwoord: "}</span>}
               {item.text}
             </p>
             <div role="group" aria-labelledby={`item-${item.id}`} className={`grid ${columns}`}>
@@ -42,14 +37,14 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
                   }
                   onClick={() => onAnswer({ type: puzzle.type, mapping: { ...mapping, [item.id]: t.id } })}
                 >
+                  {checked && chosen === t.id && <span aria-hidden="true">{t.id === item.targetId ? "✓ " : "✗ "}</span>}
                   {t.text}
                 </button>
               ))}
             </div>
+            {/* The green button shows it; said in words for who does not see the colour. */}
             {grades && !grades[item.id] && (
-              <p className="text-sm">
-                <strong>Goed antwoord:</strong> {puzzle.targets.find((t) => t.id === item.targetId)?.text}
-              </p>
+              <p className="sr-only">Goed antwoord: {puzzle.targets.find((t) => t.id === item.targetId)?.text}</p>
             )}
           </li>
         );

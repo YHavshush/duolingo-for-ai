@@ -332,20 +332,13 @@
     background: var(--color-bg);
   }
 
-  /* Fade and "Meer" button above a sticky bottom bar. */
+  /* "Meer" button on top of a sticky bottom bar, in a strip of its own: it covers no text or button. */
   .more-below {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 100%;
     display: flex;
     justify-content: center;
-    align-items: flex-end;
-    height: 36px;
-    background: linear-gradient(to top, var(--color-bg), transparent);
-    pointer-events: none;
+    padding-bottom: 6px;
   }
   .more-below button {
-    pointer-events: auto;
     min-height: 34px;
     padding: 2px 16px;
     border: 2px solid var(--color-accent-border);

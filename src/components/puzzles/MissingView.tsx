@@ -53,8 +53,8 @@ export function MissingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
               )}
               {o.text}
               {grades && !grades[o.id] && (
-                <span className="block text-sm font-extrabold text-error-ink">
-                  {right ? "Deze miste je" : "Hoort er niet bij"}
+                <span className={`block text-sm font-extrabold ${right ? "" : "text-error-ink"}`}>
+                  {right ? "Dit hoorde er ook bij" : "Hoort er niet bij"}
                 </span>
               )}
             </span>

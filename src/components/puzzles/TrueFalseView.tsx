@@ -3,7 +3,6 @@
 import type { TrueFalsePuzzle } from "@/content/types";
 import { gradeItems } from "@/lib/game";
 import { capital } from "@/lib/text";
-import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** waar-of-niet-waar: judge every statement; each gets its own "waarom". */
@@ -19,11 +18,7 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
         return (
           <li key={s.id} className="card flex flex-col gap-3" data-wrong={grades && !grades[s.id] ? "" : undefined}>
             <p>
-              {grades && (
-                <>
-                  <Mark ok={grades[s.id]} />{" "}
-                </>
-              )}
+              {grades && <span className="sr-only">{grades[s.id] ? "Goed beantwoord: " : "Fout beantwoord: "}</span>}
               {s.text}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -39,6 +34,8 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
                   }
                   onClick={() => onAnswer({ type: "waar-of-niet-waar", values: { ...values, [s.id]: option } })}
                 >
+                  {/* The tick sits on what was tapped: before the sentence it read as "this sentence is true". */}
+                  {checked && value === option && <span aria-hidden="true">{option === s.isTrue ? "✓ " : "✗ "}</span>}
                   {option ? "Waar" : "Niet waar"}
                 </button>
               ))}
