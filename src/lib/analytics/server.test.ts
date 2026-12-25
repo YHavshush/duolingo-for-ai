@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/coach/route";
-import { LIMIT_PER_MINUTE } from "@/lib/coach/rateLimit";
+import { POST as stats } from "@/app/api/stats/route";
+import { allowRequest, LIMIT_PER_MINUTE } from "@/lib/coach/rateLimit";
 import { onRequestError } from "@/instrumentation";
 
 const later: (() => Promise<void>)[] = [];
@@ -106,8 +107,62 @@ describe("a crash on the server", () => {
     expect(raw.join()).not.toMatch(/Jan|werktijden|geheim|9\.9\.9\.9/);
   });
 
+  it("asks Vercel to stay alive until the report is in, since Next does not wait after a broken page", async () => {
+    const waitUntil = vi.fn<(task: Promise<unknown>) => void>();
+    vi.stubGlobal(Symbol.for("@vercel/request-context"), { get: () => ({ waitUntil }) });
+    let answered = () => {};
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      const [event] = (JSON.parse(String(init.body)) as { batch: { uuid: string }[] }).batch;
+      return new Promise<Response>((resolve) => {
+        answered = () => resolve(Response.json({ results: { [event.uuid]: { result: "ok" } } }));
+      });
+    });
+    const context = { routePath: "/pad", routeType: "render" } as Parameters<typeof onRequestError>[2];
+    // Not awaited, as Next does when a page breaks.
+    void onRequestError(new TypeError("x"), {} as never, context);
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    let done = false;
+    const kept = waitUntil.mock.calls[0][0].then(() => (done = true));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(done).toBe(false);
+    answered();
+    await kept;
+    expect(done).toBe(true);
+  });
+
+  it("logs a report that does not arrive, also in what Vercel waits for", async () => {
+    const waitUntil = vi.fn<(task: Promise<unknown>) => void>();
+    vi.stubGlobal(Symbol.for("@vercel/request-context"), { get: () => ({ waitUntil }) });
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("fetch failed")));
+    await onRequestError(new TypeError("x"), {} as never, {} as never);
+    await expect(waitUntil.mock.calls[0][0]).resolves.toBeUndefined();
+    expect(console.warn).toHaveBeenCalledWith("Stats failed (server_crashed):", "fetch failed");
+  });
+
   it("never throws itself", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("fetch failed")));
     await expect(onRequestError(null, {} as never, {} as never)).resolves.toBeUndefined();
+  });
+});
+
+describe("the limit on /api/stats", () => {
+  const count = async (ip: string) => {
+    const body = JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", event: "start_viewed", props: {} });
+    const response = await stats(new Request("http://x/api/stats", { method: "POST", headers: { "x-forwarded-for": ip }, body }));
+    await Promise.all(later.splice(0).map((task) => task()));
+    return response.status;
+  };
+
+  it("takes 300 a minute from one address, then answers 429 and sends nothing", async () => {
+    for (let i = 0; i < 300; i++) expect(await count("5.5.5.5")).toBe(204);
+    expect(await count("5.5.5.5")).toBe(429);
+    expect(sent).toHaveLength(300);
+    expect(await count("6.6.6.6")).toBe(204);
+  });
+
+  it("does not use up what one address may ask the coach", async () => {
+    for (let i = 0; i < LIMIT_PER_MINUTE; i++) await count("7.7.7.7");
+    for (let i = 0; i < LIMIT_PER_MINUTE; i++) expect(allowRequest("7.7.7.7")).toBe(true);
+    expect(allowRequest("7.7.7.7")).toBe(false);
   });
 });

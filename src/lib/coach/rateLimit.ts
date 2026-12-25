@@ -5,7 +5,7 @@ const MAX_KEYS = 5_000;
 
 const hits = new Map<string, { start: number; count: number }>();
 
-export function allowRequest(key: string, now = Date.now()): boolean {
+export function allowRequest(key: string, now = Date.now(), limit = LIMIT_PER_MINUTE): boolean {
   const entry = hits.get(key);
   if (!entry || now - entry.start >= WINDOW_MS) {
     if (hits.size >= MAX_KEYS) hits.clear();
@@ -13,7 +13,7 @@ export function allowRequest(key: string, now = Date.now()): boolean {
     return true;
   }
   entry.count += 1;
-  return entry.count <= LIMIT_PER_MINUTE;
+  return entry.count <= limit;
 }
 
 /** Vercel sets x-forwarded-for. */
