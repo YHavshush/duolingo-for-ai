@@ -221,6 +221,15 @@ describe("orders that look like their opposite", () => {
     expect(readCake("Een taart voor 12 man, noten zijn prima")).toMatchObject({ noNuts: false, wantsNuts: true });
     expect(readCake("Een taart voor 12 man, noten zijn niet goed")).toMatchObject({ noNuts: true, wantsNuts: false });
   });
+  it.each(["Noten zijn lekker, maar Sanne is allergisch", "Noten zijn goed, maar Sanne kan er niet tegen", "Noten mogen er op geen enkele manier in", "Let op: noten graag vermijden"])(
+    "never brings nuts after: %s",
+    (line) => expect(readCake(`Een taart voor 12 man. ${line}`)).toMatchObject({ noNuts: true, wantsNuts: false }),
+  );
+  it("keeps the text next to another wish", () => {
+    expect(readCake("Een taart. Geen noten, tekst: Hoera Sanne").text).toBe("Hoera Sanne");
+    expect(readCake("Een taart. Vergeet niet de tekst: Hoera Sanne").text).toBe("Hoera Sanne");
+    expect(readCake("Een taart met Noten erop")).toMatchObject({ text: null, wantsNuts: true });
+  });
   it("does not write a reason on the cake", () => {
     expect(readCake("Een taart. Er mogen geen noten op staan: Sanne is allergisch").text).toBeNull();
   });

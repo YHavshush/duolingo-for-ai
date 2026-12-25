@@ -171,7 +171,7 @@ export const PARTS: Record<PartId, Part> = {
         `(?<!(?:over|van|ben) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
       ),
       /(?<![\p{L}\p{N}])aan (?!het |tafel|de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
-      word("ik (?:heb|ben|weet|werk) (?:[\\p{L}\\p{N}]+ ){0,4}(?:nog nooit|nieuw|niks|niets|weinig|beginner|leek)(?: [\\p{L}\\p{N}]+){0,3}"),
+      word("ik (?:heb|ben|weet|werk) (?:[\\p{L}\\p{N}]+ ){0,4}(?:nog nooit|nieuw|niks|niets|weinig (?:ervaring|kennis|verstand)|beginner|leek)(?: [\\p{L}\\p{N}]+){0,3}"),
       word("alsof"),
     ),
   },

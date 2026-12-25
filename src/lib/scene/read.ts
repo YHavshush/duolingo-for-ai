@@ -76,12 +76,12 @@ const LABELS = [
   /["“”„«]([^"“”„»]{1,40})["“”»]/,
   /[\s:]['‘](?!s\s)([^'’]{2,40})['’](?=[\s.,!?])/,
   // After a colon: one comma may belong to the text ("Gefeliciteerd, Sanne!").
-  /(?<!(?:geen|niet) [^.:!?]{0,30})(?:tekst|opschrift|er ?op|op de taart|op (?:te )?staan)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
+  /(?:tekst|opschrift|(?<!(?:geen|niet(?! vergeten)) [^.,:!?]{0,30})(?:er ?op|op de taart|op (?:te )?staan))\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
   /(?:tekst|opschrift)\s+(?:op de taart\s+|erop\s+)?(?:is\s+|wordt\s+|moet zijn\s+)?([^.,;!?]{2,40}?)(?=\s+(?:voor|en|op|om)\s|[.,;!?]|\s*$)/i,
   /\ser (?:moet|mag|komt?)\s+(?!(?:geen|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)\s+op(?=\s(?:te )?(?:staan|komen)|[.,!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+(?!(?:dat|geen|zonder|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?!de taart|het op|hem op)(?:er\s+)?([^.,;:!?]{2,40}?)\s+(?:erop|op)(?=[\s.,!?])/i,
-  /\s[Mm]et\s+(\p{Lu}[^.,;:!?]{2,40}?)\s+erop(?=[\s.,!?])/u,
+  /\s[Mm]et\s+(?!Noten|Nootjes)(\p{Lu}[^.,;:!?]{2,40}?)\s+erop(?=[\s.,!?])/u,
   /\s(gefeliciteerd,?[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i,
 ];
 
@@ -138,9 +138,9 @@ export function readCake(raw: string): CakeOrder {
   const nuts = "(?:noten|nootjes)";
   const noNuts = new RegExp(
     `(?:zonder|geen|niet met|vrij van|niet tegen|nooit|niemand (?:mag|kan|wil|lust)|(?:niks|niets)(?= noo?t)|niks met|niets met|rekening met|proble\\w+ met|last van)(?:(?! met )[^.!?]){0,18}${nuts}` +
-      `|(?:pas op|let op|kijk uit|voorzichtig)[,:]? (?:met |voor )?(?:de )?${nuts}(?! (?:erop|erbij|graag|moeten))` +
+      `|(?:pas op|let op|kijk uit|voorzichtig)[,:]? (?:met |voor )?(?:de )?${nuts}(?! (?:erop|erbij|graag(?! (?:vermijden|weg|niet|eruit))|moeten))` +
       `|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}${nuts}` +
-      `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit)`,
+      `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit|vermijd)|${nuts} (?:zijn|mogen)[^.]{0,40}(?:allerg|geen|niet(?! vergeten))`,
   ).test(rest);
   const wantsNuts = !noNuts && new RegExp(`(?<!\\w)(?:met|extra|veel|vol|wel|en|plus) (?:\\w+ )?${nuts}|${nuts} (?:zijn|mogen) (?:wel |ook )?(?:prima|goed|oké|ok|lekker|welkom|erop|er op)`).test(rest);
   const has = (word: string) => new RegExp(`(?<!geen |zonder )${word}`).test(rest);

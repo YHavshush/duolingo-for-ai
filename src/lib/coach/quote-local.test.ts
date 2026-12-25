@@ -187,6 +187,7 @@ describe("plain Dutch as people type it", () => {
   });
 
   it("does not take other words for the reader or the context", () => {
+    expect(parts("0.1", "Ik heb weinig tijd. Leg uit wat AI is.").lezer).toBeFalsy();
     expect(parts("0.1", "Je bent een docent. Leg uit wat AI is.").lezer).toBeFalsy();
     expect(parts("0.1", "Vat mijn berichten van vandaag die belangrijk zijn samen").lezer).toBeFalsy();
     expect(parts("0.1", "Ik ben zelf moeder van twee. Schrijf een tekst over mijn moeder").lezer).toBeFalsy();
