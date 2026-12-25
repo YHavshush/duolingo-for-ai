@@ -3,9 +3,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
 import { levels } from "@/content/levels";
-import type { Persona, Puzzle } from "@/content/types";
+import type { Level, Persona, Puzzle } from "@/content/types";
 import { cleanEvent } from "@/lib/analytics/events";
 import { isFinished, recordAnswer, startRun } from "@/lib/game";
+import { reviewLevel } from "@/lib/review";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
@@ -123,17 +124,40 @@ export class Player {
     await this.button("Start").waitFor();
     await this.look(`${id}-intro`);
     await this.button("Start").click();
+    await this.questions(level, persona, wrongFirst);
+    await page.getByText("+", { exact: false }).first().waitFor();
+    await this.look(`${id}-result`);
+    return level;
+  }
 
+  /** Plays the review of these questions, from its intro to its last screen. */
+  async review(ids: string[], persona: Persona, wrongFirst: boolean | "last") {
+    const slots = ids.map((id) => levels.flatMap((l) => l.puzzles).find((p) => p.id === id)!);
+    await this.button("Start").waitFor();
+    await this.look("herhaling-intro");
+    await this.button("Start").click();
+    const sheets = await this.questions(reviewLevel(slots), persona, wrongFirst);
+    await this.page.getByRole("heading", { name: "Herhaling klaar!" }).waitFor();
+    await this.look("herhaling-result");
+    return sheets;
+  }
+
+  /** Answers every question, until the last one is right. Returns how often material opened by itself. */
+  private async questions(level: Level, persona: Persona, wrongFirst: boolean | "last") {
+    const { page } = this;
+    const { id } = level;
     const last = level.puzzles.at(-1)!.id;
     let run = startRun(level);
     let previous = "";
     const missed = new Set<string>();
     let cards = 0;
+    let sheets = 0;
     for (let guard = 0; !isFinished(run); guard++) {
       if (guard > 80) throw new Error(`${id}: the lesson does not end`);
       // Material opens by itself once.
       const sheet = page.locator("dialog[open]");
       if (await sheet.count()) {
+        sheets++;
         await this.look(`${id}-material`);
         await sheet.getByRole("button", { name: "Sluiten" }).click();
       }
@@ -168,9 +192,7 @@ export class Player {
       run = recordAnswer(run, !wrong);
       await this.button("Verder").click();
     }
-    await page.getByText("+", { exact: false }).first().waitFor();
-    await this.look(`${id}-result`);
-    return level;
+    return sheets;
   }
 
   /** From the result past the card you keep, to what comes after it. */

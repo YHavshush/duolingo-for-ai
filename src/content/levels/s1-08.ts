@@ -5,7 +5,7 @@ const [algemeen, lengte, vorm, toon, fout] = fouten;
 
 const herken = (items: [string, string][]) =>
   watIsDitStuk({
-    question: "Label elk antwoord met een fout.",
+    question: "Wat is er mis met elk antwoord?",
     targets: fouten,
     items,
     why: "weet je welke fout het is, dan weet je wat je moet zeggen.",

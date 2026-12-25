@@ -30,7 +30,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je wilt weten wie wat van je vraagt en voor wanneer.",
         source: berichten,
         options: [
@@ -47,7 +47,7 @@ export default level({
         why: "je wilde weten wie, wat en wanneer. Vraag dan precies die drie dingen.",
       }),
       beter({
-        question: "Welke is de beste?",
+        question: "Welke prompt is de beste?",
         context: "Je hoort het woord p-waarde voor het eerst.",
         options: [
           "Leg de p-waarde uit in gewone taal, met een voorbeeld.",
