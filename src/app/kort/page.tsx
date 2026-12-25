@@ -11,11 +11,10 @@ import plan from "./screens/plan.png";
 import route from "./screens/route.png";
 import voorbeeld from "./screens/voorbeeld.png";
 
-/** The short landing page, to compare with /welkom: one line, one button into the app, one idea per block. */
+/** The public landing page: one line, one button into the app, one idea per block. */
 export const metadata: Metadata = {
   title: { absolute: `${brand.name}: ${brand.tagline}` },
   description: brand.description,
-  robots: { index: false },
 };
 
 const fanSizes = "(min-width: 600px) 280px, 60vw";
@@ -35,9 +34,10 @@ const blocks: {
     title: "Je leert door te doen",
     text: "Je kiest, vult in en verbetert. Daarna zie je meteen waarom iets klopt.",
     src: oefenen,
+    foot: "#ddf5e7",
     alt: "Scherm uit de app: je bouwt een prompt door voor elk vak het sterkste stuk te kiezen.",
     tone: s.blue,
-    show: 1.69,
+    show: 1.66,
   },
   {
     title: "Met voorbeelden die je kent",
@@ -49,11 +49,11 @@ const blocks: {
   },
   {
     title: "Elke dag een klein stapje",
-    text: "22 levels, van wat AI is tot je eigen weekoverzicht.",
+    text: "22 levels, van wat AI is tot goed vragen, bijsturen en checken.",
     src: plan,
     alt: "Scherm uit de app: je plan, met 22 levels en wat je na hoeveel dagen kunt.",
     tone: s.green,
-    show: 1.72,
+    show: 1.68,
   },
 ];
 
