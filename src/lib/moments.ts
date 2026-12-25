@@ -34,12 +34,6 @@ function daysBetween(from: string, to: string): number {
   return Math.round((at(to) - at(from)) / 86_400_000);
 }
 
-/** The Dutch weekday name of the day after `day`. */
-export function nextWeekday(day: string): string {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat("nl-NL", { weekday: "long" }).format(new Date(y, m - 1, d + 1, 12));
-}
-
 /**
  * What finishing a lesson does to the streak: the very first day, a fresh start after a
  * missed day, a day added, or nothing (already practised today).
@@ -106,7 +100,7 @@ export function resultMoments(run: {
   const change = streakChange(before, day);
 
   if (change === "first") {
-    out.push({ id: "streak", text: `Je reeks begint. Kom ${nextWeekday(day)} terug, dan staat hij op 2.` });
+    out.push({ id: "streak", text: `Je reeks begint. Kom morgen terug, dan staat hij op 2.` });
   } else if (change === "up" && MILESTONES[after.streak]) {
     out.push({ id: "streak", text: MILESTONES[after.streak] });
   }

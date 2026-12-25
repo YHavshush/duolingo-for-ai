@@ -56,9 +56,6 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
           {parts.map((part, i) => part + (i < parts.length - 1 ? text(puzzle.answerIds[i]) : "")).join("")}
         </p>
       )}
-      {!checked && chosen.length > 0 && (
-        <p className="text-sm font-bold text-ink-muted">Tik op een woord in de zin om het weg te halen.</p>
-      )}
       {!checked && (
         <div className="flex flex-wrap gap-3">
           {shuffled(puzzle.chips, seed).map((c) => (
@@ -75,6 +72,10 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
             </button>
           ))}
         </div>
+      )}
+      {/* Below the words, so that they stay where they are. */}
+      {!checked && chosen.length > 0 && (
+        <p className="text-sm font-bold text-ink-muted">Tik op een woord in de zin om het weg te halen.</p>
       )}
     </div>
   );

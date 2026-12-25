@@ -4,7 +4,6 @@ import {
   addPractice,
   ALL_DONE,
   goalProgress,
-  nextWeekday,
   pathStreak,
   practiceOn,
   resultMoments,
@@ -21,14 +20,11 @@ const moments = (before: Progress, id: string, day: string, extra: Partial<Param
 const texts = (list: { text: string }[]) => list.map((m) => m.text);
 
 describe("streak copy", () => {
-  it("names day one of a new player, with tomorrow's weekday", () => {
+  it("names day one of a new player", () => {
     expect(streakChange(emptyProgress, "2026-12-23")).toBe("first");
     expect(streakLine("first", 1)).toBe("Je eerste dag zit erop!");
-    // 23 December 2026 is a Wednesday.
-    expect(nextWeekday("2026-12-23")).toBe("donderdag");
-    expect(nextWeekday("2026-12-31")).toBe("vrijdag");
     expect(texts(moments(emptyProgress, "0.1", "2026-12-23"))).toContain(
-      "Je reeks begint. Kom donderdag terug, dan staat hij op 2.",
+      "Je reeks begint. Kom morgen terug, dan staat hij op 2.",
     );
   });
 

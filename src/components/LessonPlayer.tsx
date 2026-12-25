@@ -37,6 +37,7 @@ import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
 import { Modal } from "./Modal";
 import { MoreBelow } from "./MoreBelow";
+import { NextButton } from "./NextButton";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { ReviewDone, type ReviewResult } from "./ReviewDone";
@@ -352,7 +353,7 @@ export function Run({
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-3 px-4 pt-3 pb-2">
+      <header className="flex items-center gap-3 pr-5 pl-4 pt-3 pb-2">
         <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
           ×
         </Link>
@@ -440,9 +441,9 @@ export function Run({
 
       {card ? (
         <Footer>
-          <button type="button" className="btn" onClick={nextCard}>
+          <NextButton key={`${seenCards}-${page}`} onClick={nextCard}>
             Verder
-          </button>
+          </NextButton>
         </Footer>
       ) : checked ? (
         <FeedbackSheet
@@ -542,9 +543,9 @@ function FeedbackSheet({
         </p>
       )}
       {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
-      <button type="button" className={`btn ${ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
+      <NextButton className={ok ? "btn-ok" : "btn-err"} onClick={onNext}>
         Verder
-      </button>
+      </NextButton>
     </footer>
   );
 }

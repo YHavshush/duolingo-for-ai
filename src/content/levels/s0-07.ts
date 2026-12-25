@@ -14,9 +14,11 @@ const stand = (items: [string, string][]) =>
 const [klein, groot] = ["Klein en snel", "Groot en krachtig"];
 
 const familieKaart = [
-  `**Elke maker heeft een familie.** Bijna elke maker heeft een klein, snel model en een groot, krachtig model, met soms iets ertussen. Voorbeelden, stand ${models.asOf}:`,
-  ...models.families.map((f) => `- ${f.line}`),
-  "Namen en nummers veranderen een paar keer per jaar. Het idee blijft: klein is snel, groot denkt dieper.",
+  "**Elke maker heeft een familie.** Klein is snel, groot denkt dieper.",
+  "| | Snel | Midden | Krachtig |",
+  "|---|---|---|---|",
+  ...models.families.filter((f) => f.row).map((f) => `| ${f.assistant} | ${f.row!.join(" | ")} |`),
+  `Copilot gebruikt modellen van onder andere OpenAI en Anthropic. De namen veranderen vaak (dit was ${models.asOf}).`,
 ].join("\n");
 
 export default level({

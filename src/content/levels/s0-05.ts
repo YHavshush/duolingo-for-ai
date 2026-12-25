@@ -15,7 +15,7 @@ export default level({
   title: "Hoe werkt het eigenlijk?",
   learn: "waarom AI vlot schrijft en toch dingen fout kan hebben.",
   cards: [
-    card(0, "Jij vult dit vast ook zo in. Een **taalmodel** doet zoiets ook: het vult steeds aan wat er logisch volgt.", {
+    card(0, "Jij had vast ook “het” ingevuld. Een **taalmodel** doet zoiets ook: het vult steeds aan wat er logisch volgt.", {
       example: same({
         title: "Wat komt er nu?",
         talk: [
@@ -23,7 +23,7 @@ export default level({
         ],
       }),
     }),
-    card(2, "**Geen zoekmachine.** De geleerde kennis stopt op een datum. Nieuwer nieuws kent het model niet, tenzij de assistent op internet zoekt (in apps soms *web search* genoemd). Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet hallucineren: de assistent verzint iets."),
+    card(2, "**Weet hij alles?** Nee, de geleerde kennis **stopt op een datum**. Nieuwer nieuws kent het model niet, tenzij de assistent **op internet zoekt** (in apps soms *web search* genoemd). Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet **hallucineren**: de assistent verzint iets."),
   ],
   puzzles: [
     vulAan({
@@ -44,7 +44,7 @@ export default level({
         correct: "b",
         outputs: [
           says("ChatGPT", '"De regel van Bureau Noord ken ik niet. Kijk in het personeelshandboek."'),
-          says("ChatGPT", "het aantal dagen, met de zin uit het beleid."),
+          says("ChatGPT", '"Twee dagen per week. Dat staat in jullie beleid, bij punt 3."'),
           says("ChatGPT", '"Vaak twee of drie dagen per week." (misschien niet jullie regel)'),
         ],
         why: "geef zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
@@ -58,7 +58,7 @@ export default level({
         ],
         correct: "a",
         outputs: [
-          says("Copilot", "de datum uit de opdracht."),
+          says("Copilot", '"Vrijdag 12 juni. Dat staat onderaan de opdracht."'),
           says("Copilot", '"Dat weet ik niet. Plak de opdracht, dan zoek ik de datum op."'),
           says("Copilot", '"Vaak in de laatste week van het blok." (misschien niet jullie datum)'),
         ],

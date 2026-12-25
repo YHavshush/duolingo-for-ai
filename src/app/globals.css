@@ -716,9 +716,13 @@
   /* The celebration: the whole screen in the yellow of the robot's star. */
   .party {
     --color-bg: #ffd23f;
-    /* The robot's star would be yellow on yellow. */
-    --color-flame-core: #ffffff;
     background: var(--color-bg);
+    /* On a laptop the yellow runs on beside the column. */
+    box-shadow: 0 0 0 100vmax var(--color-bg);
+  }
+  /* The robot's star would be yellow on yellow. */
+  .party .bounce {
+    --color-flame-core: #ffffff;
   }
   .party-pill {
     display: flex;

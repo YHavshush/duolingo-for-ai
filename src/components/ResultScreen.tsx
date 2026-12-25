@@ -7,6 +7,7 @@ import type { Progress } from "@/lib/progress";
 import { useAccount } from "./AccountProvider";
 import { MomentList } from "./MomentList";
 import { MoreBelow } from "./MoreBelow";
+import { NextButton } from "./NextButton";
 import { Mascot } from "./Mascot";
 import { Chest } from "./PathArt";
 import { ReminderOffer } from "./Reminder";
@@ -89,9 +90,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {check && <div className="mb-auto" />}
       <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />
-        <button type="button" className="btn" onClick={onNext}>
-          Verder
-        </button>
+        <NextButton onClick={onNext}>Verder</NextButton>
       </div>
     </main>
   );
