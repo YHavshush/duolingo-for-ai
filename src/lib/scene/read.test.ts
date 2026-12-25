@@ -210,3 +210,19 @@ describe("nuts the robot cannot place", () => {
     expect([order.noNuts, order.wantsNuts, order.unclearNuts]).toEqual([false, false, true]);
   });
 });
+
+describe("orders that look like their opposite", () => {
+  it("keeps the nuts when they are wanted", () => {
+    expect(readCake("Een taart, niemand kan wachten! veel noten").noNuts).toBe(false);
+    expect(readCake("Een taart. Let op: noten erop graag").noNuts).toBe(false);
+    expect(readCake("Een taart. Let op: noten zijn gevaarlijk voor Sanne").noNuts).toBe(true);
+  });
+  it("does not write a reason on the cake", () => {
+    expect(readCake("Een taart. Er mogen geen noten op staan: Sanne is allergisch").text).toBeNull();
+  });
+  it("hears who may not know", () => {
+    expect(readWeek("Maak een overzicht. Vertel het Fatima niet.").secret).toBe(true);
+    expect(readWeek("Maak een overzicht en zeg Fatima niet dat er een feest is").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Je hoeft niet mondje dicht te doen").secret).toBe(false);
+  });
+});

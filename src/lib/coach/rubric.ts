@@ -28,7 +28,7 @@ type Part = {
 const STOP = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:en|maar|zodat|omdat|want)\\s)";
 const TASK_END = `${STOP}|\\s(?=(?:voor|waar\\p{L}*|die|met|aan|als|alsof|om te|zoals)\\s)`;
 /** After "die …" the description runs on, also over "en" and "met". */
-const CLAUSE_END = "[.?!;,\\n]|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)";
+const CLAUSE_END = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:uit|over) (?:wat|hoe|waar\\p{L}*|dat|wie)\\s)";
 const MIN_WORDS = 3;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
@@ -80,6 +80,11 @@ const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
 
+/** Who may read it. */
+const FAMILY = "(?:\\p{L}*(?:moeder|vader|buurman|buurvrouw)|oma|opa|zus|broer|vrouw|kinderen)";
+const PERSON =
+  "(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|receptionist(?:e)?|publiek|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|vriend(?:in|en)?|iemand)";
+
 export const PARTS: Record<PartId, Part> = {
   zin: {
     label: "Hele zinnen",
@@ -100,7 +105,7 @@ export const PARTS: Record<PartId, Part> = {
     ...has(
       [
         word(
-          "(?<!(?:wat|die|dat|of|hoe|zodat|als|waar\\p{L}*) )(?:ik (?:ben|was|werk|studeer|doe|volg|heb|begin|zit|sta|leid|run|geef|organiseer|plan|zoek|moet|wil(?! dat)|ga|schrijf|maak)|(?:we|wij) (?!willen dat)\\p{L}+n)",
+          "(?<!(?:wat|die|dat|of|hoe|zodat|als|waar\\p{L}*) )(?:ik (?:ben|was|werk|studeer|doe|volg|heb|begin|zit|sta|leid|run|geef|organiseer|plan|zoek|moet|wil(?! dat)|ga|schrijf|maak)|(?:we|wij) (?!(?:willen dat|een|geen|aan|van|in|dan|hen|hun|samen|alleen|morgen)(?![\\p{L}]))\\p{L}+n)",
         ),
         STOP,
       ],
@@ -135,11 +140,13 @@ export const PARTS: Record<PartId, Part> = {
     ...has(
       [word("alsof ik"), STOP],
       // Someone described with "die" runs to the end of that description, "en" included.
-      [word("(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze)|(?:(?:voor|aan|tegen|als) )?mijn) (?:[\\p{L}\\p{N}]+ ){1,4}die"), CLAUSE_END],
+      [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],
+      word(`(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
+      // "Een tekst over mijn moeder" is about them, not for them.
       word(
-        "(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|receptionist(?:e)?|publiek|\\p{L}*(?:moeder|vader|buurman|buurvrouw)|oma|opa|zus|broer|vrouw|kinderen|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|vriend(?:in|en)?|iemand)",
+        `(?<!(?:over|van|ben|met) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
       ),
-      /(?<![\p{L}\p{N}])aan (?!het |de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) )?\[?[\p{L}\p{N}]+/u,
+      /(?<![\p{L}\p{N}])aan (?!het |de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
       word("alsof"),
     ),
   },

@@ -135,6 +135,16 @@ describe("plain Dutch as people type it", () => {
     expect(lezer("Schrijf aan Fatima dat het overleg niet doorgaat")).toBe("aan Fatima");
   });
 
+  it("does not take other words for the reader or the context", () => {
+    expect(parts("0.1", "Vat mijn berichten van vandaag die belangrijk zijn samen").lezer).toBeFalsy();
+    expect(parts("0.1", "Ik ben zelf moeder van twee. Schrijf een tekst over mijn moeder").lezer).toBeFalsy();
+    expect(parts("0.1", "Voor iemand die nog nooit AI heeft gebruikt: leg uit wat jij bent").lezer).toBe(
+      "Voor iemand die nog nooit AI heeft gebruikt",
+    );
+    expect(parts("0.1", "Schrijf een mail aan de financiële afdeling").lezer).toBe("aan de financiële afdeling");
+    expect(parts("1.3", "Kunnen we een agenda maken?").context).toBeFalsy();
+  });
+
   it("reads the task in other shapes", () => {
     expect(parts("0.1", "Ik wil dat je in 3 korte zinnen vertelt wat jij bent, voor nieuwe collega's").taak).toBe(
       "Ik wil dat je in 3 korte zinnen vertelt wat jij bent",
