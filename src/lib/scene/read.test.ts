@@ -243,3 +243,26 @@ describe("orders that look like their opposite", () => {
     expect(readWeek("Maak een overzicht. Je hoeft niet mondje dicht te doen").secret).toBe(false);
   });
 });
+
+describe("sentences from the reviews", () => {
+  it("reads a text the baker is asked to write", () => {
+    expect(readCake("Een taart voor 12 man. Laat de bakker er Proficiat Sanne op schrijven").text).toBe("Proficiat Sanne");
+    expect(readCake("Een taart, en er Hoera Sanne op zetten").text).toBe("Hoera Sanne");
+    expect(readCake("Een taart en kun je er ook kaarsjes op zetten").text).toBeNull();
+  });
+  it("hears that everything was asked for", () => {
+    const text = "Geef me alle berichten helemaal uitgeschreven, alles";
+    expect(readWeek(text)).toMatchObject({ overview: true, all: true });
+    expect(ROUNDS.maandag.play(text).rows[1].text).toContain("Alles, zoals je zei");
+    expect(readWeek("Maak een overzicht in 5 punten").all).toBe(false);
+  });
+  it("says no cake was wanted when the learner said so", () => {
+    const outcome = ROUNDS.taart.play("Ik wil geen taart maar bloemen");
+    expect(outcome.rows[0].text).toContain("Geen taart, zei je");
+    expect(outcome.rows[0].tip).toBeDefined();
+  });
+  it("has its own tip for nuts that were asked for", () => {
+    const rows = ROUNDS.taart.play("Taart met noten voor 12 mensen, vrijdag om 10 uur, met de tekst “Hoi Sanne”").rows;
+    expect(rows.find((r) => r.key === "Noten")?.tip).toContain("Mark");
+  });
+});

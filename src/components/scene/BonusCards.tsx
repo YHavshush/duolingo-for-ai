@@ -47,7 +47,9 @@ export function BonusCards() {
             <span className="font-extrabold">{cards[id].name}</span>
             <span className="text-sm">{cards[id].line}</span>
             <span className="text-sm font-bold text-ink-muted">
-              {found[id].length} van {ROUNDS[id].endings.length} eindes gevonden
+              {found[id].length} van {ROUNDS[id].endings.length} eindes{" "}
+              {/* A narrow card breaks before these words, not inside them. */}
+              {account.status === "user" ? <span className="whitespace-nowrap">op dit apparaat</span> : "gevonden"}
             </span>
             {won(id) && <span className="text-sm font-extrabold text-success-ink">✓ Gehaald</span>}
             {guest && <span className="text-sm font-extrabold text-accent-ink">Op slot: maak eerst een account</span>}

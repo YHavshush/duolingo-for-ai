@@ -19,7 +19,7 @@
       "id": "openai",
       "maker": "OpenAI (ChatGPT)",
       "assistant": "ChatGPT",
-      "row": ["snelle stand", "", "nadenk-stand"],
+      "row": ["snelle stand", "", "nadenkstand"],
       "models": ["GPT"]
     },
     {

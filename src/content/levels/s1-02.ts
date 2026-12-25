@@ -8,7 +8,7 @@ const vul = (template: string) =>
     template,
     chips: ["Noem", "Vergelijk", "Controleer", "Herschrijf", "Bedenk"],
     answers: ["Noem", "Vergelijk", "Controleer"],
-    why: '"Herschrijf" verandert je tekst, "Controleer" kijkt hem na.',
+    why: '"Noem" haalt eruit wat er staat, "Bedenk" maakt iets nieuws. "Herschrijf" verandert je tekst, "Controleer" kijkt hem alleen na.',
   });
 
 const geenTaak = (prompt: string) =>
@@ -17,7 +17,7 @@ const geenTaak = (prompt: string) =>
     prompt,
     options: ["Wat de assistent moet doen", "Een vriendelijke begroeting", "Hoeveel woorden", "Een voorbeeld"],
     correct: ["Wat de assistent moet doen"],
-    why: "er staat veel informatie, maar geen taak.",
+    why: "er staat veel informatie, maar geen taak. Een groet, lengte of voorbeeld helpt daar niet bij.",
   });
 
 const tips = "Je vroeg om hulp en ChatGPT gaf algemene tips over mails schrijven. Wat stuur je nu?";
@@ -121,16 +121,16 @@ export default level({
       }),
     ),
     waarNietWaar([
-      ["'Iets met een planning' is een duidelijke taak.", false, "Maken, controleren of uitleggen?"],
+      ["'Iets met een planning' is een duidelijke taak.", false, "Er staat niet of je iets wilt maken, controleren of uitgelegd krijgen."],
       ["Je kunt in één bericht ook twee taken geven, als je ze duidelijk noemt.", true, "Zet ze bijvoorbeeld als 1 en 2."],
     ]),
     per(
       bouw({
         question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
         context: "Na een lang overleg wil je weten wie wat moet doen.",
-        template: "___ uit deze notulen.\n___.\nZet het ___.\n[plak notulen]",
+        template: "Dit zijn mijn notulen.\n___.\n___.\nZet het ___.\n[plak notulen]",
         gaps: [
-          ["taak", "Doe iets met de actiepunten", "Zet op een rij wie wat moet doen", "Haal de actiepunten"],
+          ["taak", "Doe iets met de actiepunten", "Zet op een rij wie wat moet doen", "Haal de actiepunten eruit"],
           ["context", "Het is voor werk", "Ik moet morgen mijn team bijpraten", "Ik was er zelf niet bij"],
           ["vorm", "een beetje netjes neer", "in een tabel met naam, taak en datum", "in korte punten, per persoon"],
         ],

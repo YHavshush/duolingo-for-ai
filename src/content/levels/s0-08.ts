@@ -19,7 +19,7 @@ const delen = (situatie: string) =>
     context: situatie,
     options: ["Heb ik deze notities zelf getypt?", "Wie kan dit bestand hier straks lezen?", "Staat het project op de juiste naam?"],
     correct: "b",
-    why: "anderen kunnen het mogelijk zien. Haal eerst weg wat niet voor hen is.",
+    why: "wie het typte of hoe het heet, doet er minder toe: anderen kunnen het mogelijk zien. Haal eerst weg wat niet voor hen is.",
   });
 
 export default level({
@@ -82,19 +82,19 @@ export default level({
         "veel tekst, de verwarring blijft.",
         "een kort lijstje. Controleer het en plak het in een nieuw gesprek.",
       ],
-      why: "laat eerst samenvatten, controleer dat en plak het in een nieuw gesprek. Alles herhalen maakt het gesprek alleen langer.",
+      why: "'let beter op' of alles herhalen maakt het gesprek alleen langer. Laat samenvatten, controleer dat en plak het in een nieuw gesprek.",
     }),
     per(
       context([
         ["Mijn team doet de projecten Noord en Zuid.", vast],
         ["Schrijf kort en zonder vaktaal.", vast],
-        ["De klantmail die je nu beantwoordt.", los],
+        ["De klantmail die ik nu beantwoord.", los],
         ["Mark is deze vrijdag vrij.", los],
       ]),
       context([
         ["Ik zit in jaar 2 van bedrijfskunde.", vast],
         ["Leg begrippen uit met een voorbeeld.", vast],
-        ["De alinea die je nu herschrijft.", los],
+        ["De alinea die ik nu herschrijf.", los],
         ["Donderdag moet hoofdstuk 3 uit zijn.", los],
       ]),
     ),

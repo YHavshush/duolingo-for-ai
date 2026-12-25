@@ -3,7 +3,7 @@ import type { Example } from "../types";
 
 const moetenWeten = (prompt: string) =>
   watMist({
-    question: "De lezers moeten daarna iets doen. Tik alles aan wat de assistent nog moet weten.",
+    question: "De lezers moeten daarna iets doen. Wat moet de assistent nog weten?",
     prompt,
     options: [
       "Aan wie het is",
@@ -54,7 +54,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke prompt geeft een uitnodiging die je zo kunt sturen?",
         context: "Project Noord is af. Vrijdag om 16:00 is er daarom een borrel in de kantine.",
         options: [
           "Schrijf een uitnodiging voor de borrel: vrijdag 16:00, kantine, Noord is af.",
@@ -68,7 +68,7 @@ export default level({
         why: "een kop zegt niets over jouw situatie. Noem tijd, plek en reden, anders blijven die open.",
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke prompt geeft een oproep die je zo kunt delen?",
         context: "Voor het vak Marketing zoek je studenten die eten laten bezorgen. Je enquête duurt 3 minuten.",
         options: [
           "Kun je een oproep schrijven voor onze enquête, met een pakkende kop erboven?",

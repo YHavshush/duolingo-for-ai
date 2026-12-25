@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { levels } from "@/content/levels";
-import { EXAMPLES } from "@/content/tasks";
+import { EXAMPLES, TASKS } from "@/content/tasks";
 import { PERSONAS } from "@/content/types";
 import { getCoach } from ".";
 import { marks, segments, shownQuote, verbatim } from "./quote";
-import { reviewLocally } from "./local";
+import { askedCount, reviewLocally } from "./local";
 import { PARTS, RUBRICS } from "./rubric";
 
 const review = (levelId: string, prompt: string) => reviewLocally({ levelId, persona: "kantoor", prompt });
@@ -177,6 +177,27 @@ describe("local coach", () => {
     const offTask = review("0.1", "Wat is de hoofdstad van Frankrijk?").summary;
     expect(offTask).not.toMatch(/mooi|goed/i);
     expect(offTask).toContain("bij de opdracht past");
+  });
+
+  it("counts only what the task asks the assistant for", () => {
+    for (const persona of PERSONAS) {
+      // "Noem 3 taken" is what the learner lists, not what the answer must hold.
+      expect(askedCount(TASKS["0.6"][persona], "Kun je helpen met mijn mail en mijn planning?")).toBeNull();
+    }
+    expect(askedCount(TASKS["0.2"].kantoor, "Geef 3 dingen waarmee je kunt helpen.")).toEqual({ what: "3 dingen", asked: "yes" });
+    expect(askedCount(TASKS["0.check"].kantoor, "Test me.")).toEqual({ what: "5 vragen", asked: "no" });
+  });
+
+  it("gives a short verdict that names the number the task asks for", () => {
+    const about = "leg uit wat je bent voor iemand op kantoor die nog nooit AI gebruikt heeft";
+    expect(review("0.1", `${about}, in 3 zinnen`).summary).toBe("Alles zit erin, ook je 3 zinnen. Kijk zelf: past het bij de opdracht?");
+    expect(review("0.1", `${about}, in drie zinnen`).summary).toContain("ook je 3 zinnen");
+    expect(review("0.1", about).summary).toBe("Vraag ook nog om 3 zinnen. Kijk zelf: past het bij de opdracht?");
+    // The number is there for something else: claim nothing either way.
+    expect(review("0.1", `${about}, in 3 punten`).summary).toBe("Alles zit erin. Kijk zelf: past het bij de opdracht?");
+    expect(review("0.3", "Schrijf een mail aan mijn team over de planning.").summary).toBe(
+      "Alles zit erin. Kijk zelf: past het bij de opdracht?",
+    );
   });
 
   it("names what is missing", () => {

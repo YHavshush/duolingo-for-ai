@@ -1,7 +1,7 @@
 "use client";
 
 import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, TrueToSourcePuzzle } from "@/content/types";
-import { shuffled, toolFor } from "@/lib/game";
+import { shuffled, splitRemark, toolFor } from "@/lib/game";
 import { answerLines, capital } from "@/lib/text";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
@@ -31,14 +31,19 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
       {/* The order stays the same after checking, so the letters still read A, B, C. */}
       {options.map((o, i) => {
         const output = checked ? outputs?.[o.id] : undefined;
+        const { answer: said, remark } = splitRemark(output?.text ?? "");
         const right = o.id === puzzle.correctId;
         // What this option gives back stays with the option, so both are read together.
         const result = output && (
-          <div className="quote output" data-more={right ? "" : undefined}>
-            <p className="eyebrow">
-              {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {toolFor(puzzle)}
-            </p>
-            <Rich text={answerLines(capital(output.text))} />
+          <div className="flex flex-col gap-1" data-more={right ? "" : undefined}>
+            <div className="quote output">
+              <p className="eyebrow">
+                {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {toolFor(puzzle)}
+              </p>
+              <Rich text={answerLines(capital(said))} />
+            </div>
+            {/* Outside the block: these are not the assistant's words. */}
+            {remark && <p className="px-3.5 text-sm text-ink-muted">{capital(remark)}</p>}
           </div>
         );
         // After a mistake, an option that was neither picked nor right folds up:
@@ -74,7 +79,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
                 {o.text}
                 {/* In words: green on the sentence that is wrong reads as "this one is right". */}
                 {checked && numbered && (right || chosen === o.id) && (
-                  <span className="block text-sm font-extrabold">{right ? "Deze moest je hebben" : "Deze zin klopt wel"}</span>
+                  <span className="block text-sm font-extrabold">{!right ? "Deze zin klopt wel" : chosen === o.id ? "Goed gezien" : "Deze moest je hebben"}</span>
                 )}
               </span>
             </button>

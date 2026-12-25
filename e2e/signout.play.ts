@@ -35,6 +35,13 @@ test.concurrent("signing out while saving fails", async () => {
 
     // Saving works again: signing out keeps everything.
     await p.context.unroute("**/rest/v1/**");
+    // As if two and a half minutes of today were practised: the account gets them back below.
+    await page.evaluate(() => {
+      const device = JSON.parse(localStorage.getItem("progress:v2")!);
+      const now = new Date();
+      const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+      localStorage.setItem("progress:v2", JSON.stringify({ ...device, today: { day, seconds: 150, goalShown: false } }));
+    });
     await page.reload();
     await p.button("Uitloggen").click();
     await p.button("Begin").waitFor();
@@ -51,6 +58,7 @@ test.concurrent("signing out while saving fails", async () => {
     await p.look("login-reading");
     await nextLevel().waitFor();
     expect(await nextLevel().getAttribute("href")).toBe("/les/0.3");
+    await page.getByText("2/5 min").waitFor();
     await p.context.unroute("**/rest/v1/progress**");
 
     // The account cannot be read after logging in: say so, and recover without a reload.
@@ -69,7 +77,7 @@ test.concurrent("signing out while saving fails", async () => {
     await page.getByRole("link", { name: "Account", exact: true }).click();
     await p.link("Instellingen").click();
     await page.getByRole("button", { name: "Dagdoel" }).click();
-    await page.getByRole("button", { name: "10 minuten per dag" }).click();
+    await page.getByRole("button", { name: "10 minuten" }).click();
     await p.link("Terug naar je account").click();
     await p.link("Terug naar het pad").click();
     await page.locator('a[href="/les/0.3"]:visible').first().waitFor();

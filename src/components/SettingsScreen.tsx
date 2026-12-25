@@ -10,7 +10,7 @@ import { useDevice, useHydrated } from "@/lib/store";
 import { GOALS } from "@/lib/sync";
 import { UnsavedError, useAccount } from "./AccountProvider";
 import { Icon } from "./icons";
-import { goalLabel, personaLabels, personaShort } from "./labels";
+import { personaLabels, personaShort } from "./labels";
 import { Modal } from "./Modal";
 import { ReminderRow, useReminder } from "./Reminder";
 import { Row, Rows } from "./Rows";
@@ -107,7 +107,7 @@ export function SettingsScreen() {
 
       <Rows title="Leren">
         <Row
-          icon="bag"
+          icon={device.persona === "student" ? "cap" : "bag"}
           label="Voorbeelden"
           value={device.persona ? personaShort[device.persona] : "Kies"}
           onClick={() => setSheet("persona")}
@@ -161,7 +161,7 @@ export function SettingsScreen() {
             }}
           />
         )}
-        <Row icon="shield" tint="green" label="Lees alles over privacy" href="/privacy" newTab />
+        <Row icon="shield" tint="green" label="Lees alles over privacy" href="/privacy?van=instellingen" />
       </Rows>
 
       {sheet === null && alert}
@@ -198,7 +198,7 @@ export function SettingsScreen() {
         <Choice
           title="Hoelang oefen je per dag?"
           value={device.goal}
-          options={GOALS.map((id) => ({ id, label: goalLabel(id) }))}
+          options={GOALS.map((id) => ({ id, label: `${id} minuten` }))}
           onPick={(goal) => account.updateSettings({ goal })}
           onClose={close}
         />

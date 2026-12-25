@@ -5,7 +5,7 @@ const zoeken = (items: [string, string][]) =>
     question: "Moet de assistent hiervoor op internet zoeken?",
     targets: ["Op internet zoeken", "Niet nodig"],
     items,
-    why: "voor informatie van nu moet de assistent zoeken.",
+    why: "voor informatie van nu moet de assistent zoeken. Herschrijven kan met de tekst die jij geeft.",
   });
 
 const eigen = "Je vraagt iets over je eigen organisatie of opleiding. Welke vraag werkt het best?";
@@ -35,9 +35,9 @@ export default level({
     vulAan({
       question: "Vul aan",
       template: "Een taalmodel ___ wat er volgt op basis van ___ uit heel veel ___.",
-      chips: ["voorspelt", "patronen", "tekst", "zoekt", "websites", "feiten"],
+      chips: ["voorspelt", "patronen", "tekst", "zoekt", "knoppen", "feiten"],
       answers: ["voorspelt", "patronen", "tekst"],
-      why: "het maakt nieuwe zinnen en kopieert niet uit een lijst.",
+      why: "het zoekt geen feiten op. Het voorspelt zelf nieuwe zinnen, met patronen uit tekst.",
     }),
     per(
       beter({
@@ -53,7 +53,7 @@ export default level({
           says("ChatGPT", '"Twee dagen per week. Dat staat in jullie beleid, bij punt 3."'),
           says("ChatGPT", '"Vaak twee of drie dagen per week." (misschien niet jullie regel)'),
         ],
-        why: "geef zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
+        why: "alleen zeggen wie je bent, of vragen wat 'meestal' geldt, is niet genoeg: plak zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
       }),
       beter({
         question: eigen,
@@ -68,7 +68,7 @@ export default level({
           says("Copilot", '"Dat weet ik niet. Plak de opdracht, dan zoek ik de datum op."'),
           says("Copilot", '"Vaak in de laatste week van het blok." (misschien niet jullie datum)'),
         ],
-        why: "geef zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
+        why: "alleen zeggen wie je bent, of vragen wat 'meestal' geldt, is niet genoeg: plak zelf de informatie. De assistent kent jouw situatie niet vanzelf.",
       }),
     ),
     per(
@@ -90,7 +90,7 @@ export default level({
         tool: "Gemini",
         sentences: ["Zuid start in maart.", "Het budget is al goedgekeurd.", "Joost leidt het project.", "Sanne doet de planning."],
         correct: 2,
-        why: "over budget zegt de bron niets.",
+        why: "over budget zegt de bron niets. De andere zinnen staan er wel.",
       }),
       kloptDit({
         question: "Eén zin staat niet in de bron. Tik die aan.",
@@ -98,7 +98,7 @@ export default level({
         tool: "Claude",
         sentences: ["Je plan mag maximaal 10 pagina's zijn.", "Je maakt een marketingplan.", "Jullie zijn met z'n drieën.", "Je levert een pdf in."],
         correct: 1,
-        why: "een aantal pagina's staat er niet.",
+        why: "hoeveel pagina's het mag zijn, staat er niet. De andere zinnen staan er wel.",
       }),
     ),
     waarNietWaar([

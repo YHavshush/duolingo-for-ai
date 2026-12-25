@@ -6,6 +6,7 @@ import {
   isNewVisitor,
   mergeAccount,
   missingSettings,
+  startQuestions,
   toProfile,
   toRows,
   type DeviceState,
@@ -70,6 +71,26 @@ describe("start questions and settings", () => {
     expect(isNewVisitor(answered)).toBe(false);
     // Progress saved before the questions existed.
     expect(isNewVisitor({ ...emptyDevice, progress: guestProgress })).toBe(false);
+  });
+  it("asks an account without a daily goal the start questions, once", () => {
+    const fresh = mergeAccount(emptyDevice, "user-a", profile, emptyProgress);
+    expect(startQuestions(fresh, "done")).toBe("ask");
+    // Answered here, or in the account on another device: never again.
+    expect(startQuestions({ ...fresh, goal: 10 }, "done")).toBe("no");
+    expect(startQuestions(mergeAccount(emptyDevice, "user-a", { ...profile, daily_goal: 5 }, emptyProgress), "done")).toBe("no");
+    // There is no account.
+    expect(startQuestions(emptyDevice, "done")).toBe("no");
+  });
+  it("never asks from what this device cached, before or without reading the account", () => {
+    const cached = mergeAccount(emptyDevice, "user-a", profile, emptyProgress);
+    expect(startQuestions(cached, "waiting")).toBe("wait");
+    expect(startQuestions(cached, "failed")).toBe("no");
+  });
+  it("never writes the start answers over a goal the account already has", () => {
+    const stored = { ...profile, daily_goal: 5 as const };
+    const next = mergeAccount({ ...emptyDevice, owner: "user-a", goal: 15 }, "user-a", stored, emptyProgress);
+    expect(next.goal).toBe(5);
+    expect(missingSettings(stored, { ...next, goal: 15 }).daily_goal).toBe(5);
   });
   it("carries the guest's answers into a new account", () => {
     const next = mergeAccount(answered, "user-a", profile, emptyProgress);

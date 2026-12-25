@@ -3,7 +3,7 @@ const stroke = { stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round
 
 const benefits = [
   {
-    text: "15 minuten per dag: in ruim een week zet je met AI je week op een rij",
+    text: "15 minuten per dag: na ruim een week heb je je maandagoverzicht",
     chip: "chip-accent",
     art: (
       <>
@@ -27,7 +27,7 @@ const benefits = [
 /** Three short reasons on the start screen, each with its own drawn icon. */
 export function BenefitList() {
   return (
-    <ul className="card flex w-full flex-col gap-3 p-4 text-left">
+    <ul className="card flex w-full flex-col gap-3 p-4 text-left snug:gap-2 snug:p-3">
       {benefits.map((b) => (
         <li key={b.text} className="flex items-center gap-3 font-bold leading-tight">
           <span className={`chip ${b.chip}`}>

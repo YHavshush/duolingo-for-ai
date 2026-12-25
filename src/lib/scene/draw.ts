@@ -156,9 +156,11 @@ export function cake(spec: CakeSpec) {
   const ink = spec.taste === "choc" ? "#fff" : "#8e1039";
   const n = spec.count;
   // More people: a wider cake with more layers.
-  const baseWidth = Math.min(262, Math.max(50, 40 + n * 11));
+  // Never narrower than a readable text needs.
+  const baseWidth = Math.min(262, Math.max(96, 40 + n * 11));
   const layers = n < 25 ? 1 : n < 60 ? 4 : n < 150 ? 6 : 8;
-  const baseHeight = n < 5 ? 30 : 44;
+  // Two lines of text need room under the icing.
+  const baseHeight = split(spec.text).length > 1 ? 52 : n < 5 ? 30 : 44;
   const shrink = 0.09;
   let svg = "";
   let y = top;
@@ -189,8 +191,9 @@ export function cake(spec: CakeSpec) {
   if (!spec.noNuts) {
     for (let i = 0; i < 14; i++) {
       const x = cx - topWidth * 0.45 + (topWidth * 0.9 * (i % 7)) / 6;
-      const nutY = y - 3 - (i > 6 ? 6 : 0);
-      svg += `<ellipse cx="${x + (i > 6 ? topWidth * 0.05 : 0)}" cy="${nutY}" rx="5" ry="3.600" fill="#a8622a" stroke="#6e3a14" transform="rotate(${((i * 37) % 60) - 30} ${x} ${nutY})"/>`;
+      const nutY = y - 3 - (i > 6 ? 4 : 0);
+      // The second row rests on the first: no nut hangs in the air.
+      svg += `<ellipse cx="${x + (i > 6 ? Math.min(7, topWidth * 0.05) : 0)}" cy="${nutY}" rx="5" ry="3.600" fill="#a8622a" stroke="#6e3a14" transform="rotate(${((i * 37) % 60) - 30} ${x} ${nutY})"/>`;
     }
   }
   for (let i = -1; i < 2; i++) {
@@ -242,7 +245,7 @@ export function office(day: string, hour: number, dark: boolean, uid: string) {
   <rect x="22" y="84" width="92" height="84" rx="8" fill="#fff"/><rect x="29" y="91" width="78" height="70" rx="4" fill="url(#${gradient})"/>
   ${weather}
   <path d="M29 161v-16h13v-9h16v14h14v-20h15v14h20v17Z" fill="${dark ? "#0d1236" : "#6b8fd0"}"/><path d="M68 91v70M29 126h78" stroke="#fff" stroke-width="4"/>
-  <path d="M122 70Q200 104 280 74T400 80" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}
+  <circle cx="122" cy="70" r="4" fill="#17309e"/><path d="M122 70Q200 104 280 74T400 80" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}
   ${sheet(288, -16, day)}${clockFace(262, 10, hour)}`;
 }
 
@@ -288,7 +291,9 @@ export function board(spec: BoardSpec | null) {
         : { text: "Pieter: klant bellen, vandaag", colour: "#8e1039" },
     );
     lines.push(
-      spec.secret ? { text: "Vrijdag: facturen weg" } : { text: "Donderdag: verrassingsfeest Fatima!", colour: "#c2185b" },
+      spec.secret
+        ? { text: spec.who ? "Noor: facturen versturen, vrijdag" : "Iemand verstuurt vrijdag de facturen" }
+        : { text: "Donderdag: verrassingsfeest Fatima!", colour: "#c2185b" },
     );
     if (spec.long) lines.push({ text: `Verder: ${spec.total - 5} punten`, colour: "#4a5478" });
   }
@@ -303,4 +308,4 @@ export function board(spec: BoardSpec | null) {
   return `<rect x="12" y="-64" width="376" height="130" rx="10" fill="#17309e"/><rect x="18" y="-58" width="364" height="118" rx="6" fill="#fff"/>${content}`;
 }
 
-export const paperRoll = `<g class="scene-roll"><path d="M210 ${TABLE_TOP}h64v48q0 12-30 14H96q-22 1-22 10t22 9h210v-10" fill="none" stroke="none"/><path d="M206 ${TABLE_TOP - 2}h66v62q0 8-8 8H214q-8 0-8-8Z" fill="#fff"/><path d="M206 334q0-12 12-12h176v20H206Z" fill="#f3f6ff"/><path d="M206 332h188M216 ${TABLE_TOP + 8}h46M216 ${TABLE_TOP + 18}h38M216 ${TABLE_TOP + 28}h46M216 ${TABLE_TOP + 38}h30M216 ${TABLE_TOP + 48}h46" stroke="#9fb0e6" stroke-width="3"/><circle cx="196" cy="334" r="16" fill="#fff"/><path d="M196 334m-10 0a10 10 0 1 1 10 10m-5-10a5 5 0 1 1 5 5" fill="none" stroke="#9fb0e6" stroke-width="2.500"/></g>`;
+export const paperRoll = `<g class="scene-roll"><path d="M210 ${TABLE_TOP}h64v48q0 12-30 14H96q-22 1-22 10t22 9h210v-10" fill="none" stroke="none"/><path d="M206 ${TABLE_TOP - 2}h66v62q0 8-8 8H214q-8 0-8-8Z" fill="#fff"/><path d="M206 334q0-12 12-12h190v20H206Z" fill="#f3f6ff"/><path d="M206 332h202M216 ${TABLE_TOP + 8}h46M216 ${TABLE_TOP + 18}h38M216 ${TABLE_TOP + 28}h46M216 ${TABLE_TOP + 38}h30M216 ${TABLE_TOP + 48}h46" stroke="#9fb0e6" stroke-width="3"/><circle cx="196" cy="334" r="16" fill="#fff"/><path d="M196 334m-10 0a10 10 0 1 1 10 10m-5-10a5 5 0 1 1 5 5" fill="none" stroke="#9fb0e6" stroke-width="2.500"/></g>`;

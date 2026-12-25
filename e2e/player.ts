@@ -185,6 +185,10 @@ export class Player {
       await page.locator("footer.sheet").waitFor();
       const ok = (await page.locator("footer.sheet-ok").count()) === 1;
       if (ok === wrong) this.problem(`${step}: ${wrong ? "wrong answer was accepted" : "right answer was refused"}`);
+      // After a mistake the explanation is there, without a tap.
+      if (wrong && puzzle.type !== "waar-of-niet-waar" && !(await page.locator("footer.sheet .sheet-text").count())) {
+        this.problem(`${step}: the explanation is folded away after a wrong answer`);
+      }
       // The scroll to the answer happens in the next frame.
       await page.waitForTimeout(60);
       if (!missed.has(puzzleId) || wrong) await this.look(`${step}-3${wrong ? "wrong" : "right"}`);
@@ -317,6 +321,21 @@ function screenProblems(): string[] {
     const above = top - (box.top + border + parseFloat(ring.top));
     const below = box.bottom - border - parseFloat(ring.bottom) - bottom;
     if (Math.abs(above - below) > 1.5) out.push(`ring off centre: ${above.toFixed(1)}px above, ${below.toFixed(1)}px below`);
+  }
+  // The tick on a tapped button never touches its word.
+  for (const tick of document.querySelectorAll("[data-picked]")) {
+    if (!visible(tick)) continue;
+    const mark = tick.getBoundingClientRect();
+    for (const node of tick.parentElement!.childNodes) {
+      if (node.nodeType !== 3) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      // Glyphs sit inside their line box: leave out the air above and below them.
+      const touches = [...range.getClientRects()].some(
+        (r) => mark.left < r.right && mark.right > r.left && mark.top < r.bottom - 5 && mark.bottom > r.top + 3,
+      );
+      if (touches) out.push(`tick over the word: "${label(tick.parentElement!)}"`);
+    }
   }
   // Marks show the parts of a prompt: one colour over all of it shows nothing.
   for (const quote of document.querySelectorAll(".quote:has(> .mark)")) {

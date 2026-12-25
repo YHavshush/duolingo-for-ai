@@ -5,7 +5,7 @@ const zelfdeBedrijf = (items: [string, string][]) =>
     question: "Welke assistent is van hetzelfde bedrijf als deze programma's?",
     targets: ["Copilot", "Gemini", "ChatGPT", "Claude"],
     items,
-    why: "kijk eerst waar je al werkt. Of de assistent aan staat, hangt af van je account.",
+    why: "Outlook en Word zijn van Microsoft (Copilot), Google Docs en Gmail van Google (Gemini). Of de assistent aan staat, hangt af van je account.",
   });
 
 export default level({
@@ -74,7 +74,7 @@ export default level({
       ["Wat je in ChatGPT leert, kun je ook in Gemini gebruiken.", true, "typen, doorvragen en controleren werken overal."],
     ]),
     waarNietWaar([
-      ["De minimumleeftijd kan per assistent verschillen.", true, "kijk bij de dienst die jij kiest."],
+      ["De minimumleeftijd kan per assistent verschillen.", true, "elke maker stelt zelf een grens. Kijk bij de dienst die jij kiest."],
       ["Staat 'ChatGPT' in de naam van een app, dan is die van OpenAI.", false, "er zijn namaak-apps. Controleer de maker."],
       ["Sommige assistenten kun je op een website gebruiken, zonder app.", true, "kies de website of de app van de maker."],
     ]),

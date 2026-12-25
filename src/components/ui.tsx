@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { unquoteList } from "@/lib/game";
 import { splitTable } from "@/lib/text";
 
 const PARTS = ["taak", "context", "vorm", "resultaat", "lezer", "toon", "voorbeeld"];
@@ -32,7 +33,7 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
       </>
     );
   }
-  const lines = text.split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
+  const lines = unquoteList(text).split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
   return (
     <p className={`whitespace-pre-line ${className}`}>
       {lines.map(({ line, item }, i) =>
@@ -108,7 +109,8 @@ export function Picked({ ok }: { ok: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`absolute -top-2 right-0 grid h-5 w-5 place-items-center rounded-full border-2 border-current bg-surface text-xs font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}
+      data-picked=""
+      className={`absolute -top-3 right-0 grid h-5 w-5 place-items-center rounded-full border-2 border-current bg-surface text-xs font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}
     >
       {ok ? "✓" : "✗"}
     </span>

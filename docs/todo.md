@@ -7,9 +7,13 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - Een punt gaat pas weg met een uitkomst: opgelost, vervallen, of door Yonathan besloten. Zet het dan onder "Afgehandeld" met datum en uitkomst.
 
 ## Open
-- [ ] De 128 punten van de volledige UI-review. Stand per punt: `ui-review/volledig/status.md` in de gedeelde projectmap. Weg pas als elk punt een uitkomst heeft. Daarvan wachten op Yonathan: het dagdoel per account in plaats van per apparaat (databasewijziging) en zes punten over lesinhoud (B14, B15, B16, C12, C17, C19). (taak "Los alle punten van de UI-review op")
-- [ ] De open middel- en lage punten uit latere rondes in `docs/ui-reviews` (onder andere hand7, hand8, hand10 en hand-punten5): per punt nakijken of het nog speelt.
-- [ ] Daarna nog één keer door de hele app, en de uitkomst aan Yonathan melden.
+- [ ] UI-review, wacht op Yonathan: acht lesteksten (0.1, 0.8, 0.10, 1.2, 1.5, 1.7, 1.10) en het dagdoel en de gevonden bonuseindes bij het account bewaren (databasewijziging). Voorstel, oud naast nieuw: https://claude.ai/artifact/SvaRvU7MbaDVay5Vk7uQnG. Na een ja op de database: "op dit apparaat" weer weghalen bij het dagdoel. Stand per punt van de 128: `ui-review/volledig/status.md` in de gedeelde projectmap.
+- [ ] Eigen check van de app (zonder AI): negen kleine missers in taak en lezer, hand10-33, 54, 55, 59, 60, 63, 66, 67 en 68, en "maken voor klant weet niet hoe" als taak. Na de nieuwe beoordelingsregels van de AI.
+- [ ] Bonusrondes: tekstwolkjes en grote taart liggen over figuren en kalender (hand10-14, 18, 39, 52). Eén ontwerpklus.
+- [ ] Bonusronde maandag: "zaterdagmiddag" wordt 6:00, en een uitroepteken valt weg uit je tekst op de taart (hand10-6, 51).
+- [ ] 1.8, vraag 1: vijf antwoorden met elk vijf knoppen is veel scrollen op een telefoon. Terug naar drie, met akkoord van Yonathan.
+- [ ] Een oude wachtwoordlink meldt zich pas na het invullen (A25): eerder controleren verbruikt de link.
+- [ ] Voorbeeldantwoorden in 1.8 en 1.10 zijn ingekort, met een opmerking erbij (C8): herschrijven tot korte, hele antwoorden.
 - [ ] Landingspagina voor Luktie. (taak "Maak een landingspagina voor Luktie")
 - [ ] Live gaan op luktie.nl, of een andere manier waarop testers binnenkomen. Wacht op Yonathan. Daarbij: uurschema voor herinneringen aanzetten en de adressen in Supabase nakijken (`docs/known-issues.md`, "E-mail").
 - [ ] Als luktie.nl draait, vóór de eerste testers: wachtwoordmail opnieuw testen met Gmail en Outlook.

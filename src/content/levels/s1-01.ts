@@ -1,7 +1,7 @@
 import { beter, card, jouwBeurt, level, per, same, vulAan, waarNietWaar } from "../builders";
 
 const wieWanneer = "bij B staat erin voor wie het is, wat je vraagt en welke dag je voorstelt. Je hoeft zelf bijna niets meer in te vullen.";
-const eerstVragen = "weet je het nog niet, laat de assistent dan eerst vragen stellen. Anders moet die raden.";
+const eerstVragen = "weet je het nog niet, laat de assistent dan eerst vragen stellen. Anders moet hij raden.";
 const nogNiet = "Je weet nog niet precies wat je wilt. Welke vraag werkt het best?";
 
 export default level({
@@ -64,7 +64,7 @@ export default level({
         template: "Morgen heb ik een overleg dat ___ duurt. Kun je me helpen met ___ voor dat overleg? Het gaat over ___.",
         chips: ["30 minuten", "een uur", "een agenda", "een verslag", "project Noord", "project Zuid"],
         answers: ["30 minuten", "een agenda", "project Noord"],
-        why: "hele zinnen met de juiste details geven de assistent iets om mee te werken.",
+        why: "neem de details uit de situatie over, niet andere. Dan heeft de assistent iets om mee te werken.",
       }),
       vulAan({
         question: "Vul aan",
@@ -72,7 +72,7 @@ export default level({
         template: "Ik ben ___ student bedrijfskunde. Volgende week heb ik een toets. Kun je me helpen met ___ voor die toets? Het vak is ___.",
         chips: ["tweedejaars", "eerstejaars", "een leerplan", "een samenvatting", "Statistiek", "Marketing"],
         answers: ["tweedejaars", "een leerplan", "Statistiek"],
-        why: "hele zinnen met de juiste details geven de assistent iets om mee te werken.",
+        why: "neem de details uit de situatie over, niet andere. Dan heeft de assistent iets om mee te werken.",
       }),
     ),
     per(

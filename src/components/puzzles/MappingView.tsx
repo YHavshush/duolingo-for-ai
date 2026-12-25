@@ -11,9 +11,10 @@ type Mapping = LabelPuzzle | MatchPuzzle | SortPuzzle | FeaturePuzzle;
 export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleViewProps<Mapping>) {
   const mapping = answer && "mapping" in answer ? answer.mapping : {};
   const grades = checked && answer ? gradeItems(puzzle, answer) : null;
-  // Four short names fit on one row, which halves the height of the list.
-  const short = puzzle.targets.length === 4 && puzzle.targets.every((t) => t.text.length <= 9);
-  const columns = short ? "grid-cols-4 gap-1.5" : puzzle.targets.length === 3 ? "grid-cols-3 gap-2" : "grid-cols-2 gap-3";
+  // Three answers, or four very short ones, share a row, each as wide as its word needs.
+  const letters = puzzle.targets.reduce((sum, t) => sum + t.text.length, 0);
+  const row = puzzle.targets.length === 3 || (puzzle.targets.length === 4 && letters <= 18);
+  const columns = row ? "grid-flow-col auto-cols-auto gap-2" : "grid-cols-2 gap-3";
 
   return (
     <ol className="flex flex-col gap-3">
@@ -21,7 +22,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
         const chosen = mapping[item.id];
         return (
           <li key={item.id} className="card flex flex-col gap-2 !p-3" data-wrong={grades && !grades[item.id] ? "" : undefined}>
-            <p className="font-bold" id={`item-${item.id}`}>
+            <p id={`item-${item.id}`} className="whitespace-pre-line">
               {grades && <span className="sr-only">{grades[item.id] ? "Goed beantwoord: " : "Fout beantwoord: "}</span>}
               {item.text}
             </p>
@@ -30,7 +31,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
                 <button
                   key={t.id}
                   type="button"
-                  className={`opt opt-small relative !min-h-11 !px-1 !py-1 break-words ${puzzle.targets.length === 3 || short ? "text-xs" : ""}`}
+                  className="opt opt-small relative !min-h-11 !px-1 !py-1.5 break-words"
                   disabled={checked}
                   aria-pressed={chosen === t.id}
                   data-state={

@@ -13,7 +13,7 @@ import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { bonusVisit } from "@/lib/scene/found";
 import { BonusCards } from "./scene/BonusCards";
-import { PlayIcon } from "./icons";
+import { Icon, PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { ReviewLink } from "./ReviewLink";
@@ -22,7 +22,7 @@ import { BuildBadge, Chest, Hills, PATH_GAP, PATH_ROW, Ribbon, View } from "./Pa
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
-const sections = ["Kennismaken met AI", "Goed vragen"];
+const sections = ["Kennismaken met\u00a0AI", "Goed vragen"];
 
 /** Node centres as a share of the width: left and right in turn, so the ribbon swings. */
 const swing = [0.29, 0.64, 0.33, 0.61, 0.3, 0.63];
@@ -72,10 +72,10 @@ export function PathView() {
             <PersonIcon />
           </Link>
         </div>
-        {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
+        {today && goal && <GoalBar goal={goal} today={practice} day={today} signedIn={account.status === "user"} />}
         {/* In the header, so it stays in view although the path opens further down. */}
         {!finished && streakCard && (
-          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${
+          <p className={`mt-2 flex items-center gap-2 text-sm font-extrabold leading-snug ${
               // On a low screen the review line takes its place: the pill above still counts the days.
               streakCard.kind === "comeback" ? "rise" : "short:has-[+a]:hidden"
             }`}>
@@ -89,7 +89,7 @@ export function PathView() {
       <div className="px-4">
         {/* Once the first lesson is done, the account step on the path itself asks. */}
         {guest && !progress.completed[GUEST_LEVEL_ID] && (
-          <div className="card mt-2 mb-4 flex flex-col gap-2">
+          <div className="card mt-2 mb-4 flex flex-col gap-2 !pb-1">
             {!onPath && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
             <p className="font-extrabold">Probeer level 0.1 zonder account.</p>
             <p className="text-sm text-ink-muted">Met een account bewaar je je voortgang en speel je verder.</p>
@@ -113,8 +113,8 @@ export function PathView() {
         )}
         {finished && (
           <div className="card mt-2 mb-4 flex items-center gap-3">
-            <span className="chip chip-flame text-lg" aria-hidden="true">
-              🏆
+            <span className="chip chip-flame" aria-hidden="true">
+              <Icon name="cup" />
             </span>
             <p className="font-extrabold">{ALL_DONE}</p>
           </div>
@@ -137,7 +137,7 @@ export function PathView() {
             <div className="relative z-1 px-4">
               <div className="banner">
                 <div className="mr-auto">
-                  <p className="text-xs font-extrabold">Sectie {section}</p>
+                  <p className="text-sm font-extrabold">Sectie {section}</p>
                   <h2 id={`sectie-${section}`} className="text-lg">
                     {title}
                   </h2>
@@ -155,7 +155,7 @@ export function PathView() {
               current={currentIndex < 0 ? null : { index: currentIndex, chest: inSection[currentIndex].kind === "check" }}
             />
             {/* The sun: on the right, beside level 2, or left of level 1 when the robot stands there. */}
-            <span className={`absolute ${currentIndex === 1 && !accountStep ? "top-0 left-0" : "top-20 right-0"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
+            <span className={`absolute ${currentIndex === 1 && !accountStep ? "top-0 left-3" : "top-20 right-3"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
             <ol className="relative flex flex-col" style={{ gap: PATH_GAP }}>
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
@@ -184,8 +184,14 @@ export function PathView() {
                   );
                 const label = (
                   <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight text-balance ${labelRight ? "" : "text-right"} ${isCurrent ? "mx-1" : ""}`}>
-                    <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
-                      {isCurrent && !needsSignup ? `Start · ${startName}` : name}
+                    <small className={`block text-sm ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
+                      {isCurrent && !needsSignup ? (
+                        <>
+                          Start · <span className="whitespace-nowrap">{startName}</span>
+                        </>
+                      ) : (
+                        name
+                      )}
                     </small>
                     <span className="line-clamp-3">{pathTitle(level)}</span>
                   </span>
@@ -328,18 +334,22 @@ function useCurrentNode(target: string | null) {
   return { currentRef, away };
 }
 
-/** Today's practice time against the daily goal. */
-function GoalBar({ goal, today, day }: { goal: Goal; today: Today | null; day: string }) {
+/**
+ * Today's practice time against the daily goal. It is only counted on this device, so a signed-in
+ * player, whose XP and streak do follow the account, is told so.
+ */
+function GoalBar({ goal, today, day, signedIn }: { goal: Goal; today: Today | null; day: string; signedIn: boolean }) {
   const { done, minutes, pct } = goalProgress(today, goal, day);
+  const here = signedIn ? " op dit apparaat" : "";
   return (
-    <div className="mt-2 flex items-center gap-2 text-xs font-extrabold">
-      <span className={done ? "text-success-ink" : "text-ink-muted"}>{done ? "Dagdoel gehaald ✓" : "Dagdoel"}</span>
+    <div className="mt-2 flex items-center gap-2 text-sm font-extrabold">
+      <span className={`whitespace-nowrap ${done ? "text-success-ink" : "text-ink-muted"}`}>{done ? "Dagdoel gehaald ✓" : `Dagdoel${here}`}</span>
       <span className="flex flex-1" aria-hidden="true">
         <span className={`track !h-2.5 !bg-border ${done ? "track-ok" : ""}`}>
-          <i style={{ width: `${pct}%` }} />
+          {pct > 0 && <i style={{ width: `${pct}%` }} />}
         </span>
       </span>
-      <span className="text-ink-muted" aria-label={`${minutes} van ${goal} minuten geoefend vandaag`}>
+      <span className="whitespace-nowrap text-ink-muted" aria-label={`${minutes} van ${goal} minuten geoefend vandaag${here}`}>
         {minutes}/{goal} min
       </span>
     </div>

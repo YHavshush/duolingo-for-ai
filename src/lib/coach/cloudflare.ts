@@ -119,7 +119,7 @@ function honest(summary: string, parts: CoachPart[]): string {
     return kept.startsWith(OFF_TASK) ? kept : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
   }
   const missing = parts.filter((p) => !p.found).map((p) => `“${p.label}”`);
-  return missing.length ? `Goed begin! Dit mist nog: ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")}.` : summary;
+  return missing.length ? `Goed begin! Voeg nog toe: ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")}.` : summary;
 }
 
 /** The REST API wraps the model output in `result`; Gemma 4 answers in the chat-completions shape. */

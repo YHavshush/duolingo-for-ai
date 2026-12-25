@@ -1,5 +1,12 @@
 /** Small text helpers, so lesson texts read as sentences wherever they are shown. */
 
+/** Under the result: what happens with the missed questions. `accuracy` is the share right the first time, in percent. */
+export function comebackLine(accuracy: number, questions: number): string | null {
+  if (accuracy >= 100) return null;
+  const one = Math.round(((100 - accuracy) * questions) / 100) === 1;
+  return `Je ${one ? "foute vraag komt" : "foute vragen komen"} morgen terug in een korte herhaling.`;
+}
+
 /** Starts with a capital, also behind a quote mark, bracket or bold mark. */
 export function capital(text: string): string {
   if (text.startsWith("één")) return `Eén${text.slice(3)}`;
@@ -12,9 +19,12 @@ export function asSentence(text: string): string {
   return /[.?!:"”`)]$/.test(out) ? out : `${out}.`;
 }
 
-/** An example answer written on one line: every bullet, number or bold label gets its own line. */
+/** An example answer written on one line: every bullet, number, bold label or note after a quote gets its own line. */
 export function answerLines(text: string): string {
-  const lines = text.replace(/ (?=• )/g, "\n").replace(/([.?!)]) (?=\*\*[^*]+:\*\*)/g, "$1\n");
+  const lines = text
+    .replace(/ (?=• )/g, "\n")
+    .replace(/([.?!)]) (?=\*\*[^*]+:\*\*)/g, "$1\n")
+    .replace(/(["”]) (?=\([^)]*\)$)/, "$1\n");
   return /^["']?1\. /.test(lines) ? lines.replace(/ (?=\d\. )/g, "\n") : lines;
 }
 

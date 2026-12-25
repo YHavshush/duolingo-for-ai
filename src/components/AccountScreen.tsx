@@ -48,8 +48,15 @@ export function AccountScreen() {
           </span>
           <div className="min-w-0">
             <p className="font-display text-xl leading-tight font-semibold break-words">
-              {account.status === "user" ? account.name || account.email : guest ? "Zonder account" : ""}
+              {account.status === "user" ? account.name || "Jouw account" : guest ? "Zonder account" : ""}
             </p>
+            {/* As a heading the address broke in the middle of a word. Here a long one breaks before the @ first. */}
+            {account.status === "user" && (
+              <p className="text-sm wrap-anywhere">
+                {account.email?.split("@")[0]}
+                <wbr />@{account.email?.split("@")[1]}
+              </p>
+            )}
             <p className="text-sm">
               {progress.xp} XP · {stats.done} van {levels.length} levels
             </p>
@@ -124,7 +131,7 @@ function StreakBlock({ progress, today }: { progress: Progress; today: string })
             <span className={`day ${done ? "day-done" : ""} ${day === today ? "day-today" : ""}`} aria-hidden="true">
               {done ? "✓" : ""}
             </span>
-            <span className="text-xs font-extrabold">{weekdays[new Date(`${day}T12:00:00`).getDay()]}</span>
+            <span className="text-sm font-extrabold">{weekdays[new Date(`${day}T12:00:00`).getDay()]}</span>
             <span className="sr-only">{done ? "geoefend" : "niet geoefend"}</span>
           </li>
         ))}

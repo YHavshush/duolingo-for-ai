@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLines, asSentence, capital, parseTable, splitTable } from "./text";
+import { answerLines, asSentence, capital, comebackLine, parseTable, splitTable } from "./text";
 
 describe("text", () => {
   it("starts with a capital, also behind a quote mark or bold", () => {
@@ -20,6 +20,9 @@ describe("text", () => {
     expect(answerLines('"1. Zuid (15 min). 2. Noord (10 min)."')).toBe('"1. Zuid (15 min).\n2. Noord (10 min)."');
     expect(answerLines('"**Thuis:** Joost. **Noord:** af."')).toBe('"**Thuis:** Joost.\n**Noord:** af."');
     expect(answerLines("De levering is op 21 mei. Klaar.")).toBe("De levering is op 21 mei. Klaar.");
+    // A note after a quoted answer is not part of the answer.
+    expect(answerLines('"Twee dagen." (misschien niet jullie regel)')).toBe('"Twee dagen."\n(misschien niet jullie regel)');
+    expect(answerLines('"Zuid (15 min) eerst."')).toBe('"Zuid (15 min) eerst."');
   });
 
   it("reads a markdown table and leaves other text alone", () => {
@@ -32,4 +35,12 @@ describe("text", () => {
     });
     expect(splitTable("Kies a | b.\nOf c.")).toBeNull();
   });
+});
+
+it("the line about missed questions counts one as one", () => {
+  expect(comebackLine(100, 8)).toBeNull();
+  expect(comebackLine(88, 8)).toBe("Je foute vraag komt morgen terug in een korte herhaling.");
+  expect(comebackLine(75, 8)).toBe("Je foute vragen komen morgen terug in een korte herhaling.");
+  expect(comebackLine(80, 5)).toBe("Je foute vraag komt morgen terug in een korte herhaling.");
+  expect(comebackLine(0, 1)).toBe("Je foute vraag komt morgen terug in een korte herhaling.");
 });

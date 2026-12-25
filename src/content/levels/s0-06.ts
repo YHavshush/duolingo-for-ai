@@ -7,7 +7,7 @@ const risico = (items: [string, string][]) =>
     question: "Hoe controleer je het antwoord?",
     targets: [nalezen, opzoeken],
     items,
-    why: "feiten en cijfers die je niet zelf gaf, zoek je op.",
+    why: "je eigen tekst en ideeën beoordeel je zelf. Feiten en cijfers die je niet zelf gaf, zoek je op.",
   });
 
 const som = (uitkomst: string) =>
@@ -75,7 +75,7 @@ export default level({
         tool: "ChatGPT",
         sentences: ["Samen is het 450 euro.", "Er zijn drie kostenposten.", "De zaal is de grootste post."],
         correct: 1,
-        why: "het is 400 euro.",
+        why: "het is 400 euro, niet 450. De andere twee zinnen kloppen.",
       }),
       kloptDit({
         question: "Reken mee. Eén zin is fout. Tik die aan.",
@@ -83,7 +83,7 @@ export default level({
         tool: "Gemini",
         sentences: ["Er zijn drie cijfers.", "Het hoogste is een 8.", "Het gemiddelde is 7,5."],
         correct: 3,
-        why: "het is 7,0.",
+        why: "het is 7,0, niet 7,5. De andere twee zinnen kloppen.",
       }),
     ),
     per(som("totaal"), som("gemiddelde")),
