@@ -324,3 +324,24 @@ describe("part colours", () => {
     expect(withoutRule).toEqual([]);
   });
 });
+
+describe("a lone word is no task, and korting is no short form", () => {
+  it.each(["Hoi?", "teamdag?"])("sees no task in a lone word before a question mark: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("taak");
+  });
+
+  it.each(["Hoe laat?", "Wat mag ik delen?"])("keeps the task of a question of two words or more: %s", (prompt) => {
+    expect(missing("0.6", prompt)).not.toContain("taak");
+  });
+
+  it.each(["kort", "korte", "kort antwoord"])("counts %s as the short form", (prompt) => {
+    expect(missing("0.10", prompt)).not.toContain("vorm");
+  });
+
+  it.each(["Mail de klant over de korting", "Geef de korting in de kortingscode", "Noem alle kortingen"])(
+    "does not count korting or kortingen as the short form: %s",
+    (prompt) => {
+      expect(missing("0.10", prompt)).toContain("vorm");
+    },
+  );
+});

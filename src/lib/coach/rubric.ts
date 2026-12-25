@@ -129,7 +129,8 @@ export const PARTS: Record<PartId, Part> = {
         TASK_END,
       ],
       /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/,
-      /[^.?!;:\n]+(?=\?)/,
+      // At least two words before the "?": "Hoe laat?" is a task, "Hoi?" and "teamdag?" are not.
+      /(?=[^\s.?!;:\n]+\s+\S[^.?!;:\n]*\?)[^.?!;:\n]+(?=\?)/,
       [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END],
       [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"],
     )),
@@ -215,7 +216,7 @@ export const PARTS: Record<PartId, Part> = {
         `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|(?:(?:controle|check|meerkeuze|test|toets|oefen|quiz|kennis)-?)?vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
       ),
       word(
-        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort\\p{L}*(?: graag)?",
+        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort(?:e)?(?: graag)?",
       ),
     ),
   },
