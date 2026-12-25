@@ -9,8 +9,8 @@ const MIN_QUOTE_WORDS = 3;
 const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 /**
- * The whole clause (or else sentence) around a match, so a quote reads as the learner's
- * words and never as a loose fragment or the bare label. Undefined when there is none.
+ * The whole clause (or else sentence) around a match, for a model that quotes one loose word.
+ * Undefined when there is none.
  */
 export function quoteAround(text: string, match: string, label: string): string | undefined {
   const at = locate(text, match)?.index;
@@ -29,14 +29,6 @@ export function quoteAround(text: string, match: string, label: string): string 
     if (wordCount(quote) >= MIN_QUOTE_WORDS && quote.toLowerCase() !== label.toLowerCase()) return quote;
   }
   return undefined;
-}
-
-/** The word group that ends with a match: "voor mijn team", "in 3 punten". */
-function groupBefore(text: string, match: string): string | undefined {
-  const at = locate(text, match);
-  const lead = at && /(?<![\p{L}\p{N}])(?:voor|aan|naar|in|als|met) (?:[\p{L}\p{N}]+ ){0,2}$/iu.exec(text.slice(0, at.index));
-  const group = lead && lead[0] + at[0];
-  return group && wordCount(group) >= MIN_QUOTE_WORDS ? group : undefined;
 }
 
 function warnings(prompt: string): string[] {
@@ -59,12 +51,9 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
   const parts = rubric.map((id) => {
     const { label, tip, test, find } = PARTS[id];
     if (!test(text)) return { id, label, found: false, tip };
-    // The first match with a quotable sentence around it. One sentence is quoted once; a second
-    // part found there shows its own word group, or else just "zit erin".
-    const matches = find?.(text).map((match) => match.trim()) ?? [];
-    const quote = [...matches.map((m) => quoteAround(text, m, label)), ...matches.map((m) => groupBefore(text, m))].find(
-      (q) => q !== undefined && !used.has(q),
-    );
+    // The same words are shown for one part only, and never just the label ("doel"). A lone word comes last.
+    const quotes = find?.(text).filter((q) => !used.has(q) && q.toLowerCase() !== label.toLowerCase()) ?? [];
+    const quote = quotes.find((q) => /\s/.test(q)) ?? quotes[0];
     if (quote) used.add(quote);
     return { id, label, found: true, ...(quote ? { quote } : {}) };
   });
@@ -74,8 +63,8 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
       ? "Alle onderdelen van dit level staan erin. Kijk zelf nog: past je prompt bij de opdracht?"
       : missing.length === parts.length
         ? "Dit is nog een begin. Voeg de onderdelen hieronder toe."
-        : `Dit mist nog: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.`;
-  return { summary, parts, warnings: warnings(text) };
+        : `Dit zie ik nog niet: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.`;
+  return { summary, parts, warnings: warnings(text), simple: true };
 }
 
 /** Rule-based coach: no network, no model, no key. */

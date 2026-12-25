@@ -23,7 +23,13 @@ export default level({
         ],
       }),
     }),
-    card(2, "**Weet hij alles?** Nee, de geleerde kennis **stopt op een datum**. Nieuwer nieuws kent het model niet, tenzij de assistent **op internet zoekt** (in apps soms *web search* genoemd). Een antwoord kan zeker klinken en toch verzonnen zijn. Dat heet **hallucineren**: de assistent verzint iets."),
+    card(2, "**Weet het model alles?** Nee.", {
+      tiles: [
+        { icon: "clock", title: "De kennis stopt op een datum", text: "Nieuwer nieuws kent het model niet." },
+        { icon: "search", title: "Zoeken kan", text: "De assistent kan **op internet zoeken** (in apps soms *web search*)." },
+        { icon: "alert", title: "Stellig is niet altijd waar", text: "Een antwoord kan toch verzonnen zijn. Dat heet **hallucineren**." },
+      ],
+    }),
   ],
   puzzles: [
     vulAan({

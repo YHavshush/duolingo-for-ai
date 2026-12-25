@@ -13,7 +13,7 @@ export default level({
   title: "Wat is AI eigenlijk?",
   learn: "wat we met AI bedoelen en wat een AI-assistent is.",
   cards: [
-    card(0, "Dit is een **AI-assistent**: je typt in gewone taal en hij schrijft terug. Je kunt vragen stellen, teksten laten maken of samen ideeën bedenken. Wat jij typt, heet een **prompt**.", {
+    card(0, "Dit is een **AI-assistent**: je typt gewoon, hij schrijft terug.\nVoor vragen, teksten en ideeën.\nWat jij typt, heet een **prompt**.", {
       example: same({
         title: "Zo praat je met AI",
         talk: [
@@ -21,7 +21,13 @@ export default level({
         ],
       }),
     }),
-    card(3, "**AI is breder dan chatten.** Je spamfilter en je navigatie gebruiken vaak ook AI. Die doen **één vaste taak**. Een **assistent** is AI waar je mee praat, voor allerlei klussen. Daar gaat deze cursus over."),
+    card(3, "**AI is breder dan chatten.**", {
+      tiles: [
+        { icon: "target", title: "Eén vaste taak", text: "Je spamfilter en je navigatie gebruiken vaak ook AI." },
+        { icon: "chat", title: "Allerlei klussen", text: "Een **assistent** is AI waar je mee praat." },
+      ],
+      foot: "Daar gaat deze cursus over.",
+    }),
   ],
   puzzles: [
     beter({

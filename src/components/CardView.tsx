@@ -1,6 +1,7 @@
 import type { Card, Example, Exchange, MockScreen, Persona } from "@/content/types";
 import { cardHeading } from "@/lib/cards";
 import { splitTable } from "@/lib/text";
+import { KeepIcon } from "./KeepIcon";
 import { MascotSays } from "./MascotSays";
 import { mascotLines, pickLine } from "./mascotLines";
 import type { Pose } from "./Mascot";
@@ -31,6 +32,7 @@ export function CardView({
   /** Heading for a card that has none of its own. */
   title: string;
 }) {
+  if (card.tiles) return <TileCard card={card} persona={persona} />;
   if (card.example) return <ExampleCard example={card.example[persona]} text={card.text[persona]} />;
   const { heading, body } = cardHeading(text ?? card.text[persona]);
   // A table is the picture: the robot would push it off a phone.
@@ -56,11 +58,41 @@ export function CardView({
     </div>
   );
 }
+/** A heading and a few points to look at, instead of a paragraph to get through. */
+function TileCard({ card, persona }: { card: Card; persona: Persona }) {
+  const { heading, body } = cardHeading(card.text[persona]);
+  return (
+    <div className="rise flex flex-col gap-3 short:gap-2">
+      <div>
+        <h1 className="text-2xl short:text-xl">{heading}</h1>
+        {body && <Rich text={body} className="in-colour text-lg short:text-base" />}
+      </div>
+      <ul className="flex flex-col gap-3 short:gap-2">
+        {card.tiles!.map(({ icon, title, text }) => (
+          <li key={title} className="flex items-center gap-3 rounded-md bg-surface-2 px-3 py-3 short:py-1.5">
+            {icon && (
+              <span className="chip chip-accent bg-surface">
+                <KeepIcon name={icon} className="h-6 w-6" />
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block leading-snug font-extrabold">{title}</span>
+              {text && <Rich text={text} className="in-colour leading-snug short:text-base" />}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {card.foot && <Rich text={card.foot} className="in-colour text-lg short:text-base" />}
+      {card.asOf && <p className="text-xs text-ink-muted">Gecontroleerd: {checkedMonth(card.asOf)}</p>}
+    </div>
+  );
+}
+
 /** A short chat first: the learner sees what the level is about before reading a word on it. */
 function ExampleCard({ example, text }: { example: Example; text: string }) {
   const { part = "taak", title = "Zie je het verschil?", talk } = example;
   return (
-    <div className={`rise part-${part} flex flex-col gap-4 short:gap-2`}>
+    <div className={`rise part-${part} flex flex-col gap-5 short:gap-2`}>
       <div>
         <p className="eyebrow">Voorbeeld</p>
         <h1 className="text-2xl short:text-lg">{title}</h1>
@@ -68,7 +100,7 @@ function ExampleCard({ example, text }: { example: Example; text: string }) {
       {talk.map((exchange) => (
         <ExchangeCard key={exchange.label} {...exchange} />
       ))}
-      <Explained text={text} className="text-lg short:text-sm" />
+      <Explained text={text} className="text-lg whitespace-pre-line short:text-base [&_span]:font-extrabold" />
     </div>
   );
 }
@@ -77,11 +109,11 @@ function ExchangeCard({ label, ask, answer, good }: Exchange) {
   return (
     <section className={`card flex flex-col gap-2 short:gap-1 short:!px-2.5 short:!py-1.5 ${good ? "example-good rise delay-2" : ""}`}>
       <h2 className="text-sm">{label}</h2>
-      <p className="talk talk-ask short:text-sm">
+      <p className="talk talk-ask short:text-base">
         <span className="sr-only">Jij: </span>
         <Marked text={ask} />
       </p>
-      <p className="talk talk-answer short:text-sm">
+      <p className="talk talk-answer short:text-base">
         <span className="sr-only">Assistent: </span>
         <Marked text={answer} />
       </p>

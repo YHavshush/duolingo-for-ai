@@ -35,11 +35,14 @@ export default level({
         ],
       }),
     }),
-    card(
-      3,
-      "**Een project** bewaart vaste instructies, bestanden en gesprekken bij elkaar. ChatGPT en Claude: *Projects*. Copilot: *Workspaces* (soms nog *Notebooks*). Gemini: *Notebooks*. Niet elk account heeft dit. Bewaar je achtergrond dan als tekst en plak die in een nieuw gesprek. Deel je een project? Vraag: wie kan erbij, en wat mag van werk of opleiding?",
-      { asOf: "23-12-2026" },
-    ),
+    card(3, "**Een project.** Bewaart vaste instructies, bestanden en gesprekken bij elkaar.", {
+      asOf: "23-12-2026",
+      tiles: [
+        { icon: "folder", title: "Zo heet het", text: "ChatGPT en Claude: *Projects*. Copilot: *Workspaces* (soms nog *Notebooks*). Gemini: *Notebooks*." },
+        { icon: "lock", title: "Niet elk account heeft dit", text: "Bewaar je achtergrond dan als tekst en plak die in een nieuw gesprek." },
+        { icon: "person", title: "Deel je een project?", text: "Vraag: wie kan erbij, en wat mag van werk of opleiding?" },
+      ],
+    }),
   ],
   puzzles: [
     per(

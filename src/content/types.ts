@@ -168,6 +168,9 @@ export type MockScreen = {
   caption: string;
 };
 
+/** One point of an explanation, drawn as its own block with an icon. */
+export type Tile = { icon?: KeepIconName; title: string; text?: string };
+
 export type Card = {
   /** 0 = before the first puzzle, n = after puzzle n. */
   afterPuzzle: number;
@@ -177,6 +180,10 @@ export type Card = {
   /** Shows it before telling it. `text` is then the short explanation under it. */
   example?: PerPersona<Example>;
   screen?: MockScreen;
+  /** The points of the explanation; `text` is then only the heading and a line above them. */
+  tiles?: Tile[];
+  /** A closing line under the tiles. */
+  foot?: string;
 };
 
 export type YourTurn = {

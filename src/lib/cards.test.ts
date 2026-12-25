@@ -3,7 +3,9 @@ import { levels } from "@/content/levels";
 import { PERSONAS } from "@/content/types";
 import { cardHeading, cardPages } from "./cards";
 
-const all = levels.flatMap((l) => l.cards.flatMap((c) => PERSONAS.map((p) => c.text[p]))).filter(Boolean);
+// No lesson text is long enough to be split any more, so the splitting is tried on a fixed one.
+const long = "**Een** zin met een \"citaat\" erin, die de pagina helpt te vullen. ".repeat(8).trim();
+const all = [long, ...levels.flatMap((l) => l.cards.flatMap((c) => PERSONAS.map((p) => c.text[p]))).filter(Boolean)];
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 
 describe("explanation cards", () => {

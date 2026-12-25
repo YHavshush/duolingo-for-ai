@@ -42,12 +42,23 @@ export default level({
   title: "Abonnementen, limieten en veilig gebruiken",
   learn: "welk account je hebt, hoe je met je limiet omgaat en wat je vraagt voor je iets deelt.",
   cards: [
-    card(
-      0,
-      "**Drie soorten:**\n- **Gratis:** om te beginnen, met limieten.\n- **Betaald:** vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie.\n- **Werk of school:** geregeld en beheerd door de organisatie.\n\nEen **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult. Zuinig doen? Gebruik de snelle stand. Bij sommige diensten helpt het ook om per onderwerp een nieuw gesprek te beginnen.",
-      { asOf: "23-12-2026" },
-    ),
-    card(2, "**Vier vragen vóór je plakt:**\n1. Welk account gebruik ik?\n2. Wat mag daarin van mijn werk of opleiding?\n3. Staan er persoonsgegevens in?\n4. Kan ik die weghalen?"),
+    card(0, "**Drie soorten.**", {
+      asOf: "23-12-2026",
+      tiles: [
+        { title: "Gratis", text: "Om te beginnen, met limieten." },
+        { title: "Betaald", text: "Vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie." },
+        { title: "Werk of school", text: "Geregeld en beheerd door de organisatie." },
+      ],
+      foot: "Een **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult. Zuinig doen? Gebruik de snelle stand. Bij sommige diensten helpt het ook om per onderwerp een nieuw gesprek te beginnen.",
+    }),
+    card(2, "**Vier vragen vóór je plakt.**", {
+      tiles: [
+        { icon: "person", title: "Welk account gebruik ik?" },
+        { icon: "work", title: "Wat mag daarin van mijn werk of opleiding?" },
+        { icon: "shield", title: "Staan er persoonsgegevens in?" },
+        { icon: "pencil", title: "Kan ik die weghalen?" },
+      ],
+    }),
   ],
   puzzles: [
     per(

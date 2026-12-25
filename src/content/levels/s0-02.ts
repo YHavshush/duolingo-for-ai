@@ -13,11 +13,16 @@ export default level({
   title: "De bekende AI-assistenten",
   learn: "welke assistenten er zijn en welke jij kunt gebruiken: van je werk of privé.",
   cards: [
-    card(
-      0,
-      "**Bekende namen:**\n- **ChatGPT** (OpenAI)\n- **Gemini** (Google), bij sommige accounts ook in Gmail en Docs\n- **Copilot** (Microsoft)\n- **Claude** (Anthropic)\n\nEr zijn er meer. De basis werkt overal ongeveer hetzelfde.",
-      { asOf: "23-12-2026" },
-    ),
+    card(0, "**Bekende namen.**", {
+      asOf: "23-12-2026",
+      tiles: [
+        { title: "ChatGPT", text: "Van OpenAI." },
+        { title: "Gemini", text: "Van Google, bij sommige accounts ook in Gmail en Docs." },
+        { title: "Copilot", text: "Van Microsoft." },
+        { title: "Claude", text: "Van Anthropic." },
+      ],
+      foot: "Er zijn er meer. De basis werkt overal ongeveer hetzelfde.",
+    }),
   ],
   puzzles: [
     per(

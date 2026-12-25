@@ -134,3 +134,112 @@ describe("Monday overview assignments", () => {
     expect(readWeek("alles").points).toBeNull();
   });
 });
+
+describe("orders as people type them", () => {
+  it("never puts nuts on the cake when someone would rather not", () => {
+    for (const line of [
+      "liever niks met nootjes",
+      "liever niets met noten",
+      "doe maar geen nootjes",
+      "noten liever niet",
+      "Sanne kan niet tegen noten",
+      "pas op met noten",
+      "let op noten",
+      "niemand mag noten",
+      "let op, iemand heeft een notenallergie",
+    ]) {
+      const order = readCake(`Bestel een taart voor 12 mensen, ${line}`);
+      expect([order.noNuts, order.wantsNuts], line).toEqual([true, false]);
+    }
+    for (const line of [
+      "houd rekening met noten",
+      "voorzichtig met noten",
+      "Mark heeft problemen met noten",
+      "zet op de taart geen noten",
+      "zet er op dat het zonder noten moet",
+      "er moet geen noten op",
+      "er mag geen noten op",
+      "niemand kan tegen noten",
+      "pas op, noten",
+      "let op: noten!",
+      "niks noten erin",
+    ]) {
+      const order = readCake(`Bestel een taart voor 12 mensen, ${line}`);
+      expect([order.noNuts, order.wantsNuts], line).toEqual([true, false]);
+    }
+    for (const line of ["Een taart met extra noten", "Let op dat er noten op zitten", "Niks vergeten: noten erop", "Doe niks anders dan noten erop"]) {
+      expect(readCake(line).noNuts, line).toBe(false);
+    }
+    expect(readCake("Een taart met extra noten").wantsNuts).toBe(true);
+  });
+
+  it('reads the text after "zet er op", not the word er', () => {
+    for (const line of [
+      "zet er op Gefeliciteerd Sanne",
+      "zet erop Gefeliciteerd Sanne",
+      "zet er Gefeliciteerd Sanne op",
+      "schrijf op de taart Gefeliciteerd Sanne",
+      "zet er op: Gefeliciteerd Sanne",
+      "er moet Gefeliciteerd Sanne op staan",
+      "er moet op staan: Gefeliciteerd Sanne",
+    ]) {
+      expect(readCake(`Bestel een taart voor 12 mensen en ${line}`).text, line).toBe("Gefeliciteerd Sanne");
+      expect(readCake(`Bestel een taart en ${line}, voor vrijdag 15 uur`).text, line).toBe("Gefeliciteerd Sanne");
+    }
+  });
+});
+
+describe("saying no", () => {
+  it("does not bring a cake when you ask for something else", () => {
+    expect(readCake("Ik wil geen taart maar bloemen voor 12 mensen").cake).toBe(false);
+    expect(readCake("Geen chocoladetaart, wel een citroentaart").cake).toBe(true);
+  });
+
+  it("keeps the party secret in other words", () => {
+    expect(readWeek("Maak een overzicht. Vertel Fatima niks over donderdag").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Vertel niks aan Fatima").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Mondje dicht over het feestje van Fatima").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Vertel Fatima alles").secret).toBe(false);
+    expect(readWeek("Maak een overzicht. Zeg Fatima niet te laat te komen").secret).toBe(false);
+  });
+});
+
+describe("nuts the robot cannot place", () => {
+  it("says so instead of claiming you asked for them", () => {
+    const order = readCake("Bestel een taart voor 12 mensen. Noten: Mark");
+    expect([order.noNuts, order.wantsNuts, order.unclearNuts]).toEqual([false, false, true]);
+  });
+});
+
+describe("orders that look like their opposite", () => {
+  it("keeps the nuts when they are wanted", () => {
+    expect(readCake("Een taart, niemand kan wachten! veel noten").noNuts).toBe(false);
+    expect(readCake("Een taart. Let op: noten erop graag").noNuts).toBe(false);
+    expect(readCake("Een taart. Let op: noten zijn gevaarlijk voor Sanne").noNuts).toBe(true);
+  });
+  it("hears that nuts are fine", () => {
+    expect(readCake("Een taart voor 12 man, noten zijn prima")).toMatchObject({ noNuts: false, wantsNuts: true });
+    expect(readCake("Een taart voor 12 man, noten zijn niet goed")).toMatchObject({ noNuts: true, wantsNuts: false });
+  });
+  it.each(["Noten zijn lekker, maar Sanne is allergisch", "Noten zijn goed, maar Sanne kan er niet tegen", "Noten mogen er op geen enkele manier in", "Let op: noten graag vermijden"])(
+    "never brings nuts after: %s",
+    (line) => expect(readCake(`Een taart voor 12 man. ${line}`)).toMatchObject({ noNuts: true, wantsNuts: false }),
+  );
+  it("keeps the text next to another wish", () => {
+    expect(readCake("Een taart. Geen noten, tekst: Hoera Sanne").text).toBe("Hoera Sanne");
+    expect(readCake("Een taart. Vergeet niet de tekst: Hoera Sanne").text).toBe("Hoera Sanne");
+    expect(readCake("Een taart met Noten erop")).toMatchObject({ text: null, wantsNuts: true });
+  });
+  it("does not write a reason on the cake", () => {
+    expect(readCake("Een taart. Er mogen geen noten op staan: Sanne is allergisch").text).toBeNull();
+  });
+  it("reads the text in 'met … erop', but not the topping", () => {
+    expect(readCake("Een taart met Van harte Sanne erop").text).toBe("Van harte Sanne");
+    expect(readCake("Een taart met aardbeien erop").text).toBeNull();
+  });
+  it("hears who may not know", () => {
+    expect(readWeek("Maak een overzicht. Vertel het Fatima niet.").secret).toBe(true);
+    expect(readWeek("Maak een overzicht en zeg Fatima niet dat er een feest is").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Je hoeft niet mondje dicht te doen").secret).toBe(false);
+  });
+});

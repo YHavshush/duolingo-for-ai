@@ -140,7 +140,7 @@ export function SettingsScreen() {
             icon="chart"
             tint="green"
             label="Gebruik meten"
-            hint="Wat je in de app doet, om hem beter te maken. Nooit wat je typt, je naam of je mailadres."
+            hint="Wat je in de app doet, om hem beter te maken. Nooit wat je typt, je naam of je e‑mailadres."
             on={measuring}
             onClick={() => {
               chooseStats(!measuring);
@@ -187,7 +187,7 @@ export function SettingsScreen() {
 
       {sheet === "persona" && (
         <Choice
-          title="Wat doe je?"
+          title="Welke voorbeelden passen bij jou?"
           value={device.persona}
           options={PERSONAS.map((id) => ({ id, label: personaLabels[id] }))}
           onPick={(persona) => account.updateSettings({ persona })}

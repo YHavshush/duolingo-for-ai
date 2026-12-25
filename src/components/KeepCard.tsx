@@ -19,9 +19,14 @@ export function KeepCard({ level, card }: { level: Level; card: Card }) {
       <h2 className="text-2xl text-white short:text-xl">{card.title}</h2>
       <ul className="flex flex-col gap-2 short:gap-1.5">
         {card.points.map(({ icon, text }) => (
-          <li key={text} className="flex items-center gap-3 rounded-md bg-surface px-3 py-2.5 short:py-1.5">
-            <KeepIcon name={icon} className="h-7 w-7 flex-none text-accent-ink" />
-            <Explained text={text} className="leading-snug short:text-sm" />
+          // The text flows around the icon, and each sentence starts on its own line, so a point is not one block.
+          <li key={text} className="flow-root rounded-md bg-surface px-3.5 py-3 short:py-1.5">
+            <KeepIcon name={icon} className="float-left mt-0.5 mr-3 h-7 w-7 text-accent-ink" />
+            <div className="flex flex-col gap-1.5 leading-snug short:gap-1">
+              {text.split(/(?<=\.)\s+/).map((sentence) => (
+                <Explained key={sentence} text={sentence} className="[&_span]:font-extrabold" />
+              ))}
+            </div>
           </li>
         ))}
       </ul>
@@ -36,7 +41,7 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
   }, []);
   const { number, total } = keepNumber(level, levels);
   return (
-    <main className="flex min-h-dvh flex-col gap-4 overflow-x-clip px-5 pt-6 pb-6 short:gap-3 short:pt-4 short:pb-4">
+    <main className="flex min-h-dvh flex-col gap-4 overflow-x-clip px-5 pt-6 snug:gap-3 snug:pt-4 short:gap-3 short:pt-4">
       <div>
         <h1 className="text-2xl short:text-xl">{isNew ? "Nieuwe kaart!" : "Dit onthoud je"}</h1>
         <p className="text-sm font-bold text-ink-muted">
@@ -46,7 +51,9 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
       <div className="deal my-auto">
         <KeepCard level={level} card={card} />
       </div>
-      <NextButton onClick={onNext}>{isNew ? "Kaart bewaren" : "Verder"}</NextButton>
+      <div className="dock">
+        <NextButton onClick={onNext}>{isNew ? "Kaart bewaren" : "Verder"}</NextButton>
+      </div>
     </main>
   );
 }

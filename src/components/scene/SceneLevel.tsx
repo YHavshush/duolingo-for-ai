@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { addFound, readFound, useFound } from "@/lib/scene/found";
+import { addFound, bonusVisit, readFound, useFound } from "@/lib/scene/found";
 import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
 import { useAccount } from "../AccountProvider";
@@ -70,6 +70,10 @@ function Scene({ round }: { round: Round }) {
   const lastRef = useRef<Outcome | null>(null);
 
   const stage = (): Stage => ({ frame: frameRef.current!, svg: svgRef.current!, bubble: bubbleRef.current! });
+
+  useEffect(() => {
+    bonusVisit.open = true;
+  }, []);
 
   // Draws the still picture. Leaving stops a run.
   useLayoutEffect(() => {
@@ -196,7 +200,7 @@ function Scene({ round }: { round: Round }) {
           role="img"
           aria-label="Kantoor met een blauwe robot en een team collega's"
         />
-        <div className={`${styles.bubble} ${styles.say} ${round.id === "maandag" ? styles.wide : ""} ${say.thinking ? styles.think : ""}`} role="status">
+        <div className={`${styles.bubble} ${styles.say} ${round.id === "maandag" ? styles.wide : ""} ${say.thinking ? styles.think : ""}`} role="status" hidden={!say.text}>
           {say.text}
         </div>
         <div ref={bubbleRef} className={`${styles.bubble} ${styles.reaction}`} hidden />
@@ -296,7 +300,7 @@ function Scene({ round }: { round: Round }) {
             <h2 className="text-lg">
               {found.length} van {round.endings.length} eindes gevonden
             </h2>
-            <p className="text-sm">Elke fout geeft een ander einde. Probeer ze allemaal te vinden.</p>
+            <p className="text-sm">Andere fouten geven andere eindes. Probeer ze allemaal te vinden.</p>
             <ul className="grid grid-cols-2 gap-2">
               {round.endings.map((ending) => {
                 const got = found.includes(ending.id);
