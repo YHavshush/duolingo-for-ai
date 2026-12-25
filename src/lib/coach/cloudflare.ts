@@ -113,7 +113,7 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
 }
 
 /** Words with which a model summary still asks for something. */
-const STILL_ASKS = /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|vergeet|nog niet|nog geen|maar)(?!\p{L})/iu;
+const STILL_ASKS = /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|vergeet|nog niet|nog geen)(?!\p{L})/iu;
 
 /**
  * The summary must not contradict the list, and reading Dutch with word rules to find out goes

@@ -163,10 +163,15 @@ describe("cloudflare coach", () => {
       "Voeg nog context toe.",
       "Je hebt nog geen vorm.",
       "De taak is nog niet helder.",
-      "Goed, maar noem de vorm.",
+      "Goed, je mist de vorm.",
       "Vergeet de vorm niet.",
     ])("says that all is there when the model still complains: %s", async (summary) => {
       expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    it("keeps the model's note about other languages on a strong prompt", async () => {
+      const note = "Dit is een sterke prompt. Nederlands typen mag ook, maar hoeft niet.";
+      expect(await review(note, all)).toBe(note);
     });
 
     it.each([
