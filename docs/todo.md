@@ -13,12 +13,16 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Landingspagina voor Luktie. (taak "Maak een landingspagina voor Luktie")
 - [ ] Live gaan op luktie.nl, of een andere manier waarop testers binnenkomen. Wacht op Yonathan. Daarbij: uurschema voor herinneringen aanzetten en de adressen in Supabase nakijken (`docs/known-issues.md`, "E-mail").
 - [ ] Als luktie.nl draait, vóór de eerste testers: wachtwoordmail opnieuw testen met Gmail en Outlook.
-- [ ] Zakelijke gegevens op de site aanvullen vóór de app openbaar is (`docs/known-issues.md`).
-- [ ] Alles in `docs/known-issues.md` dat nog getest of opgelost moet worden nalopen, zoals "Not verified yet", geluid en trilling op een echte telefoon, en de verwerkersovereenkomst met Vercel vóór de lancering.
-- [ ] De beoordelingsregels van de coach per level en de sorteervraag met drie bakken in level 0.10 laten goedkeuren. Wacht op Yonathan.
+- [ ] Zakelijke gegevens op de site aanvullen vóór de app openbaar is: adres, telefoonnummer en btw-id (`docs/known-issues.md`).
+- [ ] Geluid en trilling op een echte telefoon proberen. Wacht op Yonathan.
+- [ ] De verwerkersovereenkomst met Vercel regelen vóór de lancering, of naar een andere host.
+- [ ] De ongebruikte sleutel `COACH_TEST_KEY` in Vercel weghalen. Wacht op akkoord van Yonathan.
 - [ ] Kopie van de app op Cloudflare bouwen en testen, en melden of die slaagt.
 - [ ] GitHub-repo hernoemen naar Luktie: aan Yonathan melden als de lopende taken klaar zijn.
-- [ ] PostHog: projectnaam aanpassen vóór de lancering en de gebeurtenis `server_crashed` controleren.
+- [ ] PostHog: projectnaam aanpassen vóór de lancering.
 
 ## Afgehandeld
+- [x] `docs/known-issues.md` nagelopen op 25 december: getest wat te testen was, verouderde regels weg. Wat overblijft staat hierboven.
+- [x] Beoordelingsregels van de coach en de sorteervraag in 0.10: door Yonathan goedgekeurd op 25 december. Vier regels aangepast, de drie bakken blijven.
+- [x] `server_crashed`: komt sinds 25 december ook vanaf Vercel in PostHog aan.
 - [x] Algemene UI-reviewer en todo-regel in de toolkit: samengevoegd op 25 december, alleen algemene regels (besluit van Yonathan).
