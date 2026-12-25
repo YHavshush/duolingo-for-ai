@@ -17,6 +17,8 @@ const good = {
   ],
   warnings: [],
 };
+/** `good` misses two parts, so the app writes the summary itself. */
+const goodSummary = "Goed begin! Voeg nog toe: “Lezer” en “Toon”.";
 
 const reply = (content: string, status = 200) =>
   new Response(JSON.stringify({ success: status === 200, result: { choices: [{ message: { content } }] } }), { status });
@@ -47,7 +49,7 @@ describe("cloudflare coach", () => {
   it("calls the model and returns its feedback with our ids, labels and order", async () => {
     fetchMock.mockResolvedValue(reply("```json\n" + JSON.stringify(good) + "\n```"));
     await expect(getCoach().review(input)).resolves.toEqual({
-      summary: "Mooie start.",
+      summary: goodSummary,
       parts: [
         { id: "taak", label: "Taak", found: true },
         { id: "lezer", label: "Lezer", found: false, tip: expect.stringContaining("wie het leest") },
@@ -64,7 +66,7 @@ describe("cloudflare coach", () => {
     const parts = [...good.parts, { id: "vorm", found: false }, { id: "taak", found: true }];
     fetchMock.mockResolvedValue(reply(JSON.stringify({ ...good, parts })));
     const feedback = await getCoach().review(input);
-    expect(feedback.summary).toBe(good.summary);
+    expect(feedback.summary).toBe(goodSummary);
     expect(feedback.parts.map((p) => p.id)).toEqual(["taak", "lezer", "toon"]);
   });
 
@@ -108,49 +110,86 @@ describe("cloudflare coach", () => {
     );
   });
 
-  describe("a summary that asks for a part that is not missing", () => {
-    const review = async (levelId: string, summary: string, found: Record<string, boolean>) => {
+  describe("the summary shown next to the list", () => {
+    const review = async (summary: string, found: Record<string, boolean>, prompt = "checklist ai", levelId = "0.2") => {
       const parts = Object.entries(found).map(([id, value]) => ({ id, found: value }));
       fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
-      return (await getCoach().review({ levelId, persona: "kantoor", prompt: "checklist ai" })).summary;
+      return (await getCoach().review({ levelId, persona: "kantoor", prompt })).summary;
     };
+    const all = { taak: true, context: true, vorm: true };
+    const off = "Dit past nog niet bij de opdracht: vraag om een checklist.";
 
     it.each([
-      "Voeg een taak en vorm toe.",
-      "Je mist nog een vorm.",
-      "Er ontbreekt een taak en een vorm.",
-      "Goed bezig. Je hebt nog geen vorm.",
-      "Zonder Vorm weet de assistent te weinig.",
-    ])("is replaced by what is really missing: %s", async (summary) => {
-      expect(await review("0.10", summary, { taak: false, vorm: true })).toBe("Goed begin! Voeg nog toe: “Taak”.");
-    });
-
-    it("also when it names a part the level does not ask", async () => {
-      const summary = "Voeg nog context toe.";
-      expect(await review("0.10", summary, { taak: false, vorm: true })).toBe("Goed begin! Voeg nog toe: “Taak”.");
-    });
-
-    it.each([
-      "Je taak is duidelijk, maar je mist context en een vorm.",
-      "Je mist nog context, de taak en de vorm zijn wel aanwezig.",
-      "Voeg nog context en een vorm toe, dan is je taak compleet.",
-      "De taak is er. Voeg nog context en een vorm toe.",
-    ])("leaves a correct one alone: %s", async (summary) => {
-      expect(await review("0.2", summary, { taak: true, context: false, vorm: false })).toBe(summary);
-    });
-
-    it("says that all is there when nothing is missing", async () => {
-      expect(await review("0.10", "Voeg een taak en vorm toe.", { taak: true, vorm: true })).toBe(
-        "Goed gedaan! Alles zit erin.",
+      "De vorm ontbreekt nog.",
+      "Voeg nog context toe.",
+      "Je mist nog een taak en een vorm.",
+      "Mooie start.",
+      "Dit is een sterke prompt.",
+    ])("is written by the app while a part is missing: %s", async (summary) => {
+      expect(await review(summary, { taak: true, context: false, vorm: true })).toBe(
+        "Goed begin! Voeg nog toe: “Context”.",
       );
     });
 
-    it("keeps the off-task message without the wrong sentence", async () => {
-      const off = "Dit past nog niet bij de opdracht: vraag om een checklist.";
-      expect(await review("0.10", `${off} Voeg ook een vorm toe.`, { taak: false, vorm: true })).toBe(off);
-      expect(
-        await review("0.10", "Dit past nog niet bij de opdracht: je mist een vorm.", { taak: false, vorm: true }),
-      ).toBe("Dit past nog niet bij de opdracht: lees de opdracht hierboven nog eens.");
+    it("names every missing part, also next to a blank", async () => {
+      expect(await review("Mooie start.", { taak: true, context: false, vorm: false }, "Help met [onderwerp]")).toBe(
+        "Goed begin! Voeg nog toe: “Context” en “Vorm”.",
+      );
+    });
+
+    it("does not call it a good start when no part is found", async () => {
+      expect(await review("Goed bezig!", { taak: false, context: false, vorm: false })).toBe(
+        "Voeg nog toe: “Taak”, “Context” en “Vorm”.",
+      );
+    });
+
+    it.each(["Dit is een sterke prompt.", "Je mist nog een vorm."])(
+      "asks to fill the blanks when all parts are there: %s",
+      async (summary) => {
+        expect(await review(summary, all, "Maak voor [naam] een lijst van 3 punten.")).toBe(
+          "Goede opzet! Vul de lege plekken nog in.",
+        );
+      },
+    );
+
+    it("does not take a place for pasted material as a blank", async () => {
+      expect(await review("Sterke prompt.", all, "Vat in 3 punten samen: [plak hier de mail]")).toBe("Sterke prompt.");
+    });
+
+    it.each([
+      "De vorm ontbreekt nog.",
+      "Context en vorm ontbreken.",
+      "Je mist nog een vorm.",
+      "Voeg nog context toe.",
+      "Je hebt nog geen vorm.",
+      "De taak is nog niet helder.",
+      "Goed, maar noem de vorm.",
+      "Vergeet de vorm niet.",
+    ])("says that all is there when the model still complains: %s", async (summary) => {
+      expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    it.each([
+      "Sterke prompt: taak, context en vorm zijn duidelijk.",
+      "Je noemt de maand maart en je gemiste overleg.",
+      "Mooi dat je de voegwoorden oefent.",
+    ])("is the model's otherwise: %s", async (summary) => {
+      expect(await review(summary, all)).toBe(summary);
+    });
+
+    it.each([off, `${off} Je mist ook een vorm.`, `${off} Voeg context toe, maar kort.`])(
+      "keeps the model's off-task message, whatever the parts and blanks: %s",
+      async (summary) => {
+        expect(await review(summary, all, "Help [naam]")).toBe(summary);
+        expect(await review(summary, { taak: false, context: false, vorm: true })).toBe(summary);
+      },
+    );
+
+    it("drops only the praise from an off-task message", async () => {
+      expect(await review(`${off} Je zinnen zijn sterk. Noem ook de vorm.`, all)).toBe(`${off} Noem ook de vorm.`);
+      expect(await review("Dit past nog niet bij de opdracht: je sterke zinnen helpen niet.", all)).toBe(
+        "Dit past nog niet bij de opdracht: lees de opdracht hierboven nog eens.",
+      );
     });
   });
 
@@ -295,7 +334,7 @@ describe("a model call that hangs", () => {
 
   const giveUp = () => limit.abort(new DOMException("timed out", "TimeoutError"));
   const ok = () => reply(JSON.stringify(good));
-  const fromModel = { summary: good.summary };
+  const fromModel = { summary: goodSummary };
 
   it("gets one call while the first is still in time", async () => {
     const pending = getCoach().review(input);
@@ -425,7 +464,7 @@ describe("AI consent on /api/coach", () => {
   it("uses the model after a yes", async () => {
     fetchMock.mockResolvedValue(reply(JSON.stringify(good)));
     const response = await post({ aiConsent: true });
-    expect((await response.json()).summary).toBe(good.summary);
+    expect((await response.json()).summary).toBe(goodSummary);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 });

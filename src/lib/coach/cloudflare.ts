@@ -7,7 +7,7 @@ import { measureModel, ModelHttpError, type Usage } from "@/lib/analytics/server
 import { getLevel } from "@/content/levels";
 import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
-import { quoteAround, reviewLocally } from "./local";
+import { ALL_THERE, listed, quoteAround, reviewLocally, unfilledBlanks } from "./local";
 import { verbatim } from "./quote";
 import { PARTS, RUBRICS, type PartId } from "./rubric";
 import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
@@ -109,40 +109,31 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const extra = data.warnings.filter((w): w is string => isText(w, 300)).slice(0, 2);
   // The privacy and blanks checks stay rule-based, so the model cannot drop them.
   const warnings = [...new Set([...reviewLocally(input).warnings, ...extra])];
-  return { summary: honest(data.summary.trim(), parts), parts, warnings };
+  return { summary: honest(data.summary.trim(), parts, input.prompt), parts, warnings };
 }
 
-/** Words after which a summary names what is missing or has to be added. */
-const COMPLAINT = /\b(?:mist|mis je|missen|ontbreekt|ontbreken|voeg(?=.*\btoe\b)|noem (?:nog|ook)|nog geen|zonder|vergeet)\b/gi;
-/** A next clause about what is there ends the complaint: "…, de taak is wel duidelijk". */
-const PRESENT = /(?:[,;:]| maar | en )(?=[^,;:]*\b(?:is|zijn|staat|staan|wel|aanwezig)\b).*/i;
-
-/** Whether this sentence asks for one of these parts. */
-const complains = (sentence: string, labels: string[]) =>
-  Array.from(sentence.matchAll(COMPLAINT)).some((m) => {
-    const named = sentence.slice(m.index + m[0].length).replace(PRESENT, "");
-    return labels.some((label) => new RegExp(`\\b${label}\\b`, "i").test(named));
-  });
+/** Words with which a model summary still asks for something. */
+const STILL_ASKS = /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|vergeet|nog niet|nog geen|maar)(?!\p{L})/iu;
 
 /**
- * A summary must not contradict the list: "een sterke prompt" next to a part that is missing or for
- * another task, or a request for a part that is there or that the level does not ask.
+ * The summary must not contradict the list, and reading Dutch with word rules to find out goes
+ * wrong both ways. So the app writes it itself while a part is missing or a blank is open, and
+ * keeps the model's words only when they cannot ask for something that is there.
  */
-function honest(summary: string, parts: CoachPart[]): string {
-  const missing = parts.filter((p) => !p.found).map((p) => p.label);
-  const present = Object.values(PARTS).map((p) => p.label).filter((label) => !missing.includes(label));
-  const offTask = summary.startsWith(OFF_TASK);
-  const strong = (sentence: string) => /\bsterke?\b/i.test(sentence) && (offTask || missing.length > 0);
-  const sentences = summary.split(/(?<=[.!?])\s+/);
-  const kept = sentences.filter((sentence) => !strong(sentence) && !complains(sentence, present));
-  if (kept.length === sentences.length) return summary;
-  if (offTask) {
-    const rest = kept.join(" ");
-    return rest.startsWith(OFF_TASK) ? rest : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
+function honest(summary: string, parts: CoachPart[], prompt: string): string {
+  // Another task: the model has to say what the task does ask, but not call the prompt strong.
+  if (summary.startsWith(OFF_TASK)) {
+    if (!/\bsterke?\b/i.test(summary)) return summary;
+    const kept = summary.split(/(?<=[.!?])\s+/).filter((sentence) => !/\bsterke?\b/i.test(sentence)).join(" ");
+    return kept.startsWith(OFF_TASK) ? kept : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
   }
-  if (!missing.length) return "Goed gedaan! Alles zit erin.";
-  const names = missing.map((label) => `“${label}”`).join(", ").replace(/, ([^,]*)$/, " en $1");
-  return `Goed begin! Voeg nog toe: ${names}.`;
+  const missing = parts.filter((p) => !p.found).map((p) => `“${p.label}”`);
+  if (missing.length) {
+    const start = missing.length < parts.length ? "Goed begin! " : "";
+    return `${start}Voeg nog toe: ${listed(missing)}.`;
+  }
+  if (unfilledBlanks(prompt).length) return "Goede opzet! Vul de lege plekken nog in.";
+  return STILL_ASKS.test(summary) ? `Goed gedaan! ${ALL_THERE}.` : summary;
 }
 
 /** The REST API wraps the model output in `result`; Gemma 4 answers in the chat-completions shape. */

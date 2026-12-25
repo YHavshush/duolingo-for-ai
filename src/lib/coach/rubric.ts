@@ -86,6 +86,9 @@ const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 const VERIFY =
   "(?:controleren|controleer|dubbelchecken|dubbelcheck|checken|check|nagaan|nakijken|nakijk|nalopen|natrekken|verifiëren|na (?:moet |kan )?(?:kijken|gaan|lopen|trekken))";
 
+/** The clause stops here: in "na de vergadering" the word "na" is not the end of "nakijken". */
+const CLAUSE_CLOSES = "(?=[^\\S\\n]*(?:[.,;:?!…)\"'”’–—\\n]|$))";
+
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
 
@@ -199,7 +202,7 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"Maximaal 10 regels, in drie kopjes.", "als tabel", "noem 3 tips" of "maak een checklist"',
     ...has(
       word(
-        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|dingen|titels|namen|voorbeelden|kopjes|variaties|alinea['’]?s?|bullets?|(?:\\p{L}+-?)?(?:vragen|punten|taken|tips|stappen))`,
+        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|(?:(?:controle|check|meerkeuze|test|toets|oefen|quiz|kennis)-?)?vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
       ),
       word(
         "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort\\p{L}*(?: graag)?",
@@ -248,7 +251,7 @@ export const PARTS: Record<PartId, Part> = {
       word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:ik|je zelf)(?: \\p{L}+){0,5}? ${VERIFY}`),
       // The question order: "wat check ik zelf?", "wat kijk ik zelf na?".
       word(
-        `(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:(?:controleer|dubbelcheck|check|verifieer) (?:ik|je) zelf|(?:kijk|loop|ga|trek) (?:ik|je) zelf(?: \\p{L}+){0,3}? na)`,
+        `(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:(?:controleer|dubbelcheck|check|verifieer) (?:ik|je) zelf|(?:kijk|loop|ga|trek) (?:ik|je) zelf(?: \\p{L}+){0,3}? na${CLAUSE_CLOSES})`,
       ),
     ),
   },

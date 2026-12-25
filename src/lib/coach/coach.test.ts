@@ -132,6 +132,8 @@ describe("local coach", () => {
     "Wat controleer ik zelf?",
     "Wat check ik zelf?",
     "Wat kijk ik zelf na?",
+    "Wat loop ik zelf nog na",
+    "Zeg wat ga ik zelf na, en waarom.",
   ])("sees in 0.6 that the learner asks what to check: %s", (prompt) => {
     const part = review("0.6", prompt).parts.find((p) => p.id === "controleren");
     expect(part).toMatchObject({ label: "Zelf controleren", found: true });
@@ -145,6 +147,8 @@ describe("local coach", () => {
     "Controleer mijn planning.",
     "Wat moet ik vandaag doen?",
     "Ik ga het zelf controleren.",
+    "Wat ga ik zelf na de vergadering doen?",
+    "Wat loop ik zelf na het werk?",
   ])("does not see that question in 0.6 in: %s", (prompt) => {
     expect(missing("0.6", prompt)).toContain("controleren");
   });
@@ -156,6 +160,22 @@ describe("local coach", () => {
   ])("counts a compound of the thing asked as the form in %s: %s", (levelId, prompt) => {
     expect(missing(levelId, prompt)).not.toContain("vorm");
   });
+
+  it.each([
+    "Ik wil een vakantiedag aanvragen",
+    "Ik heb 3 aanvragen ontvangen",
+    "Na 2 overstappen ben ik er",
+  ])("does not take another compound as the form: %s", (prompt) => {
+    expect(missing("0.10", prompt)).toContain("vorm");
+  });
+
+  it.each(["controle", "check", "meerkeuze", "test", "toets", "oefen", "quiz", "kennis"])(
+    "counts 4 %s-vragen as the form, with and without hyphen",
+    (prefix) => {
+      expect(missing("0.10", `Geef 4 ${prefix}vragen`)).not.toContain("vorm");
+      expect(missing("0.10", `Geef 4 ${prefix}-vragen`)).not.toContain("vorm");
+    },
+  );
 
   it("asks “Niet verzinnen” only on the other levels", () => {
     expect(RUBRICS["0.6"]).toEqual(["taak", "context", "controleren"]);

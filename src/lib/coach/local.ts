@@ -35,9 +35,13 @@ export function quoteAround(text: string, match: string, label: string): string 
   return undefined;
 }
 
+/** The blanks the learner still has to fill in. */
+export const unfilledBlanks = (prompt: string) =>
+  (prompt.match(/\[[^\]]+\]/g) ?? []).filter((b) => !MATERIAL.test(b));
+
 function warnings(prompt: string): string[] {
   const out: string[] = [];
-  const blanks = (prompt.match(/\[[^\]]+\]/g) ?? []).filter((b) => !MATERIAL.test(b));
+  const blanks = unfilledBlanks(prompt);
   if (blanks.length) out.push(`Vul eerst de stukken tussen haakjes in, zoals ${blanks[0]}.`);
   if (EMAIL.test(prompt) || LONG_NUMBER.test(prompt)) {
     out.push("Hier lijkt een e-mailadres of nummer te staan. Is dat nodig, en mag het in jouw account?");
@@ -70,7 +74,10 @@ export function askedCount(task: string, prompt: string): { what: string; asked:
   return { what: `${count} ${noun}`, asked };
 }
 
-const listed = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " en $1");
+/** Said by both coaches when no part is missing. */
+export const ALL_THERE = "Alles zit erin";
+
+export const listed = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " en $1");
 
 export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFeedback {
   const rubric = RUBRICS[levelId];
@@ -91,7 +98,7 @@ export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFe
   const all =
     count?.asked === "no"
       ? `Vraag ook nog om ${count.what}.`
-      : `Alles zit erin${count?.asked === "yes" ? `, ook je ${count.what}` : ""}.`;
+      : `${ALL_THERE}${count?.asked === "yes" ? `, ook je ${count.what}` : ""}.`;
   const summary =
     missing.length === 0
       ? `${all} Kijk zelf: past het bij de opdracht?`
