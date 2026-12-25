@@ -10,6 +10,7 @@ import {
   accuracyPct,
   checkAnswer,
   dueCard,
+  gradeItems,
   isComplete,
   isFinished,
   lessonXp,
@@ -454,9 +455,11 @@ export function Run({
               <Rich key={i} text={line} />
             ))}
           </div>
-          <button type="button" className="btn" onClick={closeMaterial}>
-            Sluiten
-          </button>
+          <div className="modal-dock">
+            <button type="button" className="btn" onClick={closeMaterial}>
+              Sluiten
+            </button>
+          </div>
         </Modal>
       )}
 
@@ -481,6 +484,7 @@ export function Run({
       ) : checked ? (
         <FeedbackSheet
           ok={checked.ok}
+          partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
           turn={turn}
@@ -515,6 +519,9 @@ function Footer({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Things with a line of text to cut through. No containers: a list or card as a whole held the scroll back. */
+const LINES = "h1, p, .opt";
+
 /** Scrolls the mistake and the right answer into the room above the sheet (see planScroll). */
 function showAnswer(root: HTMLElement, room: number, header: number): boolean {
   // Measured from under the header, which covers the top of the screen.
@@ -532,13 +539,14 @@ function showAnswer(root: HTMLElement, room: number, header: number): boolean {
   const plan = planScroll(targets, room);
   const { fits } = plan;
   const answer = [targets.wrong[0], targets.missed[0] ?? targets.right].filter((b) => b !== undefined);
-  const by = wholeBlocks(plan.by, boxes("h1, h1 ~ *, .opt, .quote, li"), Math.min(...answer.map((b) => b.top)));
+  const by = wholeBlocks(plan.by, boxes(LINES), Math.min(...answer.map((b) => b.top)));
   if (by) window.scrollBy(0, by);
   return fits;
 }
 
 function FeedbackSheet({
   ok,
+  partly,
   comeback,
   why,
   turn,
@@ -546,6 +554,8 @@ function FeedbackSheet({
   onNext,
 }: {
   ok: boolean;
+  /** Wrong, but some of the items were right. */
+  partly: boolean;
   /** Missed before, right now. */
   comeback: boolean;
   why: string | null;
@@ -559,7 +569,9 @@ function FeedbackSheet({
     ? "Nu heb je hem!"
     : ok
       ? pickLine(turn % 3 === 0 ? mascotLines.cheer : mascotLines.praise, turn)
-      : pickLine(mascotLines.wrong, turn);
+      : partly
+        ? "Nog niet helemaal"
+        : pickLine(mascotLines.wrong, turn);
   const pose: Pose = ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
     <footer className={`sheet sticky bottom-0 ${ok ? "sheet-ok" : "sheet-err"}`}>
@@ -581,7 +593,7 @@ function FeedbackSheet({
           <strong>Waarom:</strong> {capital(why)}
         </p>
       )}
-      {!ok && <p className="font-extrabold">Deze vraag komt straks terug.</p>}
+      {!ok && <p className="mb-2 font-extrabold">Deze vraag komt straks terug.</p>}
       <NextButton className={ok ? "btn-ok" : "btn-err"} onClick={onNext}>
         Verder
       </NextButton>

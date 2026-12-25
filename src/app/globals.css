@@ -389,7 +389,7 @@
     max-height: 28dvh;
     overflow-y: auto;
     flex: none;
-    font-size: 0.8125rem;
+    font-size: var(--text-base);
     line-height: 1.45;
     /* A shade at the bottom edge while there is more to read. */
     background:

@@ -32,7 +32,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
             </li>
           ))}
         </ul>
-        <ol className="card flex flex-col gap-3 text-left short:gap-2 short:p-3!">
+        <ol className="card flex flex-col gap-2 text-left short:gap-2 short:p-3!">
           {plan(goal, focus).map((step) => (
             <li key={step.day} className="flex items-center gap-3 leading-tight">
               <span className={`chip w-20! text-sm font-bold ${step.own ? "chip-flame" : "chip-accent"}`}>{step.day === 1 ? "Vandaag" : `Dag ${step.day}`}</span>
@@ -43,7 +43,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
             </li>
           ))}
         </ol>
-        <p className="pb-3 text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
+        <p className="pb-4 text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
       </div>
       <div className="dock">
         <button type="button" className="btn" onClick={onStart}>
