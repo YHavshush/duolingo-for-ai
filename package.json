@@ -11,7 +11,7 @@
     "play:up": "bash e2e/up.sh",
     "play": "vitest run --config e2e/vitest.config.mts",
     "typecheck": "tsc --noEmit",
-    "checks": "next typegen && npm run typecheck && npm run lint && env -u VERCEL_ENV npm test"
+    "checks": "next typegen && npm run typecheck && npm run lint && env -u VERCEL_ENV -u CLOUDFLARE_ACCOUNT_ID -u CLOUDFLARE_API_TOKEN -u VERCEL_GIT_COMMIT_SHA npm test"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
