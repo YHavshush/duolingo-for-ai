@@ -150,7 +150,7 @@ export function Mascot({
       data-pose={pose}
       {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
     >
-      <ellipse cx="80" cy="164" rx="44" ry="6" fill="rgb(11 20 64 / 0.16)" />
+      <ellipse cx="80" cy="164" rx="44" ry="6" fill="var(--color-bot-shadow)" />
       <g className="bot-body">
         <rect x="57" y="142" width="16" height="20" rx="8" fill={strong} />
         <rect x="87" y="142" width="16" height="20" rx="8" fill={strong} />

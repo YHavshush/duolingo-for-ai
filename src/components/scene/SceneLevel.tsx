@@ -59,6 +59,8 @@ function Scene({ round }: { round: Round }) {
   /** Mistakes in the last finished attempt. */
   const [lastMistakes, setLastMistakes] = useState<number | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  /** The learner's own assignment, kept when "iets geks" replaces it. */
+  const [mine, setMine] = useState<string | null>(null);
 
   const textRef = useRef<HTMLTextAreaElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -158,9 +160,11 @@ function Scene({ round }: { round: Round }) {
   const won = lastMistakes === 0;
 
   const facts = (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-3">
       <h2 className="text-lg">Dit weet jij, maar de robot niet</h2>
-      <p className="text-sm">Tik op wat je erbij wilt zetten, of typ het zelf.</p>
+      <p className="text-sm">
+        {round.facts.every((fact) => fact.has(text)) ? "Alles staat er nu in." : "Tik op wat je erbij wilt zetten, of typ het zelf."}
+      </p>
       {round.facts.map((fact) => {
         const done = fact.has(text);
         return (
@@ -172,7 +176,7 @@ function Scene({ round }: { round: Round }) {
             onClick={() => changeText(`${text.trim()} ${fact.add}`.trim())}
           >
             {done ? "✓ " : "+ "}
-            {fact.label}
+            {(done && fact.shown?.(text)) || fact.label}
           </button>
         );
       })}
@@ -236,7 +240,8 @@ function Scene({ round }: { round: Round }) {
       {report && <Score round={round} report={report} />}
 
       {report && !won && (
-        <div className="sticky bottom-0 z-10 -mx-4 bg-bg px-4 pt-2 pb-3">
+        // Soft edge, so a card behind the bar never looks cut off.
+        <div className="sticky bottom-0 z-10 -mx-4 bg-bg px-4 pt-2 pb-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:bg-linear-to-t before:from-bg before:to-transparent">
           <button
             type="button"
             className="btn btn-sec"
@@ -256,7 +261,9 @@ function Scene({ round }: { round: Round }) {
           {won && text.trim() === report?.order
             ? "Hiermee hoefde de robot niets te gokken."
             : played
-              ? "Zet erbij wat de robot moest gokken."
+              ? report && !report.outcome.guesses.length
+                ? "Pas je opdracht aan en kijk of het beter gaat."
+                : "Zet erbij wat de robot moest gokken."
               : "Geef hem zo door en kijk wat er gebeurt, of vul hem eerst aan."}
         </span>
         <textarea
@@ -278,7 +285,7 @@ function Scene({ round }: { round: Round }) {
         <>
           <section className="flex flex-col gap-2">
             <h2 className="text-lg">Of probeer iets geks</h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               {round.presets.map((preset) => (
                 <button
                   key={preset.label}
@@ -286,6 +293,7 @@ function Scene({ round }: { round: Round }) {
                   className="opt opt-small w-auto"
                   onClick={() => {
                     if (showRef.current) return;
+                    if (!round.presets.some((p) => p.text === text)) setMine(text);
                     changeText(preset.text);
                     void run(preset.text);
                   }}
@@ -294,13 +302,18 @@ function Scene({ round }: { round: Round }) {
                 </button>
               ))}
             </div>
+            {mine !== null && mine !== text && (
+              <button type="button" className="textlink" disabled={busy} onClick={() => changeText(mine)}>
+                Zet mijn eigen opdracht terug
+              </button>
+            )}
           </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="text-lg">
               {found.length} van {round.endings.length} eindes gevonden
             </h2>
-            <p className="text-sm">Andere fouten geven andere eindes. Probeer ze allemaal te vinden.</p>
+            <p className="text-sm">Per keer vind je hoogstens één nieuw einde. Andere fouten geven andere eindes.</p>
             <ul className="grid grid-cols-2 gap-2">
               {round.endings.map((ending) => {
                 const got = found.includes(ending.id);
@@ -308,7 +321,7 @@ function Scene({ round }: { round: Round }) {
                   ? "border-dashed border-border text-ink-muted"
                   : `bg-surface-2 font-extrabold ${ending.id === report?.fresh ? "border-flame" : "border-transparent"}`;
                 return (
-                  <li key={ending.id} className={`rounded-md border-2 px-3 py-2 text-sm leading-snug ${look}`}>
+                  <li key={ending.id} className={`flex items-center rounded-md border-2 px-3 py-2 text-sm leading-snug ${look}`}>
                     <span className="sr-only">{got ? "Gevonden: " : "Nog niet gevonden: "}</span>
                     {got ? ending.name : ending.hint}
                   </li>
@@ -357,7 +370,7 @@ function Score({ round, report }: { round: Round; report: Report }) {
       </ul>
       <p className="card">
         <b className="block text-sm font-extrabold text-accent-ink">Tip van de robot</b>
-        {wrong.length ? round.tips[wrong[0].key] : FLAWLESS}
+        {wrong.length ? (wrong[0].tip ?? round.tips[wrong[0].key]) : FLAWLESS}
       </p>
     </section>
   );

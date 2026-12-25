@@ -81,6 +81,8 @@ const LABELS = [
   /\ser (?:moet|mag|komt?)\s+(?!(?:geen|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)\s+op(?=\s(?:te )?(?:staan|komen)|[.,!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+(?!(?:dat|geen|zonder|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?!de taart|het op|hem op)(?:er\s+)?([^.,;:!?]{2,40}?)\s+(?:erop|op)(?=[\s.,!?])/i,
+  // "Laat de bakker er Proficiat Sanne op schrijven": with a capital, so "er kaarsjes op zetten" is not a text.
+  /\s[Ee]r\s+(?!Noten|Nootjes)(\p{Lu}[^.,;:!?]{1,39}?)\s+op\s+(?:te )?(?:laten )?(?:schrijven|zetten|spuiten)(?!\p{L})/u,
   /\s[Mm]et\s+(?!Noten|Nootjes)(\p{Lu}[^.,;:!?]{2,40}?)\s+erop(?=[\s.,!?])/u,
   /\s(gefeliciteerd,?[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i,
 ];
@@ -164,6 +166,8 @@ export type WeekOrder = {
   overview: boolean;
   /** Maximum number of points. */
   points: number | null;
+  /** Everything was asked for, written out. */
+  all: boolean;
   /** Names with the tasks. */
   who: boolean;
   /** Who is away. */
@@ -219,8 +223,9 @@ export function readWeek(raw: string): WeekOrder {
   const who = WHO.test(text);
   const away = AWAY.test(text);
   const secret = HUSH.test(text) && !KEEP.test(text);
+  const all = /helemaal uit\w*|alle(?:s| berichten)[^.!?]{0,30}(?:uitgeschreven|volledig)|, alles(?=\s*(?:[.!]|$))/.test(text.trim());
   // Whoever asks for names or a length clearly wants an overview.
-  return { overview: OVERVIEW.test(text) || points !== null || who || away || secret, points, who, away, secret };
+  return { overview: OVERVIEW.test(text) || points !== null || who || away || secret || all, points, all, who, away, secret };
 }
 
 /** 9.5 becomes "9:30". */

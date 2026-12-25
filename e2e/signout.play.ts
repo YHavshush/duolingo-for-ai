@@ -69,7 +69,7 @@ test.concurrent("signing out while saving fails", async () => {
     await page.getByRole("link", { name: "Account", exact: true }).click();
     await p.link("Instellingen").click();
     await page.getByRole("button", { name: "Dagdoel" }).click();
-    await page.getByRole("button", { name: "10 minuten per dag" }).click();
+    await page.getByRole("button", { name: "10 minuten" }).click();
     await p.link("Terug naar je account").click();
     await p.link("Terug naar het pad").click();
     await page.locator('a[href="/les/0.3"]:visible').first().waitFor();

@@ -137,9 +137,9 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
 
   if (step === 0) {
     return (
-      <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center snug:pt-2 short:pb-2">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4 snug:gap-2 snug:pb-1 short:gap-1!">
-          <div className="halo bounce">
+      <main className="flex min-h-dvh flex-col px-5 pt-8 pb-6 text-center snug:pt-2 short:pb-2 lg:justify-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4 snug:gap-2 snug:pb-1 short:gap-1! lg:flex-none">
+          <div className="halo bounce snug:before:inset-x-[8%]!">
             <MascotSays layout="column" pose={account.deleted ? "idle" : "wave"} line={account.deleted ? "Je account is verwijderd." : "Hoi! Zullen we oefenen?"} size="h-40 w-40 snug:h-24 snug:w-24 short:h-20! short:w-20!" />
           </div>
           <h1 className="text-3xl short:leading-tight!">{brand.name}</h1>
@@ -215,7 +215,7 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
             <OptionIcon name={o.icon} />
             <span>
               {o.label}
-              {o.detail && <small className="block text-sm text-ink-muted">{o.detail}</small>}
+              {o.detail && <small className="block text-sm text-pretty text-ink-muted">{o.detail}</small>}
             </span>
           </button>
         ))}

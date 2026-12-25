@@ -30,7 +30,7 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
       <p className="text-sm text-ink-muted">
         <strong>Opdracht:</strong> {task}
       </p>
-      <p className="quote whitespace-pre-wrap leading-loose wrap-anywhere">
+      <p className="quote whitespace-pre-line leading-loose wrap-anywhere">
         {pieces.map(({ text, id }, i) =>
           id ? (
             <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
@@ -69,7 +69,8 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
                 ○
               </span>
               <span>
-                <strong>{part.label}</strong> {feedback.simple ? "zie ik nog niet" : "kun je nog toevoegen"}
+                <strong>{part.label}</strong>
+                {feedback.simple ? " zie ik nog niet" : ": nog niet in je prompt"}
                 <span className="block text-sm">{part.tip}</span>
               </span>
             </li>

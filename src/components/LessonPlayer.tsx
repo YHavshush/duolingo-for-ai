@@ -175,7 +175,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
           <h1 className={`line-clamp-3 text-balance ${!check && level.title.length > 34 ? "text-xl" : "text-2xl"}`}>
             {check ? pathTitle(level) : level.title}
           </h1>
-          {!check && level.learn && <p className="text-lg">Je leert {level.learn}</p>}
+          {!check && level.learn && <Rich text={`Je leert ${level.learn}`} className="text-lg" />}
           {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten maken mag: die vragen komen terug.</p>}
           <p className="text-sm font-bold text-ink-muted">
             {count} vragen, ongeveer {minutes} minuten

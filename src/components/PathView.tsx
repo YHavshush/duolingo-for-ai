@@ -22,7 +22,7 @@ import { BuildBadge, Chest, Hills, PATH_GAP, PATH_ROW, Ribbon, View } from "./Pa
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
-const sections = ["Kennismaken met AI", "Goed vragen"];
+const sections = ["Kennismaken met\u00a0AI", "Goed vragen"];
 
 /** Node centres as a share of the width: left and right in turn, so the ribbon swings. */
 const swing = [0.29, 0.64, 0.33, 0.61, 0.3, 0.63];
@@ -89,7 +89,7 @@ export function PathView() {
       <div className="px-4">
         {/* Once the first lesson is done, the account step on the path itself asks. */}
         {guest && !progress.completed[GUEST_LEVEL_ID] && (
-          <div className="card mt-2 mb-4 flex flex-col gap-2">
+          <div className="card mt-2 mb-4 flex flex-col gap-2 !pb-1">
             {!onPath && <Mascot pose="carry" className="mx-auto h-20 w-20" decorative />}
             <p className="font-extrabold">Probeer level 0.1 zonder account.</p>
             <p className="text-sm text-ink-muted">Met een account bewaar je je voortgang en speel je verder.</p>
@@ -185,7 +185,13 @@ export function PathView() {
                 const label = (
                   <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight text-balance ${labelRight ? "" : "text-right"} ${isCurrent ? "mx-1" : ""}`}>
                     <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
-                      {isCurrent && !needsSignup ? `Start · ${startName}` : name}
+                      {isCurrent && !needsSignup ? (
+                        <>
+                          Start · <span className="whitespace-nowrap">{startName}</span>
+                        </>
+                      ) : (
+                        name
+                      )}
                     </small>
                     <span className="line-clamp-3">{pathTitle(level)}</span>
                   </span>

@@ -33,7 +33,7 @@ const welkAccount = (context: string) =>
 const nietInBron = (source: string, sentences: string[], why: string) =>
   kloptDit({ question: "Tik op de zin die niet uit de bron komt.", source, sentences, correct: 3, why });
 
-const waarHoort = "zeg bij welk kopje het wél hoort en dat de rest mag blijven. Weghalen of een fout kopje helpt niet.";
+const waarHoort = "zeg onder welk kopje het wél hoort. Haal je het weg of kies je een fout kopje, dan klopt het overzicht nog niet.";
 
 export default level({
   id: "1.10",

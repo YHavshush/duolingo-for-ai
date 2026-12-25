@@ -58,7 +58,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
       </p>
       {wrong && (
         <p className="quote whitespace-pre-line" data-right="">
-          <strong>Goed: </strong>
+          <strong>Zo hoort het: </strong>
           {parts.map((part, i) => part + (i < parts.length - 1 ? text(puzzle.answerIds[i]) : "")).join("")}
         </p>
       )}

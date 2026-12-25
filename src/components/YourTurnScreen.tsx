@@ -246,7 +246,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       {tried && (
         <div className="sticky bottom-0 -mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <MoreBelow />
-          <button type="button" className="btn" onClick={done}>
+          <button type="button" className={`btn ${!reviewed && prompt.trim() ? "btn-sec" : ""}`} onClick={done}>
             Verder
           </button>
         </div>

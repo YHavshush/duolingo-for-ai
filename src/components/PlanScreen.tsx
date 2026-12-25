@@ -17,11 +17,11 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
       <button type="button" aria-label="Terug" className="grid h-12 w-11 short:h-9 cursor-pointer place-items-center text-2xl text-ink-muted" onClick={onBack}>
         ←
       </button>
-      <div className="rise my-auto flex flex-col gap-3 short:gap-2">
+      <div className="rise my-auto flex flex-col gap-3 short:gap-2 lg:mb-0">
         <div className="bounce snug:hidden">
           <MascotSays layout="column" pose="cheer" line={`${goal} minuten per dag? Top!`} size="h-24 w-24" />
         </div>
-        <h1 className="text-3xl text-balance short:text-2xl">
+        <h1 className="mb-1 text-3xl text-balance short:mb-0 short:text-2xl">
           In <span className="text-accent-ink">{days} dagen</span> kun jij dit
         </h1>
         <ul className="grid grid-cols-3 gap-2">
@@ -32,20 +32,30 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
             </li>
           ))}
         </ul>
-        <ol className="card flex flex-col gap-2 text-left short:gap-2 short:p-3!">
+        <ol className="card flex flex-col gap-3 text-left short:gap-2 short:p-3!">
           {plan(goal, focus).map((step) => (
-            <li key={step.day} className="flex items-center gap-3 leading-tight">
+            <li key={step.day} className="flex items-start gap-3 leading-tight">
               <span className={`chip w-20! text-sm font-bold ${step.own ? "chip-flame" : "chip-accent"}`}>{step.day === 1 ? "Vandaag" : `Dag ${step.day}`}</span>
-              <span className="font-bold text-pretty">
+              <span className="self-center font-bold text-pretty">
                 {step.text}
-                {step.own && <small className="mt-1.5 block text-sm text-balance text-ink-muted">{step.merged && focus ? `Met jouw doel: ${focusLabels[focus].toLowerCase().replace("mijn", "je")}` : "Jouw doel"}</small>}
+                {step.own && (
+                  <small className="mt-1.5 block text-sm font-extrabold text-warm-ink">
+                    {step.merged && focus ? (
+                      <>
+                        Jouw doel: <span className="inline-block">{focusLabels[focus].toLowerCase().replace("mijn", "je")}</span>
+                      </>
+                    ) : (
+                      "Jouw doel"
+                    )}
+                  </small>
+                )}
               </span>
             </li>
           ))}
         </ol>
         <p className="pb-4 text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
       </div>
-      <div className="dock">
+      <div className="dock lg:mb-auto">
         <button type="button" className="btn" onClick={onStart}>
           Start je eerste level
         </button>
