@@ -19,8 +19,8 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Gast na 0.1 met drie herhaalvragen: nameten of de route verspringt (hand-merge-1).
 - [ ] Een oude wachtwoordlink meldt zich pas na het invullen (A25): eerder controleren verbruikt de link.
 - [ ] Voorbeeldantwoorden in 1.8 en 1.10 zijn ingekort, met een opmerking erbij (C8): herschrijven tot korte, hele antwoorden.
-- [ ] Landingspagina voor Luktie. (taak "Maak een landingspagina voor Luktie")
 - [ ] Live gaan op luktie.nl, of een andere manier waarop testers binnenkomen. Wacht op Yonathan. Daarbij: uurschema voor herinneringen aanzetten en de adressen in Supabase nakijken (`docs/known-issues.md`, "E-mail").
+- [ ] Bij het live gaan beslissen dat nieuwe bezoekers van luktie.nl op de landingspagina (/kort) binnenkomen in plaats van op het startscherm van de app. Wacht op Yonathan.
 - [ ] Als luktie.nl draait, vóór de eerste testers: wachtwoordmail opnieuw testen met Gmail en Outlook.
 - [ ] Zakelijke gegevens op de site aanvullen vóór de app openbaar is (`docs/known-issues.md`).
 - [ ] Alles in `docs/known-issues.md` dat nog getest of opgelost moet worden nalopen, zoals "Not verified yet", geluid en trilling op een echte telefoon, en de verwerkersovereenkomst met Vercel vóór de lancering.
@@ -36,8 +36,12 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Eindscherm eerste level: "herhaling." alleen op een regel en de reeks staat er twee keer (punt 8). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
 - [ ] 0.1, kaart "AI is breder dan chatten": "Daar gaat deze cursus over" is onduidelijk; lestekst, wacht op akkoord van Yonathan (punt 11). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
 - [ ] 0.1, laatste vraag: antwoorden passen niet bij de vraag; lestekst, wacht op akkoord van Yonathan (punt 12). Bron: docs/ui-reviews (hand-akkoord, 25 dec).
+- [ ] Op de telefoon staat er op /kort tussen de eerste en laatste knop lang geen knop (meelopende knop overwegen).
+- [ ] /kort geeft `?via=` niet door aan de app: zonder dat meten we niet via welke link iemand op de landingspagina kwam (src/lib/share.ts).
+- [ ] Kleine punten uit de review van /kort: "Liever niet" in het vel "Wat we meten" valt op 390 x 664 bijna van het scherm; startvraag 3 noemt "level 1.9"; de terugpijl staat 10px naast de kantlijn; de kleurvlakken op /kort zijn op laptop niet even hoog.
 
 ## Afgehandeld
+- [x] Landingspagina voor Luktie: op 25 december de simpele versie gekozen, op /kort (besluit van Yonathan).
 - [x] Algemene UI-reviewer en todo-regel in de toolkit: samengevoegd op 25 december, alleen algemene regels (besluit van Yonathan).
 - [x] Acht lesteksten (0.1, 0.8, 0.10, 1.2, 1.5, 1.7, 1.10) en het dagdoel en de bonuseindes bij het account: door Yonathan goedgekeurd en op 25 december gebouwd; volgorde in 0.1 (hand7-6) daarmee opgelost. Stand per punt van de 128: `ui-review/volledig/status.md` in de gedeelde projectmap.
 - [x] Derde ronde, punten 2, 4 t/m 7, 9, 10 en 12 t/m 15, en uit de codereview de aanhalingstekens in 1.1 en 1.6 en het waarom na een foute bouwvraag: opgelost op 25 december (bij drie zwakke stukken blijft het waarom weg, `docs/decisions.md`). De handcontrole staat hierboven.

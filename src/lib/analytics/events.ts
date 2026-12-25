@@ -11,8 +11,8 @@ import { AUTH_ERRORS, type AuthError } from "./errors";
 export type Events = {
   /** Once per device per day. `day` is 0 on the first day, 1 the day after, and so on. */
   day_active: { day: number; signed_in: boolean };
-  /** `via`: the kind of link somebody came in with, when it was one of ours. */
-  start_viewed: { via?: Source };
+  /** `intro`: false when the link from /kort skipped the welcome screen. `via`: the kind of link somebody came in with, when it was one of ours. */
+  start_viewed: { intro?: boolean; via?: Source };
   start_answered: { step: number; persona?: Persona; focus?: Focus; goal?: Goal };
   /** The "Bewaar je voortgang" screen after a guest's first lesson. */
   save_offered: Record<never, never>;
@@ -58,7 +58,8 @@ const reason = oneOf(AUTH_ERRORS);
 
 const CHECKS: { [E in EventName]: { [P in keyof Required<Events[E]>]: Check } } = {
   day_active: { day: count, signed_in: flag },
-  start_viewed: { via: optional(oneOf(SOURCES)) },
+  // Optional: a tab still open on an older version does not send `intro`.
+  start_viewed: { intro: optional(flag), via: optional(oneOf(SOURCES)) },
   start_answered: {
     step: oneOf([1, 2, 3]),
     persona: optional(persona),

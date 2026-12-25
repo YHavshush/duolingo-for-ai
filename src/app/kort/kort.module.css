@@ -1,0 +1,314 @@
+/* One look in light and dark, so the colours are fixed: blue top and bottom, three light blocks between. */
+.page {
+  --color-ink: #121a3a;
+  --color-surface: #fff;
+  --color-accent: #2348e0;
+  --color-accent-strong: #17309e;
+  --color-accent-border: #7d97f2;
+  --color-flame: #f5820a;
+  --color-flame-core: #ffd23f;
+  --edge: max(20px, (100vw - 1120px) / 2);
+  /* Out of the app's phone-wide column. */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: #2348e0;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+:global(body):has(.page) {
+  overflow-x: clip;
+  /* No background here: Next keeps the left page in the DOM, so this painted the app's start screen blue. */
+}
+.page a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.first {
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 68px;
+  padding-inline: var(--edge);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 1.625rem var(--font-display);
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff;
+}
+.mini {
+  width: 36px;
+  height: 40px;
+}
+.link {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 20px 0;
+  text-align: center;
+}
+.intro h1 {
+  font: 700 clamp(3.25rem, 6.2vw, 5.5rem) / 1.04 var(--font-display);
+  text-wrap: balance;
+}
+.lead {
+  max-width: 34ch;
+  margin-top: 14px;
+}
+/* A sentence that does not fit next to the other one starts on its own line. */
+.lead span {
+  display: inline-block;
+  text-wrap: balance;
+}
+.btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  min-height: 64px;
+  margin-top: 22px;
+  padding: 0 32px;
+  border-radius: 16px;
+  background: #ffd23f;
+  color: #121a3a;
+  box-shadow: 0 5px 0 #c28f00;
+  font: 600 1.375rem var(--font-display);
+}
+.btn:active {
+  transform: translateY(5px);
+  box-shadow: none;
+}
+.small {
+  margin-top: 14px;
+  font-size: 1rem;
+}
+.fan {
+  --mid: clamp(218px, 57vw, 236px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  padding-block: 8px 28px;
+}
+.front {
+  position: relative;
+  z-index: 1;
+  width: var(--mid);
+}
+.side {
+  position: absolute;
+  top: calc(8px + var(--mid) * 0.16);
+  left: 50%;
+  width: calc(var(--mid) * 0.86);
+}
+.left {
+  translate: calc(-50% - var(--mid) * 0.57) 0;
+  rotate: -7deg;
+}
+.right {
+  translate: calc(-50% + var(--mid) * 0.57) 0;
+  rotate: 7deg;
+}
+
+/* One idea per block: a title, a sentence and one phone on its own colour. */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 48px 20px 56px;
+  background: #fff;
+  color: #121a3a;
+}
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+.words {
+  text-align: center;
+  text-wrap: balance;
+}
+.words h2,
+.end h2 {
+  font: 700 2rem / 1.15 var(--font-display);
+}
+.words p {
+  max-width: 30ch;
+  margin: 10px auto 0;
+}
+/* The phone runs on under the panel's edge. */
+.panel {
+  --wide: 230px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: calc(24px + var(--wide) * var(--show));
+  overflow: hidden;
+  padding-top: 24px;
+  border-radius: 32px;
+}
+.shown {
+  flex: none;
+  width: var(--wide);
+}
+.blue {
+  background: #dfe7ff;
+}
+.yellow {
+  background: #ffeccf;
+}
+.green {
+  background: #ddf5e7;
+}
+
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 32px;
+  text-align: center;
+  text-wrap: balance;
+}
+.round {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: #fff;
+}
+.big {
+  width: 96px;
+  height: 104px;
+}
+.end p {
+  margin-top: 10px;
+}
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px var(--edge) max(12px, env(safe-area-inset-bottom));
+  font-size: 1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (min-width: 600px) {
+  .btn {
+    align-self: center;
+    min-width: 360px;
+  }
+  .fan {
+    --mid: 280px;
+  }
+}
+
+@media (min-width: 900px) {
+  /* The first screen fills the window; the blocks start under it. */
+  .first {
+    min-height: min(100dvh, 960px);
+  }
+  .hero {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    align-items: center;
+    column-gap: 40px;
+    padding-inline: var(--edge);
+  }
+  .intro {
+    align-items: flex-start;
+    padding: 0;
+    text-align: left;
+  }
+  .lead {
+    font-size: 1.375rem;
+  }
+  .btn {
+    align-self: flex-start;
+    margin-top: 32px;
+  }
+  .fan {
+    --mid: min(290px, 21vw, (100dvh - 180px) / 2.2);
+    margin-top: 0;
+  }
+  .blocks {
+    gap: 40px;
+    padding: 80px var(--edge);
+  }
+  /* Words and phone side by side, changing sides from block to block. */
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 64px;
+    /* The width between the edges of the header and footer. */
+    max-width: 1120px;
+  }
+  .block:nth-child(even) .words {
+    order: 1;
+  }
+  .words {
+    text-align: left;
+  }
+  .words h2,
+  .end h2 {
+    font-size: 2.75rem;
+  }
+  .words p {
+    margin-inline: 0;
+    font-size: 1.375rem;
+  }
+  .panel {
+    --wide: 270px;
+  }
+  .end {
+    padding-block: 80px 48px;
+  }
+  .end .btn {
+    align-self: center;
+  }
+  .foot {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 24px;
+    text-align: left;
+  }
+}

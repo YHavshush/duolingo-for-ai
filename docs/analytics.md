@@ -27,7 +27,7 @@ Every event also has `environment` and `version`; those from the browser have `l
 | Event | When | Properties |
 | --- | --- | --- |
 | `day_active` | first use on a day, per device | `day` (0 = first day), `signed_in` |
-| `start_viewed` | start screen | `via`, when the link had one |
+| `start_viewed` | start screen, or question 1 for someone coming from `/kort` | `intro` (false when `/kort` skipped the welcome screen), `via`, when the link had one |
 | `start_answered` | each start question | `step` 1–3 with `persona`, `focus` or `goal` |
 | `lesson_started`, `lesson_finished` | "Start", last question right | `level`, `persona`, `signed_in`, `replay`; finished also `accuracy`, `mistakes` |
 | `question_answered` | each "Controleer" | `level`, `puzzle`, `type`, `ok`, `first_try` |

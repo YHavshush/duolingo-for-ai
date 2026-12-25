@@ -1,0 +1,133 @@
+/*
+  Every size is in cqw of the phone's own width, so it looks the same at 200 and at 320 px.
+  The screen is 402x874 points and 93cqw wide: 1 point is 0.2313cqw.
+*/
+.phone {
+  container-type: inline-size;
+}
+.device {
+  position: relative;
+}
+/* The frame: 1.3cqw of metal around 2.2cqw of black, with corners that share one centre. */
+.metal {
+  position: relative;
+  padding: 1.3cqw;
+  border-radius: 17cqw;
+  background: linear-gradient(145deg, #e4e6ea, #8d919b 16%, #c6c9d0 36%, #6c707a 62%, #c0c3ca 84%, #7a7e88);
+  box-shadow:
+    inset 0 0 0 0.3cqw rgb(255 255 255 / 0.6),
+    0 0 0 1px rgb(15 18 30 / 0.45),
+    0 7cqw 12cqw -5cqw rgb(5 10 40 / 0.5);
+}
+.bezel {
+  padding: 2.2cqw;
+  border-radius: 15.7cqw;
+  background: #050608;
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 202.19cqw; /* 874 points */
+  overflow: hidden;
+  border-radius: 13.5cqw;
+}
+.status {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 12.49cqw; /* 54 points */
+  /* The island's centre lies a little under the middle of the bar. */
+  padding-top: 1.2cqw;
+  color: #05070f;
+}
+.time,
+.icons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 32cqw; /* what is left beside the island */
+}
+.time {
+  padding-left: 2cqw;
+  font: 600 4cqw/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+.icons {
+  gap: 1.4cqw;
+  padding-right: 2cqw;
+  fill: currentColor;
+}
+.signal {
+  width: 4.1cqw;
+  height: 2.73cqw;
+}
+.wifi {
+  width: 3.7cqw;
+  height: 2.78cqw;
+}
+.battery {
+  width: 6.2cqw;
+  height: 3cqw;
+}
+.shot {
+  flex: none;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Takes what is left (34 points), so rounding never leaves a gap under the screenshot. */
+.home {
+  position: relative;
+  flex: 1;
+}
+.home::after {
+  content: "";
+  position: absolute;
+  bottom: 1.85cqw;
+  left: 50%;
+  width: 31cqw;
+  height: 1.16cqw;
+  border-radius: 1cqw;
+  background: #05070f;
+  translate: -50% 0;
+}
+.island {
+  position: absolute;
+  top: 6.05cqw; /* 11 points under the top of the screen */
+  left: 50%;
+  width: 28.9cqw;
+  height: 8.56cqw;
+  border-radius: 5cqw;
+  background: #050608;
+  translate: -50% 0;
+}
+/* Side buttons stick out of the frame; top and height are shares of the phone's height. */
+.key {
+  position: absolute;
+  width: 1.6cqw;
+  border-radius: 0.8cqw;
+  background: linear-gradient(90deg, #6c707a, #c6c9d0 50%, #777b85);
+  box-shadow: 0 0 0 1px rgb(15 18 30 / 0.4);
+}
+.action,
+.up,
+.down {
+  left: -0.8cqw;
+}
+.action {
+  top: 17.5%;
+  height: 4.2%;
+}
+.up {
+  top: 24.5%;
+  height: 7.4%;
+}
+.down {
+  top: 33.5%;
+  height: 7.4%;
+}
+.power {
+  top: 28%;
+  right: -0.8cqw;
+  height: 11.5%;
+}
