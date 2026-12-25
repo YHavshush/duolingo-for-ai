@@ -152,6 +152,27 @@ describe("plain Dutch as people type it", () => {
     expect(parts("0.1", prompt).taak).toBeTruthy();
   });
 
+  it.each([
+    "Hoi, ik wil graag weten wat jij nou eigenlijk bent. Hou het op 3 zinnen voor mijn vader.",
+    "Ik zou graag een uitleg willen over wat jij bent, voor mijn collega's.",
+    "Ik zoek een korte uitleg over AI voor mijn collega's",
+    "Ik heb een uitleg nodig over wat jij bent voor mijn collega's",
+    "Graag een uitleg van drie zinnen over wat jij bent voor mijn collega's",
+    "Ik ben benieuwd wat jij bent. Hou het simpel voor mijn collega's",
+    "Ik snap niet wat jij bent. Drie zinnen voor een beginner op kantoor.",
+    "Doe eens een uitleg in drie zinnen voor mijn collega's over wat jij bent",
+  ])("sees the task in: %s", (prompt) => expect(parts("0.1", prompt).taak).toBeTruthy());
+
+  it.each(["Ik ben moe vandaag en mijn collega is ziek", "Ik zoek mijn sleutels", "AI is handig op kantoor voor mijn collega's"])(
+    "sees no task in: %s",
+    (prompt) => expect(parts("0.1", prompt).taak).toBeFalsy(),
+  );
+
+  it("keeps the task whole around 'aan hem'", () =>
+    expect(parts("0.1", "Kan je in 3 korte zinnen aan hem vertellen wat je bent").taak).toBe(
+      "Kan je in 3 korte zinnen aan hem vertellen wat je bent",
+    ));
+
   it("does not take other words for the reader or the context", () => {
     expect(parts("0.1", "Vat mijn berichten van vandaag die belangrijk zijn samen").lezer).toBeFalsy();
     expect(parts("0.1", "Ik ben zelf moeder van twee. Schrijf een tekst over mijn moeder").lezer).toBeFalsy();
