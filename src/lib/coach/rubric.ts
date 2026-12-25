@@ -203,7 +203,7 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"Houd het vriendelijk." of "niet te formeel"',
     ...has(
       word(
-        "(?:niet te |een beetje )?(?:toon|vriendelijk\\p{L}*|(?:in)?form(?:eel|ele?r?)|zakelijk\\p{L}*|kort\\p{L}*|los|beleefd\\p{L}*|streng\\p{L}*|eerlijk\\p{L}*|grappig\\p{L}*|enthousiast\\p{L}*|rustig\\p{L}*|warm|luchtig\\p{L}*)(?: toon)?(?: graag)?",
+        "(?:niet te |een beetje )?(?:toon|vriendelijk\\p{L}*|(?:in)?form(?:eel|ele?r?)|zakelijk\\p{L}*|kort(?:e|er|ere|st|ste)?|los|beleefd\\p{L}*|streng\\p{L}*|eerlijk\\p{L}*|grappig\\p{L}*|enthousiast\\p{L}*|rustig\\p{L}*|warm|luchtig\\p{L}*)(?: toon)?(?: graag)?",
       ),
     ),
   },
@@ -216,7 +216,7 @@ export const PARTS: Record<PartId, Part> = {
         `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|(?:(?:controle|check|meerkeuze|test|toets|oefen|quiz|kennis)-?)?vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
       ),
       word(
-        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort(?:e)?(?: graag)?",
+        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort(?:e|er|ere|st|ste)?(?: graag)?",
       ),
     ),
   },

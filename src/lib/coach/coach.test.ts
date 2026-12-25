@@ -344,4 +344,18 @@ describe("a lone word is no task, and korting is no short form", () => {
       expect(missing("0.10", prompt)).toContain("vorm");
     },
   );
+
+  it.each(["korter", "kortere", "kortst", "kortste", "Maak het korter", "Houd het kortste antwoord"])(
+    "counts the comparative and superlative %s as the short form",
+    (prompt) => {
+      expect(missing("0.10", prompt)).not.toContain("vorm");
+    },
+  );
+
+  it.each(["Mail de klant over de korting", "Geef de korting in de kortingscode", "Noem alle kortingen"])(
+    "does not count korting or kortingen as the tone: %s",
+    (prompt) => {
+      expect(review("1.5", prompt).parts.find((p) => p.id === "toon")?.found ?? false).toBe(false);
+    },
+  );
 });
