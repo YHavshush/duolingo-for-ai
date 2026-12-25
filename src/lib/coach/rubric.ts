@@ -131,12 +131,16 @@ const TAG = /[,.!…]\s*(?:weet je(?: wel)?|snap je(?: wel)?|begrijp je|ok|oke|o
 const WRAPPED = [
   /(?<=(?<!\p{L})(?:en|of|maar|want|omdat|zodat|dat|die|als|de|een|mijn|onze|ik|we|wij|om|te|van|naar|met))[^\S\n]*\n[^\S\n]*/giu,
   // Not after a comma when the next line starts an instruction ("Beste Claude,\nmaak een agenda").
-  new RegExp(`(?<=,)[^\\S\\n]*\\n[^\\S\\n]*(?=\\p{Ll})(?!(?:${TASKS})${END})`, "gu"),
+  // Joined when the verb is followed by ik, we or wij: "Als ik op kantoor ben,\ncontroleer ik eerst de mail."
+  new RegExp(`(?<=,)[^\\S\\n]*\\n[^\\S\\n]*(?=\\p{Ll})(?!(?:${TASKS})${END}(?!\\s+(?:ik|we|wij)${END}))`, "gu"),
 ];
 
-/** "Kun je [taak]?": what is asked is still to be filled in. `[]` marks a blank. */
+/**
+ * "Kun je [taak]?": what is asked is still to be filled in. `[]` marks a blank. A comma after the
+ * blank ends the request, except for a name with an aside: "Kun je [naam], onze nieuwe collega, een mail sturen".
+ */
 const BLANK_REQUEST =
-  /(?:(?:kun|kan|wil|zou) (?:je|jij|u)|help (?:me|mij))(?: (?:me|mij|even|eens|alsjeblieft|aub|svp))*(?:\s*\[\])+(?: (?:voor (?:me|mij)|doen|even|alsjeblieft|aub|svp))*(?:\s*,\s*(?:alsjeblieft|aub|svp))?(?=\s*(?:[.?!;\n]|$))/giu;
+  /(?:(?:kun|kan|wil|zou) (?:je|jij|u)|help (?:me|mij))(?: (?:me|mij|even|eens|alsjeblieft|aub|svp))*(?:\s*\[\])+(?!\s*,[^,.?!;\n]+,[^,.?!;\n]*\p{L}en\s*(?:[.?!;\n]|$))(?: (?:voor (?:me|mij)|doen|even|alsjeblieft|aub|svp))*(?:\s*,\s*(?:alsjeblieft|aub|svp))?(?=\s*(?:[.?!;\n,]|$))/giu;
 
 /** Takes the prompt with each unfilled blank written as `[]`. */
 export function clearRequest(prompt: string): boolean {

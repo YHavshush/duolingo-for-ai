@@ -140,8 +140,20 @@ const STILL_ASKS = new RegExp(
   "iu",
 );
 
-/** Words with which a model summary says that something is missing. */
-const MISSING_WORD = /(?<!\p{L})(?:mis|mist|missen|ontbreekt|ontbreken)(?!\p{L})/iu;
+/**
+ * Words with which a model summary says that a part is missing: the missing word is followed by the
+ * name of a part ("je mist een taak", "mist de “vorm”"), or a part name list comes before it ("een
+ * taak en een vorm ontbreken"). "Je mist de vraag om een checklist" names no part.
+ */
+const MISSING_WORD = new RegExp(
+  "(?<!\\p{L})(?:" +
+    `(?:mis|mist|missen|ontbreekt|ontbreken)(?:\\s+(?:een|de|het|je|nog|ook))*\\s+[“"‘']?(?:${PART_NAMES})(?!\\p{L})` +
+    "|" +
+    `(?:(?:een|de|het) )?[“"‘']?(?:${PART_NAMES})(?!\\p{L})(?:\\s+(?:en|of)\\s+(?:(?:een|de|het) )?[“"‘']?(?:${PART_NAMES})(?!\\p{L}))*` +
+    "\\s+(?:ontbreekt|ontbreken|mist|missen)(?!\\p{L})" +
+    ")",
+  "iu",
+);
 
 /** The text up to the first . ! or ?, so the words right after the off-task heading. */
 const firstSentence = (text: string) => text.split(/[.!?]/)[0];

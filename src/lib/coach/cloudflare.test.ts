@@ -219,6 +219,20 @@ describe("cloudflare coach", () => {
       expect(await review(off, { taak: false, context: true, vorm: false })).toBe(off);
     });
 
+    it("keeps the off-task summary when the missing word is not followed by a part", async () => {
+      const summary = "Dit past nog niet bij de opdracht: je mist de vraag om een checklist over werkinformatie.";
+      expect(await review(summary, { taak: true, context: true, vorm: false })).toBe(summary);
+    });
+
+    it.each([
+      "Dit past nog niet bij de opdracht: je mist nog de “taak”.",
+      "Dit past nog niet bij de opdracht: een taak en een vorm ontbreken.",
+    ])("treats an off-task summary that names a missing part as incomplete: %s", async (summary) => {
+      expect(await review(summary, { taak: false, context: true, vorm: true })).toBe(
+        "Goed begin! Voeg nog toe: “Taak”.",
+      );
+    });
+
     it("drops only the praise from an off-task message", async () => {
       expect(await review(`${off} Je zinnen zijn sterk. Noem ook de vorm.`, all)).toBe(`${off} Noem ook de vorm.`);
       expect(await review("Dit past nog niet bij de opdracht: je sterke zinnen helpen niet.", all)).toBe(
@@ -348,6 +362,23 @@ describe("cloudflare coach", () => {
           expect(asked(prompt)).toBe(false);
         },
       );
+
+      it.each([
+        "Kun je [taak], zodat ik sneller klaar ben.",
+        "Kun je [taak], want ik heb haast.",
+        "Kun je [taak], alvast bedankt!",
+        "Kun je [taak], in 3 punten.",
+        "Kun je [taak], alsjeblieft, voor vrijdag",
+      ])("does not count a blank task that a comma follows: %s", (prompt) => {
+        expect(asked(prompt)).toBe(false);
+      });
+
+      it.each([
+        "Als ik op kantoor ben,\ncontroleer ik eerst de mail.",
+        "Elke maandag,\nmaak ik de planning voor het team.",
+      ])("does not count a wrapped description whose verb is followed by ik: %s", (prompt) => {
+        expect(asked(prompt)).toBe(false);
+      });
     });
 
     it.each(["[vraag]", "[schrijf hier je vraag]", "[taak] als [checklist of tabel]", "Maak [aantal] [dingen] tips"])(
