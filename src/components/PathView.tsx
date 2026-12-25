@@ -12,18 +12,22 @@ import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { BonusCards } from "./scene/BonusCards";
+import { PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
-import { BuildBadge, Chest, Milestone, PATH_GAP, PATH_ROW, SectionScene, SHAPES, Trail } from "./PathArt";
+import { BuildBadge, Chest, Hills, PATH_GAP, PATH_ROW, Ribbon, View } from "./PathArt";
 import { Flame } from "./ui";
 
 /** Section titles from the curriculum. */
 const sections = ["Kennismaken met AI", "Goed vragen"];
 
-/** Node centres as a share of the width: a zigzag with the same step on every row. */
-const zigzag = [0.14, 0.3, 0.46, 0.62, 0.78, 0.62, 0.46, 0.3];
-const place = (i: number) => zigzag[i % zigzag.length];
+/** Node centres as a share of the width: left and right in turn, so the ribbon swings. */
+const swing = [0.29, 0.64, 0.33, 0.61, 0.3, 0.63];
+const place = (i: number) => swing[i % swing.length];
+
+/** The light over a section: four kinds that repeat (globals.css). */
+const light = (section: number) => `light-${section % 4}`;
 
 export function PathView() {
   const hydrated = useHydrated();
@@ -44,10 +48,17 @@ export function PathView() {
   const finished = allDone(progress);
   const { currentRef, away } = useCurrentNode(hydrated ? target : null);
   const scrolled = useSyncExternalStore(onScroll, () => window.scrollY > 4, () => false);
+  const inView = useSyncExternalStore(onScroll, sectionInView, () => 0);
 
   return (
-    <main className="flex min-h-dvh flex-col pb-10">
-      <header className={`sticky top-0 z-20 bg-bg px-4 py-3 ${scrolled ? "border-b-2 border-border shadow-md" : "border-b-2 border-transparent"}`}>
+    <main className="light-0 relative isolate flex min-h-dvh flex-col">
+      <div className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 bg-(--sky)" aria-hidden="true" />
+      <header className={`sticky top-0 z-20 px-4 py-3 ${light(inView)}`}>
+        {/* As wide as the window, in the colour of the sky below it. */}
+        <div
+          className={`absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b-2 bg-(--sky) transition-colors ${scrolled ? "border-(--edge) shadow-md" : "border-transparent"}`}
+          aria-hidden="true"
+        />
         <div className="flex items-center gap-2">
           <h1 className="mr-auto text-lg">{brand.name}</h1>
           <span className="pill" aria-label={`Reeks: ${streak} ${streak === 1 ? "dag" : "dagen"}`}>
@@ -106,16 +117,18 @@ export function PathView() {
 
       {sections.map((title, section) => {
         const inSection = levels.filter((l) => l.section === section);
-        // The outline each node is drawn with, so the trail can keep clear of it.
-        const shapeOf = (l: (typeof levels)[number]) => {
-          const done = progress.completed[l.id] !== undefined && !(guest && l.id !== GUEST_LEVEL_ID);
-          if (l.id === accountStep || (onPath && l.id === current)) return l.kind === "check" ? SHAPES.currentChest : SHAPES.current;
-          if (l.kind === "check") return done ? SHAPES.chestDone : SHAPES.chest;
-          return SHAPES.node;
-        };
+        const isDone = (id: string) => progress.completed[id] !== undefined && !(guest && id !== GUEST_LEVEL_ID);
+        const currentIndex = inSection.findIndex((l) => l.id === target);
+        const reached = inSection.findLastIndex((l) => l.id === target || canPlay(progress, l.id, guest));
         return (
-          <section key={title} className="px-4" aria-labelledby={`sectie-${section}`}>
-            <div className="mt-2">
+          <section
+            key={title}
+            className={`relative isolate pt-2 pb-12 ${light(section)} ${section === sections.length - 1 ? "flex-1" : ""}`}
+            aria-labelledby={`sectie-${section}`}
+            data-section={section}
+          >
+            <Hills first={section === 0} />
+            <div className="relative z-1 px-4">
               <div className="banner">
                 <div className="mr-auto">
                   <p className="text-xs font-extrabold">Sectie {section}</p>
@@ -123,10 +136,21 @@ export function PathView() {
                     {title}
                   </h2>
                 </div>
-                <SectionScene section={section} />
+                <p className="px-2 font-display text-lg font-semibold whitespace-nowrap">
+                  {inSection.filter((l) => isDone(l.id)).length} van {inSection.length}
+                  <span className="sr-only"> levels klaar</span>
+                </p>
               </div>
             </div>
-            <ol className="my-7 flex flex-col" style={{ gap: PATH_GAP }}>
+            <div className="relative my-8">
+            <Ribbon
+              places={inSection.map((_, i) => place(i))}
+              reached={reached}
+              current={currentIndex < 0 ? null : { index: currentIndex, chest: inSection[currentIndex].kind === "check" }}
+            />
+            {/* The sun: on the right, beside level 2, or left of level 1 when the robot stands there. */}
+            <span className={`absolute ${currentIndex === 1 && !accountStep ? "top-0 left-0" : "top-20 right-0"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
+            <ol className="relative flex flex-col" style={{ gap: PATH_GAP }}>
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
                 const needsAccount = guest && level.id !== GUEST_LEVEL_ID;
@@ -135,7 +159,6 @@ export function PathView() {
                 const isCurrent = needsSignup || (onPath && level.id === current);
                 const x = place(i);
                 const labelRight = x < 0.5;
-                const next = inSection[i + 1];
                 const state =
                   done && !needsAccount ? "klaar" : needsSignup ? "account nodig" : isCurrent ? "nu aan de beurt" : open ? "open" : "op slot";
                 const name = level.kind === "check" ? "Sectie-check" : `Level ${level.id}`;
@@ -154,27 +177,22 @@ export function PathView() {
                     </span>
                   );
                 const label = (
-                  <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight ${labelRight ? "" : "text-right"}`}>
+                  <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight text-balance ${labelRight ? "" : "text-right"} ${isCurrent ? "mx-1" : ""}`}>
                     <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
                       {isCurrent && !needsSignup ? `Start · ${startName}` : name}
                     </small>
-                    <span className="line-clamp-2">{pathTitle(level)}</span>
-                    {needsSignup && <span className="pill mt-1 inline-flex text-xs text-accent-ink">Account nodig</span>}
+                    <span className="line-clamp-3">{pathTitle(level)}</span>
                   </span>
                 );
-                // The robot stands behind the current node, or past the label when there is no room there.
+                // The robot stands on the right: past the label, or beside a node on that side.
                 const robot = isCurrent && !needsSignup;
-                const robotPastLabel = robot && Math.min(x, 1 - x) < 0.35;
-                const robotRight = labelRight === robotPastLabel;
                 const half = isCurrent ? 37 : 31;
                 const build = level.puzzles.some((p) => p.kantoor.type === "bouw");
-                // Every fourth row stands in the middle and has room beside it.
-                const milestone = i % 4 === 2 && !robot;
                 const row = `flex items-center gap-4 ${labelRight ? "" : "flex-row-reverse"}`;
                 const rowStyle = {
                   height: PATH_ROW,
                   [labelRight ? "paddingLeft" : "paddingRight"]: `calc(${(labelRight ? x : 1 - x) * 100}% - ${half}px)`,
-                  [labelRight ? "paddingRight" : "paddingLeft"]: robotPastLabel ? 64 : 0,
+                  [labelRight ? "paddingRight" : "paddingLeft"]: labelRight && robot ? 72 : 12,
                 };
                 const content = (
                   <>
@@ -192,40 +210,30 @@ export function PathView() {
                 );
                 return (
                   <li key={level.id} ref={level.id === target ? currentRef : undefined} className="relative">
-                    {next && (
-                      <Trail
-                        from={x}
-                        to={place(i + 1)}
-                        // With the account bubble under this node, the dots start below the bubble.
-                        fromShape={needsSignup ? null : shapeOf(level)}
-                        toShape={shapeOf(next)}
-                        walked={done && !needsAccount}
-                      />
-                    )}
-                    {milestone && (
-                      <span
-                        className={`pointer-events-none absolute top-1 ${labelRight ? "left-1" : "right-1"} ${done ? "" : "opacity-60"}`}
-                      >
-                        <Milestone kind={section + (i - 2) / 4} />
-                      </span>
-                    )}
+                    {/* Beside a node that stands on the other side; the robot goes first. */}
+                    {i === 2 && <View section={section} side="left" />}
+                    {i === (currentIndex === 7 ? 9 : 7) && <View section={section} side="right" />}
                     {robot && (
                       <Mascot
                         pose="wave"
                         decorative
-                        className={`pointer-events-none absolute top-1/2 h-20 w-16 -translate-y-1/2 ${robotRight ? "right-0" : "left-0"}`}
+                        className="pointer-events-none absolute top-1/2 right-2 h-20 w-16 -translate-y-1/2"
                       />
                     )}
                     {needsSignup ? (
                       <Link
                         href={`/aanmelden?next=/les/${level.id}`}
                         className="block"
-                        aria-label={`${name}: ${pathTitle(level)} (${state}). ${mascotLines.signup}`}
+                        aria-label={`${name}: ${pathTitle(level)} (${state}). ${mascotLines.signup}. Account maken`}
                       >
                         <span className={row} style={rowStyle}>
                           {content}
                         </span>
-                        <MascotSays pose="carry" line={mascotLines.signup} size="h-16 w-16" className="mt-4 justify-center" />
+                        {/* On a card, so the ribbon passes behind it. */}
+                        <span className="card mx-4 mt-6 block">
+                          <MascotSays pose="carry" line={mascotLines.signup} size="h-16 w-16" />
+                          <span className="btn mt-4">Account maken</span>
+                        </span>
                       </Link>
                     ) : open ? (
                       <Link href={`/les/${level.id}`} className={row} style={rowStyle} aria-label={`${name}: ${pathTitle(level)} (${state})`}>
@@ -241,18 +249,27 @@ export function PathView() {
                 );
               })}
             </ol>
-            {section === 0 && <BonusCards />}
+            </div>
+            {section === 0 && (
+              <div className="px-4">
+                <BonusCards />
+              </div>
+            )}
+            {finished && section === sections.length - 1 && (
+              <MascotSays layout="column" pose="proud" line="Tot de volgende levels!" size="h-32 w-32" />
+            )}
           </section>
         );
       })}
 
-      {finished && <MascotSays layout="column" pose="proud" line="Tot de volgende levels!" size="h-32 w-32" />}
-
-      {/* A scrim, so the button does not sit loose on top of nodes and labels. */}
+      {/* A bar, so the button does not sit loose on top of nodes and labels. At the end of the path it stays below the last level. */}
       {away && target && (
-        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md bg-linear-to-t from-bg from-60% to-transparent px-4 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Link href={accountStep ? `/aanmelden?next=/les/${target}` : `/les/${target}`} className="btn rise">
-            Verder met {target.endsWith("check") ? "de sectie-check" : `level ${target}`}
+        <div className="sticky bottom-0 z-10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-t-2 border-(--edge) bg-surface" aria-hidden="true" />
+          <Link href={accountStep ? `/aanmelden?next=/les/${target}` : `/les/${target}`} className="btn">
+            {accountStep
+              ? "Account maken"
+              : `${progress.xp ? "Verder met" : "Start"} ${target.endsWith("check") ? "de sectie-check" : `level ${target}`}`}
           </Link>
         </div>
       )}
@@ -263,6 +280,13 @@ export function PathView() {
 function onScroll(notify: () => void) {
   window.addEventListener("scroll", notify, { passive: true });
   return () => window.removeEventListener("scroll", notify);
+}
+
+/** The section under the header. */
+function sectionInView(): number {
+  const edge = document.querySelector("main > header")?.getBoundingClientRect().bottom ?? 0;
+  const passed = [...document.querySelectorAll<HTMLElement>("[data-section]")].filter((el) => el.getBoundingClientRect().top < edge);
+  return Number(passed.at(-1)?.dataset.section ?? 0);
 }
 
 /** Opens the path at the current level, and says when that level is out of view. */
@@ -314,12 +338,6 @@ const PersonIcon = () => (
   <svg {...icon} width={22} height={22} fill="currentColor">
     <circle cx="12" cy="7.5" r="4.5" />
     <path d="M3 21c0-5 4-7.5 9-7.5s9 2.5 9 7.5Z" />
-  </svg>
-);
-// Drawn, not the "▶" character: a phone may show that as an emoji, and each font sets it at another height.
-const PlayIcon = () => (
-  <svg {...icon} fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
-    <path d="M8 6v12l10.5-6Z" />
   </svg>
 );
 const CheckIcon = () => (

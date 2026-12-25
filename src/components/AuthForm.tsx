@@ -232,7 +232,7 @@ function WhatWeKeep() {
         </p>
         <p>Een prompt gaat alleen naar een AI-dienst (Cloudflare) als jij daar ja op zegt.</p>
         {analyticsReady && <p>{STATS_SUMMARY}</p>}
-        <p>Onder Account kun je je account en alles wat erbij hoort verwijderen.</p>
+        <p>Bij Instellingen kun je je account en alles wat erbij hoort verwijderen.</p>
         <PrivacyLink />
       </div>
     </details>

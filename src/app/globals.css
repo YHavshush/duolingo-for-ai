@@ -42,6 +42,8 @@
   --color-error-ink: #8e1039;
   --color-flame: #f5820a;
   --color-flame-core: #ffd23f;
+  --color-warm-soft: #ffeccf;
+  --color-warm-ink: #a34d00;
 
   --color-bg: #f3f6ff;
   --color-surface: #ffffff;
@@ -111,6 +113,8 @@
   --color-error-ink: #ffb3c7;
   --color-flame: #ff9a2e;
   --color-flame-core: #ffdc5c;
+  --color-warm-soft: #40280f;
+  --color-warm-ink: #ffb35c;
 
   --color-bg: #0c1022;
   --color-surface: #151b33;
@@ -180,6 +184,8 @@
     -webkit-font-smoothing: antialiased;
     /* Long links or typed words wrap instead of widening the page. */
     overflow-wrap: break-word;
+    /* Backgrounds of 100vw are wider than the page beside a scrollbar. */
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -437,6 +443,15 @@
     color: var(--color-ink);
     font: 600 var(--text-base) / 1.5 var(--font-body);
   }
+  /* Our own arrow: the browser's sticks to the edge. */
+  select.input {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8fc9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+    background-size: 20px;
+    background-repeat: no-repeat;
+  }
   .input::placeholder {
     color: var(--color-ink-muted);
   }
@@ -514,6 +529,12 @@
     color: var(--color-ink);
     animation: rise 0.25s ease-out;
   }
+  @media (min-width: 640px) {
+    .modal {
+      margin: auto;
+      border-radius: var(--radius-lg);
+    }
+  }
   .modal::backdrop {
     background: rgb(5 8 20 / 0.6);
   }
@@ -540,6 +561,13 @@
   [aria-checked="false"] > .switch {
     background: var(--color-ink-muted);
   }
+  /* On dark a light track reads as "on". */
+  :root[data-theme="dark"] [aria-checked="false"] > .switch {
+    background: var(--color-border);
+  }
+  :root[data-theme="dark"] [aria-checked="false"] > .switch::after {
+    background: var(--color-ink-muted);
+  }
   [aria-checked="true"] > .switch {
     background: var(--color-accent);
   }
@@ -561,6 +589,244 @@
     color: var(--color-on-accent);
   }
 
+  /* The top of the account screen; the streak lies over its lower edge. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-on-accent);
+  }
+  /* As wide as the window. */
+  .hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--color-accent);
+  }
+  :root[data-theme="dark"] .hero {
+    color: var(--color-ink);
+  }
+  :root[data-theme="dark"] .hero::before {
+    background: var(--color-surface);
+  }
+  .hero :focus-visible {
+    outline-color: currentColor;
+  }
+  .hero-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.16);
+  }
+  /* The same yellow in light and dark. */
+  .streak {
+    position: relative;
+    margin: -76px 16px 0;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: #ffd23f;
+    color: #3b2100;
+    box-shadow: 0 5px 0 #e0a800;
+  }
+  .streak .day {
+    background: #fff3c4;
+  }
+  .streak .day-done {
+    background: #a34d00;
+    color: #ffffff;
+  }
+
+  .streak .day-today {
+    box-shadow:
+      0 0 0 2px #ffd23f,
+      0 0 0 4px #a34d00;
+  }
+
+  /* What you can do, per skill. */
+  .skill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 22px;
+    background: var(--skill-soft);
+    color: var(--skill-ink);
+  }
+  .skill-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--skill);
+    color: var(--color-on-accent);
+  }
+  .skill-bar {
+    height: 9px;
+    margin-top: 8px;
+    border-radius: var(--radius-full);
+    background: #ffffff;
+    overflow: hidden;
+  }
+  :root[data-theme="dark"] .skill-bar {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .skill-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--skill);
+  }
+  .skill-vragen {
+    --skill: #2348e0;
+    --skill-soft: #dfe7ff;
+    --skill-ink: #17309e;
+  }
+  .skill-bijsturen {
+    --skill: #c45a00;
+    --skill-soft: #ffeccf;
+    --skill-ink: #6b3200;
+  }
+  .skill-checken {
+    --skill: #1c7749;
+    --skill-soft: #ddf5e7;
+    --skill-ink: #0f4a2c;
+  }
+  .skill-kiezen {
+    --skill: #7a3fc4;
+    --skill-soft: #efe4fc;
+    --skill-ink: #4b2182;
+  }
+  :root[data-theme="dark"] .skill-vragen {
+    --skill: #8aa5ff;
+    --skill-soft: #1d2a5c;
+    --skill-ink: #dfe7ff;
+  }
+  :root[data-theme="dark"] .skill-bijsturen {
+    --skill: #ff9a2e;
+    --skill-soft: #40280f;
+    --skill-ink: #ffe2bd;
+  }
+  :root[data-theme="dark"] .skill-checken {
+    --skill: #63d99b;
+    --skill-soft: #10311f;
+    --skill-ink: #b9f3d4;
+  }
+  :root[data-theme="dark"] .skill-kiezen {
+    --skill: #c49bff;
+    --skill-soft: #311f52;
+    --skill-ink: #eadcff;
+  }
+
+  /* Short rows in one block. */
+  .rows {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 0 var(--color-border);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 14px;
+    text-align: left;
+  }
+  :is(a, button).row {
+    cursor: pointer;
+  }
+  /* Inside: the block cuts off what sticks out. */
+  .row:focus-visible {
+    outline-offset: -3px;
+    border-radius: 20px;
+  }
+  .row + .row {
+    background: linear-gradient(var(--color-surface-2), var(--color-surface-2)) right top / calc(100% - 62px) 2px no-repeat;
+  }
+
+  /* The light over a section of the path, repeating every four: morning, afternoon, evening, moonlight. */
+  .light-0 {
+    --sky: #fff6e0;
+    --sun: #ffe08a;
+    --hill-1: #fdeccb;
+    --hill-2: #f3efe6;
+    --hill-3: #e6ecff;
+    --hill-4: #d9e3ff;
+    --edge: #c3cdea;
+  }
+  .light-1 {
+    --sky: #dcecff;
+    --sun: #fff3bf;
+    --hill-1: #cfe4fb;
+    --hill-2: #cdeaf0;
+    --hill-3: #d3f0ea;
+    --hill-4: #c1e7de;
+    --edge: #a4c6d4;
+  }
+  .light-2 {
+    --sky: #ffeadf;
+    --sun: #ffc78f;
+    --hill-1: #ffdccd;
+    --hill-2: #fbd9dc;
+    --hill-3: #efdcf0;
+    --hill-4: #e2d6f3;
+    --edge: #ccb7dc;
+  }
+  .light-3 {
+    --sky: #e9e6ff;
+    --sun: #fffbe6;
+    --hill-1: #dcd9fb;
+    --hill-2: #d0d6f8;
+    --hill-3: #c4d6f4;
+    --hill-4: #b8d3ee;
+    --edge: #9fb4dc;
+  }
+  :root[data-theme="dark"] .light-0 {
+    --sky: #1a1a2c;
+    --sun: #cdbb8f;
+    --hill-1: #25213a;
+    --hill-2: #1f2442;
+    --hill-3: #1b274b;
+    --hill-4: #18254a;
+    --edge: #43507f;
+  }
+  :root[data-theme="dark"] .light-1 {
+    --sky: #0f1c33;
+    --sun: #a9b6d3;
+    --hill-1: #14263f;
+    --hill-2: #133040;
+    --hill-3: #123a3f;
+    --hill-4: #10333a;
+    --edge: #3d6474;
+  }
+  :root[data-theme="dark"] .light-2 {
+    --sky: #26182c;
+    --sun: #c98d72;
+    --hill-1: #301e38;
+    --hill-2: #2d2142;
+    --hill-3: #28244a;
+    --hill-4: #222348;
+    --edge: #5d4d80;
+  }
+  :root[data-theme="dark"] .light-3 {
+    --sky: #141433;
+    --sun: #a7a9d6;
+    --hill-1: #1b1c40;
+    --hill-2: #1a2349;
+    --hill-3: #182a4e;
+    --hill-4: #15304f;
+    --edge: #465a8c;
+  }
+
   /* Path nodes */
   .node {
     position: relative;
@@ -578,12 +844,12 @@
       0 16px 20px -12px rgb(5 10 40 / 0.55);
     font: 600 1.2rem var(--font-display);
   }
+  /* The colours of the ribbon it lies on. */
   .node-locked {
-    background: var(--color-surface-2);
+    background: var(--color-surface);
     color: var(--color-ink-muted);
     box-shadow:
-      inset 0 3px 0 rgb(255 255 255 / 0.12),
-      0 6px 0 var(--color-border),
+      0 6px 0 var(--edge),
       var(--drop);
   }
   /* The next step, waiting behind an account: outlined, so it does not look playable yet. */
@@ -622,7 +888,7 @@
   }
   /* The drawing sits 1px below the middle of its box and has no lip. */
   .chest.node-current::after {
-    inset: -8px -8px -10px;
+    inset: -10px -8px -12px;
   }
 
   .chest {
@@ -639,18 +905,6 @@
   }
   .chest.node-current ellipse {
     display: none;
-  }
-
-  .trail-dot {
-    position: absolute;
-    width: 9px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-accent-border);
-    transform: translate(-50%, -50%);
-  }
-  .trail-dot-walked {
-    background: var(--color-accent);
   }
 
   .banner {
@@ -912,7 +1166,8 @@
 @keyframes node-ring {
   50% {
     transform: scale(1.09);
-    opacity: 0.35;
+    /* Paler, not see-through: the ribbon runs under it. */
+    border-color: var(--color-accent-soft);
   }
 }
 @keyframes pop {

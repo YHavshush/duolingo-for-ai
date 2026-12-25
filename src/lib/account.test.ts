@@ -28,6 +28,9 @@ describe("after signing up", () => {
     expect(afterAuth("/les/0.2")).toBe("/les/0.2");
     expect(afterAuth("/les/1.check")).toBe("/les/1.check");
   });
+  it("continues to the settings", () => {
+    expect(afterAuth("/instellingen")).toBe("/instellingen");
+  });
   it("goes to the path for anything else", () => {
     for (const next of [null, "", "https://example.com", "//example.com", "/les/0.2/../..", "/account"])
       expect(afterAuth(next), String(next)).toBe("/");

@@ -2,46 +2,71 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-/** Original inline drawings for the path: section scenes, the trail and the check chest. */
+/** Original inline drawings for the path: the landscape, the ribbon and the check chest. */
 
-const ink = "var(--color-accent-strong)";
-const paper = "var(--color-surface)";
-const gold = "var(--color-flame-core)";
-const flame = "var(--color-flame)";
-
-/** Section 0: a desk with a laptop. Section 1 and later: a speech bubble and a notebook. */
-export function SectionScene({ section }: { section: number }) {
+/**
+ * The hills behind a section, as wide as the window. The colours come from the section's `light`
+ * class in globals.css; from the second section on, its sky lies over the last hill of the one before.
+ */
+export function Hills({ first }: { first: boolean }) {
   return (
-    <svg viewBox="0 0 96 72" width="96" height="72" aria-hidden="true" className="flex-none">
-      <circle cx="50" cy="36" r="34" fill={paper} opacity=".16" />
-      {section === 0 ? (
-        <>
-          <rect x="6" y="54" width="84" height="7" rx="3.5" fill={gold} />
-          <path d="M16 61v9M80 61v9" stroke={flame} strokeWidth="5" strokeLinecap="round" />
-          <rect x="28" y="22" width="40" height="28" rx="4" fill={paper} />
-          <rect x="33" y="27" width="30" height="18" rx="2" fill={ink} />
-          <path d="M38 33h14M38 39h20" stroke={paper} strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M22 50h52l-3 4H25Z" fill={paper} />
-          <rect x="74" y="42" width="11" height="12" rx="3" fill={flame} />
-          <path d="M85 45q6 2 0 6" fill="none" stroke={flame} strokeWidth="2.5" />
-          <path d="M77 37q3-3 0-6" fill="none" stroke={paper} strokeWidth="2" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <g transform="rotate(8 62 46)">
-            <rect x="46" y="24" width="34" height="42" rx="5" fill={gold} />
-            <path d="M54 36h18M54 45h18M54 54h11" stroke={ink} strokeWidth="3" strokeLinecap="round" />
-            <path d="M46 32h-4M46 44h-4M46 56h-4" stroke={paper} strokeWidth="3" strokeLinecap="round" />
-          </g>
-          <path d="M14 8h34q8 0 8 8v14q0 8-8 8H30L18 47l2-9h-6q-8 0-8-8V16q0-8 8-8Z" fill={paper} />
-          <circle cx="20" cy="23" r="3.5" fill={ink} />
-          <circle cx="31" cy="23" r="3.5" fill={ink} />
-          <circle cx="42" cy="23" r="3.5" fill={ink} />
-        </>
+    <div className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2" aria-hidden="true">
+      {[first ? null : 0, 17, 38, 59, 80].map(
+        (top, i) =>
+          top !== null && (
+            <div key={i} className="absolute inset-x-0 bottom-0" style={{ top: `${top}%`, color: i ? `var(--hill-${i})` : "var(--sky)" }}>
+              <svg viewBox="0 0 390 36" preserveAspectRatio="none" className="absolute inset-x-0 -top-9 h-9 w-full" fill="currentColor">
+                <path d={i % 2 ? "M0 18Q98 -18 195 18T390 18V37H0Z" : "M0 18Q98 54 195 18T390 18V37H0Z"} />
+              </svg>
+              <div className="h-full bg-current" />
+            </div>
+          ),
       )}
+    </div>
+  );
+}
+
+/** One small drawing per section. A new section only needs a new one here. */
+const views = [
+  <g key="trees" transform="translate(-12 0)">
+    <Tree />
+    <g transform="translate(30 12) scale(.7)">
+      <Tree />
+    </g>
+  </g>,
+  <g key="boat">
+    <path d="M-34 22q9-7 17 0t17 0 17 0 17 0" fill="none" stroke="#7fbcd6" strokeWidth="4" strokeLinecap="round" />
+    <path d="M-26 0h52q-5 17-16 17h-20Q-21 17-26 0Z" fill="#f5820a" />
+    <path d="M0-4v-36l22 36Z" fill="#fff" />
+    <path d="M-5-4v-26l-14 26Z" fill="#ffd23f" />
+  </g>,
+];
+
+function Tree() {
+  return (
+    <>
+      <rect x="-4" width="8" height="20" rx="3" fill="#a87b4f" />
+      <circle cy="-10" r="19" fill="#69b98a" />
+      <circle cx="-6" cy="-15" r="7" fill="#8fd0a8" />
+    </>
+  );
+}
+
+export function View({ section, side }: { section: number; side: "left" | "right" }) {
+  return (
+    <svg
+      viewBox="-38 -44 76 72"
+      className={`pointer-events-none absolute top-1/2 h-14 w-15 -translate-y-1/2 ${side === "left" ? "left-1" : "right-1"}`}
+      aria-hidden="true"
+    >
+      {views[section]}
     </svg>
   );
 }
+
+const ink = "var(--color-accent-strong)";
+const gold = "var(--color-flame-core)";
+const flame = "var(--color-flame)";
 
 /** The reward at each section check: closed until the check is done. */
 export function Chest({ state }: { state: "locked" | "open" | "done" }) {
@@ -76,123 +101,74 @@ export function Chest({ state }: { state: "locked" | "open" | "done" }) {
 }
 
 /** Height of the gap between two rows of the path, and of a row, in px. */
-export const PATH_GAP = 60;
+export const PATH_GAP = 48;
 export const PATH_ROW = 68;
-/** Clear space between a node's drawn edge and the first or last dot. */
-const CLEAR = 12;
-/** Roughly the distance between two dot centres. */
-const STEP = 12;
+/** The ribbon comes out from under the banner. */
+const START = { x: 0.5, y: -48 };
 
 /**
- * The drawn outline of a node around its centre, in px: an ellipse (nodes, and the ring around
- * the current one) or a box (the chest drawing). The hard lip under a node is part of it.
+ * The ribbon that curves through all levels of a section, in the accent colour as far as you got.
+ * Its parent holds the list of levels; `places` are the node centres as a share of the width.
  */
-export type NodeShape = { rx: number; ry: number; cy: number; box?: boolean };
-
-export const SHAPES = {
-  node: { rx: 31, ry: 31, cy: 3 },
-  current: { rx: 45, ry: 45, cy: 3 },
-  currentChest: { rx: 45, ry: 43, cy: 1 },
-  /** The 80x72 drawing scaled to 62px wide: top at the lid, bottom at its ground shadow. */
-  chest: { rx: 26, ry: 24.6, cy: 3.3, box: true },
-  chestDone: { rx: 26, ry: 26.4, cy: 1.6, box: true },
-} satisfies Record<string, NodeShape>;
-
-/** How far the outline reaches from the node's centre in the direction (ux, uy). */
-function reach({ rx, ry, cy, box }: NodeShape, ux: number, uy: number): number {
-  if (box) {
-    const edge = uy > 0 ? cy + ry : ry - cy;
-    return Math.min(rx / Math.abs(ux), edge / Math.abs(uy));
-  }
-  const a = (ux / rx) ** 2 + (uy / ry) ** 2;
-  const b = (-2 * uy * cy) / ry ** 2;
-  const c = (cy / ry) ** 2 - 1;
-  return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
-}
-
-/**
- * Dots on the straight line from one node to the next, with the same clear space at both ends.
- * `from` and `to` are node centres as a share of the width. A node with a bubble under it
- * (`fromShape` null) starts the dots under its row.
- */
-export function Trail({
-  from,
-  to,
-  fromShape,
-  toShape,
-  walked,
+export function Ribbon({
+  places,
+  reached,
+  current,
 }: {
-  from: number;
-  to: number;
-  fromShape: NodeShape | null;
-  toShape: NodeShape;
-  walked: boolean;
+  places: number[];
+  /** Index of the last level you can play, -1 for none. */
+  reached: number;
+  /** The level with the ring around it: the ribbon stops at the ring. */
+  current: { index: number; chest: boolean } | null;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [row, setRow] = useState<{ width: number; height: number } | null>(null);
+  const ref = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState<{ width: number; tops: number[] } | null>(null);
 
   useLayoutEffect(() => {
-    const li = ref.current!.parentElement!;
+    const box = ref.current!.parentElement!;
     const measure = () => {
       // A hidden page measures 0: keep the last size.
-      if (li.offsetWidth) setRow({ width: li.offsetWidth, height: li.offsetHeight });
+      if (!box.offsetWidth) return;
+      setSize({ width: box.offsetWidth, tops: [...box.querySelectorAll<HTMLElement>("ol > li")].map((li) => li.offsetTop) });
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(li);
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
-  const dots: { x: number; y: number }[] = [];
-  if (row) {
-    const centre = PATH_ROW / 2;
-    const dx = (to - from) * row.width;
-    const dy = row.height - centre + PATH_GAP + centre;
-    const length = Math.hypot(dx, dy);
-    const ux = dx / length;
-    const uy = dy / length;
-    // Half of the 9x7 dot, measured along the line.
-    const dot = 1 / Math.hypot(ux / 4.5, uy / 3.5);
-    const start = fromShape ? reach(fromShape, ux, uy) + CLEAR + dot : (row.height - centre + CLEAR + dot) / uy;
-    const end = length - reach(toShape, -ux, -uy) - CLEAR - dot;
-    const count = Math.max(2, Math.round((end - start) / STEP) + 1);
-    for (let i = 0; i < count; i++) {
-      const at = start + ((end - start) * i) / (count - 1);
-      dots.push({ x: from * row.width + ux * at, y: centre + uy * at - row.height });
-    }
-  }
+  const points = size
+    ? [START, ...places.map((x, i) => ({ x, y: (size.tops[i] ?? 0) + PATH_ROW / 2 }))].map(({ x, y }) => ({ x: x * size.width, y }))
+    : [];
+  const line = (to: number) =>
+    points
+      .slice(0, to)
+      .map(({ x, y }, i) => {
+        if (i === 0) return `M${x} ${y}`;
+        const middle = (points[i - 1].y + y) / 2;
+        return `C${points[i - 1].x} ${middle} ${x} ${middle} ${x} ${y}`;
+      })
+      .join("");
+  const all = line(points.length);
+  const done = reached < 0 ? "" : line(reached + 2);
+  const ring = current && points[current.index + 1];
 
   return (
-    <span ref={ref} className="pointer-events-none absolute inset-x-0 top-full" style={{ height: PATH_GAP }} aria-hidden="true">
-      {dots.map((d, i) => (
-        <i key={i} className={`trail-dot ${walked ? "trail-dot-walked" : ""}`} style={{ left: d.x, top: d.y }} />
-      ))}
-    </span>
-  );
-}
-
-/** Small drawings in the empty side of the path, so it is not one long row of circles. */
-export function Milestone({ kind }: { kind: number }) {
-  return (
-    <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
-      <ellipse cx="32" cy="57" rx="24" ry="5" fill="var(--color-surface-2)" />
-      {kind % 3 === 0 ? (
-        <>
-          <path d="M22 56V10" stroke={ink} strokeWidth="4" strokeLinecap="round" />
-          <path d="M24 12h26l-8 9 8 9H24Z" fill={flame} />
-        </>
-      ) : kind % 3 === 1 ? (
-        <>
-          <path d="M32 40C18 38 14 26 16 18c12 0 18 8 16 22Zm0-4c0-14 6-22 18-22 1 12-6 22-18 22Z" fill="var(--color-success)" />
-          <path d="M20 40h24l-3 16H23Z" fill={gold} />
-          <rect x="17" y="37" width="30" height="7" rx="3" fill={flame} />
-        </>
-      ) : (
-        <>
-          <path d="M32 8a17 17 0 0 1 9 31v7H23v-7a17 17 0 0 1 9-31Z" fill={gold} stroke={flame} strokeWidth="3" />
-          <path d="M24 51h16M27 56h10" stroke={ink} strokeWidth="3" strokeLinecap="round" />
-          <path d="M26 26l6 6 6-6M32 32v10" fill="none" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-        </>
+    <svg
+      ref={ref}
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+      fill="none"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d={all} stroke="var(--edge)" strokeWidth="32" />
+      <path d={all} stroke="var(--color-surface)" strokeWidth="24" />
+      <path d={done} stroke="var(--color-accent-strong)" strokeWidth="32" />
+      <path d={done} stroke="var(--color-accent)" strokeWidth="24" />
+      <path d={done} stroke="var(--color-on-accent)" strokeOpacity="0.6" strokeWidth="3" strokeDasharray="1 13" />
+      {/* The same outline as the ring in globals.css. */}
+      {ring && (
+        <circle cx={ring.x} cy={ring.y + (current.chest ? 1 : 3)} r="45" fill="var(--color-surface)" />
       )}
     </svg>
   );

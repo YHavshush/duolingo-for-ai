@@ -15,8 +15,6 @@ export const mascotLines = {
   result: ["Weer een stap verder!", "Dat heb je mooi gedaan.", "Knap werk!"],
   perfect: ["Alles in één keer goed!", "Foutloos, wat knap!"],
   signup: "Maak een account om verder te gaan",
-  account: ["Hier staat jouw voortgang.", "Fijn dat je er bent."],
-  settings: "Stel het in zoals jij wilt.",
 } as const;
 
 /** Picks a line from a number that changes between visits, so it does not repeat. */
