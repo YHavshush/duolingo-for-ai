@@ -72,6 +72,22 @@ describe("practice time and endings around signing out", () => {
     expect(device.seen().today?.seconds).toBe(260);
   });
 
+  it("add up when the account could not be read in between, and only once", async () => {
+    const device = await load();
+    device.play(200);
+    device.signOut("a");
+    // Signed in again, but the read failed: nothing was put back, and more was practised.
+    device.play(60);
+    device.signOut("a");
+    device.signOut("a");
+    device.unpark("a", DAY);
+    expect(device.seen().today?.seconds).toBe(260);
+    // Put back and signed out again: the same total, not doubled.
+    device.signOut("a");
+    device.unpark("a", DAY);
+    expect(device.seen().today?.seconds).toBe(260);
+  });
+
   it("survive a second sign-out event on an emptied device", async () => {
     const device = await load();
     device.play(200);

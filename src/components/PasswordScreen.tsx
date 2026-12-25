@@ -120,7 +120,7 @@ export function PasswordScreen() {
             {error}
           </p>
         )}
-        <div className="flex-1" />
+        <div className="flex-1 lg:hidden" />
         <button type="submit" className="btn" disabled={busy}>
           {busy ? "Bezig…" : choosing ? "Bewaar wachtwoord" : "Stuur mij een link"}
         </button>

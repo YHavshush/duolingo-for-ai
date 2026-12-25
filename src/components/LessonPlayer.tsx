@@ -44,6 +44,7 @@ import { pathTitle } from "./pathTitles";
 import { Modal } from "./Modal";
 import { MoreBelow, MoreInSheet } from "./MoreBelow";
 import { NextButton } from "./NextButton";
+import { gapLabels } from "./partLabels";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { ReviewDone, type ReviewResult } from "./ReviewDone";
@@ -224,9 +225,9 @@ export function Run({
   const [stopping, setStopping] = useState(false);
   /** The levels whose material was read: a review can hold questions from more than one. */
   const [materialRead, setMaterialRead] = useState<string[]>(saved?.materialRead ?? []);
-  // Checking scrolled the question away: the sheet then repeats it in one line.
+  // Checking scrolled the question away: the sheet then repeats it.
   const [asked, setAsked] = useState(false);
-  // That line is left out when the answer does not fit above the sheet with it.
+  // Left out when the sheet would leave too little room to read the answers in.
   const [crowded, setCrowded] = useState(false);
   // After a right answer the explanation folds away when the answer does not fit above the sheet.
   // After a wrong one it is what you need, so it stays and the answers scroll.
@@ -273,12 +274,12 @@ export function Run({
       const root = section.current;
       const sheet = document.querySelector("footer.sheet");
       if (!root || !sheet) return;
-      // Between the header and the sheet, with room for the "Meer" strip on top of the sheet.
+      // Between the header and the sheet, clear of the "Meer" strip and the soft edge above it.
       const top = root.previousElementSibling?.getBoundingClientRect().height ?? 0;
-      const room = window.innerHeight - sheet.getBoundingClientRect().height - 44 - top;
+      const room = window.innerHeight - sheet.getBoundingClientRect().height - STRIP_AND_EDGE - top;
       const fits = showAnswer(root, room, top);
       if (!fits && !folded && checked.ok) setFolded(true);
-      else if (!fits && asked) setCrowded(true);
+      else if (asked && room < MIN_ROOM) setCrowded(true);
       const question = root.querySelector("h1");
       if (question && question.getBoundingClientRect().bottom <= top) setAsked(true);
     });
@@ -395,6 +396,7 @@ export function Run({
       goal: device.goal,
       today: device.today,
       day,
+      signedIn: account.status === "user",
     });
     if (moments.some((m) => m.id === "goal")) {
       writeDevice({ ...device, today: { ...practiceOn(device.today, day), goalShown: true } });
@@ -563,6 +565,7 @@ export function Run({
           partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
+          better={!checked.ok && answer ? betterParts(puzzle, answer) : []}
           // "Vul aan" says nothing without the screen it belongs to.
           question={asked && !crowded && puzzle.question !== "Vul aan" ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
@@ -579,6 +582,11 @@ export function Run({
     </main>
   );
 }
+
+/** The 44px "Meer" strip, its 14px soft edge and the 4px shadow under a card. */
+const STRIP_AND_EDGE = 62;
+/** Less than this between header and sheet, and the answers can no longer be read by scrolling. */
+const MIN_ROOM = 120;
 
 /** The × that leaves a level: its glyph starts on the left margin of the text. */
 const CROSS = "grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted";
@@ -631,6 +639,7 @@ function FeedbackSheet({
   partly,
   comeback,
   why,
+  better,
   question,
   turn,
   folded,
@@ -644,6 +653,8 @@ function FeedbackSheet({
   /** Missed before, right now. */
   comeback: boolean;
   why: string | null;
+  /** After a wrong build: the stronger piece per weak gap. It takes the place of `why`. */
+  better: { label: string; text: string }[];
   /** Given when the question itself is out of view. */
   question: string | null;
   turn: number;
@@ -680,10 +691,22 @@ function FeedbackSheet({
           </button>
         )}
       </div>
-      {why && (!folded || open) && (
-        <p className="sheet-text">
-          <strong>Waarom:</strong> {capital(why)}
-        </p>
+      {better.length > 0 ? (
+        // Never cut off: this is the answer to their own mistake.
+        <div className="sheet-text flex max-h-none flex-col gap-1">
+          {better.map(({ label, text }) => (
+            <p key={label}>
+              <strong>Sterker ({label}):</strong> {text}
+            </p>
+          ))}
+        </div>
+      ) : (
+        why &&
+        (!folded || open) && (
+          <p className="sheet-text">
+            <strong>Waarom:</strong> {capital(why)}
+          </p>
+        )
       )}
       {!ok && <p className="font-extrabold">Deze vraag komt straks terug.</p>}
       {/* With the gap of the sheet: 14px above the button. */}
@@ -697,6 +720,14 @@ function FeedbackSheet({
 /** The one-line "waarom". True/false explains every statement in the list itself. */
 function whyOf(puzzle: Puzzle): string | null {
   return puzzle.type === "waar-of-niet-waar" ? null : puzzle.why;
+}
+
+function betterParts(puzzle: Puzzle, answer: Answer) {
+  if (puzzle.type !== "bouw") return [];
+  const grades = gradeItems(puzzle, answer);
+  return puzzle.gaps.flatMap((g, i) =>
+    grades[i] ? [] : [{ label: gapLabels[g.part], text: g.options.find((o) => !o.weak)?.text ?? "" }],
+  );
 }
 
 function seedOf(id: string): number {

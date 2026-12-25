@@ -257,9 +257,14 @@ export function splitRemark(text: string): { answer: string; remark?: string } {
   return found ? { answer: found[1], remark: found[2] } : { answer: text };
 }
 
-/** A quoted answer that is a list loses its quote marks: `"• ` reads as a typing error. */
+/**
+ * A quoted answer that is laid out, as a list or under bold labels, loses its quote marks: `"• `
+ * reads as a typing error, and beside a list without them so does a lone `"` before a label.
+ */
 export function unquoteList(text: string): string {
-  return text.replace(/^["“]((?:[-•] [^\n]*\n)*[-•] [^\n]*?)["”]$/gm, "$1");
+  return text
+    .replace(/^["“]((?:[-•] [^\n]*\n)*[-•] [^\n]*?)["”]$/gm, "$1")
+    .replace(/^["“](\*\*[^*\n]+:\*\*[\s\S]*)["”]$/, "$1");
 }
 
 /** The punctuation a sentence part starts with, which must stay on the line of the gap before it. */

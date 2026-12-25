@@ -337,6 +337,9 @@ describe("answer texts", () => {
   it("drops the quote marks around a list, and only there", () => {
     expect(unquoteList('"• Een.\n• Twee."')).toBe("• Een.\n• Twee.");
     expect(unquoteList('"Een gewone zin."')).toBe('"Een gewone zin."');
+    // Beside an unquoted list, an answer under bold labels is treated the same.
+    expect(unquoteList('"**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?"')).toBe('**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?');
+    expect(unquoteList('"**Proost!** Kom je ook?"')).toBe('"**Proost!** Kom je ook?"');
   });
   it("finds the punctuation that belongs to the gap before it", () => {
     expect(leadingPunctuation(". En")).toEqual([".", " En"]);

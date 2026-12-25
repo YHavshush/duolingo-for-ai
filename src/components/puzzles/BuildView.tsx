@@ -177,13 +177,6 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
             );
           })}
           {ownCount > 0 && <p className="text-sm">Zouden die genoeg zijn voor iemand die niets weet?</p>}
-          {puzzle.gaps.map((g, i) =>
-            grades[i] ? null : (
-              <p key={i} className="text-sm">
-                <strong>Sterker ({gapLabels[g.part]}):</strong> {g.options.find((o) => !o.weak)?.text}
-              </p>
-            ),
-          )}
         </div>
       )}
     </div>

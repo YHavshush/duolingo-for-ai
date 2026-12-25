@@ -311,7 +311,7 @@ function Scene({ round }: { round: Round }) {
 
           <section className="flex flex-col gap-2">
             <h2 className="text-lg">
-              {found.length} van {round.endings.length} eindes gevonden
+              {found.length} van {round.endings.length} eindes op dit apparaat
             </h2>
             <p className="text-sm">Per keer vind je hoogstens één nieuw einde. Andere fouten geven andere eindes.</p>
             <ul className="grid grid-cols-2 gap-2">

@@ -192,7 +192,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           </p>
         )}
         {signup && <WhatWeKeep />}
-        <div className="flex-1" />
+        {/* On a phone the button sits at the bottom; on a wide screen right under the fields. */}
+        <div className="flex-1 lg:hidden" />
         <button type="submit" className="btn" disabled={busy}>
           {busy ? "Bezig…" : signup ? "Account maken" : "Inloggen"}
         </button>

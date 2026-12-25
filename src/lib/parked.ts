@@ -21,12 +21,16 @@ function read(userId: string): Partial<Parked> {
   }
 }
 
-/** Call before the device is emptied. Adds to what was kept already, so a second call loses nothing. */
+/**
+ * Call before the device is emptied. Adds to what was kept already, so a second call loses nothing.
+ * Kept time that is still there was never put back (the account could not be read), so the
+ * device's time was practised on top of it and the two are added up.
+ */
 export function park(userId: string, day = localDay()) {
   const kept = read(userId);
   const before = practiceOn(kept.today, day);
   const now = practiceOn(readDevice().today, day);
-  const today = { day, seconds: Math.max(before.seconds, now.seconds), goalShown: before.goalShown || now.goalShown };
+  const today = { day, seconds: before.seconds + now.seconds, goalShown: before.goalShown || now.goalShown };
   const found = readFound();
   const both = Object.fromEntries(ROUND_IDS.map((id) => [id, [...new Set([...(kept.found?.[id] ?? []), ...found[id]])]]));
   if (today.seconds === 0 && ROUND_IDS.every((id) => both[id].length === 0)) return;

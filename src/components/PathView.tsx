@@ -72,7 +72,7 @@ export function PathView() {
             <PersonIcon />
           </Link>
         </div>
-        {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
+        {today && goal && <GoalBar goal={goal} today={practice} day={today} signedIn={account.status === "user"} />}
         {/* In the header, so it stays in view although the path opens further down. */}
         {!finished && streakCard && (
           <p className={`mt-2 flex items-center gap-2 text-sm font-extrabold leading-snug ${
@@ -334,18 +334,22 @@ function useCurrentNode(target: string | null) {
   return { currentRef, away };
 }
 
-/** Today's practice time against the daily goal. */
-function GoalBar({ goal, today, day }: { goal: Goal; today: Today | null; day: string }) {
+/**
+ * Today's practice time against the daily goal. It is only counted on this device, so a signed-in
+ * player, whose XP and streak do follow the account, is told so.
+ */
+function GoalBar({ goal, today, day, signedIn }: { goal: Goal; today: Today | null; day: string; signedIn: boolean }) {
   const { done, minutes, pct } = goalProgress(today, goal, day);
+  const here = signedIn ? " op dit apparaat" : "";
   return (
     <div className="mt-2 flex items-center gap-2 text-sm font-extrabold">
-      <span className={done ? "text-success-ink" : "text-ink-muted"}>{done ? "Dagdoel gehaald ✓" : "Dagdoel"}</span>
+      <span className={`whitespace-nowrap ${done ? "text-success-ink" : "text-ink-muted"}`}>{done ? "Dagdoel gehaald ✓" : `Dagdoel${here}`}</span>
       <span className="flex flex-1" aria-hidden="true">
         <span className={`track !h-2.5 !bg-border ${done ? "track-ok" : ""}`}>
           {pct > 0 && <i style={{ width: `${pct}%` }} />}
         </span>
       </span>
-      <span className="text-ink-muted" aria-label={`${minutes} van ${goal} minuten geoefend vandaag`}>
+      <span className="whitespace-nowrap text-ink-muted" aria-label={`${minutes} van ${goal} minuten geoefend vandaag${here}`}>
         {minutes}/{goal} min
       </span>
     </div>
