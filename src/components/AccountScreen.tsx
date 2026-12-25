@@ -14,6 +14,7 @@ import { Row, Rows } from "./Rows";
 import { SkillCards } from "./SkillCards";
 import { Flame } from "./ui";
 
+const allCards = levels.filter((l) => l.remember);
 const weekdays = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 
 export function AccountScreen() {
@@ -25,6 +26,7 @@ export function AccountScreen() {
   const today = hydrated ? localDay() : null;
   const stats = levelStats(progress);
   const started = stats.done > 0;
+  const cards = allCards.filter((l) => progress.completed[l.id]).length;
   // Undefined too for a choice from an older version of the start question.
   const goalLevel = device.focus && FOCUS_LEVEL[device.focus];
 
@@ -86,16 +88,17 @@ export function AccountScreen() {
             </Link>
           </section>
         )}
-        {goalLevel && (
-          <Rows>
+        <Rows>
+          <Row icon="cards" label="Mijn kaarten" hint={`${cards} van ${allCards.length} verzameld`} href="/kaarten" />
+          {goalLevel && (
             <Row
               icon="target"
               label={focusLabels[device.focus!]}
               hint={progress.completed[goalLevel] ? `Je doel, gelukt in level ${goalLevel} ✓` : `Jouw doel, in level ${goalLevel}`}
               href={canPlay(progress, goalLevel, guest) ? `/les/${goalLevel}` : undefined}
             />
-          </Rows>
-        )}
+          )}
+        </Rows>
       </div>
     </main>
   );

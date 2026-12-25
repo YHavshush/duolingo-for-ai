@@ -42,15 +42,15 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await p.look("path-all-done");
       const xp = await page.locator(".pill:visible", { hasText: "XP" }).innerText();
 
-      await page.goto(`${BASE}/kaarten`);
+      await page.goto(`${BASE}/account`);
+      await page.getByRole("link", { name: /Mijn kaarten/ }).click();
+      await page.getByRole("heading", { name: "Mijn kaarten" }).waitFor();
       await page.getByText("20 van 20 verzameld").waitFor();
       await p.look("cards");
       await page.getByRole("button", { name: /Level 1.3/ }).click();
       await p.look("cards-open");
       await p.button("Sluiten").click();
-      await p.link("Terug").click();
-
-      await page.getByRole("link", { name: "Account", exact: true }).click();
+      await p.link("Terug naar je account").click();
       await page.getByText("van 22 levels").waitFor();
       await p.look("account");
       await p.link("Instellingen").click();
