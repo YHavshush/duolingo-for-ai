@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { brand } from "@/config/brand";
 import { track } from "@/lib/analytics";
@@ -9,6 +9,7 @@ import { GUEST_LEVEL_ID } from "@/lib/progress";
 import type { Persona } from "@/content/types";
 import { FOCUS_LEVEL, FOCUSES, type Focus } from "@/lib/focus";
 import { sourceOf } from "@/lib/share";
+import { firstStep, skipsWelcome } from "@/lib/start";
 import { GOALS, type Goal } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
@@ -50,13 +51,16 @@ const questions: { title: string; pose: Pose; line: string; options: { label: st
 /**
  * Welcome, three questions, what that gets you, then into the first lesson. No account needed.
  * Someone who made an account without them starts at the first question, and goes to the path
- * when there is already something on it.
+ * when there is already something on it. From the landing page a new visitor skips the welcome.
  */
 export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; onLeave: () => void; onDone: () => void }) {
   const router = useRouter();
   const account = useAccount();
-  // Work or study is not asked twice.
-  const first = signedIn ? (readDevice().personaAsked ? 2 : 1) : 0;
+  // Only rendered in the browser, so reading the address needs no Suspense boundary and cannot mismatch.
+  // Not window.location: after a tap on a link it still has the old address during this render.
+  const skip = skipsWelcome(useSearchParams());
+  const fromLanding = skip && !signedIn;
+  const first = firstStep(signedIn, signedIn && !!readDevice().personaAsked, skip);
   const [step, setStep] = useState(first);
   // An account already has a choice of examples: show it as the current one.
   const [answers, setAnswers] = useState<Answers>(() => (signedIn ? { persona: readDevice().persona } : {}));
@@ -104,6 +108,13 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
     const after = Math.min(step, questions.length) + 1;
     window.history.pushState({ question: after }, "");
     setStep(after);
+  }
+
+  function back() {
+    if (leaving.current) return;
+    // Opened on the first question in a new tab, there is nothing to go back to.
+    if (window.history.length > 1) window.history.back();
+    else router.replace("/kort");
   }
 
   function pick(label: string, answer: Answers) {
@@ -174,13 +185,13 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
   return (
     <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6 snug:gap-2 snug:pb-3">
       <header className="flex min-h-12 items-center gap-3">
-        {/* The first question of an account has nothing before it. */}
-        {at > first && (
+        {/* The first question of an account has nothing before it; from the landing page it goes back there. */}
+        {(at > first || fromLanding) && (
           <button
             type="button"
             aria-label="Terug"
             className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
-            onClick={() => leaving.current || window.history.back()}
+            onClick={back}
           >
             ←
           </button>
@@ -220,6 +231,12 @@ export function StartFlow({ signedIn, onLeave, onDone }: { signedIn: boolean; on
           </button>
         ))}
       </div>
+      {/* The welcome screen tells a new visitor about measuring; whoever skips it is told here. */}
+      {fromLanding && at === 1 && (
+        <div className="text-center">
+          <StatsNotice />
+        </div>
+      )}
     </main>
   );
 }

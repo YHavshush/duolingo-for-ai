@@ -279,7 +279,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     column-gap: 64px;
-    max-width: 1040px;
+    /* The width between the edges of the header and footer. */
+    max-width: 1120px;
   }
   .block:nth-child(even) .words {
     order: 1;

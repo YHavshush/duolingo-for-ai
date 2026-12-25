@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mascot } from "@/components/Mascot";
 import { brand, owner } from "@/config/brand";
+import { START_LINK } from "@/lib/start";
 import s from "./kort.module.css";
 import { Phone } from "./Phone";
 import antwoord from "./screens/antwoord.png";
@@ -79,7 +80,7 @@ export default function KortPage() {
             <p className={s.lead}>
               <span>Korte lessen van een paar minuten.</span> <span>In het Nederlands, voor werk en studie.</span>
             </p>
-            <Link href="/" className={s.btn}>
+            <Link href={START_LINK} className={s.btn}>
               Begin gratis
             </Link>
             <p className={s.small}>Je eerste les doe je zonder account.</p>
@@ -139,7 +140,7 @@ export default function KortPage() {
         </span>
         <h2>Klaar voor je eerste les?</h2>
         <p>Die duurt ongeveer 3 minuten.</p>
-        <Link href="/" className={s.btn}>
+        <Link href={START_LINK} className={s.btn}>
           Begin gratis
         </Link>
       </section>
