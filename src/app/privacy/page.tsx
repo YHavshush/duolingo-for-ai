@@ -33,7 +33,7 @@ export default function PrivacyPage() {
 
       <Part title="Wat we bewaren in je account">
         <p>
-          Je e‑mailadres, je wachtwoord (versleuteld, wij kunnen het niet lezen), je voornaam als je die invult, je keuzes in de app, je XP, je reeks, en per level wanneer je het deed en hoe goed het ging. Ook je keuze over de dagelijkse herinnering en wanneer we die stuurden. En als je ja zegt: de koppeling voor onze metingen.
+          Je e‑mailadres, je wachtwoord (versleuteld, wij kunnen het niet lezen), je voornaam als je die invult, je keuzes in de app, je XP, je reeks, hoe lang je vandaag oefende, welke extra eindes je vond, en per level wanneer je het deed en hoe goed het ging. Ook je keuze over de dagelijkse herinnering en wanneer we die stuurden. En als je ja zegt: de koppeling voor onze metingen.
         </p>
         <p>Supabase, waar je account staat, bewaart ook je IP‑adres en het type browser waarmee je inlogt.</p>
         <p>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
 
       <Part title="Wat op je apparaat blijft">
         <p>
-          Je voortgang, je leerdoel, je oefentijd van vandaag, de vragen die je nog herhaalt, welke AI-hulp je koos, de extra eindes die je vond, je instellingen en het nummer voor onze metingen. En een cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
+          Je leerdoel, de vragen die je nog herhaalt, welke AI-hulp je koos, je thema en geluid en het nummer voor onze metingen. Ook je voortgang, je andere keuzes, je oefentijd van vandaag en de extra eindes die je vond: zonder account staan die alleen hier, met een account ook in je account. En een cookie die onthoudt dat je bent ingelogd. We gebruiken geen cookies voor advertenties.
         </p>
       </Part>
 

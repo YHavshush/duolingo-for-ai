@@ -15,8 +15,10 @@ import {
   barNudges,
   barShare,
   leadingPunctuation,
+  nameSentence,
   restoreRun,
   splitRemark,
+  unquoteAlike,
   unquoteList,
   type Answer,
   type SavedRun,
@@ -341,8 +343,27 @@ describe("answer texts", () => {
     expect(unquoteList('"**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?"')).toBe('**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?');
     expect(unquoteList('"**Proost!** Kom je ook?"')).toBe('"**Proost!** Kom je ook?"');
   });
+  it("quotes the answers of one question alike", () => {
+    expect(unquoteAlike(['"Een zin."', '"**Kort:** de les."'])).toEqual(["Een zin.", "**Kort:** de les."]);
+    expect(unquoteAlike(['"Een zin."', '"Nog een."', "een lopende tekst."])).toEqual(['"Een zin."', '"Nog een."', "een lopende tekst."]);
+  });
   it("finds the punctuation that belongs to the gap before it", () => {
     expect(leadingPunctuation(". En")).toEqual([".", " En"]);
     expect(leadingPunctuation(" verder")).toEqual(["", " verder"]);
+  });
+});
+
+describe("naming the sentence that had to be tapped", () => {
+  it("says what the question asked about it, never that it is good", () => {
+    const named = new Map(
+      allPuzzles.filter((p) => p.type === "klopt-dit").map((p) => [p.question, nameSentence(p.question, "2")]),
+    );
+    expect(Object.fromEntries(named)).toEqual({
+      "Eén zin staat niet in de bron. Tik die aan.": "Zin 2 staat niet in de bron.",
+      "Tik op de zin die niet uit de bron komt.": "Zin 2 komt niet uit de bron.",
+      "Eén zin klopt niet met de bron. Tik die aan.": "Zin 2 klopt niet met de bron.",
+      "Tik op de zin die niet klopt met de bron.": "Zin 2 klopt niet met de bron.",
+      "Reken mee. Eén zin is fout. Tik die aan.": "Zin 2 is fout.",
+    });
   });
 });

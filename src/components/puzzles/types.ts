@@ -9,4 +9,6 @@ export type PuzzleViewProps<P extends Puzzle> = {
   onAnswer: (a: Answer) => void;
   /** Same seed, same order. */
   seed: number;
+  /** The question's tip, for a view that places it itself (bouw). */
+  tip?: string;
 };

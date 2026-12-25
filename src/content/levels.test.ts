@@ -133,6 +133,19 @@ describe("curriculum", () => {
     expect(unique(levels.flatMap((l) => l.puzzles.map((p) => p.id)))).toBe(true);
   });
 
+  // Saved reviews ask by id, so a question added later must not shift the ones after it.
+  it("keeps the ids of 0.10 as they were before its second true-or-false question", () => {
+    const ids = levels.find((l) => l.id === "0.10")!.puzzles.map((p) => [p.id, p.kantoor.type]);
+    expect(ids).toEqual([
+      ["0.10-p1", "sorteer"],
+      ["0.10-p2", "welke-is-beter"],
+      ["0.10-p3", "wat-check-je-eerst"],
+      ["0.10-p4", "waar-of-niet-waar"],
+      ["0.10-p6", "waar-of-niet-waar"],
+      ["0.10-p5", "klopt-dit"],
+    ]);
+  });
+
   for (const level of levels) {
     describe(`level ${level.id}`, () => {
       it("never shows an explanation as one block of text", () => {
@@ -177,7 +190,8 @@ describe("curriculum", () => {
       it("ends with a card of three short points", () => {
         if (level.kind !== "level") return;
         expect(level.remember?.points).toHaveLength(3);
-        for (const { text } of level.remember!.points) {
+        const texts = level.remember!.points.flatMap(({ text }) => (typeof text === "string" ? [text] : PERSONAS.map((p) => text[p])));
+        for (const text of texts) {
           expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(26);
           expect(text, text).toMatch(/\*\*[^*]+\*\*/);
         }

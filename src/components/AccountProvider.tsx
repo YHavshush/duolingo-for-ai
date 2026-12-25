@@ -12,6 +12,7 @@ import { readLink, type StatsLink } from "@/lib/analytics/visitor";
 import { forgetAssistant } from "@/lib/assistant";
 import { forgetFound } from "@/lib/scene/found";
 import { dropParked, park, unpark } from "@/lib/parked";
+import { savePractice } from "@/lib/practiceSync";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
 import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
@@ -32,6 +33,8 @@ type Account = {
   finishLesson: (levelId: string, result: { xp: number; accuracy: number; missed: string[] }) => Progress;
   finishReview: (result: { xp: number; asked: string[]; missed: string[] }) => Progress;
   updateSettings: (patch: Partial<Settings>) => void;
+  /** After a new bonus ending: it goes to the account too. */
+  saveEnding: () => void;
   signUp: (email: string, password: string, persona: Persona, name: string) => Promise<"signed-in" | "confirm-email">;
   signIn: (email: string, password: string) => Promise<void>;
   /** Empties this device. Unless `anyway`, throws UnsavedError when the account does not have everything yet. */
@@ -60,8 +63,8 @@ export function useAccount(): Account {
 }
 
 /**
- * Leaves nothing of this person to be seen by the next one on this device. Today's practice time
- * and the found endings wait for the same account (lib/parked.ts).
+ * Leaves nothing of this person to be seen by the next one on this device. Practice time and found
+ * endings that the account does not hold wait for the same account (lib/parked.ts).
  */
 function clearDevice(userId: string | undefined) {
   const owner = readDevice().owner ?? userId;
@@ -86,6 +89,8 @@ async function sync(supabase: SupabaseClient, user: User, signedIn: () => boolea
 
   // Signed out meanwhile: this device is empty and stays so.
   if (!signedIn()) return;
+  const { owner } = readDevice();
+  if (owner && owner !== user.id) forgetFound();
   const next = mergeAccount(readDevice(), user.id, profile.data, fromRows(profile.data, rows.data));
   writeDevice(next);
   unpark(user.id);
@@ -107,6 +112,10 @@ async function sync(supabase: SupabaseClient, user: User, signedIn: () => boolea
     .eq("id", user.id)
     .abortSignal(late);
   if (updated.error) throw updated.error;
+
+  // Last, and it never fails the save. A database without these columns keeps them on the device.
+  if ("practice_seconds" in profile.data) await savePractice(supabase, user.id, signedIn, late);
+  else writeDevice({ ...readDevice(), inAccount: null });
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {
@@ -203,6 +212,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         writeDevice({ ...device, progress, review: finishReview(device.review, asked, missed, today) });
         void save();
         return progress;
+      },
+      saveEnding() {
+        void save();
       },
       updateSettings(patch) {
         writeDevice({ ...readDevice(), ...patch });

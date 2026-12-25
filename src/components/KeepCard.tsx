@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react";
 import { levels } from "@/content/levels";
 import type { KeepCard as Card, Level } from "@/content/types";
 import { keepColour, keepNumber } from "@/lib/keep";
+import { useDevice } from "@/lib/store";
 import { KeepIcon } from "./KeepIcon";
 import { Mascot } from "./Mascot";
 import { MoreBelow } from "./MoreBelow";
@@ -13,6 +14,7 @@ import { Explained } from "./ui";
 
 /** The card of one level: its subject and the three things to remember. */
 export function KeepCard({ level, card }: { level: Level; card: Card }) {
+  const { persona } = useDevice();
   return (
     <article className={`light-island keep-card part-${keepColour(level)} flex w-full flex-col gap-3 p-4 short:gap-2 short:p-3`}>
       <div className="keep-art grid h-28 place-items-center short:h-20 [@media(max-height:680px)]:hidden">
@@ -20,17 +22,20 @@ export function KeepCard({ level, card }: { level: Level; card: Card }) {
       </div>
       <h2 className="text-2xl text-white short:text-xl">{card.title}</h2>
       <ul className="flex flex-col gap-2 short:gap-1.5">
-        {card.points.map(({ icon, text }) => (
-          // The text flows around the icon, and each sentence starts on its own line, so a point is not one block.
-          <li key={text} className="flow-root rounded-md bg-surface px-3.5 py-3 short:py-1.5">
-            <KeepIcon name={icon} className="float-left mt-0.5 mr-3 h-7 w-7 text-accent-ink" />
-            <div className="flex flex-col gap-1.5 leading-snug short:gap-1">
-              {text.split(/(?<=\.)\s+/).map((sentence) => (
-                <Explained key={sentence} text={sentence} className="[&_span]:font-extrabold" />
-              ))}
-            </div>
-          </li>
-        ))}
+        {card.points.map(({ icon, text: written }) => {
+          const text = typeof written === "string" ? written : written[persona];
+          return (
+            // The text flows around the icon, and each sentence starts on its own line, so a point is not one block.
+            <li key={text} className="flow-root rounded-md bg-surface px-3.5 py-3 short:py-1.5">
+              <KeepIcon name={icon} className="float-left mt-0.5 mr-3 h-7 w-7 text-accent-ink" />
+              <div className="flex flex-col gap-1.5 leading-snug short:gap-1">
+                {text.split(/(?<=\.)\s+/).map((sentence) => (
+                  <Explained key={sentence} text={sentence} className="[&_span]:font-extrabold" />
+                ))}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </article>
   );

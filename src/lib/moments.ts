@@ -5,7 +5,18 @@ import { SKILLS, skillLabels, skillLevel, skillXp, type Skill } from "./skills";
 import type { Goal } from "./sync";
 
 /** Practice time of one local day, and whether "Dagdoel gehaald" was already shown that day. */
-export type Today = { day: string; seconds: number; goalShown: boolean };
+export type Today = {
+  day: string;
+  seconds: number;
+  goalShown: boolean;
+  /** The part of `seconds` that the account holds already (lib/practiceSync.ts). */
+  stored?: number;
+  /**
+   * Being written to the account: it held `base`, and `amount` of this device goes on top.
+   * `repeated` once it was sent a second time: then either of the two can be the one that landed.
+   */
+  sending?: { base: number; amount: number; repeated?: boolean };
+};
 
 /** A pause longer than this does not count as practice. */
 const MAX_STEP_SECONDS = 60;
@@ -94,8 +105,8 @@ export function resultMoments(run: {
   perfect: boolean;
   goal: Goal | null;
   today: Today | null;
-  /** Practice time is only counted on this device: with an account the line says so. */
-  signedIn?: boolean;
+  /** A signed-in player whose practice time is counted on this device only: the line says so. */
+  thisDeviceOnly?: boolean;
   day: string;
 }): Moment[] {
   const { before, after, levelId, perfect, goal, day } = run;
@@ -115,7 +126,7 @@ export function resultMoments(run: {
 
   const practice = practiceOn(run.today, day);
   if (goal && !practice.goalShown && practice.seconds >= goal * 60) {
-    out.push({ id: "goal", text: `Dagdoel gehaald: ${goal} minuten${run.signedIn ? " op dit apparaat" : ""}. Meer mag, hoeft niet.` });
+    out.push({ id: "goal", text: `Dagdoel gehaald: ${goal} minuten${run.thisDeviceOnly ? " op dit apparaat" : ""}. Meer mag, hoeft niet.` });
   }
 
   const xpBefore = skillXp(before);

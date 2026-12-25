@@ -72,7 +72,7 @@ export function PathView() {
             <PersonIcon />
           </Link>
         </div>
-        {today && goal && <GoalBar goal={goal} today={practice} day={today} signedIn={account.status === "user"} />}
+        {today && goal && <GoalBar goal={goal} today={practice} day={today} thisDeviceOnly={account.status === "user" && !device.inAccount} />}
         {/* In the header, so it stays in view although the path opens further down. */}
         {!finished && streakCard && (
           <p className={`mt-2 flex items-center gap-2 text-sm font-extrabold leading-snug ${
@@ -335,12 +335,12 @@ function useCurrentNode(target: string | null) {
 }
 
 /**
- * Today's practice time against the daily goal. It is only counted on this device, so a signed-in
- * player, whose XP and streak do follow the account, is told so.
+ * Today's practice time against the daily goal. While the account cannot hold it, a signed-in
+ * player, whose XP and streak do follow the account, is told it counts this device.
  */
-function GoalBar({ goal, today, day, signedIn }: { goal: Goal; today: Today | null; day: string; signedIn: boolean }) {
+function GoalBar({ goal, today, day, thisDeviceOnly }: { goal: Goal; today: Today | null; day: string; thisDeviceOnly: boolean }) {
   const { done, minutes, pct } = goalProgress(today, goal, day);
-  const here = signedIn ? " op dit apparaat" : "";
+  const here = thisDeviceOnly ? " op dit apparaat" : "";
   return (
     <div className="mt-2 flex items-center gap-2 text-sm font-extrabold">
       <span className={`whitespace-nowrap ${done ? "text-success-ink" : "text-ink-muted"}`}>{done ? "Dagdoel gehaald ✓" : `Dagdoel${here}`}</span>

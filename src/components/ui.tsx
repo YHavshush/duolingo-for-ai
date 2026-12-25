@@ -110,7 +110,7 @@ export function Picked({ ok }: { ok: boolean }) {
     <span
       aria-hidden="true"
       data-picked=""
-      className={`absolute -top-3 right-0 grid h-5 w-5 place-items-center rounded-full border-2 border-current bg-surface text-xs font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}
+      className={`absolute -top-2.5 right-0 grid h-4 w-4 place-items-center rounded-full border-2 border-current bg-surface text-[10px] leading-none font-extrabold ${ok ? "text-success-ink" : "text-error-ink"}`}
     >
       {ok ? "✓" : "✗"}
     </span>

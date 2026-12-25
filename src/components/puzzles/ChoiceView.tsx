@@ -1,7 +1,7 @@
 "use client";
 
 import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, TrueToSourcePuzzle } from "@/content/types";
-import { shuffled, splitRemark, toolFor } from "@/lib/game";
+import { shuffled, splitRemark, toolFor, unquoteAlike } from "@/lib/game";
 import { answerLines, capital } from "@/lib/text";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
@@ -19,19 +19,18 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
   const outputs: Record<string, Output> | undefined =
     puzzle.type === "welke-is-beter" ? puzzle.outputs : puzzle.type === "stuur-bij" ? puzzle.results : undefined;
   const letter = (i: number) => (numbered ? options[i].id : LETTERS[i]);
+  const split = options.map((o) => splitRemark(outputs?.[o.id]?.text ?? ""));
+  const shown = unquoteAlike(split.map((s) => answerLines(capital(s.answer))));
 
   return (
     <div className="flex flex-col gap-4">
       {puzzle.type === "klopt-dit" && puzzle.tool && (
         <p className="eyebrow mt-3">{puzzle.tool} maakte hiervan:</p>
       )}
-      {checked && puzzle.type === "welke-is-beter" && puzzle.followUp && (
-        <Rich text={`Later vraag je: "${puzzle.followUp}"`} />
-      )}
       {/* The order stays the same after checking, so the letters still read A, B, C. */}
       {options.map((o, i) => {
         const output = checked ? outputs?.[o.id] : undefined;
-        const { answer: said, remark } = splitRemark(output?.text ?? "");
+        const { remark } = split[i];
         const right = o.id === puzzle.correctId;
         // What this option gives back stays with the option, so both are read together.
         const result = output && (
@@ -40,7 +39,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
               <p className="eyebrow">
                 {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {toolFor(puzzle)}
               </p>
-              <Rich text={answerLines(capital(said))} />
+              <Rich text={shown[i]} />
             </div>
             {/* Outside the block: these are not the assistant's words. */}
             {remark && <p className="px-3.5 text-sm text-ink-muted">{capital(remark)}</p>}

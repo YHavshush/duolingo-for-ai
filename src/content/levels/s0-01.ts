@@ -21,7 +21,7 @@ export default level({
         ],
       }),
     }),
-    card(3, "**AI is breder dan chatten.**", {
+    card(2, "**AI is breder dan chatten.**", {
       tiles: [
         { icon: "target", title: "Eén vaste taak", text: "Je spamfilter en je navigatie gebruiken vaak ook AI." },
         { icon: "chat", title: "Allerlei klussen", text: "Een **assistent** is AI waar je mee praat." },
