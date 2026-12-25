@@ -26,19 +26,17 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
         <h2 className="text-lg">{feedback.summary}</h2>
       </div>
-      {pieces.some((m) => m.id) && (
-        <p className="quote whitespace-pre-wrap leading-loose">
-          {pieces.map(({ text, id }, i) =>
-            id ? (
-              <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
-                {text}
-              </mark>
-            ) : (
-              text
-            ),
-          )}
-        </p>
-      )}
+      <p className="quote whitespace-pre-wrap leading-loose wrap-anywhere">
+        {pieces.map(({ text, id }, i) =>
+          id ? (
+            <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
+              {text}
+            </mark>
+          ) : (
+            text
+          ),
+        )}
+      </p>
       {found.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label="Zit erin">
           {found.map((part) => (
@@ -60,19 +58,26 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         </ul>
       )}
       {missing.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label="Mist nog">
+        <ul className="flex flex-col gap-2" aria-label={feedback.simple ? "Nog niet gezien" : "Mist nog"}>
           {missing.map((part) => (
             <li key={part.id} className="flex gap-2">
               <span aria-hidden="true" className="text-ink-muted">
                 ○
               </span>
               <span>
-                <strong>{part.label}</strong> mist nog
+                <strong>{part.label}</strong> {feedback.simple ? "zie ik nog niet" : "mist nog"}
                 <span className="block text-sm">{part.tip}</span>
               </span>
             </li>
           ))}
         </ul>
+      )}
+      {feedback.simple && (
+        <p className="text-sm text-ink-muted">
+          {missing.length > 0
+            ? "Ik let op vaste woorden. Staat iets er al in, dan mag je die tip overslaan."
+            : "Ik let op vaste woorden, dus een kleur kan er weleens naast zitten."}
+        </p>
       )}
       {feedback.warnings.map((w) => (
         <p key={w} className="quote text-sm">

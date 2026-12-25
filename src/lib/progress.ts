@@ -46,6 +46,11 @@ export function applyLessonResult(
   };
 }
 
+/** A finished review counts as a day of practice, but finishes no level. */
+export function applyReviewResult(p: Progress, xp: number, today: string): Progress {
+  return { ...p, xp: p.xp + xp, streak: nextStreak(p.streak, p.lastDay, today), lastDay: today };
+}
+
 /** Streak shown to the user: 0 once a full day has been missed. */
 export function visibleStreak(p: Progress, today: string): number {
   if (!p.lastDay) return 0;

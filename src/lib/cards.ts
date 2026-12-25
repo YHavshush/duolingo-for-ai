@@ -1,7 +1,7 @@
 /** How an explanation card is laid out: a heading, and short pages instead of one wall of text. */
 
 const PAGE_WORDS = 40;
-const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const words = (text: string) => text.split(/[\s|]+/).filter((w) => w && !/^-+$/.test(w)).length;
 
 /** A card that opens with a bold phrase ending in punctuation gets that phrase as its heading. */
 export function cardHeading(text: string): { heading: string | null; body: string } {

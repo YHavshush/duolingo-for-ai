@@ -4,7 +4,7 @@ import data from "./models.json";
 export const models = data;
 
 export function familyOf(model: string) {
-  const family = data.families.find((f) => f.models.includes(model));
+  const family = data.families.find((f) => (f.models as string[]).includes(model));
   if (!family) throw new Error(`Unknown model "${model}"`);
   return family;
 }

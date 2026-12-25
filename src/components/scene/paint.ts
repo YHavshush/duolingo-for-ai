@@ -31,7 +31,7 @@ export function paintPeople(svg: SVGSVGElement, round: Round, mood: (i: number) 
 /** A fresh stage: the room (as the outcome leaves it) with empty layers on top. */
 export function paintRoom({ svg, bubble }: Stage, round: Round, outcome: Outcome | null, uid: string) {
   const room = outcome ? outcome.room(uid) : round.emptyRoom(uid);
-  svg.innerHTML = `<g class="scene-room">${room}</g><g class="scene-people"></g>${table}<rect class="scene-dark" y="-142" width="400" height="502" fill="#0a1040" opacity="${outcome?.dark ? 0.5 : 0}"/><g class="scene-prop"></g><g class="scene-extra"></g><g class="scene-robot"></g><g class="scene-conf"></g>`;
+  svg.innerHTML = `<g class="scene-room">${room}</g><g class="scene-people"></g>${table}<rect class="scene-dark" y="-172" width="400" height="532" fill="#0a1040" opacity="${outcome?.dark ? 0.5 : 0}"/><g class="scene-prop"></g><g class="scene-extra"></g><g class="scene-robot"></g><g class="scene-conf"></g>`;
   bubble.hidden = true;
 }
 
@@ -47,6 +47,10 @@ export function paintRest(stage: Stage, round: Round, outcome: Outcome | null, u
 
 /** Just above the heads of the back row, so that a bubble never covers a face. */
 const ABOVE_TEAM = 113;
+
+/** A cake so tall that a bubble above it reaches the robot's own bubble. */
+export const isTall = ({ svg }: Stage, round: Round) =>
+  round.id === "taart" && (part(svg, "prop") as SVGGElement).getBBox().y - 6 < ABOVE_TEAM;
 
 /** A speech bubble above whoever reacts. */
 export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at, text }: Reaction) {

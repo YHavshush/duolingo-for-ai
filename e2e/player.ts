@@ -173,6 +173,17 @@ export class Player {
     return level;
   }
 
+  /** From the result past the card you keep, to what comes after it. */
+  async takeCard(id: string) {
+    const next = this.page.locator("main button.btn:visible").last();
+    await next.click();
+    const card = levels.find((l) => l.id === id)!.remember;
+    if (!card) return;
+    await this.page.getByRole("heading", { name: card.title, exact: true }).waitFor();
+    await this.look(`${id}-keep-card`);
+    await next.click();
+  }
+
   private async answer(puzzle: Puzzle, wrong: boolean) {
     const { page } = this;
     const option = (text: string) => page.locator("section button.opt:visible").filter({ has: page.getByText(text, { exact: true }) }).first();
@@ -314,6 +325,10 @@ export async function start(p: Player, persona: Persona, measure = true) {
     await p.closeup(`vraag${i + 1}`, page.locator("main:visible"));
     await (typeof choice === "number" ? options.nth(choice) : options.filter({ hasText: choice })).click();
   }
+  await p.button("Start je eerste level").waitFor();
+  await p.look("plan");
+  await p.closeup("plan", page.locator("main:visible"));
+  await p.button("Start je eerste level").click();
   if (!measure && p.events.length !== before) p.problem("measured after \"Liever niet\"");
 }
 

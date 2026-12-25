@@ -13,30 +13,29 @@ test.concurrent("signing out while saving fails", async () => {
   try {
     await start(p, "kantoor");
     await p.level("0.1", "kantoor", false);
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard("0.1");
     await p.button("Overslaan").click();
     await signUp(p, email);
     await p.button("Start").waitFor();
     await p.context.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "{}" }));
     await p.level("0.2", "kantoor", false);
-    await page.goto(`${BASE}/account`);
-    await page.getByRole("tab", { name: "instellingen" }).click();
+    await page.goto(`${BASE}/instellingen`);
     await p.button("Uitloggen").click();
     await page.getByText("Je laatste voortgang is nog niet opgeslagen").waitFor(SLOW);
     await expect.poll(() => page.getByText("Je laatste voortgang is nog niet opgeslagen").evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
     await p.look("sign-out-unsaved");
     await p.button("Toch uitloggen").waitFor();
     // Coming back later, the first tap warns again.
+    await p.link("Terug naar je account").click();
     await p.link("Terug naar het pad").click();
     await nextLevel().waitFor();
     await page.getByRole("link", { name: "Account", exact: true }).click();
-    await page.getByRole("tab", { name: "instellingen" }).click();
+    await p.link("Instellingen").click();
     await p.button("Uitloggen").waitFor();
 
     // Saving works again: signing out keeps everything.
     await p.context.unroute("**/rest/v1/**");
     await page.reload();
-    await page.getByRole("tab", { name: "instellingen" }).click();
     await p.button("Uitloggen").click();
     await p.button("Begin").waitFor();
     await page.goto(`${BASE}/inloggen`);
@@ -55,8 +54,7 @@ test.concurrent("signing out while saving fails", async () => {
     await p.context.unroute("**/rest/v1/progress**");
 
     // The account cannot be read after logging in: say so, and recover without a reload.
-    await page.goto(`${BASE}/account`);
-    await page.getByRole("tab", { name: "instellingen" }).click();
+    await page.goto(`${BASE}/instellingen`);
     await p.button("Uitloggen").click();
     await p.button("Begin").waitFor();
     // No answer at all, as on a train: the app must give up by itself.
@@ -69,16 +67,17 @@ test.concurrent("signing out while saving fails", async () => {
     await p.look("login-read-failed");
     await p.context.unroute("**/rest/v1/**");
     await page.getByRole("link", { name: "Account", exact: true }).click();
-    await page.getByRole("tab", { name: "instellingen" }).click();
-    await page.getByRole("button", { name: "10 min" }).click();
+    await p.link("Instellingen").click();
+    await page.getByRole("button", { name: "Dagdoel" }).click();
+    await page.getByRole("button", { name: "10 minuten per dag" }).click();
+    await p.link("Terug naar je account").click();
     await p.link("Terug naar het pad").click();
     await page.locator('a[href="/les/0.3"]:visible').first().waitFor();
 
     // Whoever signs out anyway starts clean, also when the login server is out of reach.
     await p.context.route("**/auth/v1/logout**", (route) => route.abort());
     await p.context.route("**/rest/v1/**", (route) => route.fulfill({ status: 503, body: "{}" }));
-    await page.goto(`${BASE}/account`);
-    await page.getByRole("tab", { name: "instellingen" }).click();
+    await page.goto(`${BASE}/instellingen`);
     await p.button("Uitloggen").click();
     await p.button("Toch uitloggen").click(SLOW);
     await p.button("Begin").waitFor(SLOW);

@@ -21,14 +21,14 @@ test.concurrent("the mails", async () => {
   const other = await (await p.browser.newContext({ viewport: { width: 390, height: 844 }, locale: "nl-NL" })).newPage();
   other.setDefaultTimeout(10_000);
   const settings = async () => {
-    await page.goto(`${BASE}/account`);
-    await page.getByRole("tab", { name: "instellingen" }).click();
+    await page.goto(`${BASE}/instellingen`);
+    await page.getByRole("button", { name: "Herinnering" }).click();
     return page.getByRole("switch", { name: /Dagelijkse herinnering/ });
   };
   try {
     await start(p, "kantoor");
     await p.level("0.1", "kantoor", false);
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard("0.1");
     await p.button("Overslaan").click();
     await signUp(p, email);
     await p.level("0.2", "kantoor", false);
@@ -68,6 +68,9 @@ test.concurrent("the mails", async () => {
     await other.getByText("je krijgt geen herinneringen meer").waitFor();
     expect(enabled()).toBe(false);
     expect(await (await settings()).getAttribute("aria-checked")).toBe("false");
+
+    await p.button("Klaar").click();
+    await page.getByRole("button", { name: "Herinnering Uit" }).waitFor();
 
     // A forgotten password, with the mail opened on another device.
     await p.button("Uitloggen").click();

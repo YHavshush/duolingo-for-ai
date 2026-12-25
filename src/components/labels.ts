@@ -4,6 +4,9 @@ import type { Goal } from "@/lib/sync";
 
 export const personaLabels: Record<Persona, string> = { kantoor: "Ik werk op kantoor", student: "Ik studeer" };
 
+/** The same choice in one word, for a row in the settings. */
+export const personaShort: Record<Persona, string> = { kantoor: "Kantoor", student: "Studie" };
+
 export const focusLabels: Record<Focus, string> = {
   mail: "Betere mails schrijven",
   samenvatten: "Teksten samenvatten",

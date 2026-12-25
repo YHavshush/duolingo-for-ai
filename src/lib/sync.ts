@@ -2,6 +2,7 @@ import { emptyProgress, mergeProgress, type Progress } from "./progress";
 import type { Persona } from "@/content/types";
 import type { Focus } from "./focus";
 import type { Today } from "./moments";
+import type { ReviewItem } from "./review";
 
 export const EXPERIENCES = ["nieuw", "soms", "vaak"] as const;
 export type Experience = (typeof EXPERIENCES)[number];
@@ -27,6 +28,8 @@ export type DeviceState = Settings & {
   focus: Focus | null;
   /** Today's practice time for the daily goal. Kept on this device only. */
   today: Today | null;
+  /** Missed questions that come back on a later day. Kept on this device only. */
+  review: ReviewItem[];
 };
 
 export const emptyDevice: DeviceState = {
@@ -38,6 +41,7 @@ export const emptyDevice: DeviceState = {
   onboarded: false,
   focus: null,
   today: null,
+  review: [],
   progress: emptyProgress,
 };
 
@@ -111,6 +115,7 @@ export function mergeAccount(device: DeviceState, userId: string, profile: Profi
     onboarded: true,
     focus: local.focus,
     today: local.today,
+    review: local.review,
     persona: profile.persona,
     experience: profile.experience ?? local.experience,
     goal: profile.daily_goal ?? local.goal,

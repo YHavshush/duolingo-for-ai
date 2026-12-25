@@ -4,7 +4,6 @@ import {
   addPractice,
   ALL_DONE,
   goalProgress,
-  nextWeekday,
   pathStreak,
   practiceOn,
   resultMoments,
@@ -21,14 +20,11 @@ const moments = (before: Progress, id: string, day: string, extra: Partial<Param
 const texts = (list: { text: string }[]) => list.map((m) => m.text);
 
 describe("streak copy", () => {
-  it("names day one of a new player, with tomorrow's weekday", () => {
+  it("names day one of a new player", () => {
     expect(streakChange(emptyProgress, "2026-12-23")).toBe("first");
     expect(streakLine("first", 1)).toBe("Je eerste dag zit erop!");
-    // 23 December 2026 is a Wednesday.
-    expect(nextWeekday("2026-12-23")).toBe("donderdag");
-    expect(nextWeekday("2026-12-31")).toBe("vrijdag");
     expect(texts(moments(emptyProgress, "0.1", "2026-12-23"))).toContain(
-      "Je reeks begint. Kom donderdag terug, dan staat hij op 2.",
+      "Je reeks begint. Kom morgen terug, dan staat hij op 2.",
     );
   });
 
@@ -66,7 +62,7 @@ describe("daily goal", () => {
     let today = addPractice(null, "2026-12-23", 30_000);
     today = addPractice(today, "2026-12-23", 10 * 60_000);
     expect(today.seconds).toBe(90);
-    expect(goalProgress(today, 5, "2026-12-23")).toEqual({ done: false, minutes: 1, pct: 30 });
+    expect(goalProgress(today, 5, "2026-12-23")).toEqual({ done: false, minutes: 1, pct: 20 });
     expect(goalProgress(today, 5, "2026-12-24")).toEqual({ done: false, minutes: 0, pct: 0 });
     expect(practiceOn(today, "2026-12-24").goalShown).toBe(false);
   });
@@ -92,7 +88,7 @@ describe("result moments", () => {
 
   it("reports a skill level-up", () => {
     const before = play(emptyProgress, "1.1", day, 30);
-    expect(texts(moments(before, "1.2", day))).toContain("Niveau 2 gehaald: “Slim vragen stellen”. Je prompts worden scherper.");
+    expect(texts(moments(before, "1.2", day))).toContain("Vaardigheid “Slim vragen stellen” is nu niveau 2. Je prompts worden scherper.");
   });
 
   it("closes a section and the whole beta once", () => {

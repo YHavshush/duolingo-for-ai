@@ -22,22 +22,23 @@ import {
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { planScroll } from "@/lib/scroll";
-import { LEVEL_SKILL, skillXp } from "@/lib/skills";
 import { signal } from "@/lib/feedback";
 import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
 import { CardView } from "./CardView";
+import { NewCardScreen } from "./KeepCard";
 import { Mascot, type Pose } from "./Mascot";
 import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
 import { Modal } from "./Modal";
 import { MoreBelow } from "./MoreBelow";
+import { NextButton } from "./NextButton";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
-import { Rich } from "./ui";
+import { Explained, Rich } from "./ui";
 import { YourTurnScreen } from "./YourTurnScreen";
 
 /** Keeps out visitors without an account and levels that are still locked. */
@@ -128,7 +129,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
   const check = level.kind === "check";
   const count = level.puzzles.length;
   // Roughly half a minute per question, plus the cards.
-  const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length) * 0.4));
+  const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length + (level.remember ? 1 : 0)) * 0.4));
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-4 pb-6">
       <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
@@ -172,7 +173,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [checked, setChecked] = useState<{ ok: boolean } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [step, setStep] = useState<"result" | "question" | "yourTurn">("result");
+  const [step, setStep] = useState<"result" | "card" | "question" | "yourTurn">("result");
   const section = useRef<HTMLElement>(null);
   const [material, setMaterial] = useState<"unseen" | "open" | "closed">("unseen");
   // The explanation folds away when the answer does not fit above the sheet.
@@ -202,11 +203,15 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
   }, [checked, folded]);
 
   if (result) {
+    const afterCard = () => setStep(level.appQuestion ? "question" : "yourTurn");
+    if (step === "card" && level.remember) {
+      return <NewCardScreen level={level} card={level.remember} isNew={!result.replay} onNext={afterCard} />;
+    }
     if (step === "yourTurn") return <YourTurnScreen level={level} persona={persona} />;
     if (step === "question" && level.appQuestion) {
       return <AppQuestionScreen question={level.appQuestion} onNext={() => setStep("yourTurn")} />;
     }
-    return <ResultScreen level={level} result={result} onNext={() => setStep(level.appQuestion ? "question" : "yourTurn")} />;
+    return <ResultScreen level={level} result={result} onNext={level.remember ? () => setStep("card") : afterCard} />;
   }
 
   const total = level.puzzles.length;
@@ -292,16 +297,13 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
     if (moments.some((m) => m.id === "goal")) {
       writeDevice({ ...device, today: { ...practiceOn(device.today, day), goalShown: true } });
     }
-    const skill = LEVEL_SKILL[level.id];
     setResult({
       xp,
       accuracy,
-      questions: total,
       perfect: mistakes === 0,
       streak: visibleStreak(progress, day),
       change: streakChange(before, day),
-      skillBefore: skillXp(before)[skill],
-      skillAfter: skillXp(progress)[skill],
+      replay: before.completed[level.id] !== undefined,
       progress,
       moments,
     });
@@ -312,7 +314,7 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-3 px-4 pt-3 pb-2">
+      <header className="flex items-center gap-3 pr-5 pl-4 pt-3 pb-2">
         <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
           ×
         </Link>
@@ -350,6 +352,15 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
           // From the top, so the question stays where it is between questions and on checking.
           <div key={turn} className="flex flex-col gap-4 short:gap-2">
             {repeat && <p className="eyebrow -mb-3 short:-mb-1">Even herhalen</p>}
+            {slot.tip && !repeat && (
+              <div className="flex items-center gap-3">
+                <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
+                <div className="bubble bubble-left !text-base short:!py-1 short:after:hidden">
+                  <p className="eyebrow">Tip</p>
+                  <Explained text={slot.tip} className="font-body" />
+                </div>
+              </div>
+            )}
             <h1 className={puzzle.type === "bouw" ? "text-lg" : "text-xl"}>
               <Rich text={puzzle.question} />
             </h1>
@@ -391,9 +402,9 @@ function Run({ level, persona, onFinished }: { level: Level; persona: Persona; o
 
       {card ? (
         <Footer>
-          <button type="button" className="btn" onClick={nextCard}>
+          <NextButton key={`${seenCards}-${page}`} onClick={nextCard}>
             Verder
-          </button>
+          </NextButton>
         </Footer>
       ) : checked ? (
         <FeedbackSheet
@@ -493,9 +504,9 @@ function FeedbackSheet({
         </p>
       )}
       {!ok && <p className="text-sm font-extrabold">Deze vraag komt straks terug.</p>}
-      <button type="button" className={`btn ${ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
+      <NextButton className={ok ? "btn-ok" : "btn-err"} onClick={onNext}>
         Verder
-      </button>
+      </NextButton>
     </footer>
   );
 }

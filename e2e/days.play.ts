@@ -14,7 +14,7 @@ test.concurrent("the days after the first", async () => {
   const play = async (id: string) => {
     await nextLevel().click();
     await p.level(id, "kantoor", "last");
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard(id);
     await p.button("Overslaan").click();
     await nextLevel().waitFor();
   };
@@ -22,7 +22,7 @@ test.concurrent("the days after the first", async () => {
     await page.clock.install({ time: begin });
     await start(p, "kantoor");
     await p.level("0.1", "kantoor", "last");
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard("0.1");
     await p.button("Overslaan").click();
     await signUp(p, `dagen-${begin}@example.test`);
 
@@ -106,6 +106,11 @@ test.concurrent("the days after the first", async () => {
       await p.look(`bonus-${round}-win`);
       // Leaving and coming back starts over, at the top.
       await page.getByRole("link", { name: "Terug naar het pad" }).first().click();
+      // Back at the bonus cards, not at the current level.
+      await expect.poll(() => card.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight;
+      }), { message: `${round} comes back at its card` }).toBe(true);
       await card.click();
       await p.button("Geef de opdracht").waitFor();
       expect(await page.locator("textarea:visible").inputValue()).toBe(first);

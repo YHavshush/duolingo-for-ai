@@ -15,8 +15,8 @@ export function ShareButton() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      <button type="button" className="btn btn-sec" onClick={share}>
+    <div className="flex w-full flex-col">
+      <button type="button" className="textlink" onClick={share}>
         Stuur naar een collega
       </button>
       <p role="status" className="text-center text-sm font-bold break-words text-ink-muted empty:hidden">
