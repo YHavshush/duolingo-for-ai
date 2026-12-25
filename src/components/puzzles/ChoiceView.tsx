@@ -1,12 +1,11 @@
 "use client";
 
-import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, Tool, TrueToSourcePuzzle } from "@/content/types";
-import { keptTogether, shuffled } from "@/lib/game";
+import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, TrueToSourcePuzzle } from "@/content/types";
+import { keptTogether, toolFor, shuffled } from "@/lib/game";
 import { answerLines, capital } from "@/lib/text";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
-const TOOLS: Tool[] = ["ChatGPT", "Gemini", "Copilot", "Claude"];
 const LETTERS = "ABCDEFGH";
 
 type Choice = BetterPuzzle | CheckFirstPuzzle | SteerPuzzle | TrueToSourcePuzzle;
@@ -38,8 +37,6 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
         const i = options.indexOf(o);
         const output = checked ? outputs?.[o.id] : undefined;
         const right = o.id === puzzle.correctId;
-        // Examples without a fixed tool rotate the name, so no assistant is "the" one.
-        const tool = output?.tool ?? TOOLS[(seed + i) % TOOLS.length];
         return (
           <div key={o.id} className="flex flex-col gap-2">
             <button
@@ -62,7 +59,7 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
                 data-more={right ? "" : undefined}
               >
                 <p className="eyebrow">
-                  {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {tool}
+                  {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {toolFor(puzzle)}
                 </p>
                 <Rich text={answerLines(capital(output.text))} />
               </div>
