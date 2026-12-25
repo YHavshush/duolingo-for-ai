@@ -11,8 +11,11 @@ export type Today = {
   goalShown: boolean;
   /** The part of `seconds` that the account holds already (lib/practiceSync.ts). */
   stored?: number;
-  /** Being written to the account: it held `base`, and `amount` of this device goes on top. */
-  sending?: { base: number; amount: number };
+  /**
+   * Being written to the account: it held `base`, and `amount` of this device goes on top.
+   * `repeated` once it was sent a second time: then either of the two can be the one that landed.
+   */
+  sending?: { base: number; amount: number; repeated?: boolean };
 };
 
 /** A pause longer than this does not count as practice. */

@@ -37,8 +37,10 @@ export function addUp(today: Today | null, row: PracticeRow, day: string): Today
   if (sent && account >= sent.base + sent.amount) unsent -= sent.amount;
   unsent = Math.max(unsent, 0);
   // It may still be on its way: exactly the same again, so only one of the two can land.
-  const amount = sent?.base === account ? sent.amount : Math.max(0, Math.min(Math.floor(unsent), DAY_SECONDS - account));
-  return { ...mine, seconds: account + unsent, stored: account, sending: amount ? { base: account, amount } : undefined };
+  const repeated = sent?.base === account;
+  const amount = repeated ? sent.amount : Math.max(0, Math.min(Math.floor(unsent), DAY_SECONDS - account));
+  const sending = amount ? { base: account, amount, ...(repeated ? { repeated } : {}) } : undefined;
+  return { ...mine, seconds: account + unsent, stored: account, sending };
 }
 
 /** The endings of both, per round. */
@@ -118,7 +120,8 @@ function settle(day: string, sent: { base: number; amount: number }, landed: boo
       ...today,
       // The larger one, so that settling twice (two tabs) counts once.
       stored: landed ? Math.max(today.stored ?? 0, sent.base + sent.amount) : today.stored,
-      sending: same ? undefined : today.sending,
+      // Not written, but another tab sent it again: that one may have landed, so the next read tells.
+      sending: same && (landed || !today.sending?.repeated) ? undefined : today.sending,
     },
   });
 }

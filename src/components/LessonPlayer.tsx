@@ -18,6 +18,7 @@ import {
   isFinished,
   lessonXp,
   localDay,
+  nameSentence,
   puzzleFor,
   recordAnswer,
   restoreRun,
@@ -323,6 +324,8 @@ export function Run({
   const puzzle = puzzleFor(slot, persona);
   // Right before, asked again so that a missed question does not come back right away.
   const repeat = run.done.includes(slot.id);
+  const better = checked && !checked.ok && answer ? betterParts(puzzle, answer) : [];
+  const numbered = puzzle.type === "klopt-dit";
   const share = barShare(barDone(run, checked?.ok ?? null, total), nudges, total);
 
   function nextCard() {
@@ -494,7 +497,8 @@ export function Run({
           // From the top, so the question stays where it is between questions and on checking.
           <div key={turn} className="flex flex-col gap-4 short:gap-2">
             {(repeat || again) && <p className="eyebrow -mb-3 short:-mb-1">{repeat ? "Even herhalen" : "Nog een keer"}</p>}
-            {slot.tip && !repeat && (
+            {/* A build places its tip itself: up here it pushes the first choice off a phone screen. */}
+            {slot.tip && !repeat && puzzle.type !== "bouw" && (
               <div className="flex items-center gap-3">
                 <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
                 <div className="bubble bubble-left !text-base short:!py-1 short:after:hidden">
@@ -529,7 +533,14 @@ export function Run({
               checked={checked !== null}
               onAnswer={setAnswer}
               seed={seedOf(slot.id) + turn}
+              tip={repeat ? undefined : slot.tip}
             />
+            {/* With three weak pieces the sheet is full: the reason then stands on the page. */}
+            {better.length >= 3 && puzzle.type === "bouw" && (
+              <p>
+                <strong>Waarom:</strong> {capital(puzzle.why)}
+              </p>
+            )}
           </div>
         )}
       </section>
@@ -584,13 +595,13 @@ export function Run({
           partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
-          better={!checked.ok && answer ? betterParts(puzzle, answer) : []}
+          better={better}
           // These say nothing without the screen they belong to.
           question={asked && !crowded && !BARE_QUESTIONS.includes(puzzle.question) ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
           folded={folded}
-          picked={hiddenPick}
-          right={hiddenRight}
+          picked={hiddenPick && (numbered ? `zin ${hiddenPick}` : hiddenPick)}
+          right={hiddenRight && (numbered ? nameSentence(puzzle.question, hiddenRight) : `Goed is ${hiddenRight}.`)}
           onNext={next}
         />
       ) : (
@@ -693,7 +704,7 @@ function FeedbackSheet({
   folded: boolean;
   /** The learner's own wrong pick, when it is out of view. */
   picked: string | null;
-  /** The right answer's letter, when that one is out of view after a mistake. */
+  /** Names the right answer, when that one is out of view after a mistake. */
   right: string | null;
   onNext: () => void;
 }) {
@@ -727,7 +738,7 @@ function FeedbackSheet({
         )}
       </div>
       {(picked || right) && (
-        <p className="font-extrabold">{[picked && `Jij koos ${picked}.`, right && `Goed is ${right}.`].filter(Boolean).join(" ")}</p>
+        <p className="font-extrabold">{[picked && `Jij koos ${picked}.`, right].filter(Boolean).join(" ")}</p>
       )}
       {better.length > 0 ? (
         // Never cut off: this is the answer to their own mistake.
@@ -737,7 +748,7 @@ function FeedbackSheet({
               <strong>Sterker ({label}):</strong> {text}
             </p>
           ))}
-          {/* With three weak pieces the sheet is full. */}
+          {/* With three weak pieces the page says it, under the build. */}
           {why && better.length < 3 && (
             <p>
               <strong>Waarom:</strong> {capital(why)}

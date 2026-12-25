@@ -57,6 +57,18 @@ export type Answer =
   | { type: "waar-of-niet-waar"; values: Record<string, boolean> }
   | { type: "wat-is-dit-stuk" | "koppel" | "sorteer" | "welke-functie"; mapping: Record<string, string> };
 
+/** The sentence that had to be tapped, in the words of its question: "Goed is 2" reads as "2 is true". */
+export function nameSentence(question: string, number: string): string {
+  const wrong = /met de bron/.test(question)
+    ? "klopt niet met de bron"
+    : /uit de bron/.test(question)
+      ? "komt niet uit de bron"
+      : /in de bron/.test(question)
+        ? "staat niet in de bron"
+        : "is fout";
+  return `Zin ${number} ${wrong}.`;
+}
+
 export function checkAnswer(puzzle: Puzzle, answer: Answer): boolean {
   if (answer.type !== puzzle.type) return false;
   switch (puzzle.type) {

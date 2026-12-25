@@ -8,7 +8,7 @@ import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** bouw: fill the coloured gaps of a prompt one by one; a bar per part shows how strong each one is. */
-export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleViewProps<BuildPuzzle>) {
+export function BuildView({ puzzle, answer, checked, onAnswer, seed, tip }: PuzzleViewProps<BuildPuzzle>) {
   const picks: (GapPick | null)[] = puzzle.gaps.map((_, i) => (answer && "picks" in answer ? answer.picks[i] : null));
   const [open, setOpen] = useState(0);
   const [own, setOwn] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
 
   return (
     <div className="flex flex-col gap-4 short:gap-2">
-      <p className={`card build whitespace-pre-line ${grades ? "!leading-[2.1]" : ""}`} data-wrong={grades && strong + ownCount < puzzle.gaps.length ? "" : undefined}>
+      <p className="card build whitespace-pre-line" data-wrong={grades && strong + ownCount < puzzle.gaps.length ? "" : undefined}>
         {text.map((part, i) => (
           <span key={i}>
             {part}
@@ -116,6 +116,8 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
           <p className="eyebrow">
             Stap {open + 1} van {puzzle.gaps.length}: {gapLabels[gap.part]}
           </p>
+          {/* From the second step on: there it helps, and the first choice stays on a phone screen. */}
+          {tip && open > 0 && <p className="text-ink-muted">Tip: {tip}</p>}
           {shuffled(gap.options, seed + open).map((o) => {
             const pick = picks[open];
             return (

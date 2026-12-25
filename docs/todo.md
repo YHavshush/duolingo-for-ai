@@ -39,9 +39,20 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Op de telefoon staat er op /kort tussen de eerste en laatste knop lang geen knop (meelopende knop overwegen).
 - [ ] /kort geeft `?via=` niet door aan de app: zonder dat meten we niet via welke link iemand op de landingspagina kwam (src/lib/share.ts).
 - [ ] Kleine punten uit de review van /kort: "Liever niet" in het vel "Wat we meten" valt op 390 x 664 bijna van het scherm; startvraag 3 noemt "level 1.9"; de terugpijl staat 10px naast de kantlijn; de kleurvlakken op /kort zijn op laptop niet even hoog.
+- [ ] 1.7 invulvraag: "Zo blijft het goede staan" legt de fout niet uit; lestekst, wacht op akkoord van Yonathan (punt 2). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.10: de uitleg zegt "opnieuw lezen", het stuk zegt "niet gelezen"; lestekst, wacht op akkoord van Yonathan (punt 6). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.10 "Welke vraag stel je eerst?": zeg dat het een vraag aan jezelf is; lestekst, wacht op akkoord van Yonathan (punt 7). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.10: de reden noemt "de lengte" terwijl antwoord C over het aantal berichten gaat; lestekst, wacht op akkoord van Yonathan (punt 8). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.10 bouwvraag: "het sterkste stuk" terwijl er meer stukken goed zijn; lestekst, wacht op akkoord van Yonathan (punt 9). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.7: "Vul aan" zegt niet dat je je bericht aan de assistent maakt; lestekst, wacht op akkoord van Yonathan (punt 10). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 0.8: de extra regel over het weekbericht lijkt een tweede vraag; lestekst, wacht op akkoord van Yonathan (punt 13). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.2: de drie "Sterker"-regels lezen als één lap (punt 5). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.7 op de telefoon: twee van de zes woorden staan achter "Meer" (punt 11). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.5 na een fout: de tweede fout staat uit beeld (punt 12). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] Eindscherm 0.10: losse woorden op een regel en het vlammetje staat ver van de tekst (punt 14). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
 
 ## Afgehandeld
 - [x] Landingspagina voor Luktie: op 25 december de simpele versie gekozen, op /kort (besluit van Yonathan).
 - [x] Algemene UI-reviewer en todo-regel in de toolkit: samengevoegd op 25 december, alleen algemene regels (besluit van Yonathan).
 - [x] Acht lesteksten (0.1, 0.8, 0.10, 1.2, 1.5, 1.7, 1.10) en het dagdoel en de bonuseindes bij het account: door Yonathan goedgekeurd en op 25 december gebouwd; volgorde in 0.1 (hand7-6) daarmee opgelost. Stand per punt van de 128: `ui-review/volledig/status.md` in de gedeelde projectmap.
-- [x] Derde ronde, punten 2, 4 t/m 7, 9, 10 en 12 t/m 15, en uit de codereview de aanhalingstekens in 1.1 en 1.6 en het waarom na een foute bouwvraag: opgelost op 25 december (bij drie zwakke stukken blijft het waarom weg, `docs/decisions.md`). De handcontrole staat hierboven.
+- [x] Derde ronde, punten 2, 4 t/m 7, 9, 10 en 12 t/m 15, en uit de codereview de aanhalingstekens in 1.1 en 1.6 en het waarom na een foute bouwvraag: opgelost op 25 december. De handcontrole staat hierboven.

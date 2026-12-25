@@ -276,6 +276,22 @@ describe("practice time with the account", () => {
     expect(phone.seconds()).toBe(100);
   });
 
+  it("counts once when another tab repeats a stalled write and loses the answer", async () => {
+    const db = account();
+    const phone = await device();
+    phone.practise(100);
+    const first = await underWay(db, phone);
+    // The other tab shares the storage: its repeat lands, but it never hears so.
+    db.state.next = ["lost"];
+    await phone.save(db);
+    // Only now does the first one arrive, and changes nothing.
+    first.land();
+    first.answer();
+    await first.saving;
+    expect(db.state.row.practice_seconds).toBe(100);
+    expect(phone.seconds()).toBe(100);
+  });
+
   it("does not count twice when another device wrote after an unanswered write", async () => {
     const db = account();
     const phone = await device();

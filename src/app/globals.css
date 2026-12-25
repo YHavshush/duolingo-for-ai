@@ -1203,14 +1203,14 @@
   }
   /* A gap flows with the sentence: a tint and an underline, no box, so a wrapped choice stays
      one piece. Dashed is empty, solid is filled, the stronger tint is the open one. */
+  /* Room between the gaps: at less, the tints of two lines touch. */
   .build {
-    line-height: 1.75;
+    line-height: 2.1;
   }
   @variant short {
     /* The options of the first step start at the question, so the prompt is tighter. */
     .card.build {
       padding-block: 10px;
-      line-height: 1.7;
       font-size: 1rem;
     }
   }
