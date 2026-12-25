@@ -38,7 +38,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
               <span className={`chip w-20! text-sm font-bold ${step.own ? "chip-flame" : "chip-accent"}`}>{step.day === 1 ? "Vandaag" : `Dag ${step.day}`}</span>
               <span className="font-bold text-pretty">
                 {step.text}
-                {step.own && <small className="block text-sm text-ink-muted">{step.merged && focus ? `Met jouw doel: ${focusLabels[focus].toLowerCase().replace("mijn", "je")}` : "Jouw doel"}</small>}
+                {step.own && <small className="mt-1.5 block text-sm text-balance text-ink-muted">{step.merged && focus ? `Met jouw doel: ${focusLabels[focus].toLowerCase().replace("mijn", "je")}` : "Jouw doel"}</small>}
               </span>
             </li>
           ))}
