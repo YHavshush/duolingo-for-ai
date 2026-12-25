@@ -486,6 +486,7 @@ export function Run({
       ) : checked ? (
         <FeedbackSheet
           ok={checked.ok}
+          ownWords={!!answer && "picks" in answer && answer.picks.some((p) => !!p && "text" in p)}
           partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
@@ -548,6 +549,7 @@ function showAnswer(root: HTMLElement, room: number, header: number): boolean {
 
 function FeedbackSheet({
   ok,
+  ownWords,
   partly,
   comeback,
   why,
@@ -556,6 +558,8 @@ function FeedbackSheet({
   onNext,
 }: {
   ok: boolean;
+  /** Passed with words the app can't judge. */
+  ownWords: boolean;
   /** Wrong, but some of the items were right. */
   partly: boolean;
   /** Missed before, right now. */
@@ -567,7 +571,9 @@ function FeedbackSheet({
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const title = comeback
+  const title = ok && ownWords
+    ? "Lees je eigen woorden na"
+    : comeback
     ? "Nu heb je hem!"
     : ok
       ? pickLine(turn % 3 === 0 ? mascotLines.cheer : mascotLines.praise, turn)
