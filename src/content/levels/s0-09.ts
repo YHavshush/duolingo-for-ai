@@ -5,7 +5,7 @@ const welkDeel = (bord: string) =>
     question: "Wat mist er?",
     context: `Op ${bord} staan ook aantekeningen van een andere groep. Je voegt een foto van het hele bord toe.`,
     prompt: "Zet onze afspraken van deze foto in een lijst.",
-    options: ["De nadenk-stand", "Welk deel van het bord je bedoelt", "Wie de foto heeft gemaakt", "Hoe groot de foto is"],
+    options: ["De nadenkstand", "Welk deel van het bord je bedoelt", "Wie de foto heeft gemaakt", "Hoe groot de foto is"],
     correct: ["Welk deel van het bord je bedoelt"],
     why: "de assistent leest het hele bord en weet niet welk deel van jullie is. Zeg het erbij, of snijd de foto bij.",
   });

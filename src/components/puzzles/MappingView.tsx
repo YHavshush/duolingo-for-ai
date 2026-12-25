@@ -22,7 +22,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
         const chosen = mapping[item.id];
         return (
           <li key={item.id} className="card flex flex-col gap-2 !p-3" data-wrong={grades && !grades[item.id] ? "" : undefined}>
-            <p id={`item-${item.id}`}>
+            <p id={`item-${item.id}`} className="whitespace-pre-line">
               {grades && <span className="sr-only">{grades[item.id] ? "Goed beantwoord: " : "Fout beantwoord: "}</span>}
               {item.text}
             </p>
@@ -31,7 +31,7 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
                 <button
                   key={t.id}
                   type="button"
-                  className="opt opt-small relative !min-h-11 !px-1 !py-1 break-words"
+                  className="opt opt-small relative !min-h-11 !px-1 !py-1.5 break-words"
                   disabled={checked}
                   aria-pressed={chosen === t.id}
                   data-state={

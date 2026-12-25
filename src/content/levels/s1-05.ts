@@ -13,9 +13,9 @@ const stukken = (context: string, rol: string, taak: string, vorm: string) =>
     why: "Rol is wie de assistent speelt, Taak wat de assistent doet, Context jouw situatie, Vorm lengte en opmaak. Je hebt ze niet altijd alle vier nodig.",
   });
 
-const stijf = (schreef: string, a: string, b: string, c: string) =>
+const stijf = (voor: string, schreef: string, a: string, b: string, c: string) =>
   stuurBij({
-    question: "Dit is voor je eigen collega's of groep en klinkt te stijf. Wat stuur je?",
+    question: `Dit is voor ${voor} en klinkt te stijf. Wat stuur je?`,
     context: `Copilot schreef: "${schreef}"`,
     options: [
       "Kun je het wat vriendelijker maken, maar net zo netjes houden?",
@@ -38,7 +38,7 @@ export default level({
           part: "lezer",
           talk: [
             { label: "Voor je collega", ask: "Vraag of onze afspraak later kan. **Voor Mark, mijn collega.**", answer: "Hoi Mark, schuiven we even?" },
-            { label: "Voor een nieuwe klant", ask: "Vraag of onze afspraak later kan. **Voor een nieuwe klant, formeel.**", answer: "Geachte heer, zou het mogelijk zijn de afspraak te verplaatsen?" },
+            { label: "Voor een nieuwe klant", ask: "Vraag of onze afspraak later kan. **Voor een nieuwe klant, formeel.**", answer: "Goedemiddag, zou het mogelijk zijn de afspraak te verplaatsen?" },
           ],
         },
         {
@@ -95,12 +95,14 @@ export default level({
     ),
     per(
       stijf(
+        "je eigen collega's",
         "Beste collega's, hierbij informeren wij u dat de koffiemachine tijdelijk buiten gebruik is.",
         "Beste collega's, graag informeren wij u dat de koffiemachine helaas even niet werkt.",
         "Beste collega's, de koffiemachine is defect.",
         "Hoi allemaal, de koffiemachine doet het even niet ☕",
       ),
       stijf(
+        "je eigen groep",
         "Beste medestudenten, hierbij laat ik u weten dat ik iets later aanwezig zal zijn.",
         "Beste medestudenten, graag laat ik u weten dat ik helaas iets later ben.",
         "Beste medestudenten, ik ben later.",

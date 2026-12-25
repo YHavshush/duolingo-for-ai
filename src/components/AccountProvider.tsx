@@ -11,6 +11,7 @@ import { forgetVisitor, newLink } from "@/lib/analytics";
 import { readLink, type StatsLink } from "@/lib/analytics/visitor";
 import { forgetAssistant } from "@/lib/assistant";
 import { forgetFound } from "@/lib/scene/found";
+import { dropParked, park, unpark } from "@/lib/parked";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
 import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
@@ -58,8 +59,13 @@ export function useAccount(): Account {
   return value;
 }
 
-/** Leaves nothing of this person behind for the next one on this device. */
-function clearDevice() {
+/**
+ * Leaves nothing of this person to be seen by the next one on this device. Today's practice time
+ * and the found endings wait for the same account (lib/parked.ts).
+ */
+function clearDevice(userId: string | undefined) {
+  const owner = readDevice().owner ?? userId;
+  if (owner) park(owner);
   writeDevice(emptyDevice);
   forgetAssistant();
   forgetFound();
@@ -82,6 +88,7 @@ async function sync(supabase: SupabaseClient, user: User, signedIn: () => boolea
   if (!signedIn()) return;
   const next = mergeAccount(readDevice(), user.id, profile.data, fromRows(profile.data, rows.data));
   writeDevice(next);
+  unpark(user.id);
 
   const { progress } = next;
   const levelRows = toRows(user.id, progress);
@@ -142,12 +149,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
-      const changed = user?.id !== userRef.current?.id;
+      const before = userRef.current?.id;
+      const changed = user?.id !== before;
       userRef.current = user;
       if (user) setDeleted(false);
       if (changed) setSynced(false);
       if (event === "SIGNED_OUT") {
-        clearDevice();
+        clearDevice(before);
         setSaveFailed(false);
         // The next person on this device gets a number of their own.
         forgetVisitor();
@@ -255,8 +263,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       async deleteAccount() {
         await queue.current;
+        const id = userRef.current?.id;
         await deleteAccount(client());
-        clearDevice();
+        clearDevice(id);
+        // After clearing, which keeps things for a sign-out.
+        if (id) dropParked(id);
         setDeleted(true);
       },
     };

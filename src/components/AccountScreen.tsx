@@ -131,7 +131,7 @@ function StreakBlock({ progress, today }: { progress: Progress; today: string })
             <span className={`day ${done ? "day-done" : ""} ${day === today ? "day-today" : ""}`} aria-hidden="true">
               {done ? "✓" : ""}
             </span>
-            <span className="text-xs font-extrabold">{weekdays[new Date(`${day}T12:00:00`).getDay()]}</span>
+            <span className="text-sm font-extrabold">{weekdays[new Date(`${day}T12:00:00`).getDay()]}</span>
             <span className="sr-only">{done ? "geoefend" : "niet geoefend"}</span>
           </li>
         ))}

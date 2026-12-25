@@ -39,7 +39,7 @@ const stellingen = (regels: [string, boolean, string]) =>
 
 export default level({
   id: "0.10",
-  title: "Abonnementen, limieten en veilig gebruiken",
+  title: "Kosten en veiligheid",
   learn: "welk account je hebt, hoe je met je limiet omgaat en wat je vraagt voor je iets deelt.",
   cards: [
     card(0, "**Drie soorten.**", {

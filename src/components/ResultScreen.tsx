@@ -51,7 +51,8 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   );
 
   const missed = comebackLine(result.accuracy, level.puzzles.length);
-  const comeback = missed && <p className="text-sm">{missed}</p>;
+  // On a level, 4px on top evens the wider gap under it.
+  const comeback = missed && <p className={`text-sm ${check ? "" : "mt-1"}`}>{missed}</p>;
 
   return (
     <main
@@ -70,7 +71,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Xp xp={result.xp} className="text-xl" />
         </>
       ) : (
-        <div className="my-auto flex flex-col items-center gap-3 snug:gap-1">
+        <div className="mt-auto flex flex-col items-center gap-3 snug:gap-1">
           <Mascot pose="cheer" className="bounce h-56 w-56 snug:h-24 snug:w-24" decorative />
           <Xp xp={result.xp} className="text-[3.75rem] leading-none snug:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
@@ -93,7 +94,8 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {!check && level.outro && <p className="card">{level.outro}</p>}
       {/* Last, so that nothing above it moves when it appears. */}
       {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
-      {check && <div className="mb-auto" />}
+      {/* Takes the free room at the end, so none of it comes between the score and the list. On a level it cancels its own gap. */}
+      <div className={check ? "mb-auto" : "-mt-4 mb-auto snug:-mt-2"} />
       {/* As wide as the screen: the shadow of a card passing under it would show beside a narrower bar. */}
       <div className="sticky bottom-0 w-[calc(100%+2.5rem)] bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />

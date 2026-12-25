@@ -38,7 +38,7 @@ export default level({
         "Een programma dat alles weet en daarom altijd het goede antwoord geeft.",
       ],
       correct: "b",
-      why: "hij weet niet alles: ook zijn tekst kan fout zijn. Zoeken kan soms, maar hij maakt vooral zelf tekst.",
+      why: "een assistent weet niet alles en kan fouten maken. Soms zoekt hij iets op, maar meestal schrijft hij zelf nieuwe tekst.",
     }),
     withTip(
       "Een **taalmodel** is het programma dat de tekst van de assistent maakt.",

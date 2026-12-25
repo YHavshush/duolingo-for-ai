@@ -43,14 +43,14 @@ export default level({
   puzzles: [
     per(
       check(
-        "Sanne: de klant van Noord wil het ontwerp uiterlijk donderdag. Joost levert woensdag de tekeningen aan Sanne.",
+        "Mark: de klant van Noord wil het ontwerp uiterlijk donderdag. Joost levert woensdag de tekeningen aan Sanne.",
         "Copilot",
         ["Joost stuurt de tekeningen naar de klant.", "De klant wil het ontwerp uiterlijk donderdag.", "Joost levert woensdag de tekeningen.", "De tekeningen gaan naar Sanne."],
         1,
         "Joost levert aan Sanne, niet aan de klant. De andere zinnen staan zo in de bron.",
       ),
       check(
-        "Daan: het verslag moet uiterlijk vrijdag bij de docent zijn. Noor levert woensdag de grafieken aan Daan.",
+        "Sam: het verslag moet uiterlijk vrijdag bij de docent zijn. Noor levert woensdag de grafieken aan Daan.",
         "ChatGPT",
         ["Noor stuurt de grafieken naar de docent.", "Het verslag moet uiterlijk vrijdag bij de docent zijn.", "Noor levert woensdag de grafieken.", "De grafieken gaan naar Daan."],
         1,

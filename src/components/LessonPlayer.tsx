@@ -42,7 +42,7 @@ import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
 import { Modal } from "./Modal";
-import { MoreBelow } from "./MoreBelow";
+import { MoreBelow, MoreInSheet } from "./MoreBelow";
 import { NextButton } from "./NextButton";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
@@ -228,7 +228,8 @@ export function Run({
   const [asked, setAsked] = useState(false);
   // That line is left out when the answer does not fit above the sheet with it.
   const [crowded, setCrowded] = useState(false);
-  // The explanation folds away when the answer does not fit above the sheet.
+  // After a right answer the explanation folds away when the answer does not fit above the sheet.
+  // After a wrong one it is what you need, so it stays and the answers scroll.
   const [folded, setFolded] = useState(false);
   const lastAction = useRef(0);
 
@@ -276,7 +277,7 @@ export function Run({
       const top = root.previousElementSibling?.getBoundingClientRect().height ?? 0;
       const room = window.innerHeight - sheet.getBoundingClientRect().height - 44 - top;
       const fits = showAnswer(root, room, top);
-      if (!fits && !folded) setFolded(true);
+      if (!fits && !folded && checked.ok) setFolded(true);
       else if (!fits && asked) setCrowded(true);
       const question = root.querySelector("h1");
       if (question && question.getBoundingClientRect().bottom <= top) setAsked(true);
@@ -522,6 +523,7 @@ export function Run({
             ))}
           </div>
           <div className="modal-dock">
+            <MoreInSheet />
             <button type="button" className="btn" onClick={closeMaterial}>
               Sluiten
             </button>
@@ -561,8 +563,8 @@ export function Run({
           partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
-          // A short heading such as "Vul aan" says nothing without the screen it belongs to.
-          question={asked && !crowded && puzzle.question.length > 30 ? puzzle.question.replace(/\*\*?|`/g, "") : null}
+          // "Vul aan" says nothing without the screen it belongs to.
+          question={asked && !crowded && puzzle.question !== "Vul aan" ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
           folded={folded}
           onNext={next}
@@ -663,7 +665,7 @@ function FeedbackSheet({
         : pickLine(mascotLines.wrong, turn);
   const pose: Pose = own ? "idle" : ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
-    <footer className={`sheet sticky bottom-0 lg:rounded-lg ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
+    <footer className={`sheet sticky bottom-0 lg:before:rounded-lg ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
       <MoreBelow />
       {question && <p className="text-sm leading-snug text-ink-muted">Vraag: {question}</p>}
       <div className="flex items-center gap-2" role="status">
@@ -683,8 +685,9 @@ function FeedbackSheet({
           <strong>Waarom:</strong> {capital(why)}
         </p>
       )}
-      {!ok && <p className="mb-2 font-extrabold">Deze vraag komt straks terug.</p>}
-      <NextButton className={own ? "" : ok ? "btn-ok" : "btn-err"} onClick={onNext}>
+      {!ok && <p className="font-extrabold">Deze vraag komt straks terug.</p>}
+      {/* With the gap of the sheet: 14px above the button. */}
+      <NextButton className={`mt-2 ${own ? "" : ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
         Verder
       </NextButton>
     </footer>

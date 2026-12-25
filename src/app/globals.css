@@ -392,6 +392,13 @@
     font-weight: 800;
     cursor: pointer;
   }
+  /* In a sheet the strip has the colour of the sheet. */
+  .modal .more-below {
+    background: var(--color-surface);
+  }
+  .modal .more-below::before {
+    background: linear-gradient(to top, var(--color-surface), transparent);
+  }
   /* The options of one bouw step: compact, so that three fit on a small phone. */
   .opt-step {
     padding: 10px 14px;
@@ -546,10 +553,19 @@
     flex-direction: column;
     gap: 6px;
     padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+    /* The page's colour fills the round corners, so nothing behind the sheet shows through them. */
+    background: var(--color-bg);
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--sheet);
   }
   .sheet-ok {
-    background: var(--color-success-soft);
+    --sheet: var(--color-success-soft);
   }
   .sheet-ok h2 {
     color: var(--color-success-ink);
@@ -578,14 +594,14 @@
   }
   /* Own words: passed, but not judged. */
   .sheet-own {
-    background: var(--color-surface-2);
+    --sheet: var(--color-surface-2);
   }
   .sheet-own .sheet-mark {
     background: var(--color-surface);
     color: var(--color-ink);
   }
   .sheet-err {
-    background: var(--color-error-soft);
+    --sheet: var(--color-error-soft);
   }
   .sheet-err h2 {
     color: var(--color-error-ink);
@@ -1140,7 +1156,7 @@
     color: color-mix(in srgb, var(--color-flame) 55%, var(--color-ink));
   }
   /* A mix with yellow turns olive on dark: take the deep amber there. */
-  :root[data-theme="dark"] .chip-flame {
+  :root[data-theme="dark"] .chip-flame:not(.light-island *) {
     background: var(--color-warm-soft);
     color: var(--color-warm-ink);
   }

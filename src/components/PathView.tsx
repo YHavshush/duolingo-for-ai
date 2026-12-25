@@ -75,7 +75,7 @@ export function PathView() {
         {today && goal && <GoalBar goal={goal} today={practice} day={today} />}
         {/* In the header, so it stays in view although the path opens further down. */}
         {!finished && streakCard && (
-          <p className={`mt-2 flex items-center gap-2 text-xs font-extrabold leading-snug ${
+          <p className={`mt-2 flex items-center gap-2 text-sm font-extrabold leading-snug ${
               // On a low screen the review line takes its place: the pill above still counts the days.
               streakCard.kind === "comeback" ? "rise" : "short:has-[+a]:hidden"
             }`}>
@@ -137,7 +137,7 @@ export function PathView() {
             <div className="relative z-1 px-4">
               <div className="banner">
                 <div className="mr-auto">
-                  <p className="text-xs font-extrabold">Sectie {section}</p>
+                  <p className="text-sm font-extrabold">Sectie {section}</p>
                   <h2 id={`sectie-${section}`} className="text-lg">
                     {title}
                   </h2>
@@ -155,7 +155,7 @@ export function PathView() {
               current={currentIndex < 0 ? null : { index: currentIndex, chest: inSection[currentIndex].kind === "check" }}
             />
             {/* The sun: on the right, beside level 2, or left of level 1 when the robot stands there. */}
-            <span className={`absolute ${currentIndex === 1 && !accountStep ? "top-0 left-0" : "top-20 right-0"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
+            <span className={`absolute ${currentIndex === 1 && !accountStep ? "top-0 left-3" : "top-20 right-3"} h-17 w-17 rounded-full bg-(--sun)`} aria-hidden="true" />
             <ol className="relative flex flex-col" style={{ gap: PATH_GAP }}>
               {inSection.map((level, i) => {
                 const done = progress.completed[level.id] !== undefined;
@@ -184,7 +184,7 @@ export function PathView() {
                   );
                 const label = (
                   <span className={`min-w-0 max-w-44 text-sm font-bold leading-tight text-balance ${labelRight ? "" : "text-right"} ${isCurrent ? "mx-1" : ""}`}>
-                    <small className={`block text-xs ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
+                    <small className={`block text-sm ${isCurrent ? "text-accent-ink" : "text-ink-muted"}`}>
                       {isCurrent && !needsSignup ? (
                         <>
                           Start · <span className="whitespace-nowrap">{startName}</span>
@@ -338,11 +338,11 @@ function useCurrentNode(target: string | null) {
 function GoalBar({ goal, today, day }: { goal: Goal; today: Today | null; day: string }) {
   const { done, minutes, pct } = goalProgress(today, goal, day);
   return (
-    <div className="mt-2 flex items-center gap-2 text-xs font-extrabold">
+    <div className="mt-2 flex items-center gap-2 text-sm font-extrabold">
       <span className={done ? "text-success-ink" : "text-ink-muted"}>{done ? "Dagdoel gehaald ✓" : "Dagdoel"}</span>
       <span className="flex flex-1" aria-hidden="true">
         <span className={`track !h-2.5 !bg-border ${done ? "track-ok" : ""}`}>
-          <i style={{ width: `${pct}%` }} />
+          {pct > 0 && <i style={{ width: `${pct}%` }} />}
         </span>
       </span>
       <span className="text-ink-muted" aria-label={`${minutes} van ${goal} minuten geoefend vandaag`}>

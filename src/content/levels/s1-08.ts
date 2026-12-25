@@ -7,7 +7,8 @@ const herken = (items: [string, string][]) =>
   watIsDitStuk({
     question: "Wat is er mis met elk antwoord?",
     targets: fouten,
-    items,
+    // The answer on its own line, under what was asked.
+    items: items.map(([text, fault]): [string, string] => [text.replace(" Antwoord:", "\nAntwoord:"), fault]),
     why: "leg elk antwoord naast de vraag en de bron. Kijk wat niet past, ook als het antwoord zeker klinkt.",
   });
 
@@ -84,7 +85,7 @@ export default level({
       why: "nog een keer vragen is geen controle. Vraag waar het vandaan komt, en open die bron zelf. Krijg je een bron, kijk dan of die bestaat en het getal echt noemt.",
     }),
     waarNietWaar([
-      ["Is een antwoord te algemeen, dan lost de nadenk-stand dat vanzelf op.", false, "Langer nadenken helpt niet als jouw situatie ontbreekt."],
+      ["Is een antwoord te algemeen, dan lost de nadenkstand dat vanzelf op.", false, "Langer nadenken helpt niet als jouw situatie ontbreekt."],
       ["Een verkeerde toon is vaak op te lossen door te zeggen wie het leest.", true, "Dan past de assistent de woorden aan die lezer aan."],
       ["Als de assistent op internet zoekt, hoef ik de bron niet meer te openen.", false, "De assistent kan de pagina verkeerd lezen of een zwakke bron kiezen."],
     ]),
