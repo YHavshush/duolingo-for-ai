@@ -78,7 +78,7 @@ const LABELS = [
   // After a colon: one comma may belong to the text ("Gefeliciteerd, Sanne!").
   /(?:tekst|opschrift|er ?op|op de taart)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
   /(?:tekst|opschrift)\s+(?:op de taart\s+|erop\s+)?(?:is\s+|wordt\s+|moet zijn\s+)?([^.,;!?]{2,40}?)(?=\s+(?:voor|en|op|om)\s|[.,;!?]|\s*$)/i,
-  /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
+  /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+(?!(?:dat|geen|zonder|niet|niks|niets|iets)\s)([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?!de taart|het op|hem op)(?:er\s+)?([^.,;:!?]{2,40}?)\s+(?:erop|op)(?=[\s.,!?])/i,
   /\s(gefeliciteerd,?[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i,
 ];
@@ -135,7 +135,8 @@ export function readCake(raw: string): CakeOrder {
 
   const nuts = "(?:noten|nootjes)";
   const noNuts = new RegExp(
-    `(?:zonder|geen|niet met|vrij van|niet tegen|nooit|niemand|niks met|niets met|niks|niets|pas op met|pas op|let op|kijk uit)(?:(?! met )[^.]){0,18}${nuts}` +
+    `(?:zonder|geen|niet met|vrij van|niet tegen|nooit|niemand mag|niks met|niets met|rekening met|proble\\w+ met|last van)(?:(?! met )[^.]){0,18}${nuts}` +
+      `|(?:pas op|let op|kijk uit|voorzichtig) (?:met |voor )?(?:de )?${nuts}` +
       `|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}${nuts}` +
       `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit)`,
   ).test(rest);

@@ -151,6 +151,19 @@ describe("orders as people type them", () => {
       const order = readCake(`Bestel een taart voor 12 mensen, ${line}`);
       expect([order.noNuts, order.wantsNuts], line).toEqual([true, false]);
     }
+    for (const line of [
+      "houd rekening met noten",
+      "voorzichtig met noten",
+      "Mark heeft problemen met noten",
+      "zet op de taart geen noten",
+      "zet er op dat het zonder noten moet",
+    ]) {
+      const order = readCake(`Bestel een taart voor 12 mensen, ${line}`);
+      expect([order.noNuts, order.wantsNuts], line).toEqual([true, false]);
+    }
+    for (const line of ["Een taart met extra noten", "Let op dat er noten op zitten", "Niks vergeten: noten erop", "Doe niks anders dan noten erop"]) {
+      expect(readCake(line).noNuts, line).toBe(false);
+    }
     expect(readCake("Een taart met extra noten").wantsNuts).toBe(true);
   });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { quoteAround, reviewLocally } from "./local";
+import { PARTS } from "./rubric";
 
 describe("quotes from the rule-based coach", () => {
   it("quotes the clause around a match, not the matched word", () => {
@@ -30,7 +31,7 @@ describe("quotes from the rule-based coach", () => {
         for (const q of quotes) {
           expect(prompt).toContain(q);
           expect(q.length).toBeGreaterThanOrEqual(3);
-          expect(q).not.toMatch(/^(doel|taak|context)$/i);
+          expect(Object.values(PARTS).map((p) => p.label.toLowerCase())).not.toContain(q.toLowerCase());
         }
         expect(new Set(quotes).size).toBe(quotes.length);
       }
@@ -71,6 +72,21 @@ describe("plain Dutch as people type it", () => {
     expect(parts("0.5", "Zeg eerlijk wat je niet weet over ons bedrijf").taak).toBe(false);
     expect(parts("0.4", "Ik moet morgen een toets maken voor mijn opleiding").context).toBe("Ik moet morgen een toets maken voor mijn opleiding");
     expect(parts("0.2", "Geef tips voor 8 collega's over 4 weken").vorm).toBe(false);
+  });
+
+  it("does not take a noun or half a sentence for a part", () => {
+    for (const line of ["Ik heb morgen toets over biologie", "Ik stuur de hele dag mail en gebruik de AI app", "Ik ben leraar en geef les op een school"]) {
+      expect(parts("0.2", line).taak, line).toBe(false);
+    }
+    expect(parts("0.2", "Hoi, we zijn een klein bureau, wat zou AI voor ons kunnen betekenen?")).toMatchObject({
+      taak: "wat zou AI voor ons kunnen betekenen",
+      context: "we zijn een klein bureau",
+    });
+    for (const line of ["Antwoord in mijn taal", "Leg AI uit op mijn niveau", "Wat kan ons helpen?"]) {
+      expect(parts("0.2", line).context, line).toBe(false);
+    }
+    expect(parts("0.1", "Schrijf aan de hand van deze tekst een uitleg").lezer).toBe(false);
+    expect(parts("0.5", "Wat is AI? verzin alsjeblieft niks").eerlijk).toBe("verzin alsjeblieft niks");
   });
 
   it("knows more verbs than the examples", () => {

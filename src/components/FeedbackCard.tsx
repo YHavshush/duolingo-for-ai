@@ -26,19 +26,17 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
         <h2 className="text-lg">{feedback.summary}</h2>
       </div>
-      {pieces.some((m) => m.id) && (
-        <p className="quote whitespace-pre-wrap leading-loose">
-          {pieces.map(({ text, id }, i) =>
-            id ? (
-              <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
-                {text}
-              </mark>
-            ) : (
-              text
-            ),
-          )}
-        </p>
-      )}
+      <p className="quote whitespace-pre-wrap leading-loose wrap-anywhere">
+        {pieces.map(({ text, id }, i) =>
+          id ? (
+            <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
+              {text}
+            </mark>
+          ) : (
+            text
+          ),
+        )}
+      </p>
       {found.length > 0 && (
         <ul className="flex flex-col gap-2" aria-label="Zit erin">
           {found.map((part) => (
@@ -75,7 +73,7 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         </ul>
       )}
       {feedback.simple && missing.length > 0 && (
-        <p className="text-sm text-ink-muted">Ik let op vaste woorden en kan iets missen. Staat het er al in? Dan zit het goed.</p>
+        <p className="text-sm text-ink-muted">Ik let op vaste woorden. Staat iets er al in, dan mag je die tip overslaan.</p>
       )}
       {feedback.warnings.map((w) => (
         <p key={w} className="quote text-sm">

@@ -29,8 +29,12 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         e.preventDefault();
         onClose();
       }}
+      onClickCapture={(e) => {
+        // The second tap of a double tap on what opened the sheet must not press what is under it now.
+        if (e.detail > 1 && performance.now() - openedAt.current < 350) e.stopPropagation();
+      }}
       onClick={(e) => {
-        // The second tap of a double tap on what opened the sheet.
+        // The same second tap, where a touch screen does not count taps.
         if (performance.now() - openedAt.current < 350) return;
         // A tap on the dimmed page lands on the dialog itself, outside its box.
         const box = ref.current!.getBoundingClientRect();

@@ -16,7 +16,7 @@ export function ConsentSheet({ onChoice, onClose }: { onChoice: (yes: boolean) =
         </p>
       </details>
       <p className="text-sm text-ink-muted">
-        Liever niet? Dan kijkt de app zelf, op een simpelere manier. Je kunt dit altijd wijzigen bij je account.
+        Liever niet? Dan kijkt de app zelf, op een simpelere manier. Je kunt dit altijd wijzigen bij Instellingen.
       </p>
       <button type="button" className="btn" onClick={() => onChoice(true)}>
         Akkoord

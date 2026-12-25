@@ -66,9 +66,11 @@ const NOT_A_NOUN = "(?<!(?:de|het|een|mijn|onze|deze|die|dit|ik|we|wij) )";
 const TASKS =
   // Split verbs first, so the words are the whole instruction ("vat … samen").
   "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|" +
-  "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef|herschrijf|typ|lees|kijk|check|begroet|" +
-  "vertel|test|overhoor|toets|leer|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
-  "beschrijf|plan|orden|sorteer|bekijk|mail|app|bel";
+  "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
+  "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
+  "beschrijf|orden|sorteer|bekijk|" +
+  // Also nouns ("ik heb morgen toets"), so only where an instruction starts.
+  "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
 /** Also used for other parts ("stel me vragen", "zeg eerlijk"), so they come last. */
 const WEAK_TASKS =
   "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
@@ -88,7 +90,7 @@ export const PARTS: Record<PartId, Part> = {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has([VERB, TASK_END], /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END]),
+    ...has([VERB, TASK_END], /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/, /[^.?!;:\n]+(?=\?)/, [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END]),
   },
   context: {
     label: "Context",
@@ -105,7 +107,7 @@ export const PARTS: Record<PartId, Part> = {
       word(`op kantoor|op ${OUR} werk|op het werk|bij ${OUR} (?:werk|studie|opleiding)`),
       // "Wacht op mijn antwoord" says nothing about you.
       word(
-        `${OUR} (?!(?:antwoord|reactie|vraag|vragen|prompt)${END})(?:\\p{L}+e )?(?!(?:en|of|is|in|voor|met|van|die|dat|op|om)${END})[\\p{L}-]+`,
+        `${OUR} (?!(?:antwoord|reactie|vraag|vragen|prompt|taal|niveau)${END})(?:\\p{L}+e )?(?!(?:en|of|is|in|voor|met|van|die|dat|op|om)${END})(?!(?<=ons )\\p{L}+en${END})[\\p{L}-]+`,
       ),
       word(
         "(?:(?:de|deze|dit|het|dat) )?(?<!een )(?:berichten|notitie|tekst|aantekeningen|werkinformatie|project|team|vak|opleiding|organisatie|studie)(?: hieronder)?",
@@ -138,7 +140,7 @@ export const PARTS: Record<PartId, Part> = {
         READER_END,
       ],
       word("alsof ik [^.?!;,\\n]+"),
-      [/(?<![\p{L}\p{N}])aan (?!het |de slag)\[?[\p{L}\p{N}]+/u, READER_END],
+      [/(?<![\p{L}\p{N}])aan (?!het |de slag|de hand|\d)\[?[\p{L}\p{N}]+/u, READER_END],
       word("alsof"),
     ),
   },
@@ -191,7 +193,7 @@ export const PARTS: Record<PartId, Part> = {
     tip: 'Voeg toe: "Verzin niets. Zeg het als je iets niet weet of niet zeker bent."',
     examples: '"Verzin niets." of "Zet bij twijfel: navragen."',
     ...has(
-      [word("verzin (?:er |zelf |dan |maar )*(?:niets|niks|geen)"), STOP],
+      [word("verzin (?:(?:er|zelf|dan|maar|alsjeblieft|aub|svp|echt|ook|verder) )*(?:niets|niks|geen)"), STOP],
       word("(?:niets|niks|niet|geen \\p{L}+) (?:zelf )?(?:verzinnen|gokken|raden)|gok niet|raad niet"),
       [word("zeg (?:het |er |dan )?(?:eerlijk |erbij )?(?:als|dat|wat) je [^.?!;,\\n]*?niet"), STOP],
       [word("(?:zet )?bij twijfel"), "[.?!;,\\n]"],

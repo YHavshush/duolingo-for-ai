@@ -52,8 +52,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   // The tapped option stays lit for a moment, so the choice is seen before the screen changes.
   const [pressed, setPressed] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const leaving = useRef(false);
   useLayoutEffect(
     () => () => {
+      leaving.current = false;
       clearTimeout(timer.current);
       setPressed(null);
       setStep(0);
@@ -66,13 +68,14 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   // Every question is a step in the browser's history, so its back button goes to the previous one.
   useEffect(() => {
     const back = (event: PopStateEvent) => {
+      if (leaving.current) return router.push(`/les/${GUEST_LEVEL_ID}`);
       clearTimeout(timer.current);
       setPressed(null);
       setStep((event.state as { question?: number } | null)?.question ?? 0);
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
-  }, []);
+  }, [router]);
 
   function next() {
     window.history.pushState({ question: step + 1 }, "");
@@ -95,7 +98,9 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     if (step < questions.length) return next();
     onLeave();
     writeDevice({ ...readDevice(), ...all, onboarded: true });
-    router.replace(`/les/${GUEST_LEVEL_ID}`);
+    // Takes the questions out of the history first, so "back" from the lesson needs one tap and not four.
+    leaving.current = true;
+    window.history.go(-questions.length);
   }
 
   if (step === 0) {
@@ -121,6 +126,8 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   }
 
   const question = questions[step - 1];
+  /** Picked before, seen again after going back. */
+  const isChosen = (answer: Answers) => (Object.keys(answer) as (keyof Answers)[]).every((key) => answers[key] === answer[key]);
   // Right after the choice, say where it comes back.
   const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}. Nu je tempo!`;
   const line = (step === 3 && goalLine) || question.line;
@@ -159,7 +166,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
             key={o.label}
             type="button"
             className="opt min-h-16 items-center text-lg"
-            aria-pressed={pressed === o.label}
+            aria-pressed={pressed ? pressed === o.label : isChosen(o.answer)}
             onClick={() => pick(o.label, o.answer)}
           >
             <OptionIcon name={o.icon} />

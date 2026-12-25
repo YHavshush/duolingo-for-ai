@@ -64,6 +64,10 @@ test.concurrent("start questions and no connection", async () => {
       await page.waitForTimeout(400);
       await page.locator("button.opt").first().click();
     }
+    // The questions are out of the history: one step back from the lesson is the path.
+    await p.button("Start").waitFor();
+    await page.goBack();
+    await page.getByRole("link", { name: /nu aan de beurt/ }).click();
     await p.level("0.1", "kantoor", false);
     await page.locator("main button.btn:visible").last().click();
     await page.locator("textarea:visible").fill("ik doe de administratie. vertel wie je bent");

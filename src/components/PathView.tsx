@@ -299,14 +299,18 @@ function useCurrentNode(target: string | null) {
 
   useLayoutEffect(() => {
     const node = currentRef.current;
-    if (!target || !node) return;
     let observer: IntersectionObserver | null = null;
     // After the router has set its own scroll position.
     const frame = requestAnimationFrame(() => {
-      const box = node.getBoundingClientRect();
       const bonus = fromBonus && document.getElementById("scene-bonus")?.parentElement;
-      fromBonus = false;
-      if (bonus) bonus.scrollIntoView({ block: "center" });
+      if (bonus) {
+        fromBonus = false;
+        bonus.scrollIntoView({ block: "center" });
+      }
+      // No node to go to once every level is done.
+      if (!target || !node) return;
+      const box = node.getBoundingClientRect();
+      if (bonus) setAway(box.bottom < 0 || box.top > window.innerHeight);
       else if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
       observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
       observer.observe(node);
