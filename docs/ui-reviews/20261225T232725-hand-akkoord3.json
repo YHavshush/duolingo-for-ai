@@ -1,0 +1,12 @@
+{
+  "report": "20261225T232725-hand-akkoord3.md",
+  "files": {
+    "src/app/globals.css": "2ed3620959e2fbd1",
+    "src/components/LessonPlayer.tsx": "ba6f44209fb802bb",
+    "src/components/puzzles/BuildView.tsx": "ac2e99e6c54e3b58",
+    "src/components/puzzles/types.ts": "b1f6aa27fdc05298",
+    "src/lib/game.ts": "4121425637789456",
+    "src/lib/moments.ts": "f31184dc407e1533",
+    "src/lib/practiceSync.ts": "285b996478956103"
+  }
+}
