@@ -3,9 +3,9 @@ import { POST as ANSWER } from "@/app/api/coach/answer/route";
 import { POST } from "@/app/api/coach/route";
 import { getCoach } from ".";
 import { buildMessages, CLOUDFLARE_MODEL, HEDGE_MS, TIMEOUT_MS } from "./cloudflare";
-import { reviewLocally } from "./local";
+import { reviewLocally, unfilledBlanks } from "./local";
 import { LIMIT_PER_MINUTE, allowRequest } from "./rateLimit";
-import { PARTS, RUBRICS } from "./rubric";
+import { clearRequest, PARTS, RUBRICS } from "./rubric";
 
 const input = { levelId: "1.5", persona: "kantoor" as const, prompt: "Schrijf een mail over de nieuwe werktijden." };
 const good = {
@@ -172,6 +172,7 @@ describe("cloudflare coach", () => {
       "Goede vraag, maar zonder context.",
       "Sterke prompt, maar je noemt geen context.",
       "Je kunt de vorm nog beter toevoegen.",
+      "Sterke prompt, maar zonder “Vorm”.",
     ])("says that all is there when the model still complains: %s", async (summary) => {
       expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
     });
@@ -284,6 +285,50 @@ describe("cloudflare coach", () => {
       const feedback = await noTask(prompt);
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: true });
       expect(feedback.summary).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    it.each([
+      "Goedemorgen kun je een mail schrijven aan het team",
+      "Hoi Claude kun je deze notulen samenvatten",
+      "Ik zit met een volle mailbox… kun je helpen met sorteren",
+      "Ik kreeg een klacht (zie hieronder) kun je een antwoord opstellen",
+      '"Kun je een mail schrijven aan de klant"',
+      "Beste Claude,\nmaak een agenda voor maandag",
+      "Goedemiddag,\nschrijf een mail aan de klant",
+      "Voor de teamdag van vrijdag,\nmaak een draaiboek",
+    ])("counts a clear request after a greeting, a quote or a bracket: %s", async (prompt) => {
+      const feedback = await noTask(prompt);
+      expect(feedback.parts[0]).toMatchObject({ id: "taak", found: true });
+      expect(feedback.summary).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    describe("clearRequest", () => {
+      // The prompt as cloudflare.ts passes it: each unfilled blank written as [].
+      const asked = (prompt: string) =>
+        clearRequest(unfilledBlanks(prompt).reduce((rest, blank) => rest.replace(blank, "[]"), prompt));
+
+      it.each([
+        "Goedemorgen kun je een mail schrijven aan het team",
+        "Hoi Claude kun je deze notulen samenvatten",
+        "Ik zit met een volle mailbox… kun je helpen met sorteren",
+        "Ik kreeg een klacht (zie hieronder) kun je een antwoord opstellen",
+        '"Kun je een mail schrijven aan de klant"',
+        "Beste Claude,\nmaak een agenda voor maandag",
+        "Goedemiddag,\nschrijf een mail aan de klant",
+        "Voor de teamdag van vrijdag,\nmaak een draaiboek",
+        "Klopt mijn planning zo voor vrijdag, of niet?",
+        "Kan deze mail zo naar de klant, ja?",
+        "Kun je [naam], onze nieuwe collega, een welkomstmail sturen",
+      ])("counts %s", (prompt) => {
+        expect(asked(prompt)).toBe(true);
+      });
+
+      it.each(["Kun je [taak], alsjeblieft?", "Kun je [taak], aub", "Kun je [taak], svp."])(
+        "does not count a blank request that only ends in a courtesy word: %s",
+        (prompt) => {
+          expect(asked(prompt)).toBe(false);
+        },
+      );
     });
 
     it.each(["[vraag]", "[schrijf hier je vraag]", "[taak] als [checklist of tabel]", "Maak [aantal] [dingen] tips"])(

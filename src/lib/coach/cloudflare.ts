@@ -136,7 +136,7 @@ const PART_NAMES = [...Object.values(PARTS).map((part) => part.label), "controle
 
 /** Words with which a model summary still asks for something. */
 const STILL_ASKS = new RegExp(
-  `(?<!\\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|nog geen|(?:geen|zonder) (?:${PART_NAMES}))(?!\\p{L})`,
+  `(?<!\\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|nog geen|(?:geen|zonder) [“"‘']?(?:${PART_NAMES}))(?!\\p{L})`,
   "iu",
 );
 
