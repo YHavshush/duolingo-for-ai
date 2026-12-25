@@ -1,0 +1,17 @@
+{
+  "report": "20261225T225157-review-kort3.md",
+  "files": {
+    "src/app/kort/Phone.module.css": "cfb1d0dcd671cc21",
+    "src/app/kort/Phone.tsx": "661042e4042bbb47",
+    "src/app/kort/kort.module.css": "53c930b310f513bf",
+    "src/app/kort/page.tsx": "76f076e354b89929",
+    "src/app/kort/screens/antwoord.png": "fa3b4238b122fa5b",
+    "src/app/kort/screens/keuze.png": "a2fa3bac0c5bed3c",
+    "src/app/kort/screens/oefenen.png": "cd3217a527cc24fa",
+    "src/app/kort/screens/plan.png": "4bcafa4a6a9cbe95",
+    "src/app/kort/screens/route.png": "ebd8a41ffc082c8d",
+    "src/app/kort/screens/voorbeeld.png": "2fc46be1d8c49379",
+    "src/components/StartFlow.tsx": "414249c7a23a190b",
+    "src/lib/start.ts": "897b97a2f5b214bb"
+  }
+}
