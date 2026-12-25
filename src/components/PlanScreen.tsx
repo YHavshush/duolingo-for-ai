@@ -21,7 +21,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
           <MascotSays layout="column" pose="cheer" line={`${goal} minuten per dag? Top!`} size="h-24 w-24" />
         </div>
         <h1 className="text-3xl text-balance short:text-2xl">
-          Over <span className="text-accent-ink">{days} dagen</span> kun jij dit
+          In <span className="text-accent-ink">{days} dagen</span> kun jij dit
         </h1>
         <ul className="grid grid-cols-3 gap-2">
           {stats.map((s) => (

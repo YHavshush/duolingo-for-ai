@@ -79,8 +79,9 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   }, [router]);
 
   function next() {
-    window.history.pushState({ question: step + 1 }, "");
-    setStep(step + 1);
+    const after = Math.min(step, questions.length) + 1;
+    window.history.pushState({ question: after }, "");
+    setStep(after);
   }
 
   function pick(label: string, answer: Answers) {
@@ -95,7 +96,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
   function choose(answer: Answers) {
     const all = { ...answers, ...answer };
     setAnswers(all);
-    track("start_answered", { step, ...answer });
+    track("start_answered", { step: Math.min(step, questions.length), ...answer });
     next();
   }
 
@@ -134,12 +135,14 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     return <PlanScreen goal={answers.goal} focus={answers.focus ?? null} onBack={() => leaving.current || window.history.back()} onStart={start} />;
   }
 
-  const question = questions[Math.min(step, questions.length) - 1];
+  // A reload on the plan screen loses the answers; going back to its history entry then shows the last question.
+  const at = Math.min(step, questions.length);
+  const question = questions[at - 1];
   /** Picked before, seen again after going back. */
   const isChosen = (answer: Answers) => (Object.keys(answer) as (keyof Answers)[]).every((key) => answers[key] === answer[key]);
   // Right after the choice, say where it comes back.
   const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}. Nu je tempo!`;
-  const line = (step === 3 && goalLine) || question.line;
+  const line = (at === 3 && goalLine) || question.line;
   return (
     <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6">
       <header className="flex items-center gap-3">
@@ -154,15 +157,15 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
         <div
           className="track"
           role="progressbar"
-          aria-label={`Vraag ${step} van ${questions.length}`}
-          aria-valuenow={step}
+          aria-label={`Vraag ${at} van ${questions.length}`}
+          aria-valuenow={at}
           aria-valuemin={0}
           aria-valuemax={questions.length}
         >
-          <i style={{ width: `${Math.max(((step - 1) / questions.length) * 100, 8)}%` }} />
+          <i style={{ width: `${Math.max(((at - 1) / questions.length) * 100, 8)}%` }} />
         </div>
       </header>
-      <div key={step} className="rise my-auto flex flex-col gap-4">
+      <div key={at} className="rise my-auto flex flex-col gap-4">
         <MascotSays
           pose={pressed ? "cheer" : question.pose}
           line={pressed ? "Goed gekozen!" : line}

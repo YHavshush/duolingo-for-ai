@@ -20,9 +20,9 @@ export type PlanStep = { day: number; text: string; own?: boolean };
 const nthOf = (id: string) => levels.findIndex((level) => level.id === id) + 1;
 
 const FOCUS_STEP: Record<Exclude<Focus, "snappen">, string> = {
-  mail: "Je geeft AI mee wat nodig is voor een goede mail",
+  mail: "Je geeft AI mee wat nodig is voor een goed bericht",
   samenvatten: "Je legt een samenvatting naast de bron",
-  overzicht: "Je maakt een overzicht van je week en checkt het",
+  overzicht: "Je maakt en checkt een overzicht van je week",
 };
 
 export function plan(goal: Goal, focus: Focus | null): PlanStep[] {
