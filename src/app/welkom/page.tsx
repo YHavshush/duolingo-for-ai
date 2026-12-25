@@ -27,7 +27,7 @@ const stops: Stop[] = [
     chat: [
       { from: "me", text: "Wat moet ik deze week doen?" },
       { from: "ai", dim: true, text: "Dat weet ik niet. Ik ken je agenda en je mails niet." },
-      { from: "me", text: <>Maak een <T>weekoverzicht</T> van <C>deze mails en notulen</C>, in <V>5 punten</V>, met wie en wanneer.</> },
+      { from: "me", text: <>Maak een <T>weekoverzicht</T> van <C>deze mails en notulen</C>, in <V>5{"\u00a0"}punten</V>, met wie en wanneer.</> },
       { from: "ai", text: "Sanne maakt dinsdag de offerte voor Zuid. Mark levert woensdag de planning van Noord…" },
     ],
   },
@@ -40,7 +40,7 @@ const stops: Stop[] = [
       { from: "me", text: "Leg inflatie uit." },
       { from: "ai", dim: true, text: "Inflatie is een stijging van het algemene prijspeil in een economie…" },
       { from: "me", text: <><T>Leg inflatie uit</T> alsof ik het <C>voor het eerst hoor</C>. <V>Met een voorbeeld en 3 oefenvragen</V>.</> },
-      { from: "ai", text: "Stel: een brood kost nu € 2 en volgend jaar € 2,20. Voor hetzelfde geld koop je dan minder…" },
+      { from: "ai", text: "Stel: een brood kost nu €\u00a02 en volgend jaar €\u00a02,20. Voor hetzelfde geld koop je dan minder…" },
     ],
   },
   {
@@ -64,7 +64,7 @@ const stops: Stop[] = [
       { from: "me", text: "Geef me een recept." },
       { from: "ai", dim: true, text: "Wat dacht je van spaghetti bolognese?" },
       { from: "me", text: <>Geef me <T>3 recepten</T> voor <C>vier mensen, zonder noten</C>. <V>Binnen 30 minuten klaar</V>.</> },
-      { from: "ai", text: "1. Romige tomatenpasta. 2. Wraps met kip. 3. Groentecurry met rijst…" },
+      { from: "ai", text: "1.\u00a0Romige tomatenpasta. 2.\u00a0Wraps met kip. 3.\u00a0Groentecurry met rijst…" },
     ],
   },
   {
@@ -89,7 +89,7 @@ const questions = [
   ["Voor wie is het?", "Voor mensen die op kantoor werken en voor studenten. Je kiest zelf welke voorbeelden je krijgt."],
 ];
 
-const start = "Begin met je eerste les";
+const start = "Probeer Luktie gratis";
 
 export default function WelkomPage() {
   return (
@@ -119,6 +119,17 @@ export default function WelkomPage() {
           <Mascot pose="wave" decorative className={s.bot} />
         </header>
 
+        {/* On a phone the road runs along the left side: this brings it there from the middle of the street. */}
+        <svg className={s.turn} aria-hidden="true">
+          {[
+            ["#9fb2ec", 30],
+            ["#fff", 24],
+            ["#7d97f2", 3],
+          ].map(([colour, width]) => (
+            <line key={colour} x1="50%" y1="0" x2="58" y2="100%" stroke={String(colour)} strokeWidth={width} strokeLinecap="round" strokeDasharray={width === 3 ? "14 14" : undefined} />
+          ))}
+        </svg>
+
         <div className={s.wrap}>
           {stops.map((stop, i) => (
             <section key={stop.time} className={s.stop}>
@@ -126,6 +137,11 @@ export default function WelkomPage() {
                 <p className={s.where}>{stop.where}</p>
                 <h2>{stop.title}</h2>
                 <p>{stop.text}</p>
+                {i === 0 && (
+                  <p className={s.key}>
+                    In de voorbeelden: <T>taak</T>, <C>context</C> en <V>vorm</V>.
+                  </p>
+                )}
               </div>
               <div className={s.road}>
                 <Road left={i % 2 === 0} />
@@ -162,7 +178,7 @@ export default function WelkomPage() {
       <section className={s.night}>
         <div className={`${s.wrap} ${s.intro}`}>
           <h2>Morgen weer een paar minuten</h2>
-          <p className={s.lead}>22 levels, samen ongeveer twee uur. Je eerste les duurt ongeveer 3 minuten.</p>
+          <p className={s.lead}>22 levels in korte stappen. Je eerste les duurt ongeveer 3 minuten.</p>
           <Link href="/" className={`${s.btn} ${s.white}`}>
             {start}
           </Link>

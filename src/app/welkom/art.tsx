@@ -120,7 +120,7 @@ export function Road({ left }: { left: boolean }) {
     <>
       {paths.map(({ view, d, widths }) => (
         <svg key={view} className={view} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d={d} stroke="#17309e33" strokeWidth={widths[0]} />
+          <path d={d} stroke="#9fb2ec" strokeWidth={widths[0]} />
           <path d={d} stroke="#fff" strokeWidth={widths[1]} />
           <path d={d} stroke="#7d97f2" strokeWidth={widths[2]} strokeDasharray="14 14" />
         </svg>
