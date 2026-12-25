@@ -71,7 +71,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
 
   if (puzzle.screen === "phone") {
     return (
-      <div className="mx-auto flex h-96 w-full max-w-72 flex-col rounded-lg border-4 border-border bg-bg p-3">
+      <div className="mx-auto flex h-96 short:h-80 w-full max-w-72 flex-col rounded-lg border-4 border-border bg-bg p-3">
         <div className="flex items-center justify-between gap-2">
           {spot("menu", "text-xl")}
           {spot("model-picker")}
@@ -85,7 +85,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
 
   // Wider than the text column, so the labels of the wide screen stay on one line.
   return (
-    <div className="-mx-2 flex min-h-96 gap-2 rounded-lg border-4 border-border bg-bg p-2">
+    <div className="-mx-2 flex min-h-96 short:min-h-80 gap-2 rounded-lg border-4 border-border bg-bg p-2">
       <div className="flex w-36 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 leading-tight">
         {spot("new-chat", "text-left !px-2")}
         {spot("history", "text-left !px-2 text-xs")}

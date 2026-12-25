@@ -1,6 +1,6 @@
 import { beter, card, checkEerst, jouwBeurt, kloptDit, level, per, stuurBij, vulAan, waarNietWaar, watIsDitStuk, watMist } from "../builders";
 
-const lezer = "de taak is in beide duidelijk, maar alleen het goede bericht noemt de juiste lezer.";
+const lezer = "zeg wat je wilt en voor wie het is. Alleen in het beste bericht kloppen ze allebei.";
 
 const afzeggen = (prompt: string) =>
   watMist({
@@ -54,30 +54,34 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je nieuwe collega's zijn niet technisch en moeten leren printen.",
         options: [
           "Schrijf in 4 stappen hoe je print, voor de mensen van de IT-afdeling.",
           "Kun je in 4 stappen uitleggen hoe je print, voor nieuwe collega's?",
+          "Kun je nieuwe collega's in 4 stappen uitleggen hoe je een printer installeert?",
         ],
         correct: "b",
         outputs: [
           '"1. Installeer de driver. 2. Stel de poort in. 3. Controleer de wachtrij. 4. Test de verbinding."',
           '"1. Zet de printer aan. 2. Kies hem op je laptop. 3. Druk op Afdrukken. 4. Haal je blad op."',
+          '"1. Pak de printer uit. 2. Sluit hem aan. 3. Verbind hem met het netwerk. 4. Voeg hem toe op je laptop."',
         ],
         why: lezer,
       }),
       beter({
-        question: "Welke is beter?",
+        question: "Welke is de beste?",
         context: "Je houdt een praatje van 5 minuten voor tweedejaars.",
         options: [
           "Geef 4 openingen voor mijn praatje van 5 minuten, voor tweedejaars.",
           "Geef 4 openingen voor mijn praatje van 5 minuten, voor docenten.",
+          "Geef 4 openingen voor mijn praatje van 5 minuten, zo origineel mogelijk.",
         ],
         correct: "a",
         outputs: [
           '"1. Stel een vraag aan de groep. 2. Noem een herkenbaar moment. 3. Laat één beeld zien. 4. Zeg wat ze gaan leren."',
           '"1. Noem het leerdoel. 2. Schets kort de theorie. 3. Verwijs naar eerder onderzoek. 4. Leg je methode uit."',
+          '"1. Begin met een citaat. 2. Vertel een grap. 3. Laat een geluid horen. 4. Zeg eerst even niets."',
         ],
         why: lezer,
       }),

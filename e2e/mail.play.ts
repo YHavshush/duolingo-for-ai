@@ -28,7 +28,7 @@ test.concurrent("the mails", async () => {
   try {
     await start(p, "kantoor");
     await p.level("0.1", "kantoor", false);
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard("0.1");
     await p.button("Overslaan").click();
     await signUp(p, email);
     await p.level("0.2", "kantoor", false);

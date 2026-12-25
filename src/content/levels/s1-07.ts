@@ -1,17 +1,18 @@
-import { beter, card, level, per, says, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
+import { beter, card, level, per, same, says, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
 
 const tijd = "zeg hoeveel tijd er is en wat je wilt overhouden, dan hoeft de assistent niet te gokken.";
 
 const einde = (antwoord: string) =>
   beter({
-    question: "De opening van de tekst vind je goed. Het einde klinkt als reclame. Welke vervolgvraag werkt beter?",
+    question: "De opening van de tekst vind je goed. Het einde klinkt als reclame. Welke vervolgvraag werkt het best?",
     options: [
       "Het einde klinkt als reclame. Schrijf de hele tekst wat rustiger.",
       "De opening is goed. Kun je alleen het einde rustiger maken?",
+      "Kun je een nieuwe versie maken met een beter einde?",
     ],
     correct: "b",
-    outputs: ['"Zeker! Hier is een nieuwe versie…" (ook de goede opening is anders)', antwoord],
-    why: "zeg ook wat moet blijven.",
+    outputs: ['"Zeker! Hier is een nieuwe versie…" (ook de goede opening is anders)', antwoord, '"Hier is een nieuwe versie…" (andere opening, en het einde klinkt nog als reclame)'],
+    why: "zeg wat er anders moet en ook wat moet blijven.",
   });
 
 const anders = (schreef: string) =>
@@ -39,8 +40,14 @@ export default level({
   title: "Het eerste antwoord is een concept",
   learn: "verder te praten tot het antwoord goed is.",
   cards: [
-    card(0, "Je eerste vraag is het begin van een gesprek. Krijg je niet wat je zocht? Dan is dat geen mislukking. Zeg wat goed is en wat anders moet."),
-    card(1, 'Goed bijsturen: noem **wat** anders moet en **hoe**, en ook wat moet blijven. "Punt 2 is goed. Maak punt 1 korter."'),
+    card(0, "Je eerste vraag is het begin van een gesprek. Niet wat je zocht? Zeg wat **goed** is en wat **anders** moet.", {
+      example: same({
+        talk: [
+          { label: "Eerste antwoord", ask: "Bedenk een naam voor onze kookavond.", answer: "Gezellig samen koken op vrijdagavond" },
+          { label: "Na bijsturen", ask: '**"Samen" is goed.** Maak het **korter en grappiger**.', answer: "Samen in de soep", good: true },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -93,6 +100,14 @@ export default level({
       punten("Punt 1 en 3 kloppen. De deadline is woensdag.", "de deadline"),
     ),
   ],
+  remember: {
+    title: "Bijsturen",
+    points: [
+      { icon: "refresh", text: "Het eerste antwoord is een **concept**. Valt het tegen, dan is dat geen mislukking. Praat verder." },
+      { icon: "target", text: 'Noem **wat** er anders moet, **hoe**, en wat moet **blijven**: "Punt 2 is goed. Maak punt 1 korter."' },
+      { icon: "eye", text: "**Kijk daarna alles na.** De assistent kan ook iets anders veranderd hebben." },
+    ],
+  },
   yourTurn: {
     kantoor: {
       intro: "Plak dit in ChatGPT, Gemini, Copilot of Claude.",

@@ -16,8 +16,8 @@ describe("listedMoments", () => {
     { id: "section", text: "section" },
     { id: "perfect", text: "perfect" },
   ];
-  it("leaves the level-up to the skill card after a level", () => {
-    expect(listedMoments(moments, false).map((m) => m.id)).toEqual(["section", "perfect"]);
+  it("lists everything after a level", () => {
+    expect(listedMoments(moments, false)).toEqual(moments);
   });
   it("leaves the section to the heading after a check", () => {
     expect(listedMoments(moments, true).map((m) => m.id)).toEqual(["skill", "perfect"]);

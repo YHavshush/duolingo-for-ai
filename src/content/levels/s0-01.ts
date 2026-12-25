@@ -1,4 +1,4 @@
-import { beter, card, jouwBeurt, level, per, sorteer, vulAan, waarNietWaar } from "../builders";
+import { beter, card, jouwBeurt, level, per, same, sorteer, vulAan, waarNietWaar, withTip } from "../builders";
 
 const sorteerDit = (items: [string, string][]) =>
   sorteer({
@@ -13,9 +13,21 @@ export default level({
   title: "Wat is AI eigenlijk?",
   learn: "wat we met AI bedoelen en wat een AI-assistent is.",
   cards: [
-    card(0, "**AI-assistent:** een programma waar je in gewone taal tegen typt. Het schrijft terug. Je kunt vragen stellen, teksten laten maken of samen ideeën bedenken. Je hoeft niet te programmeren."),
-    card(1, "**De motor erachter** is een *taalmodel*. Vakwoord: *LLM*. Dat is een programma dat tekst voorspelt, geleerd van heel veel voorbeelden. De assistent is de app eromheen. ChatGPT, Gemini, Copilot en Claude zijn assistenten."),
-    card(2, "**AI is breder dan chatten.** Je spamfilter en je navigatie gebruiken vaak ook AI. Die doen één vaste taak. Een assistent is AI waar je mee praat, voor allerlei klussen. Daar gaat deze cursus over."),
+    card(0, "Dit is een **AI-assistent**: je typt gewoon, hij schrijft terug.\nVoor vragen, teksten en ideeën.\nWat jij typt, heet een **prompt**.", {
+      example: same({
+        title: "Zo praat je met AI",
+        talk: [
+          { label: "Een gesprek", ask: "Ik wil iets lekkers meenemen naar een borrel. Heb je een idee?", answer: "Neem een kaasplankje mee, of een bak olijven. Weet je of iedereen kaas eet?" },
+        ],
+      }),
+    }),
+    card(3, "**AI is breder dan chatten.**", {
+      tiles: [
+        { icon: "target", title: "Eén vaste taak", text: "Je spamfilter en je navigatie gebruiken vaak ook AI." },
+        { icon: "chat", title: "Allerlei klussen", text: "Een **assistent** is AI waar je mee praat." },
+      ],
+      foot: "Daar gaat deze cursus over.",
+    }),
   ],
   puzzles: [
     beter({
@@ -23,16 +35,20 @@ export default level({
       options: [
         "Een slimme zoekmachine die voor je de beste website zoekt en die laat zien.",
         "Een programma dat in gewone taal met je schrijft en nieuwe tekst maakt.",
+        "Een programma dat alles weet en daarom altijd het goede antwoord geeft.",
       ],
       correct: "b",
-      why: "een assistent kan soms zoeken, maar maakt vooral zelf tekst.",
+      why: "een assistent kan soms zoeken, maar maakt vooral zelf tekst. Die tekst kan ook fout zijn.",
     }),
-    waarNietWaar([
-      ["Je kunt in gewoon Nederlands typen.", true, "je krijgt ook Nederlands terug."],
-      ["Er bestaat maar één AI-assistent: ChatGPT.", false, "er zijn ook onder andere Gemini, Copilot en Claude."],
-      ["Een taalmodel is geleerd van voorbeelden van tekst.", true, "daaruit haalt het patronen."],
-      ["Een assistent kiest zijn antwoord uit een lijst met kant-en-klare teksten.", false, "hij maakt het antwoord op dat moment."],
-    ]),
+    withTip(
+      "Een **taalmodel** is het programma dat de tekst van de assistent maakt.",
+      waarNietWaar([
+        ["Je kunt in gewoon Nederlands typen.", true, "je krijgt ook Nederlands terug."],
+        ["Er bestaat maar één AI-assistent: ChatGPT.", false, "er zijn ook onder andere Gemini, Copilot en Claude."],
+        ["Een taalmodel heeft geleerd van voorbeelden van tekst.", true, "daaruit haalt het patronen."],
+        ["Een assistent kiest zijn antwoord uit een lijst met kant-en-klare teksten.", false, "hij maakt het antwoord op dat moment."],
+      ]),
+    ),
     vulAan({
       question: "Vul aan",
       template: "Je ___ gebruikt vaak AI voor één vaste taak. Met een ___ praat je, voor allerlei klussen. De motor daarachter is een ___.",
@@ -53,6 +69,14 @@ export default level({
       ]),
     ),
   ],
+  remember: {
+    title: "Je AI-assistent",
+    points: [
+      { icon: "chat", text: "Een **AI-assistent** is een programma waar je in gewone taal mee praat. Programmeren hoeft niet." },
+      { icon: "motor", text: "De motor erachter is een **taalmodel** (vakwoord: LLM). Dat voorspelt tekst, geleerd van heel veel voorbeelden. De assistent is de app eromheen." },
+      { icon: "grid", text: "ChatGPT, Gemini, Copilot en Claude zijn **assistenten**. Je spamfilter gebruikt vaak ook AI, maar voor één vaste taak." },
+    ],
+  },
   yourTurn: jouwBeurt(
     "Heb je al een assistent? Open een nieuw gesprek in ChatGPT, Gemini, Copilot of Claude en plak de vraag hieronder. Nog niet? Sla dit over: in het volgende level kies je er een en kun je dit alsnog doen.",
     "Leg in 3 zinnen uit wat jij bent, voor iemand die op kantoor werkt en AI nog nooit heeft gebruikt.",

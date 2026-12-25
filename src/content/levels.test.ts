@@ -85,6 +85,28 @@ function checkPuzzle(p: Puzzle, where: string) {
   }
 }
 
+/** Texts a tip may not repeat. Sorting and labelling name their targets on screen, so there only the items count. */
+function rightAnswers(p: Puzzle): string[] {
+  switch (p.type) {
+    case "wat-mist-er":
+      return p.options.filter((o) => p.correctIds.includes(o.id)).map((o) => o.text);
+    case "vul-aan":
+      return p.chips.filter((c) => p.answerIds.includes(c.id)).map((c) => c.text);
+    case "welke-is-beter":
+    case "wat-check-je-eerst":
+    case "stuur-bij":
+    case "klopt-dit":
+    case "waar-tik-je":
+      return p.options.filter((o) => o.id === p.correctId).map((o) => o.text);
+    case "waar-of-niet-waar":
+      return p.statements.map((s) => s.text);
+    case "bouw":
+      return p.gaps.flatMap((g) => g.options.filter((o) => !o.weak).map((o) => o.text));
+    default:
+      return p.items.map((i) => i.text);
+  }
+}
+
 const inSection = (section: number): Level[] => levels.filter((l) => l.section === section);
 
 describe("curriculum", () => {
@@ -103,6 +125,17 @@ describe("curriculum", () => {
 
   for (const level of levels) {
     describe(`level ${level.id}`, () => {
+      it("never shows an explanation as one block of text", () => {
+        for (const card of level.cards) {
+          for (const persona of PERSONAS) {
+            const text = card.text[persona];
+            if (card.example || card.screen || card.tiles || /\|---/.test(text)) continue;
+            expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(30);
+            expect(text).not.toMatch(/\n(- |\d\. )/);
+          }
+        }
+      });
+
       it("has a title, puzzles and cards placed between them", () => {
         expect(level.title).not.toBe("");
         if (level.kind === "level") expect(level.learn).toBeTruthy();
@@ -113,6 +146,30 @@ describe("curriculum", () => {
         for (const card of level.cards) {
           expect(card.afterPuzzle).toBeLessThan(level.puzzles.length);
           for (const persona of PERSONAS) expect(card.text[persona] || card.screen).toBeTruthy();
+        }
+      });
+
+      it("keeps a tip to one short line that does not give away the answer", () => {
+        for (const { id, tip, ...slot } of level.puzzles) {
+          if (tip === undefined) continue;
+          expect(tip.split(/\s+/).length, id).toBeLessThanOrEqual(25);
+          for (const persona of PERSONAS) {
+            for (const answer of rightAnswers(slot[persona])) expect(tip.toLowerCase(), id).not.toContain(answer.toLowerCase());
+          }
+        }
+      });
+
+      it("practises first: at most one explanation between the questions", () => {
+        if (level.kind === "level") expect(level.cards.filter((c) => c.afterPuzzle > 0).length).toBeLessThanOrEqual(1);
+      });
+
+      // What moved out of the mid-level explanations must be read by everyone.
+      it("ends with a card of three short points", () => {
+        if (level.kind !== "level") return;
+        expect(level.remember?.points).toHaveLength(3);
+        for (const { text } of level.remember!.points) {
+          expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(26);
+          expect(text, text).toMatch(/\*\*[^*]+\*\*/);
         }
       });
 

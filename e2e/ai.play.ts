@@ -30,7 +30,7 @@ test.skipIf(!COACH)("feedback from the real AI", async () => {
     });
     await start(p, "kantoor");
     await p.level("0.1", "kantoor", false);
-    await page.locator("main button.btn:visible").last().click();
+    await p.takeCard("0.1");
     for (const [name, prompt] of Object.entries(prompts)) {
       await page.locator("textarea:visible").fill(prompt);
       await p.button("Check mijn prompt").click();
