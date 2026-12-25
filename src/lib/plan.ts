@@ -28,7 +28,7 @@ const FOCUS_STEP: Record<Exclude<Focus, "snappen">, string> = {
 export function plan(goal: Goal, focus: Focus | null): PlanStep[] {
   const own = focus && focus !== "snappen" ? focus : null;
   const steps: (Omit<PlanStep, "day"> & { nth: number })[] = [
-    { nth: 1, text: "Je weet wat een AI-assistent is" },
+    { nth: 1, text: "Je snapt wat AI is", own: focus === "snappen" },
     { nth: nthOf("0.check"), text: "Je kiest de juiste AI en weet wat je controleert" },
     own ? { nth: nthOf(FOCUS_LEVEL[own]), text: FOCUS_STEP[own], own: true } : { nth: nthOf("1.7"), text: "Je praat door tot het antwoord goed is" },
     { nth: levels.length, text: "Je schrijft zelf een complete prompt" },

@@ -66,6 +66,9 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
 
   useEffect(() => track("start_viewed", {}), []);
 
+  // Every step starts at the top, also when the one before it was scrolled on a small phone.
+  useLayoutEffect(() => window.scrollTo(0, 0), [step]);
+
   // Every question is a step in the browser's history, so its back button goes to the previous one.
   useEffect(() => {
     const back = (event: PopStateEvent) => {

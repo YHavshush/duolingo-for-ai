@@ -9,10 +9,10 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
   const stats = [
     { n: TOTALS.levels, label: "levels", chip: "chip-accent" },
     { n: TOTALS.questions, label: "vragen", chip: "chip-success" },
-    { n: TOTALS.levels, label: "zelf doen", chip: "chip-flame" },
+    { n: TOTALS.levels, label: "opdrachten", chip: "chip-flame" },
   ];
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-3 pb-6 text-center short:gap-2 short:pb-3">
+    <main className="flex min-h-dvh flex-col gap-3 px-5 pt-2 pb-4 text-center short:gap-2 short:pb-3">
       <button type="button" aria-label="Terug" className="grid h-12 w-11 short:h-9 cursor-pointer place-items-center text-2xl text-ink-muted" onClick={onBack}>
         ←
       </button>
@@ -34,7 +34,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
         <ol className="card flex flex-col gap-3 text-left short:gap-2 short:p-3!">
           {plan(goal, focus).map((step) => (
             <li key={step.day} className="flex items-center gap-3 leading-tight">
-              <span className={`chip w-16! text-sm font-bold ${step.own ? "chip-flame" : "chip-accent"}`}>{step.day === 1 ? "Vandaag" : `Dag ${step.day}`}</span>
+              <span className={`chip w-20! text-sm font-bold ${step.own ? "chip-flame" : "chip-accent"}`}>{step.day === 1 ? "Vandaag" : `Dag ${step.day}`}</span>
               <span className="font-bold text-pretty">
                 {step.text}
                 {step.own && <small className="block text-sm font-normal text-ink-muted">Jouw doel</small>}
@@ -45,7 +45,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
         <p className="text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
       </div>
       <button type="button" className="btn sticky bottom-3" onClick={onStart}>
-        Start level 1
+        Start je eerste level
       </button>
     </main>
   );

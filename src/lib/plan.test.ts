@@ -21,6 +21,6 @@ describe("plan after the daily goal", () => {
     expect(days.at(-1)).toBe(dayOf(levels.length, goal));
     expect(days).toEqual([...new Set(days)].sort((a, b) => a - b));
     expect(steps.length).toBeGreaterThanOrEqual(3);
-    expect(steps.filter((s) => s.own).length).toBe(focus && focus !== "snappen" ? 1 : 0);
+    expect(steps.filter((s) => s.own).length).toBe(focus ? 1 : 0);
   });
 });
