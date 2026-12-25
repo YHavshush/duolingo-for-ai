@@ -21,6 +21,8 @@ describe("what is measured", () => {
   it("lets a known source and way of sharing through, and nothing else", () => {
     expect(cleanEvent("start_viewed", {})).not.toBeNull();
     expect(cleanEvent("start_viewed", { via: "linkedin" })).not.toBeNull();
+    expect(cleanEvent("start_viewed", { intro: false, via: "linkedin" })).not.toBeNull();
+    expect(cleanEvent("start_viewed", { intro: "nee" })).toBeNull();
     expect(cleanEvent("start_viewed", { via: "Jan de Vries" })).toBeNull();
     expect(cleanEvent("app_shared", { way: "copy" })).not.toBeNull();
     expect(cleanEvent("app_shared", { way: "naar Jan" })).toBeNull();

@@ -18,20 +18,25 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Gast na 0.1 met drie herhaalvragen: nameten of de route verspringt (hand-merge-1).
 - [ ] Een oude wachtwoordlink meldt zich pas na het invullen (A25): eerder controleren verbruikt de link.
 - [ ] Voorbeeldantwoorden in 1.8 en 1.10 zijn ingekort, met een opmerking erbij (C8): herschrijven tot korte, hele antwoorden.
-- [ ] Jouw beurt, uit `docs/ui-reviews` (hand-jouwbeurt): de tabel in het AI-antwoord valt op de telefoon buiten beeld (punt 7), herladen gooit de getypte prompt weg (8), geen knop om opnieuw te checken tot je iets wijzigt (9), het AI-antwoord komt buiten beeld (10), smalle kolom op de laptop (11), onderdeel zonder kleur of citaat (4, 5), voorbeeldantwoord dwaalt af bij een vaag onderwerp (6), en de lage punten 12 t/m 22.
-- [ ] Landingspagina voor Luktie. (taak "Maak een landingspagina voor Luktie")
+- [ ] Jouw beurt, uit `docs/ui-reviews` (rapporten hand-jouwbeurt, 25 december). Ronde 1: de tabel in het AI-antwoord valt op de telefoon buiten beeld (7), geen knop om opnieuw te checken tot je iets wijzigt (9), het AI-antwoord komt buiten beeld (10), smalle kolom op de laptop (11), onderdeel zonder kleur of citaat (4, 5), voorbeeldantwoord dwaalt af (6), laag 12 t/m 22. Nakijken of herladen de getypte prompt nog weggooit (8).
+- [ ] Jouw beurt, latere rondes: een prompt over iets heel anders krijgt toch een vinkje bij "Taak"; "Dit past nog niet bij de opdracht" staat ook bij halve antwoorden, met een lange kop; "checklist ai" krijgt "Vorm: nog niet"; de eigen check (zonder AI) mist een slordige vraag in 0.6 ("mails, planning, notulen wat kan jij doen en wat ik"); bij "test mij" in 0.check zegt niets dat het onderwerp ontbreekt; citaat dat met een komma begint. Nakijken: via Instellingen en terug begint het level opnieuw.
 - [ ] Live gaan op luktie.nl, of een andere manier waarop testers binnenkomen. Wacht op Yonathan. Daarbij: uurschema voor herinneringen aanzetten en de adressen in Supabase nakijken (`docs/known-issues.md`, "E-mail").
+- [ ] Bij het live gaan beslissen dat nieuwe bezoekers van luktie.nl op de landingspagina (/kort) binnenkomen in plaats van op het startscherm van de app. Wacht op Yonathan.
 - [ ] Als luktie.nl draait, vóór de eerste testers: wachtwoordmail opnieuw testen met Gmail en Outlook.
-- [ ] Zakelijke gegevens op de site aanvullen vóór de app openbaar is: adres, telefoonnummer en btw-id (`docs/known-issues.md`).
+- [ ] Zakelijke gegevens op de site aanvullen vóór de app openbaar is: op `/privacy` staat nog geen adres (`docs/known-issues.md`). Wacht op Yonathan.
 - [ ] Geluid en trilling op een echte telefoon proberen. Wacht op Yonathan.
 - [ ] De verwerkersovereenkomst met Vercel regelen vóór de lancering, of naar een andere host.
 - [ ] De ongebruikte sleutel `COACH_TEST_KEY` in Vercel weghalen. Wacht op akkoord van Yonathan.
 - [ ] Kopie van de app op Cloudflare bouwen en testen, en melden of die slaagt.
 - [ ] GitHub-repo hernoemen naar Luktie: aan Yonathan melden als de lopende taken klaar zijn.
 - [ ] PostHog: projectnaam aanpassen vóór de lancering.
+- [ ] Op de telefoon staat er op /kort tussen de eerste en laatste knop lang geen knop (meelopende knop overwegen).
+- [ ] /kort geeft `?via=` niet door aan de app: zonder dat meten we niet via welke link iemand op de landingspagina kwam (src/lib/share.ts).
+- [ ] Kleine punten uit de review van /kort: "Liever niet" in het vel "Wat we meten" valt op 390 x 664 bijna van het scherm; startvraag 3 noemt "level 1.9"; de terugpijl staat 10px naast de kantlijn; de kleurvlakken op /kort zijn op laptop niet even hoog.
 
 ## Afgehandeld
 - [x] `docs/known-issues.md` nagelopen op 25 december: getest wat te testen was, verouderde regels weg. Wat overblijft staat hierboven.
 - [x] Beoordelingsregels van de coach en de sorteervraag in 0.10: door Yonathan goedgekeurd op 25 december. Vier regels aangepast, de drie bakken blijven.
 - [x] `server_crashed`: komt sinds 25 december ook vanaf Vercel in PostHog aan.
+- [x] Landingspagina voor Luktie: op 25 december de simpele versie gekozen, op /kort (besluit van Yonathan).
 - [x] Algemene UI-reviewer en todo-regel in de toolkit: samengevoegd op 25 december, alleen algemene regels (besluit van Yonathan).

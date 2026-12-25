@@ -37,7 +37,7 @@
 ## Coach quality (25 Dec, real AI on the preview)
 - Tested with 89 prompts before and 100 after the rules Yonathan approved, then 38 of them again after the last wording. No vague prompt was called "sterk". The example prompts from the lessons pass, except where a blank in [haakjes] is still empty; one of those (1.4, only the topic empty) does pass. The example answers (8) used placeholders and invented no facts.
 - Speed: half of the answers came within 2.5 s, the slowest took 6.5 s. 2 of the 100 fell back to the local coach, in the last 38 none.
-- Still strict: "Geef 3 dingen" or "Test me" can get "Taak" marked missing. The prompt is too thin anyway, only the tip is a bit off. The model's answers vary per call.
+- The model's answers vary per call: a short or sloppy prompt can miss "Context" or "Vorm" once and pass the next time ("checklist ai", three tasks named in passing in 0.6).
 - After a change in these instructions, run real prompts again: the unit tests stay green when the model starts judging differently.
 - Env var `COACH_TEST_KEY` (preview, beta-preview) is unused and can be deleted in Vercel, with Yonathan's yes.
 
@@ -48,7 +48,7 @@
 - The 7-day row knows the days of the current streak and the day each level was first finished; other replay days after a broken streak are not stored.
 - With a forced light or dark theme the browser's status bar colour still follows the system.
 - Sound, vibration and the animations have not been tried on a real phone (asked of Yonathan). iOS Safari does not vibrate.
-- `/privacy` shows Yonathan's own e-mail address for now (`owner` in `src/config/brand.ts`). Before the app is public or paid, a business site must also show the visiting address from the KvK register (unless shielded), a phone number and the btw-id (asked of Yonathan).
+- `/privacy` shows name, trade name, KvK number and Yonathan's own e-mail address (`owner` in `src/config/brand.ts`), no street address. Art. 3:15d BW asks online services for a business address too, also free ones when it is an economic activity, and a btw-id when liable for VAT; it does not name a phone number, the ACM does for selling to consumers (checked 25 Dec, not legal advice). Yonathan prefers no phone number or address; the choice about the address is open.
 
 ## Analytics (24 Dec)
 - Vercel's DPA covers only Pro and Enterprise (vercel.com/legal/dpa), so on the free plan there is no processing agreement with Vercel. Yonathan accepted that for the beta (24 Dec); settle it, or the host, before launch.
