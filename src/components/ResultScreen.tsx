@@ -4,12 +4,11 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import type { Level } from "@/content/types";
 import { listedMoments, sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
 import type { Progress } from "@/lib/progress";
-import { LEVEL_SKILL, skillLabels, skillLevel, type Skill } from "@/lib/skills";
 import { useAccount } from "./AccountProvider";
 import { MomentList } from "./MomentList";
 import { MoreBelow } from "./MoreBelow";
-import { mascotLines, pickLine } from "./mascotLines";
-import { MascotSays } from "./MascotSays";
+import { NextButton } from "./NextButton";
+import { Mascot } from "./Mascot";
 import { Chest } from "./PathArt";
 import { ReminderOffer } from "./Reminder";
 import { SkillBars } from "./SkillBars";
@@ -18,13 +17,11 @@ import { Confetti, Flame } from "./ui";
 export type Result = {
   xp: number;
   accuracy: number;
-  questions: number;
   perfect: boolean;
   streak: number;
   change: StreakChange;
-  /** Total XP of the level's skill before and after: equal on a replay that did not beat the best. */
-  skillBefore: number;
-  skillAfter: number;
+  /** Finished before: its card is not new. */
+  replay: boolean;
   progress: Progress;
   moments: Moment[];
 };
@@ -36,78 +33,51 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   const account = useAccount();
   const check = level.kind === "check";
   const grew = result.change !== "same";
-  const line =
-    streakLine(result.change, result.streak) ??
-    pickLine(result.perfect ? mascotLines.perfect : mascotLines.result, result.xp + result.streak);
+  // The list below may tell about the streak: then the pill only counts.
+  const told = result.moments.some((m) => m.id === "streak");
+  const streak = (told ? null : streakLine(result.change, result.streak)) ?? `${result.streak} ${result.streak === 1 ? "dag" : "dagen"} op rij`;
   const moments = listedMoments(result.moments, check);
+
+  const pills = (
+    <ul className="flex flex-wrap justify-center gap-2" aria-label="Je score">
+      <li className="party-pill rise delay-1">
+        <Flame size={20} className="flame-flicker" />
+        <span className={grew ? "tick" : undefined}>{streak}</span>
+      </li>
+      {/* A low score is no reward, and a perfect one is listed below. */}
+      {result.accuracy >= 50 && !result.perfect && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
+    </ul>
+  );
 
   return (
     <main
       // A section finish holds more (chest and four skills), so it is tighter at every height.
-      className={`relative isolate flex min-h-dvh overflow-x-clip flex-col items-center px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8"}`}
+      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8"}`}
     >
       <Confetti />
       {check ? (
         <>
-          <div className="halo chest-pop h-20 w-24">
+          <div className="chest-pop mt-auto h-20 w-24">
             <Chest state="done" />
           </div>
           <h1 className="text-xl">Sectie {level.section} klaar!</h1>
           <p>{sectionDoneText(level.section).replace(/^Sectie \d+ klaar! /, "")}</p>
-          <MascotSays pose="proud" line={line} size="h-14 w-14" />
+          <Xp xp={result.xp} className="text-xl" />
         </>
       ) : (
-        <>
-          <div className="halo bounce">
-            <MascotSays
-              layout="column"
-              pose={result.perfect ? "proud" : result.change === "restart" ? "wave" : "cheer"}
-              line={line}
-              size="h-36 w-36 short:h-20 short:w-20"
-            />
-          </div>
-          <h1 className="text-2xl short:text-xl">Level klaar!</h1>
-          <p>{level.title}</p>
-        </>
+        <div className="my-auto flex flex-col items-center gap-3 short:gap-1">
+          <Mascot pose="cheer" className="bounce h-56 w-56 short:h-32 short:w-32" decorative />
+          <Xp xp={result.xp} className="text-[3.75rem] leading-none short:text-3xl" />
+          <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
+          <div className="mt-2">{pills}</div>
+        </div>
       )}
-      <p className={`font-display font-bold text-accent-ink short:text-xl ${check ? "text-xl" : "text-3xl"}`}>
-        <span aria-hidden="true">
-          +<CountUp to={result.xp} /> XP
-        </span>
-        <span className="sr-only">+{result.xp} XP</span>
-      </p>
-      <div className="grid w-full grid-cols-2 gap-3">
-        <div className="card rise delay-1 relative flex flex-col items-center short:!py-1.5">
-          {grew && (
-            <span className="plus-one" aria-label="1 dag erbij">
-              +1
-            </span>
-          )}
-          <strong className="flex items-center gap-2 font-display text-lg font-semibold">
-            <Flame size={28} className="flame-flicker" />
-            <span className={grew ? "tick" : undefined}>
-              {result.streak} {result.streak === 1 ? "dag" : "dagen"}
-            </span>
-          </strong>
-          <small className="text-sm font-bold text-ink-muted">reeks</small>
-        </div>
-        <div className="card rise delay-2 flex flex-col items-center short:!py-1.5">
-          {/* A low score after a hard lesson is no reward: show what was achieved instead. */}
-          <strong className="font-display text-lg font-semibold">
-            {result.accuracy < 50 ? `${result.questions} vragen` : `${result.accuracy}%`}
-          </strong>
-          <small className="text-sm font-bold text-ink-muted">
-            {result.accuracy < 50 ? "uiteindelijk goed" : "in één keer goed"}
-          </small>
-        </div>
-      </div>
+      {check && pills}
       <MomentList moments={moments} />
-      {check ? (
+      {check && (
         <div className="w-full text-left">
           <SkillBars progress={result.progress} />
         </div>
-      ) : (
-        <SkillGain skill={LEVEL_SKILL[level.id]} before={result.skillBefore} after={result.skillAfter} />
       )}
       {/* One ending: "Je hebt alles gehaald" already says what comes next. */}
       {check && !moments.some((m) => m.id === "all-done") && (
@@ -116,46 +86,23 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {!check && level.outro && <p className="card">{level.outro}</p>}
       {/* Last, so that nothing above it moves when it appears. */}
       {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
-      <div className="flex-1" />
+      {check && <div className="mb-auto" />}
       <div className="sticky bottom-0 w-full bg-bg pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />
-        <button type="button" className="btn" onClick={onNext}>
-          Verder
-        </button>
+        <NextButton onClick={onNext}>Verder</NextButton>
       </div>
     </main>
   );
 }
 
-/** The level's skill, with the bar filling from where it was to where it is now. */
-function SkillGain({ skill, before, after }: { skill: Skill; before: number; after: number }) {
-  const now = skillLevel(after);
-  const old = skillLevel(before);
-  // On a level-up the bar fills to the top: an empty bar for the new level would read as a reset.
-  const up = now.level > old.level;
-  const target = up ? 100 : now.pct;
-  const [pct, setPct] = useState(old.pct);
-  useEffect(() => {
-    const timer = setTimeout(() => setPct(target), 600);
-    return () => clearTimeout(timer);
-  }, [target]);
-
+function Xp({ xp, className }: { xp: number; className: string }) {
   return (
-    <div className="card flex w-full flex-col gap-2 text-left short:!py-2 short:gap-1">
-      <p className="flex justify-between gap-2 text-sm font-extrabold">
-        <span>{skillLabels[skill]}</span>
-        <span className="text-ink-muted">
-          {up
-            ? `Niveau ${now.level} gehaald`
-            : `${after - now.from}/${now.next - now.from} XP naar niveau ${now.level + 1}`}
-        </span>
-      </p>
-      <div className="flex" aria-hidden="true">
-        <div className="track">
-          <i style={{ width: `${pct}%` }} />
-        </div>
-      </div>
-    </div>
+    <p className={`font-display font-bold ${className}`}>
+      <span aria-hidden="true">
+        +<CountUp to={xp} /> XP
+      </span>
+      <span className="sr-only">+{xp} XP</span>
+    </p>
   );
 }
 

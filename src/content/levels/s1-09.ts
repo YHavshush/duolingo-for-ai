@@ -1,4 +1,4 @@
-import { beter, card, kloptDit, level, per, says, waarNietWaar } from "../builders";
+import { beter, card, kloptDit, level, per, same, says, waarNietWaar } from "../builders";
 import type { Tool } from "../types";
 
 const check = (source: string, tool: Tool, sentences: string[], correct: number, why: string) =>
@@ -9,20 +9,22 @@ const [bronKantoor, bronStudent] = [
   "Daan stelt voor de enquête een week later te versturen. Noor gaat dit eerst aan de docent vragen. Lisa past de planning aan als de docent het goed vindt.",
 ];
 
-const citaten = (source: string, citaat: string) =>
+const citaten = (source: string, citaat: string, korter: string) =>
   beter({
     question: "De assistent vatte deze tekst samen. Welke vraag helpt je het best bij het checken?",
     source,
     options: [
       "Kun je bij elk punt de zin uit mijn tekst zetten waarop het steunt?",
       "Controleer elk punt met mijn tekst en zeg daarna of het klopt.",
+      "Maak de samenvatting korter, dan hoef ik minder te checken.",
     ],
     correct: "a",
     outputs: [
       says("Copilot", citaat),
       says("Copilot", '"Ik heb het nagekeken: de punten komen overeen met je tekst." (je ziet niet waarom)'),
+      says("Copilot", korter),
     ],
-    why: "met citaten kun jij zelf snel vergelijken. Kijk ook of het citaat echt in je tekst staat.",
+    why: "met citaten kun jij zelf snel vergelijken. Kijk ook of het citaat echt in je tekst staat. Korter is niet veiliger: dan valt vaak juist weg wat nog niet zeker is.",
   });
 
 export default level({
@@ -30,8 +32,13 @@ export default level({
   title: "Checken: klopt het?",
   learn: "een antwoord naast de bron te leggen en kleine fouten te vinden.",
   cards: [
-    card(0, 'De assistent kan fouten maken die er heel normaal uitzien. Een dag, een getal of een naam is dan net anders.'),
-    card(1, "Check vooral: **namen, getallen, datums, wie wat doet**, en of iets **echt besloten** is. Jij stuurt het door, dus jij bent verantwoordelijk. Hoe groter het gevolg, hoe beter je kijkt."),
+    card(0, "De assistent kan fouten maken die er heel normaal uitzien. Een dag, een getal of een naam is dan **net anders**.", {
+      example: same({
+        talk: [
+          { label: "De assistent vat iets samen", ask: 'Vat samen: "Het feest is zaterdag om **14:00**. Lisa haalt de taart, Tim de drankjes."', answer: "Zaterdag om **16:00** is het feest. Lisa zorgt voor de taart en Tim voor de drankjes." },
+        ],
+      }),
+    }),
   ],
   puzzles: [
     per(
@@ -83,8 +90,8 @@ export default level({
       ),
     ),
     per(
-      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\""),
-      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\""),
+      citaten(bronKantoor, "\"Start een week later: 'Mark stelt voor de start een week later te doen.' Dit is een voorstel, nog niet besloten.\"", '"Het project start een week later." (nu lijkt het al besloten)'),
+      citaten(bronStudent, "\"Enquête een week later: 'Daan stelt voor de enquête een week later te versturen.' Dit is een voorstel, nog niet besloten.\"", '"De enquête gaat een week later weg." (nu lijkt het al besloten)'),
     ),
     waarNietWaar([
       ["Heb ik zelf de juiste bron geplakt, dan klopt de samenvatting ook.", false, "Ook dan kan een dag, naam of voorstel verschuiven."],
@@ -93,6 +100,14 @@ export default level({
       ["Bij belangrijke cijfers kijk ik zelf in de bron.", true, "Jij stuurt ze door, dus jij bent verantwoordelijk."],
     ]),
   ],
+  remember: {
+    title: "Checken",
+    points: [
+      { icon: "search", text: "Leg het antwoord naast de **bron**. Check namen, getallen, datums en wie wat doet." },
+      { icon: "question", text: "Kijk ook of iets echt **besloten** is, of alleen voorgesteld." },
+      { icon: "check", text: "Jij stuurt het door, dus jij bent **verantwoordelijk**. Hoe groter het gevolg, hoe beter je kijkt." },
+    ],
+  },
   yourTurn: {
     kantoor: {
       intro: "Plak dit in ChatGPT, Gemini, Copilot of Claude.",

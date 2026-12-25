@@ -130,7 +130,35 @@ export type Puzzle =
 export type PuzzleType = Puzzle["type"];
 
 /** One slot in a level. Both personas always have a puzzle; it may be the same one. */
-export type PuzzleSlot = { id: string } & PerPersona<Puzzle>;
+export type PuzzleSlot = {
+  id: string;
+  /** One line above the question that explains a new word in it. Never a hint at the answer. */
+  tip?: string;
+} & PerPersona<Puzzle>;
+
+/** The building blocks and other prompt parts that have a fixed colour in the app. */
+export type PartName = "taak" | "context" | "vorm" | "voorbeeld" | "lezer";
+
+/** One message and its answer. ** ** marks the words that make the difference. */
+export type Exchange = { label: string; ask: string; answer: string; good?: boolean };
+
+/** Opens a level: what the level teaches, seen in one or two short chats. */
+export type Example = {
+  /** Colours the marked words like this part everywhere else in the app. */
+  part?: PartName;
+  /** Heading; without one it asks to spot the difference. */
+  title?: string;
+  talk: Exchange[];
+};
+
+export const KEEP_ICONS = [
+  "alert", "bolt", "chat", "check", "clock", "doc", "eye", "folder", "grid", "layers", "list", "lock", "motor",
+  "pencil", "person", "phone", "plus", "question", "refresh", "ruler", "search", "send", "shield", "star", "target", "work",
+] as const;
+export type KeepIconName = (typeof KEEP_ICONS)[number];
+
+/** The card a learner earns with a level: what everyone reads after the last question, also without a mistake. */
+export type KeepCard = { title: string; part?: PartName; points: { icon: KeepIconName; text: string }[] };
 
 /** Description of the generic assistant screen drawn on a card. */
 export type MockScreen = {
@@ -140,13 +168,22 @@ export type MockScreen = {
   caption: string;
 };
 
+/** One point of an explanation, drawn as its own block with an icon. */
+export type Tile = { icon?: KeepIconName; title: string; text?: string };
+
 export type Card = {
   /** 0 = before the first puzzle, n = after puzzle n. */
   afterPuzzle: number;
   text: PerPersona<string>;
   /** Date of the product facts on this card (DD-MM-YYYY). */
   asOf?: string;
+  /** Shows it before telling it. `text` is then the short explanation under it. */
+  example?: PerPersona<Example>;
   screen?: MockScreen;
+  /** The points of the explanation; `text` is then only the heading and a line above them. */
+  tiles?: Tile[];
+  /** A closing line under the tiles. */
+  foot?: string;
 };
 
 export type YourTurn = {
@@ -173,6 +210,7 @@ export type Level = {
   learn?: string;
   cards: Card[];
   puzzles: PuzzleSlot[];
+  remember?: KeepCard;
   yourTurn: PerPersona<YourTurn>;
   /** Editor notes on facts to check before release. Never shown to learners. */
   verify: string[];

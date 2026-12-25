@@ -173,6 +173,17 @@ export class Player {
     return level;
   }
 
+  /** From the result past the card you keep, to what comes after it. */
+  async takeCard(id: string) {
+    const next = this.page.locator("main button.btn:visible").last();
+    await next.click();
+    const card = levels.find((l) => l.id === id)!.remember;
+    if (!card) return;
+    await this.page.getByRole("heading", { name: card.title, exact: true }).waitFor();
+    await this.look(`${id}-keep-card`);
+    await next.click();
+  }
+
   private async answer(puzzle: Puzzle, wrong: boolean) {
     const { page } = this;
     const option = (text: string) => page.locator("section button.opt:visible").filter({ has: page.getByText(text, { exact: true }) }).first();
