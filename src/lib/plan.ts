@@ -20,18 +20,18 @@ export type PlanStep = { day: number; text: string; own?: boolean };
 const nthOf = (id: string) => levels.findIndex((level) => level.id === id) + 1;
 
 const FOCUS_STEP: Record<Exclude<Focus, "snappen">, string> = {
-  mail: "Je geeft AI mee wat nodig is voor een goed bericht",
-  samenvatten: "Je legt een samenvatting naast de bron",
-  overzicht: "Je maakt en checkt een overzicht van je week",
+  mail: "Je schrijft betere berichten met AI",
+  samenvatten: "Je laat AI teksten samenvatten",
+  overzicht: "Je zet met AI je week op een rij",
 };
 
 export function plan(goal: Goal, focus: Focus | null): PlanStep[] {
   const own = focus && focus !== "snappen" ? focus : null;
   const steps: (Omit<PlanStep, "day"> & { nth: number })[] = [
     { nth: 1, text: "Je snapt wat AI is", own: focus === "snappen" },
-    { nth: nthOf("0.check"), text: "Je kiest de juiste AI en weet wat je controleert" },
-    own ? { nth: nthOf(FOCUS_LEVEL[own]), text: FOCUS_STEP[own], own: true } : { nth: nthOf("1.7"), text: "Je praat door tot het antwoord goed is" },
-    { nth: levels.length, text: "Je stuurt AI als een pro en prikt door fouten heen" },
+    { nth: nthOf("0.check"), text: "Je kiest de juiste AI en weet wat je moet nachecken" },
+    own ? { nth: nthOf(FOCUS_LEVEL[own]), text: FOCUS_STEP[own], own: true } : { nth: nthOf("1.7"), text: "Je vraagt door tot het antwoord goed is" },
+    { nth: levels.length, text: "Je stuurt AI als een pro en haalt de fouten eruit" },
   ].sort((a, b) => a.nth - b.nth);
   const out: PlanStep[] = [];
   for (const { nth, ...step } of steps) {
@@ -39,7 +39,7 @@ export function plan(goal: Goal, focus: Focus | null): PlanStep[] {
     const day = nth === 1 ? 1 : dayOf(nth, goal);
     const last = out.at(-1);
     // Two things on one day share a line, so no day is listed twice.
-    if (last?.day === day) out[out.length - 1] = { day, text: `${last.text} en stuurt AI als een pro`, own: last.own };
+    if (last?.day === day) out[out.length - 1] = { day, text: `${last.text} en haalt de fouten eruit`, own: last.own };
     else out.push({ ...step, day });
   }
   return out;
