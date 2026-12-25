@@ -84,7 +84,7 @@ const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 
 /** Ways to say "check it yourself"; "na moet kijken" is the split form. */
 const VERIFY =
-  "(?:controleren|controleer|checken|check|nagaan|nakijken|nakijk|nalopen|natrekken|verifiëren|na (?:moet |kan )?(?:kijken|gaan|lopen|trekken))";
+  "(?:controleren|controleer|dubbelchecken|dubbelcheck|checken|check|nagaan|nakijken|nakijk|nalopen|natrekken|verifiëren|na (?:moet |kan )?(?:kijken|gaan|lopen|trekken))";
 
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
@@ -125,7 +125,7 @@ export const PARTS: Record<PartId, Part> = {
     label: "Context",
     tip: "Vertel wat er speelt: wie je bent, waar het over gaat of welk materiaal je hebt.",
     examples:
-      '"Ik begin maandag aan een nieuw project.", "Gebruik de berichten van mijn team hieronder." of kort "op mijn werk" of "over mijn opleiding"',
+      '"Ik begin maandag aan een nieuw project." of "Gebruik de berichten van mijn team hieronder."',
     ...has(
       [
         word(
@@ -243,8 +243,8 @@ export const PARTS: Record<PartId, Part> = {
     label: "Zelf controleren",
     tip: 'Vraag erbij: "Wat moet ik zelf controleren?"',
     examples: '"Wat moet ik zelf controleren?" of "Zeg per taak wat ik zelf moet nakijken."',
-    // A question about what "ik" has to check; "ik ga het zelf controleren" asks nothing.
-    ...has(word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? ik(?: \\p{L}+){0,5}? ${VERIFY}`)),
+    // A question about what "ik" (or "je zelf", the assignment's own wording) has to check; "ik ga het zelf controleren" asks nothing.
+    ...has(word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:ik|je zelf)(?: \\p{L}+){0,5}? ${VERIFY}`)),
   },
   bron: {
     label: "Terug te checken",

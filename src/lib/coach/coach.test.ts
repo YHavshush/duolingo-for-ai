@@ -127,6 +127,8 @@ describe("local coach", () => {
     "Welke punten moet ik zelf nog even nalopen?",
     "Waar kun je mee helpen, en wat ik zelf controleer.",
     "Zeg wat ik zelf na moet kijken.",
+    "Wat moet ik zelf dubbelchecken?",
+    "Zeg wat je zelf moet controleren.",
   ])("sees in 0.6 that the learner asks what to check: %s", (prompt) => {
     const part = review("0.6", prompt).parts.find((p) => p.id === "controleren");
     expect(part).toMatchObject({ label: "Zelf controleren", found: true });
