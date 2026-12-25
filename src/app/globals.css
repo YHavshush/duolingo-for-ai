@@ -575,6 +575,15 @@
       border-radius: var(--radius-lg);
     }
   }
+  /* The closing button of a tall sheet stays in view. */
+  .modal-dock {
+    position: sticky;
+    bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));
+    margin-inline: -20px;
+    margin-bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));
+    padding: 8px 20px max(22px, env(safe-area-inset-bottom));
+    background: var(--color-surface);
+  }
   .modal::backdrop {
     background: rgb(5 8 20 / 0.6);
   }

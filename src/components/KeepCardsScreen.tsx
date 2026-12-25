@@ -67,9 +67,11 @@ export function KeepCardsScreen() {
       {open?.remember && (
         <Modal title={`Level ${open.id}`} onClose={() => setOpen(null)}>
           <KeepCard level={open} card={open.remember} />
-          <button type="button" className="btn" onClick={() => setOpen(null)}>
-            Sluiten
-          </button>
+          <div className="modal-dock">
+            <button type="button" className="btn" onClick={() => setOpen(null)}>
+              Sluiten
+            </button>
+          </div>
         </Modal>
       )}
     </main>
