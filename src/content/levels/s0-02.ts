@@ -16,10 +16,10 @@ export default level({
     card(0, "**Bekende namen.**", {
       asOf: "23-12-2026",
       tiles: [
-        { icon: "chat", title: "ChatGPT", text: "Van OpenAI." },
-        { icon: "chat", title: "Gemini", text: "Van Google, bij sommige accounts ook in Gmail en Docs." },
-        { icon: "chat", title: "Copilot", text: "Van Microsoft." },
-        { icon: "chat", title: "Claude", text: "Van Anthropic." },
+        { title: "ChatGPT", text: "Van OpenAI." },
+        { title: "Gemini", text: "Van Google, bij sommige accounts ook in Gmail en Docs." },
+        { title: "Copilot", text: "Van Microsoft." },
+        { title: "Claude", text: "Van Anthropic." },
       ],
       foot: "Er zijn er meer. De basis werkt overal ongeveer hetzelfde.",
     }),

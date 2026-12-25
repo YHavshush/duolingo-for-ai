@@ -169,7 +169,7 @@ export type MockScreen = {
 };
 
 /** One point of an explanation, drawn as its own block with an icon. */
-export type Tile = { icon: KeepIconName; title: string; text?: string };
+export type Tile = { icon?: KeepIconName; title: string; text?: string };
 
 export type Card = {
   /** 0 = before the first puzzle, n = after puzzle n. */

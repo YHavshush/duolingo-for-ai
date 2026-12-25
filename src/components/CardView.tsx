@@ -69,10 +69,12 @@ function TileCard({ card, persona }: { card: Card; persona: Persona }) {
       </div>
       <ul className="flex flex-col gap-3 short:gap-2">
         {card.tiles!.map(({ icon, title, text }) => (
-          <li key={title} className="card flex items-center gap-3 !py-3 short:!py-1.5">
-            <span className="chip chip-accent">
-              <KeepIcon name={icon} className="h-6 w-6" />
-            </span>
+          <li key={title} className="flex items-center gap-3 rounded-md bg-surface-2 px-3 py-3 short:py-1.5">
+            {icon && (
+              <span className="chip chip-accent bg-surface">
+                <KeepIcon name={icon} className="h-6 w-6" />
+              </span>
+            )}
             <span className="min-w-0">
               <span className="block leading-snug font-extrabold">{title}</span>
               {text && <Rich text={text} className="in-colour leading-snug short:text-sm" />}
@@ -98,7 +100,7 @@ function ExampleCard({ example, text }: { example: Example; text: string }) {
       {talk.map((exchange) => (
         <ExchangeCard key={exchange.label} {...exchange} />
       ))}
-      <Explained text={text} className="text-lg short:text-sm" />
+      <Explained text={text} className="text-lg whitespace-pre-line short:text-sm" />
     </div>
   );
 }

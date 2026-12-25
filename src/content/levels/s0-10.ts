@@ -45,12 +45,11 @@ export default level({
     card(0, "**Drie soorten.**", {
       asOf: "23-12-2026",
       tiles: [
-        { icon: "star", title: "Gratis", text: "Om te beginnen, met limieten." },
-        { icon: "plus", title: "Betaald", text: "Vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie." },
-        { icon: "work", title: "Werk of school", text: "Geregeld en beheerd door de organisatie." },
-        { icon: "refresh", title: "Limiet", text: "Een **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult." },
+        { title: "Gratis", text: "Om te beginnen, met limieten." },
+        { title: "Betaald", text: "Vaak zo'n 20 tot 25 euro per maand, soms is er een goedkopere versie." },
+        { title: "Werk of school", text: "Geregeld en beheerd door de organisatie." },
       ],
-      foot: "Zuinig doen? Gebruik de snelle stand. Bij sommige diensten helpt het ook om per onderwerp een nieuw gesprek te beginnen.",
+      foot: "Een **limiet** is een tegoed. Is het op, dan wacht je tot het weer aanvult. Zuinig doen? Gebruik de snelle stand. Bij sommige diensten helpt het ook om per onderwerp een nieuw gesprek te beginnen.",
     }),
     card(2, "**Vier vragen vóór je plakt.**", {
       tiles: [

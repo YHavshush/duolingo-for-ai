@@ -23,11 +23,11 @@ export default level({
         ],
       }),
     }),
-    card(2, "**Weet hij alles?** Nee.", {
+    card(2, "**Weet het model alles?** Nee.", {
       tiles: [
-        { icon: "clock", title: "Zijn kennis stopt op een datum", text: "Nieuwer nieuws kent het model niet." },
+        { icon: "clock", title: "De kennis stopt op een datum", text: "Nieuwer nieuws kent het model niet." },
         { icon: "search", title: "Zoeken kan", text: "De assistent kan **op internet zoeken** (in apps soms *web search*)." },
-        { icon: "alert", title: "Zeker is niet waar", text: "Een antwoord kan toch verzonnen zijn. Dat heet **hallucineren**." },
+        { icon: "alert", title: "Stellig is niet altijd waar", text: "Een antwoord kan toch verzonnen zijn. Dat heet **hallucineren**." },
       ],
     }),
   ],
