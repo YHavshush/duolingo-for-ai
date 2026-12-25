@@ -122,7 +122,7 @@ export default function PrivacyPage() {
       </Part>
 
       <p className="text-sm text-ink-muted">
-        Laatst gewijzigd op 24 december 2026. Verandert er iets belangrijks, dan zeggen we dat in de app.
+        Laatst gewijzigd op 25 december 2026. Verandert er iets belangrijks, dan zeggen we dat in de app.
       </p>
     </main>
   );

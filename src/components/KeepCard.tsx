@@ -6,6 +6,7 @@ import type { KeepCard as Card, Level } from "@/content/types";
 import { keepColour, keepNumber } from "@/lib/keep";
 import { KeepIcon } from "./KeepIcon";
 import { Mascot } from "./Mascot";
+import { MoreBelow } from "./MoreBelow";
 import { NextButton } from "./NextButton";
 import { ShareButton } from "./ShareButton";
 import { Explained } from "./ui";
@@ -53,6 +54,7 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
         <KeepCard level={level} card={card} />
       </div>
       <div className="dock">
+        <MoreBelow />
         <NextButton onClick={onNext}>{isNew ? "Kaart bewaren" : "Verder"}</NextButton>
         <ShareButton />
       </div>

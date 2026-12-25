@@ -13,7 +13,7 @@ export function sourceOf(search: string): Source | undefined {
 /** The same link for everybody: it says that it was shared, not by whom. */
 export const shareLink = (origin: string) => `${origin}/?via=gedeeld`;
 
-export const shareText = `Ik leer werken met AI met ${brand.name}, een paar minuten per dag. Hier kun je beginnen:`;
+export const shareText = `Ik oefen met AI in ${brand.name}, een paar minuten per dag. Hier kun je beginnen:`;
 
 export type ShareWay = "sheet" | "copy";
 export type ShareResult = ShareWay | "cancelled" | "failed";

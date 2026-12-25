@@ -36,7 +36,7 @@ Every event also has `environment` and `version`; those from the browser have `l
 | `signup_viewed`, `signup_done`, `signup_failed` | sign-up form | `confirm_email`; `reason` |
 | `login_done`, `login_failed` | login form | `reason` |
 | `bonus_played` | a bonus run ended | `round`, `mistakes` |
-| `app_shared` | "Stuur naar een collega" was used | `way`: `sheet` (phone or laptop share sheet) or `copy` |
+| `app_shared` | "Stuur Luktie door" was used | `way`: `sheet` (phone or laptop share sheet) or `copy` |
 | `app_crashed` | a screen (`where` = `screen`), the whole app (`app`), a click (`script`) or a promise breaks | `kind` of error, `at` (file:line:column in the built code), `screen`, `level` |
 | `server_crashed` (server) | a page or route breaks on the server | `kind`, `at`, `route`, `type` |
 | `coach_used` (server) | feedback given to somebody who said yes to AI | `level`, `coach` (`model` or `simple`), `reason` |
