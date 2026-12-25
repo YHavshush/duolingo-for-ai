@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { EXAMPLE_IS_FOLLOW_UP, TASKS } from "@/content/tasks";
+import { EXAMPLES, TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
 import { track } from "@/lib/analytics";
 import type { CoachFeedback } from "@/lib/coach";
+import { reviewLocally } from "@/lib/coach/local";
 import { OFF_TASK } from "@/lib/coach/types";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
@@ -39,6 +40,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const [saving, setSaving] = useState(false);
 
   const result = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const exampleRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -47,6 +50,10 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   useEffect(() => {
     if (reviewed || state === "error") result.current?.scrollIntoView({ block: "start" });
   }, [reviewed, state]);
+
+  useEffect(() => {
+    if (showExample) exampleRef.current?.scrollIntoView({ block: "nearest" });
+  }, [showExample]);
 
   // Next keeps a left page alive: an open sheet must not come back with it.
   useLayoutEffect(() => () => setAsking(false), []);
@@ -77,6 +84,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
     setTried(true);
   }
 
+  /** No connection: the word rules also work on the device itself. */
+  function reviewHere() {
+    setReviewed({ feedback: reviewLocally({ levelId: level.id, persona, prompt }), prompt: prompt.trim() });
+    setState("idle");
+  }
+
   function done() {
     if (!tried && state !== "busy") track("prompt_skipped", { level: level.id });
     // A guest has just finished a first lesson: the moment to offer an account.
@@ -92,7 +105,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const example = showExample || tried;
   const task = TASKS[level.id][persona];
   const [pose, line] = coachSays(state, feedback, prompt.length);
-  const examplePrompt = (EXAMPLE_IS_FOLLOW_UP.has(level.id) && turn.then?.prompt) || turn.prompt;
+  const examplePrompt = EXAMPLES[level.id] ?? turn.prompt;
   const check = () => (consent === null ? setAsking(true) : void review(consent));
   const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
@@ -106,9 +119,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       <label className="field">
         Jouw prompt
         <textarea
+          ref={input}
           className="input"
-          // Smaller once checked, to leave room for the feedback.
-          rows={reviewed ? 4 : 6}
+          rows={4}
           maxLength={4000}
           value={prompt}
           placeholder="Typ je prompt…"
@@ -150,9 +163,24 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
             <button type="button" className="btn" onClick={check}>
               Opnieuw proberen
             </button>
+            <button type="button" className="btn btn-sec" onClick={reviewHere}>
+              Geef me simpele tips
+            </button>
           </div>
         )}
         {reviewed && state !== "error" && <FeedbackCard {...reviewed} consent={consent === true} pose={pose} />}
+        {reviewed && state !== "error" && (
+          <button
+            type="button"
+            className="btn btn-sec"
+            onClick={() => {
+              input.current?.scrollIntoView({ block: "center" });
+              input.current?.focus({ preventScroll: true });
+            }}
+          >
+            Pas je prompt aan
+          </button>
+        )}
       </div>
 
       {tried ? (
@@ -162,7 +190,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}
         </details>
       ) : showExample ? (
-        <div className="quote">
+        <div ref={exampleRef} className="quote scroll-mb-4">
           <p className="eyebrow">Voorbeeld</p>
           <Rich text={examplePrompt} />
           {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}

@@ -134,3 +134,43 @@ describe("Monday overview assignments", () => {
     expect(readWeek("alles").points).toBeNull();
   });
 });
+
+describe("orders as people type them", () => {
+  it("never puts nuts on the cake when someone would rather not", () => {
+    for (const line of [
+      "liever niks met nootjes",
+      "liever niets met noten",
+      "doe maar geen nootjes",
+      "noten liever niet",
+      "Sanne kan niet tegen noten",
+      "pas op met noten",
+      "let op noten",
+      "niemand mag noten",
+      "let op, iemand heeft een notenallergie",
+    ]) {
+      const order = readCake(`Bestel een taart voor 12 mensen, ${line}`);
+      expect([order.noNuts, order.wantsNuts], line).toEqual([true, false]);
+    }
+    expect(readCake("Een taart met extra noten").wantsNuts).toBe(true);
+  });
+
+  it('reads the text after "zet er op", not the word er', () => {
+    for (const line of [
+      "zet er op Gefeliciteerd Sanne",
+      "zet erop Gefeliciteerd Sanne",
+      "zet er Gefeliciteerd Sanne op",
+      "schrijf op de taart Gefeliciteerd Sanne",
+      "zet er op: Gefeliciteerd Sanne",
+    ]) {
+      expect(readCake(`Bestel een taart voor 12 mensen en ${line}`).text, line).toBe("Gefeliciteerd Sanne");
+      expect(readCake(`Bestel een taart en ${line}, voor vrijdag 15 uur`).text, line).toBe("Gefeliciteerd Sanne");
+    }
+  });
+});
+
+describe("nuts the robot cannot place", () => {
+  it("says so instead of claiming you asked for them", () => {
+    const order = readCake("Bestel een taart voor 12 mensen. Noten: Mark");
+    expect([order.noNuts, order.wantsNuts, order.unclearNuts]).toEqual([false, false, true]);
+  });
+});

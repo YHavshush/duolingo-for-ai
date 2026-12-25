@@ -157,8 +157,10 @@ function playCake(text: string): Outcome {
         ? "Zonder noten. Mark kan ook mee-eten."
         : order.wantsNuts
           ? "Met noten, zoals je zei. Mark is allergisch."
-          : "Ik zag niets over noten. Er zitten er 14 op, en Mark is allergisch.",
-      !order.noNuts && !order.wantsNuts && "Iets over noten? Nee. Dan extra veel noten!",
+          : order.unclearNuts
+            ? "Je noemde noten, maar ik snapte niet hoe je het bedoelde. Er zitten er 14 op, en Mark is allergisch."
+            : "Ik zag niets over noten. Er zitten er 14 op, en Mark is allergisch.",
+      !order.noNuts && !order.wantsNuts && !order.unclearNuts && "Iets over noten? Nee. Dan extra veel noten!",
     );
   }
 
@@ -483,7 +485,8 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playWeek,
     emptyRoom: weekRoom,
-    up: 142,
+    // Room for a speech bubble of two lines above the screen, also on a narrow phone.
+    up: 172,
     hat: null,
     gone: PIETER,
     win: {

@@ -26,6 +26,9 @@ const sections = ["Kennismaken met AI", "Goed vragen"];
 const swing = [0.29, 0.64, 0.33, 0.61, 0.3, 0.63];
 const place = (i: number) => swing[i % swing.length];
 
+/** Set when a bonus is opened, so coming back shows the bonus cards again and not the current level. */
+let fromBonus = false;
+
 /** The light over a section: four kinds that repeat (globals.css). */
 const light = (section: number) => `light-${section % 4}`;
 
@@ -252,7 +255,7 @@ export function PathView() {
             </div>
             {section === 0 && (
               <div className="px-4">
-                <BonusCards />
+                <BonusCards onOpen={() => (fromBonus = true)} />
               </div>
             )}
             {finished && section === sections.length - 1 && (
@@ -301,7 +304,10 @@ function useCurrentNode(target: string | null) {
     // After the router has set its own scroll position.
     const frame = requestAnimationFrame(() => {
       const box = node.getBoundingClientRect();
-      if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
+      const bonus = fromBonus && document.getElementById("scene-bonus")?.parentElement;
+      fromBonus = false;
+      if (bonus) bonus.scrollIntoView({ block: "center" });
+      else if (box.top < 0 || box.bottom > window.innerHeight * 0.85) node.scrollIntoView({ block: "center" });
       observer = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
       observer.observe(node);
     });

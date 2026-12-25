@@ -11,7 +11,7 @@ export function ConsentSheet({ onChoice, onClose }: { onChoice: (yes: boolean) =
       <details className="text-sm">
         <summary className="cursor-pointer py-2 font-extrabold text-accent-ink">Meer weten</summary>
         <p className="quote mt-1">
-          We versturen alleen de tekst van je prompt, samen met de opdracht van het level. Naar Cloudflare Workers AI, met
+          We versturen alleen de tekst van je prompt, samen met de opdracht van het level en of je werkt of studeert. Naar Cloudflare Workers AI, met
           het model Gemma van Google. Geen naam, e-mailadres of account.
         </p>
       </details>

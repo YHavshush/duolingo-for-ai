@@ -63,6 +63,22 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
 
   useEffect(() => track("start_viewed", {}), []);
 
+  // Every question is a step in the browser's history, so its back button goes to the previous one.
+  useEffect(() => {
+    const back = (event: PopStateEvent) => {
+      clearTimeout(timer.current);
+      setPressed(null);
+      setStep((event.state as { question?: number } | null)?.question ?? 0);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+
+  function next() {
+    window.history.pushState({ question: step + 1 }, "");
+    setStep(step + 1);
+  }
+
   function pick(label: string, answer: Answers) {
     if (pressed) return;
     setPressed(label);
@@ -76,10 +92,10 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
     const all = { ...answers, ...answer };
     setAnswers(all);
     track("start_answered", { step, ...answer });
-    if (step < questions.length) return setStep(step + 1);
+    if (step < questions.length) return next();
     onLeave();
     writeDevice({ ...readDevice(), ...all, onboarded: true });
-    router.push(`/les/${GUEST_LEVEL_ID}`);
+    router.replace(`/les/${GUEST_LEVEL_ID}`);
   }
 
   if (step === 0) {
@@ -93,7 +109,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           <p className="text-lg text-balance">{brand.tagline}</p>
           <BenefitList />
         </div>
-        <button type="button" className="btn" onClick={() => setStep(1)}>
+        <button type="button" className="btn" onClick={next}>
           Begin
         </button>
         <Link href="/inloggen" className="textlink">
@@ -106,7 +122,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
 
   const question = questions[step - 1];
   // Right after the choice, say where it comes back.
-  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}!`;
+  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}. Nu je tempo!`;
   const line = (step === 3 && goalLine) || question.line;
   return (
     <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6">
@@ -115,11 +131,7 @@ export function StartFlow({ onLeave }: { onLeave: () => void }) {
           type="button"
           aria-label="Terug"
           className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
-          onClick={() => {
-            clearTimeout(timer.current);
-            setPressed(null);
-            setStep(step - 1);
-          }}
+          onClick={() => window.history.back()}
         >
           ←
         </button>

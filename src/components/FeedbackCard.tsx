@@ -60,19 +60,22 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         </ul>
       )}
       {missing.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label="Mist nog">
+        <ul className="flex flex-col gap-2" aria-label={feedback.simple ? "Nog niet gezien" : "Mist nog"}>
           {missing.map((part) => (
             <li key={part.id} className="flex gap-2">
               <span aria-hidden="true" className="text-ink-muted">
                 ○
               </span>
               <span>
-                <strong>{part.label}</strong> mist nog
+                <strong>{part.label}</strong> {feedback.simple ? "zie ik nog niet" : "mist nog"}
                 <span className="block text-sm">{part.tip}</span>
               </span>
             </li>
           ))}
         </ul>
+      )}
+      {feedback.simple && missing.length > 0 && (
+        <p className="text-sm text-ink-muted">Ik let op vaste woorden en kan iets missen. Staat het er al in? Dan zit het goed.</p>
       )}
       {feedback.warnings.map((w) => (
         <p key={w} className="quote text-sm">

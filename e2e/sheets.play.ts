@@ -23,11 +23,68 @@ test.concurrent("sheets", async () => {
     // Inside the sheet, but on no button: it stays.
     await dialog.getByRole("heading").click();
     expect(await dialog.count()).toBe(1);
+    // A person takes a moment; a tap right after opening counts as half of a double tap.
+    await page.waitForTimeout(400);
     await page.mouse.click(195, 60);
     await dialog.waitFor({ state: "detached", timeout: 3000 });
     expect(await focused()).toBe(true);
+
+    // A double tap opens the sheet and leaves it open.
+    await row.dblclick();
+    await page.waitForTimeout(300);
+    expect(await dialog.count()).toBe(1);
     expect(p.problems).toEqual([]);
   } finally {
     await p.close();
   }
 }, 60_000);
+
+/** The browser's back button in the start questions, and feedback without a connection. */
+test.concurrent("start questions and no connection", async () => {
+  const p = await Player.open({ name: "start-390-licht", width: 390, height: 844 });
+  const { page } = p;
+  const question = (name: string) => page.getByRole("heading", { name }).waitFor();
+  try {
+    await page.goto(BASE);
+    await p.button("Begin").click();
+    await question("Wat past bij jou?");
+    await page.locator("button.opt").first().click();
+    await question("Waar wil je AI voor gebruiken?");
+    await page.locator("button.opt").first().click();
+    await question("Hoeveel tijd wil je per dag oefenen?");
+    await p.look("question-3");
+    await page.goBack();
+    await question("Waar wil je AI voor gebruiken?");
+    await p.button("Terug").click();
+    await question("Wat past bij jou?");
+    await page.goBack();
+    await p.button("Begin").waitFor();
+    await p.button("Begin").click();
+    for (let i = 0; i < 3; i++) {
+      await page.waitForTimeout(400);
+      await page.locator("button.opt").first().click();
+    }
+    await p.level("0.1", "kantoor", false);
+    await page.locator("main button.btn:visible").last().click();
+    await page.locator("textarea:visible").fill("ik doe de administratie. vertel wie je bent");
+    await p.look("your-turn");
+    await p.setOffline(true);
+    await p.button("Check mijn prompt").click();
+    await p.button("Liever niet").click();
+    await p.button("Geef me simpele tips").waitFor();
+    await p.look("no-connection");
+    await p.button("Geef me simpele tips").click();
+    await page.getByText("Je taak:").waitFor();
+    await page.getByText("zie ik nog niet").first().waitFor();
+    await p.look("simple-tips");
+    await p.button("Pas je prompt aan").click();
+    expect(await page.locator("textarea:visible").evaluate((el) => document.activeElement === el)).toBe(true);
+    await p.look("adjust");
+    expect(p.problems.filter((x) => !x.includes("ERR_INTERNET_DISCONNECTED"))).toEqual([]);
+  } catch (error) {
+    await p.look("STUCK").catch(() => {});
+    throw error;
+  } finally {
+    await p.close();
+  }
+}, 90_000);

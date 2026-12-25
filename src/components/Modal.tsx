@@ -5,11 +5,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 /** A sheet on the native dialog element (focus stays inside; Escape or a tap beside it closes). `data-first` gets the focus. */
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const openedAt = useRef(0);
 
   useEffect(() => {
     const dialog = ref.current!;
     const opener = document.activeElement;
     dialog.showModal();
+    openedAt.current = performance.now();
     dialog.querySelector<HTMLElement>("[data-first]")?.focus();
     return () => {
       dialog.close();
@@ -28,6 +30,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         onClose();
       }}
       onClick={(e) => {
+        // The second tap of a double tap on what opened the sheet.
+        if (performance.now() - openedAt.current < 350) return;
         // A tap on the dimmed page lands on the dialog itself, outside its box.
         const box = ref.current!.getBoundingClientRect();
         const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;

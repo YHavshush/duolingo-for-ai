@@ -66,6 +66,8 @@ export type CakeOrder = {
   hour: number | null;
   noNuts: boolean;
   wantsNuts: boolean;
+  /** Nuts are mentioned, but not clearly for or against. */
+  unclearNuts: boolean;
   taste: Taste;
 };
 
@@ -74,8 +76,9 @@ const LABELS = [
   /["“”„«]([^"“”„»]{1,40})["“”»]/,
   /[\s:]['‘](?!s\s)([^'’]{2,40})['’](?=[\s.,!?])/,
   // After a colon: one comma may belong to the text ("Gefeliciteerd, Sanne!").
-  /(?:tekst|opschrift|erop|op de taart)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
+  /(?:tekst|opschrift|er ?op|op de taart)\s*:\s*([^.,;!?]{2,30}(?:,\s?[^.,;!?\d]{2,15}(?=[.!?]|\s*$))?)/i,
   /(?:tekst|opschrift)\s+(?:op de taart\s+|erop\s+)?(?:is\s+|wordt\s+|moet zijn\s+)?([^.,;!?]{2,40}?)(?=\s+(?:voor|en|op|om)\s|[.,;!?]|\s*$)/i,
+  /(?:zet|schrijf)\s+(?:er ?op|op de taart)\s+([^.,;:!?]{2,40}?)(?=\s+(?:voor|en|om)\s|[.,;!?]|\s*$)/i,
   /(?:zet|schrijf)\s+(?!de taart|het op|hem op)(?:er\s+)?([^.,;:!?]{2,40}?)\s+(?:erop|op)(?=[\s.,!?])/i,
   /\s(gefeliciteerd,?[^.,;!?]{0,20}?)(?=\s+(?:erop|op|voor|en|om)\s|[.,;!?]|\s*$)/i,
 ];
@@ -132,10 +135,11 @@ export function readCake(raw: string): CakeOrder {
 
   const nuts = "(?:noten|nootjes)";
   const noNuts = new RegExp(
-    `(?:zonder|geen|niet met|vrij van|niet tegen)(?:(?! met )[^.]){0,18}${nuts}` +
+    `(?:zonder|geen|niet met|vrij van|niet tegen|nooit|niemand|niks met|niets met|niks|niets|pas op met|pas op|let op|kijk uit)(?:(?! met )[^.]){0,18}${nuts}` +
       `|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}${nuts}` +
       `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit)`,
   ).test(rest);
+  const wantsNuts = !noNuts && new RegExp(`(?:met|extra|veel|vol|wel|en|plus) (?:\\w+ )?${nuts}`).test(rest);
   const has = (word: string) => new RegExp(`(?<!geen |zonder )${word}`).test(rest);
 
   return {
@@ -145,7 +149,8 @@ export function readCake(raw: string): CakeOrder {
     day,
     hour,
     noNuts,
-    wantsNuts: !noNuts && new RegExp(nuts).test(rest),
+    wantsNuts,
+    unclearNuts: !noNuts && !wantsNuts && new RegExp(nuts).test(rest),
     taste: has("choco") ? "choc" : has("citroen") ? "lemon" : has("aardbei|framboos") ? "berry" : "cream",
   };
 }

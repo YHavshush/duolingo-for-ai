@@ -23,7 +23,7 @@ const cards: Record<RoundId, { name: string; line: string; view: string; art: st
 };
 
 /** The bonus levels on the path. Locked for guests, like every level after 0.1. */
-export function BonusCards() {
+export function BonusCards({ onOpen }: { onOpen: () => void }) {
   const account = useAccount();
   const found = useFound();
   const won = (id: RoundId) => found[id].includes("goed");
@@ -35,7 +35,7 @@ export function BonusCards() {
         Bonus: zo gezegd, zo gedaan
       </h3>
       {ROUND_IDS.map((id) => (
-        <Link key={id} href={guest ? "/aanmelden" : `/bonus/${id}`} className="card flex items-center gap-3">
+        <Link key={id} href={guest ? "/aanmelden" : `/bonus/${id}`} onClick={onOpen} className="card flex items-center gap-3">
           <svg
             viewBox={cards[id].view}
             className="h-12 w-17 flex-none rounded-md bg-accent-soft"

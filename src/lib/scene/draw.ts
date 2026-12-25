@@ -215,7 +215,7 @@ export const sheet = (x: number, y: number, day: string) =>
   `<g transform="translate(${x} ${y})"><rect width="100" height="46" rx="8" fill="#fff"/><path d="M0 15V8q0-8 8-8h84q8 0 8 8v7Z" fill="#f25c8a"/><text x="50" y="36" text-anchor="middle" ${DISPLAY_FONT} font-size="17" fill="#121a3a">${esc(day)}</text></g>`;
 
 export const walls =
-  '<rect y="-142" width="400" height="502" fill="#cddaff"/><path d="M0-142H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
+  '<rect y="-172" width="400" height="532" fill="#cddaff"/><path d="M0-172H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
 
 /** The office with window, bunting, calendar and clock. `uid` keeps the gradient id unique on the page. */
 export function office(day: string, hour: number, dark: boolean, uid: string) {

@@ -18,7 +18,7 @@ describe("quotes from the rule-based coach", () => {
     expect(parts.find((p) => p.id === "taak")?.quote).toBe("Leg in 3 zinnen uit wat jij bent");
   });
 
-  it("never gives a quote shorter than three words, and no sentence twice", () => {
+  it("never quotes a label, a single letter or the same words twice", () => {
     const prompts = [
       "Leg in 3 zinnen uit wat jij bent, voor iemand die op kantoor werkt en AI nog nooit heeft gebruikt.",
       "Doel: uitleg. Schrijf. Mijn team.",
@@ -27,9 +27,79 @@ describe("quotes from the rule-based coach", () => {
     for (const levelId of ["0.1", "1.3", "1.10"]) {
       for (const prompt of prompts) {
         const quotes = reviewLocally({ levelId, persona: "kantoor", prompt }).parts.flatMap((p) => p.quote ?? []);
-        for (const q of quotes) expect(q.split(/\s+/).length).toBeGreaterThanOrEqual(3);
+        for (const q of quotes) {
+          expect(prompt).toContain(q);
+          expect(q.length).toBeGreaterThanOrEqual(3);
+          expect(q).not.toMatch(/^(doel|taak|context)$/i);
+        }
         expect(new Set(quotes).size).toBe(quotes.length);
       }
     }
+  });
+});
+
+/** What people really typed in the review, and what the app should make of it. */
+describe("plain Dutch as people type it", () => {
+  const parts = (levelId: string, prompt: string) =>
+    Object.fromEntries(
+      reviewLocally({ levelId, persona: "kantoor", prompt }).parts.map((p) => [p.id, p.found ? (p.quote ?? true) : false]),
+    );
+
+  it("knows a line about yourself is context", () => {
+    expect(parts("0.2", "ik doe de administratie bij een bouwbedrijf. noem 3 dingen waarmee je me kunt helpen")).toEqual({
+      taak: "noem 3 dingen",
+      context: "ik doe de administratie bij een bouwbedrijf",
+      vorm: "3 dingen",
+    });
+    expect(parts("0.5", "ik doe marketing jaar 2, vertel wat je weet over mijn opleiding en zeg eerlijk wat je niet weet")).toEqual({
+      taak: "vertel wat je weet over mijn opleiding",
+      context: "ik doe marketing jaar 2",
+      eerlijk: "zeg eerlijk wat je niet weet",
+    });
+    expect(parts("0.check", "stel me 5 korte vragen over veilig ai gebruik, een voor een, en wacht op mijn antwoord. ik ben 2e jaars marketing")).toEqual({
+      taak: "stel me 5 korte vragen over veilig ai gebruik",
+      context: "ik ben 2e jaars marketing",
+      vorm: "5 korte vragen",
+    });
+    expect(parts("0.2", "We zijn een klein team en werken op een school. Geef 3 taken die je kunt overnemen").context).toBe(
+      "We zijn een klein team",
+    );
+  });
+
+  it("does not call other words context or task", () => {
+    expect(parts("0.2", "Noem 3 tips en wacht op mijn antwoord").context).toBe(false);
+    expect(parts("0.5", "Zeg eerlijk wat je niet weet over ons bedrijf").taak).toBe(false);
+    expect(parts("0.4", "Ik moet morgen een toets maken voor mijn opleiding").context).toBe("Ik moet morgen een toets maken voor mijn opleiding");
+    expect(parts("0.2", "Geef tips voor 8 collega's over 4 weken").vorm).toBe(false);
+  });
+
+  it("knows more verbs than the examples", () => {
+    expect(parts("0.1", "vertel wie je bent aan een student").taak).toBe("vertel wie je bent");
+    expect(parts("0.1", "vertel wie je bent").zin).toBe(true);
+    expect(parts("0.check", "test me").taak).toBe("test me");
+    expect(parts("0.2", "Geef 3 taken").vorm).toBe("3 taken");
+    expect(parts("0.10", "Maak een checklist van 4 vragen die ik stel voordat ik werkinformatie met een AI-assistent deel.").taak).toBe(
+      "Maak een checklist van 4 vragen",
+    );
+  });
+
+  it("sees every way to say that nothing may be made up, and shows a short form too", () => {
+    for (const line of ["verzin niks", "Verzin er niets bij", "niks verzinnen", "niet gokken", "verzin geen dingen"]) {
+      expect(parts("0.9", `Typ deze notitie uit als lijstje. ${line}`).eerlijk, line).toBe(line);
+    }
+    expect(parts("0.9", "Typ deze notitie uit, kort graag, verzin niks").vorm).toBe("kort graag");
+  });
+
+  it("marks the parts and not the sentence", () => {
+    const prompt = "leg in 3 zinnen uit wat ai is voor iemand die er nog nooit gebruik van heeft gemaakt";
+    expect(parts("0.1", prompt)).toEqual({
+      zin: true,
+      taak: "leg in 3 zinnen uit wat ai is",
+      lezer: "voor iemand die er nog nooit gebruik van heeft gemaakt",
+    });
+  });
+
+  it("says that it may have missed something", () => {
+    expect(reviewLocally({ levelId: "0.1", persona: "kantoor", prompt: "Leg uit wat jij bent" }).simple).toBe(true);
   });
 });
