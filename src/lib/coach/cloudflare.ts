@@ -94,7 +94,7 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const answers: unknown[] = data.parts;
   const local = reviewLocally(input);
   const summary = data.summary.trim();
-  // The word rules may overrule the model, but not on another task, nor on what an unfilled blank says.
+  // The word rules may overrule the model on the task only, and not on another task, nor on what an unfilled blank says.
   const bare = unfilledBlanks(input.prompt).reduce((rest, blank) => rest.replace(blank, " "), input.prompt);
   const seen = summary.startsWith(OFF_TASK) ? [] : reviewLocally({ ...input, prompt: bare }).parts;
   let overruled = false;
@@ -113,9 +113,10 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
       if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
       return { id, label, found: true, ...(quote ? { quote } : {}) };
     }
-    // The model's verdict on these two varies per call, so a match of the word rules counts;
-    // for the task only a clear request, as a verb in a description is not one.
-    const sure = (id === "vorm" || (id === "taak" && clearRequest(bare))) && seen.find((p) => p.id === id && p.found);
+    // The model's verdict on the task varies per call, so a match of the word rules counts there,
+    // but only for a clear request: a verb in a description is not one. The form is always the
+    // model's verdict, so a missing form stays missing.
+    const sure = id === "taak" && clearRequest(bare) && seen.find((p) => p.id === id && p.found);
     if (sure) {
       overruled = true;
       const quote = verbatim(input.prompt.trim(), sure.quote);

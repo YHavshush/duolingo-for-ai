@@ -281,19 +281,29 @@ describe("cloudflare coach", () => {
     it("quotes only the learner's own words around a blank, and still asks to fill it", async () => {
       const prompt = "[schrijf hier je vraag] Kun je 3 tips geven?";
       const feedback = await answered("0.10", prompt, [{ id: "taak", found: false }, { id: "vorm", found: false }]);
-      expect(feedback.parts.map((p) => p.found)).toEqual([true, true]);
-      for (const part of feedback.parts) expect("Kun je 3 tips geven?").toContain(part.quote!);
-      expect(feedback.summary).toBe("Goede opzet! Vul de lege plekken nog in.");
+      expect(feedback.parts.map((p) => p.found)).toEqual([true, false]);
+      for (const part of feedback.parts.filter((p) => p.found)) expect("Kun je 3 tips geven?").toContain(part.quote!);
+      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Vorm”.");
     });
 
-    it("counts the form", async () => {
+    it("keeps the form missing when the model says so, even with a checklist in the prompt", async () => {
       const feedback = await answered("0.10", "checklist ai", [
         { id: "taak", found: false },
         { id: "vorm", found: false, tip: "Zeg hoe het eruit moet zien." },
       ]);
-      expect(feedback.parts[1]).toEqual({ id: "vorm", label: "Vorm", found: true, quote: "checklist" });
+      expect(feedback.parts[1]).toEqual({ id: "vorm", label: "Vorm", found: false, tip: "Zeg hoe het eruit moet zien." });
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
-      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Taak”.");
+      expect(feedback.summary).toBe("Voeg nog toe: “Taak” en “Vorm”.");
+    });
+
+    it("keeps the form missing when the model says so, next to a clear task", async () => {
+      const feedback = await answered("0.2", "Ik werk sinds kort bij de gemeente. Waarmee kun je mij deze week helpen?", [
+        { id: "taak", found: true },
+        { id: "context", found: true },
+        { id: "vorm", found: false, tip: "Zeg hoe het eruit moet zien." },
+      ]);
+      expect(feedback.parts[2]).toMatchObject({ id: "vorm", found: false });
+      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Vorm”.");
     });
 
     it("never takes away a part the model found", async () => {
