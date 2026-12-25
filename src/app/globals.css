@@ -385,18 +385,11 @@
     font-weight: 800;
   }
   /* Messages to check against: small and at most a third of the screen, then they scroll. */
+  /* The whole source on the page: in a box of its own, the proof could sit unseen below its edge. */
   .source {
-    max-height: 28dvh;
-    overflow-y: auto;
     flex: none;
     font-size: var(--text-base);
     line-height: 1.45;
-    /* A shade at the bottom edge while there is more to read. */
-    background:
-      linear-gradient(transparent, var(--color-surface-2) 70%) center bottom / 100% 28px no-repeat local,
-      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.22), transparent) center bottom / 100% 10px no-repeat
-        scroll,
-      var(--color-surface-2);
   }
 
   .card {
@@ -573,6 +566,15 @@
     }
   }
   /* The closing button of a tall sheet stays in view. */
+  .modal-dock::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 28px;
+    background: linear-gradient(to top, var(--color-surface), transparent);
+    pointer-events: none;
+  }
   .modal-dock {
     position: sticky;
     bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));

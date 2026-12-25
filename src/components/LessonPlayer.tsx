@@ -428,9 +428,11 @@ export function Run({
             )}
             {puzzle.source &&
               (puzzle.type === "klopt-dit" ? (
-                // Compact, so the sentences to tap start high on the screen.
-                <div className="quote source" role="region" aria-label="Bron" tabIndex={0}>
-                  <Rich text={puzzle.source} />
+                // One message per block, so you find back who said what.
+                <div className="quote source flex flex-col gap-2" role="region" aria-label="Bron">
+                  {puzzle.source.split("\n").map((line, i) => (
+                    <Rich key={i} text={line} />
+                  ))}
                 </div>
               ) : (
                 <Rich text={puzzle.source} className="quote" />

@@ -71,7 +71,8 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVie
               >
                 {grades && (
                   <>
-                    <Mark ok={grades[i]} />{" "}
+                    {/* Own words pass, but the app can't judge them: a pencil, never a tick. */}
+                    {isOwn(i) ? <span aria-hidden="true">✎</span> : <Mark ok={grades[i]} />}{" "}
                   </>
                 )}
                 {picks[i] ? pickText(puzzle.gaps[i], picks[i]) : gapLabels[puzzle.gaps[i].part]}
