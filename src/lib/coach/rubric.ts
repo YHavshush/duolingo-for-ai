@@ -78,8 +78,9 @@ const TASKS =
   // Also nouns ("ik heb morgen toets"), so only where an instruction starts.
   "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo|graag|alsjeblieft|aub|svp))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
 /** Also used for other parts ("stel me vragen", "zeg eerlijk"), so they come last. */
+const WEAK_VERBS = "zet|stel|help|neem|vraag|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))";
 const WEAK_TASKS =
-  "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
+  `${WEAK_VERBS}|kun je|kan je|wil je|zou je|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting`;
 const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 
 /** "Ik kan je helpen" offers help, it asks for none. */
@@ -90,6 +91,30 @@ const noOffer = ({ find, test }: ReturnType<typeof has>) => ({
   find: (prompt: string) => find(prompt.replace(OFFER, ".")),
   test: (prompt: string) => test(prompt.replace(OFFER, ".")),
 });
+
+/**
+ * At least two words before the "?": "Hoe laat?" is a task, "Hoi?" and "Hoi ??" are not. A dot or
+ * colon inside a word ("3.5", "9:30") does not end the question.
+ */
+const IN_QUESTION = "(?:[^.?!;:\\n]|[.:](?=[\\p{L}\\p{N}]))";
+const QUESTION = new RegExp(
+  `(?=(?:(?!\\s)${IN_QUESTION})+\\s+[^\\s.?!;:]${IN_QUESTION}*\\?)${IN_QUESTION}+(?=\\?)`,
+  "u",
+);
+
+/** What clearly asks for something. A verb inside a description ("en help klanten") does not. */
+const REQUESTS = [
+  QUESTION,
+  word("(?<!(?:ik|we|wij) )(?:kun|kan|wil|zou) (?:je|jij|u)"),
+  word("(?:help|test) (?:me|mij)"),
+  // An instruction verb that opens the prompt or a sentence, also after a greeting.
+  new RegExp(
+    `(?<=(?:^|[.?!\\n])\\s*(?:(?:hoi|hallo|alsjeblieft|aub|svp),?\\s+)?)(?:${TASKS}|${WEAK_VERBS})${END}`,
+    "iu",
+  ),
+];
+
+export const clearRequest = (prompt: string) => REQUESTS.some((request) => request.test(prompt));
 
 /** Ways to say "check it yourself"; "na moet kijken" is the split form. */
 const VERIFY =
@@ -129,8 +154,7 @@ export const PARTS: Record<PartId, Part> = {
         TASK_END,
       ],
       /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/,
-      // At least two words before the "?": "Hoe laat?" is a task, "Hoi?" and "teamdag?" are not.
-      /(?=[^\s.?!;:\n]+\s+\S[^.?!;:\n]*\?)[^.?!;:\n]+(?=\?)/,
+      QUESTION,
       [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END],
       [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"],
     )),

@@ -334,6 +334,17 @@ describe("a lone word is no task, and korting is no short form", () => {
     expect(missing("0.6", prompt)).not.toContain("taak");
   });
 
+  it.each(["Wat is Claude 3.5?", "Is de vergadering om 9:30?", "Hoe werkt chatgpt.com?"])(
+    "keeps the task of a question with a dot or colon inside a word: %s",
+    (prompt) => {
+      expect(missing("0.6", prompt)).not.toContain("taak");
+    },
+  );
+
+  it.each(["Hoi ??", "Hoi ?!"])("sees no task in a lone word before loose marks: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("taak");
+  });
+
   it.each(["kort", "korte", "kort antwoord"])("counts %s as the short form", (prompt) => {
     expect(missing("0.10", prompt)).not.toContain("vorm");
   });

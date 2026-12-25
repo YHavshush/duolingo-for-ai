@@ -9,7 +9,7 @@ import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
 import { ALL_THERE, listed, quoteAround, reviewLocally, unfilledBlanks } from "./local";
 import { verbatim } from "./quote";
-import { PARTS, RUBRICS, type PartId } from "./rubric";
+import { clearRequest, PARTS, RUBRICS, type PartId } from "./rubric";
 import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
 
 export const CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -93,6 +93,11 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const rubric = RUBRICS[input.levelId];
   const answers: unknown[] = data.parts;
   const local = reviewLocally(input);
+  const summary = data.summary.trim();
+  // The word rules may overrule the model, but not on another task, nor on what an unfilled blank says.
+  const bare = unfilledBlanks(input.prompt).reduce((rest, blank) => rest.replace(blank, " "), input.prompt);
+  const seen = summary.startsWith(OFF_TASK) ? [] : reviewLocally({ ...input, prompt: bare }).parts;
+  let overruled = false;
   // Parts outside the rubric are ignored: only what the level asks is read.
   const parts = rubric.map((id): CoachPart => {
     const same = answers.filter(isObject).filter((a) => a.id === id);
@@ -108,27 +113,33 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
       if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
       return { id, label, found: true, ...(quote ? { quote } : {}) };
     }
-    // The model's verdict on these two varies per call, so a match of the word rules counts.
-    const sure = (id === "taak" || id === "vorm") && local.parts.find((p) => p.id === id && p.found);
-    if (sure) return sure;
+    // The model's verdict on these two varies per call, so a match of the word rules counts;
+    // for the task only a clear request, as a verb in a description is not one.
+    const sure = (id === "vorm" || (id === "taak" && clearRequest(bare))) && seen.find((p) => p.id === id && p.found);
+    if (sure) {
+      overruled = true;
+      const quote = verbatim(input.prompt.trim(), sure.quote);
+      return { id, label, found: true, ...(quote ? { quote } : {}) };
+    }
     return { id, label, found: false, tip: isText(answer.tip, 300) ? capitalised(answer.tip.trim()) : tip };
   });
   const extra = data.warnings.filter((w): w is string => isText(w, 300)).slice(0, 2);
   // The privacy and blanks checks stay rule-based, so the model cannot drop them.
   const warnings = [...new Set([...local.warnings, ...extra])];
-  return { summary: honest(data.summary.trim(), parts, input.prompt), parts, warnings };
+  return { summary: honest(summary, parts, input.prompt, overruled), parts, warnings };
 }
 
 /** Words with which a model summary still asks for something. */
 const STILL_ASKS =
-  /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|geen|zonder)(?!\p{L})/iu;
+  /(?<!\p{L})(?:mist|mis|missen|ontbreekt|ontbreken|voeg|toevoegen|vergeet|noem (?:ook|nog)|nog niet|nog geen)(?!\p{L})/iu;
 
 /**
  * The summary must not contradict the list, and reading Dutch with word rules to find out goes
- * wrong both ways. So the app writes it itself while a part is missing or a blank is open, and
- * keeps the model's words only when they cannot ask for something that is there.
+ * wrong both ways. So the app writes it itself while a part is missing or a blank is open, or
+ * when it overruled the model, and keeps the model's words only when they cannot ask for
+ * something that is there.
  */
-function honest(summary: string, parts: CoachPart[], prompt: string): string {
+function honest(summary: string, parts: CoachPart[], prompt: string, overruled: boolean): string {
   // Another task: the model has to say what the task does ask, but not call the prompt strong.
   if (summary.startsWith(OFF_TASK)) {
     if (!/\bsterke?\b/i.test(summary)) return summary;
@@ -141,7 +152,8 @@ function honest(summary: string, parts: CoachPart[], prompt: string): string {
     return `${start}Voeg nog toe: ${listed(missing)}.`;
   }
   if (unfilledBlanks(prompt).length) return "Goede opzet! Vul de lege plekken nog in.";
-  return STILL_ASKS.test(summary) ? `Goed gedaan! ${ALL_THERE}.` : summary;
+  // An overruled model wrote its summary thinking something was missing.
+  return overruled || STILL_ASKS.test(summary) ? `Goed gedaan! ${ALL_THERE}.` : summary;
 }
 
 /** The REST API wraps the model output in `result`; Gemma 4 answers in the chat-completions shape. */

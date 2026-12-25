@@ -167,8 +167,6 @@ describe("cloudflare coach", () => {
       "Vergeet de vorm niet.",
       "Noem ook de vorm.",
       "Noem nog je context.",
-      "Goede vraag, maar zonder vorm.",
-      "Er staat geen context in.",
       "Je kunt de vorm nog beter toevoegen.",
     ])("says that all is there when the model still complains: %s", async (summary) => {
       expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
@@ -183,6 +181,8 @@ describe("cloudflare coach", () => {
       "Sterke prompt: taak, context en vorm zijn duidelijk.",
       "Je noemt de maand maart en je gemiste overleg.",
       "Mooi dat je de voegwoorden oefent.",
+      "Sterke prompt! Je vraagt om een korte tekst zonder namen.",
+      "Sterke prompt! Engels is geen probleem.",
     ])("is the model's otherwise: %s", async (summary) => {
       expect(await review(summary, all)).toBe(summary);
     });
@@ -221,7 +221,69 @@ describe("cloudflare coach", () => {
       const taak = feedback.parts.find((p) => p.id === "taak");
       expect(taak).toEqual(local("0.6", prompt, "taak"));
       expect(taak).toEqual({ id: "taak", label: "Taak", found: true, quote: "kan je bij helpen" });
-      expect(feedback.summary).toBe("Mooie start.");
+      expect(feedback.summary).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    const noTask = (prompt: string, summary?: string) =>
+      answered("0.10", prompt, [{ id: "taak", found: false }, { id: "vorm", found: true }], summary);
+
+    it.each([
+      "Ik ben nieuw en help klanten aan de balie.",
+      "Ik ben net begonnen en zet afspraken in de agenda.",
+      "Ik werk bij de gemeente en doe de administratie, vooral mails schrijven en afspraken inplannen.",
+      "Ik plan een teamdag en stel het programma op.",
+      "Ik kan je helpen met de planning.",
+      "Ik wil je iets vertellen over mijn werk.",
+      "Hoi?",
+    ])("keeps the task missing for a description: %s", async (prompt) => {
+      // The local coach's own verdict is not what counts here.
+      const feedback = await noTask(prompt);
+      expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
+      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Taak”.");
+    });
+
+    it.each([
+      "Hoe laat begint de vergadering?",
+      "Kun je een mail schrijven",
+      "Ik sta aan de balie, kan je iets bedenken",
+      "Wil je mijn agenda bekijken",
+      "Ik ben nieuw, help me",
+      "Ik moet morgen beginnen, help mij op weg",
+      "Ik ben nieuw, test me",
+      "Over veilig AI gebruik, test mij",
+      "Schrijf een mail.",
+      "Ik sta aan de balie. Zet mijn afspraken op een rij.",
+      "Ik sta aan de balie.\nStel een agenda op",
+      "Hoi, maak een agenda",
+      "Plan een teamdag",
+    ])("counts the task of a clear request: %s", async (prompt) => {
+      const feedback = await noTask(prompt);
+      expect(feedback.parts[0]).toMatchObject({ id: "taak", found: true });
+      expect(feedback.summary).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    it.each(["[vraag]", "[schrijf hier je vraag]", "[taak] als [checklist of tabel]", "Maak [aantal] [dingen] tips"])(
+      "does not let an unfilled blank overrule the form: %s",
+      async (prompt) => {
+        const feedback = await answered("0.10", prompt, [{ id: "taak", found: true }, { id: "vorm", found: false }]);
+        expect(feedback.parts[1]).toMatchObject({ id: "vorm", found: false });
+      },
+    );
+
+    it.each(["[vraag]", "[schrijf hier je vraag]", "[taak] als [checklist of tabel]"])(
+      "does not let an unfilled blank overrule the task: %s",
+      async (prompt) => {
+        const feedback = await noTask(prompt);
+        expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
+      },
+    );
+
+    it("quotes only the learner's own words around a blank, and still asks to fill it", async () => {
+      const prompt = "[schrijf hier je vraag] Kun je 3 tips geven?";
+      const feedback = await answered("0.10", prompt, [{ id: "taak", found: false }, { id: "vorm", found: false }]);
+      expect(feedback.parts.map((p) => p.found)).toEqual([true, true]);
+      for (const part of feedback.parts) expect("Kun je 3 tips geven?").toContain(part.quote!);
+      expect(feedback.summary).toBe("Goede opzet! Vul de lege plekken nog in.");
     });
 
     it("counts the form", async () => {
@@ -254,14 +316,14 @@ describe("cloudflare coach", () => {
       expect(feedback.parts.map((p) => p.found)).toEqual([true, false, false]);
     });
 
-    it("keeps the off-task message", async () => {
+    it("overrules nothing next to an off-task message", async () => {
       const off = "Dit past nog niet bij de opdracht: vraag om een checklist.";
       const feedback = await answered("0.10", "Schrijf 3 tips.", [
         { id: "taak", found: false },
         { id: "vorm", found: false },
       ], off);
       expect(feedback.summary).toBe(off);
-      expect(feedback.parts.map((p) => p.found)).toEqual([true, true]);
+      expect(feedback.parts.map((p) => p.found)).toEqual([false, false]);
     });
 
     it.each([
