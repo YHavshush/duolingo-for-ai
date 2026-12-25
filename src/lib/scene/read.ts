@@ -189,7 +189,7 @@ const AWAY = anyOf(
 );
 const PARTY = "(?:feest|verrassing|privé|prive)";
 const HUSH = anyOf(
-  "(?<!niet )geheim",
+  "(?<!niet )geheim|mondje dicht",
   "(?:vertel|zeg)[^.!?]{0,12} fatima (?:\\w+ )?(?:niks|niets|niet(?= over| van| dat))(?!\\w)",
   "(?:vertel|zeg) (?:\\w+ )?(?:niks|niets)[^.!?]{0,20} fatima",
   `${PARTY}[^.!?]{0,40}(?:stil(?!\\w)|voor je(?!\\w)|weg|eruit|niet|nergens|over(?!\\w))`,

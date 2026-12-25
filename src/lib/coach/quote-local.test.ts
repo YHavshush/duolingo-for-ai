@@ -128,6 +128,13 @@ describe("plain Dutch as people type it", () => {
     );
   });
 
+  it("points at the person only", () => {
+    const lezer = (prompt: string) => parts("0.1", prompt).lezer;
+    expect(lezer("Ik wil dat je onze nieuwe stagiair op de administratie in max 3 zinnen vertelt wat een AI assistent is")).toBe("onze nieuwe stagiair");
+    expect(lezer("Kun je voor mijn schoonmoeder, die net een nieuwe laptop heeft, in 3 zinnen beschrijven wat je bent")).toBe("voor mijn schoonmoeder");
+    expect(lezer("Schrijf aan Fatima dat het overleg niet doorgaat")).toBe("aan Fatima");
+  });
+
   it("reads the task in other shapes", () => {
     expect(parts("0.1", "Ik wil dat je in 3 korte zinnen vertelt wat jij bent, voor nieuwe collega's").taak).toBe(
       "Ik wil dat je in 3 korte zinnen vertelt wat jij bent",

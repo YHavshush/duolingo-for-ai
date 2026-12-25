@@ -198,6 +198,7 @@ describe("saying no", () => {
   it("keeps the party secret in other words", () => {
     expect(readWeek("Maak een overzicht. Vertel Fatima niks over donderdag").secret).toBe(true);
     expect(readWeek("Maak een overzicht. Vertel niks aan Fatima").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Mondje dicht over het feestje van Fatima").secret).toBe(true);
     expect(readWeek("Maak een overzicht. Vertel Fatima alles").secret).toBe(false);
     expect(readWeek("Maak een overzicht. Zeg Fatima niet te laat te komen").secret).toBe(false);
   });
