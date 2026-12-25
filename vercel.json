@@ -3,5 +3,5 @@
   "regions": [
     "fra1"
   ],
-  "buildCommand": "node scripts/ui-review.mjs gate && next build"
+  "buildCommand": "node scripts/ui-review.mjs gate && npm run checks && next build"
 }

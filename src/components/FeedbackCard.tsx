@@ -13,7 +13,7 @@ export type Reviewed = { feedback: CoachFeedback & { canAnswer?: boolean }; prom
 const OWN = new Set(["taak", "context", "doel", "lezer", "toon", "vorm", "voorbeeld"]);
 
 /** The learner's own prompt with each part marked in its colour, and a line per part. */
-export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { consent: boolean; pose: Pose }) {
+export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed & { task: string; consent: boolean; pose: Pose }) {
   const { parts } = feedback;
   // Whole sentences are how you write, not a piece of the prompt to point at.
   const found = parts.filter((p) => p.found && p.id !== "zin");
@@ -26,7 +26,11 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
         <h2 className="text-lg">{feedback.summary}</h2>
       </div>
-      <p className="quote whitespace-pre-wrap leading-loose wrap-anywhere">
+      {/* The task itself has scrolled away by now, and the verdict asks about it. */}
+      <p className="text-sm text-ink-muted">
+        <strong>Opdracht:</strong> {task}
+      </p>
+      <p className="quote whitespace-pre-line leading-loose wrap-anywhere">
         {pieces.map(({ text, id }, i) =>
           id ? (
             <mark key={i} className={`mark part-${id}`} title={parts.find((p) => p.id === id)?.label}>
@@ -58,14 +62,15 @@ export function FeedbackCard({ feedback, prompt, consent, pose }: Reviewed & { c
         </ul>
       )}
       {missing.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label={feedback.simple ? "Nog niet gezien" : "Mist nog"}>
+        <ul className="flex flex-col gap-2" aria-label={feedback.simple ? "Nog niet gezien" : "Nog toevoegen"}>
           {missing.map((part) => (
             <li key={part.id} className="flex gap-2">
               <span aria-hidden="true" className="text-ink-muted">
                 ○
               </span>
               <span>
-                <strong>{part.label}</strong> {feedback.simple ? "zie ik nog niet" : "mist nog"}
+                <strong>{part.label}</strong>
+                {feedback.simple ? " zie ik nog niet" : ": nog niet in je prompt"}
                 <span className="block text-sm">{part.tip}</span>
               </span>
             </li>

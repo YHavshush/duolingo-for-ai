@@ -7,7 +7,7 @@ export const mascotLines = {
   praise: ["Goed zo!", "Precies!", "Top!", "Helemaal goed!"],
   cheer: ["Lekker bezig!", "Zo doe je dat!", "Jij snapt hem!"],
   wrong: ["Dit klopt niet", "Kijk even mee"],
-  typing: ["Typ maar, ik lees mee.", "Jouw woorden, ik kijk mee."],
+  typing: ["Typ maar, ik kijk straks mee.", "Jouw woorden, ik kijk mee."],
   reading: ["Even lezen…", "Hmm, ik kijk even…"],
   strong: ["Alle onderdelen zitten erin!", "Compleet! Lees hieronder verder."],
   improve: ["Kijk hieronder even mee.", "Nog een paar dingen."],

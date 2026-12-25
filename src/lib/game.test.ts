@@ -11,7 +11,15 @@ import {
   startRun,
   XP_PER_CORRECT,
   PERFECT_BONUS,
+  barDone,
+  barNudges,
+  barShare,
+  leadingPunctuation,
+  restoreRun,
+  splitRemark,
+  unquoteList,
   type Answer,
+  type SavedRun,
 } from "./game";
 import { levels } from "@/content/levels";
 import type { Puzzle } from "@/content/types";
@@ -242,5 +250,99 @@ describe("toolFor", () => {
 
   it("gives every puzzle one assistant that stays when it comes back", () => {
     for (const p of allPuzzles) expect(toolFor(structuredClone(p))).toBe(toolFor(p));
+  });
+});
+
+describe("barShare", () => {
+  it("is empty at the start and full only at the end", () => {
+    expect(barShare(0, 0, 8)).toBe(0);
+    expect(barShare(7, 50, 8)).toBeLessThan(1);
+    expect(barShare(8, 0, 8)).toBe(1);
+  });
+  it("moves on every explanation or miss, and never past the next step", () => {
+    const shares = [0, 1, 2, 3, 12].map((n) => barShare(2, n, 8));
+    expect(shares).toEqual([...shares].sort((a, b) => a - b));
+    expect(new Set(shares).size).toBe(shares.length);
+    expect(shares.at(-1)).toBeLessThan(barShare(3, 0, 8));
+  });
+  it("never goes back, also when a repeat is missed and the last new question is then right", () => {
+    let run = startRun(levels.find((l) => l.puzzles.length === 8)!);
+    let nudges = 0;
+    const shares: number[] = [];
+    // Seven right, the eighth wrong, the question in between wrong too, then the eighth right.
+    for (const ok of [true, true, true, true, true, true, true, false, false, true, true]) {
+      nudges = barNudges(run, ok, nudges, 8);
+      shares.push(barShare(barDone(run, ok, 8), nudges, 8));
+      run = recordAnswer(run, ok);
+    }
+    expect(run.queue).toEqual([]);
+    expect(shares).toEqual([...shares].sort((a, b) => a - b));
+    expect(shares.at(-1)).toBe(1);
+  });
+});
+
+describe("restoreRun", () => {
+  const level = levels.find((l) => l.id === "0.1")!;
+  const [first] = level.puzzles;
+  const right = solve(first.kantoor);
+  const saved: SavedRun = {
+    persona: "kantoor",
+    owner: null,
+    run: recordAnswer(startRun(level), false),
+    seenCards: 1,
+    page: 0,
+    tried: [first.id],
+    missed: [first.id],
+    turn: 1,
+    nudges: 2,
+    again: false,
+    materialRead: [],
+    checked: null,
+  };
+  const stored = (change: Partial<SavedRun> = {}): unknown => JSON.parse(JSON.stringify({ ...saved, ...change }));
+  const restore = (raw: unknown) => restoreRun(level, "kantoor", null, raw);
+
+  it("continues where the reload happened", () => {
+    expect(restore(stored())).toEqual(saved);
+  });
+  it("keeps a checked answer on screen", () => {
+    const run = startRun(level);
+    const checked = { answer: right, ok: true };
+    expect(restore(stored({ run, checked }))?.checked).toEqual(checked);
+  });
+  it("asks again when the checked answer no longer grades the same", () => {
+    const run = startRun(level);
+    expect(restore(stored({ run, checked: { answer: right, ok: false } }))).toMatchObject({ run, checked: null });
+  });
+  it("starts over for another learner, persona, or changed questions", () => {
+    expect(restoreRun(level, "student", null, stored())).toBeNull();
+    expect(restoreRun(level, "kantoor", "someone", stored())).toBeNull();
+    const fewer = { ...level, puzzles: level.puzzles.slice(1) };
+    expect(restoreRun(fewer, "kantoor", null, stored())).toBeNull();
+    const more = { ...level, puzzles: [...level.puzzles, { ...first, id: "0.1-new" }] };
+    expect(restoreRun(more, "kantoor", null, stored())).toBeNull();
+    expect(restore(null)).toBeNull();
+    expect(restore({ persona: "kantoor", owner: null })).toBeNull();
+  });
+  it("never points past the explanations the level still has", () => {
+    expect(restore(stored({ seenCards: 99 }))?.seenCards).toBe(level.cards.length);
+  });
+});
+
+describe("answer texts", () => {
+  it("takes a remark in brackets out of a quoted answer", () => {
+    expect(splitRemark('"Ja, dat klopt." (zonder bewijs)')).toEqual({ answer: '"Ja, dat klopt."', remark: "zonder bewijs" });
+    expect(splitRemark("Drie punten (ma, di). Klaar.")).toEqual({ answer: "Drie punten (ma, di). Klaar." });
+  });
+  it("drops the quote marks around a list, and only there", () => {
+    expect(unquoteList('"• Een.\n• Twee."')).toBe("• Een.\n• Twee.");
+    expect(unquoteList('"Een gewone zin."')).toBe('"Een gewone zin."');
+    // Beside an unquoted list, an answer under bold labels is treated the same.
+    expect(unquoteList('"**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?"')).toBe('**Thuis:** Joost.\n**Open:** wie zet \\"navragen\\"?');
+    expect(unquoteList('"**Proost!** Kom je ook?"')).toBe('"**Proost!** Kom je ook?"');
+  });
+  it("finds the punctuation that belongs to the gap before it", () => {
+    expect(leadingPunctuation(". En")).toEqual([".", " En"]);
+    expect(leadingPunctuation(" verder")).toEqual(["", " verder"]);
   });
 });

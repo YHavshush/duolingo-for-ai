@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAccount } from "./AccountProvider";
-import { explain, PasswordField } from "./AuthForm";
+import { explain, PasswordField, shortPassword } from "./AuthForm";
 import { Mascot, type Pose } from "./Mascot";
 
 /** A mailed link that was used or has expired. */
@@ -50,6 +50,8 @@ export function PasswordScreen() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     if (choosing) {
+      const short = shortPassword(String(form.get("password")));
+      if (short) return setError(short);
       void run(
         () => account.updatePassword(String(form.get("password")), tokenHash),
         () => setSaved(true),
@@ -89,11 +91,11 @@ export function PasswordScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
-      <Link href="/inloggen" aria-label="Terug" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+      <Link href="/inloggen" aria-label="Terug" className="-ml-0.5 grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
         ←
       </Link>
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
-        <Mascot pose={error ? "oops" : "think"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
+        <Mascot pose={error ? "oops" : "idle"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
         <h1 className="text-center text-xl">{choosing ? "Kies een nieuw wachtwoord" : "Wachtwoord vergeten?"}</h1>
         {!choosing && (dead || fromLink) && (
           <p role="alert" className="card text-sm">
@@ -103,7 +105,7 @@ export function PasswordScreen() {
           </p>
         )}
         {choosing ? (
-          <PasswordField label="Nieuw wachtwoord" autoComplete="new-password" minLength={8} placeholder="Minstens 8 tekens" />
+          <PasswordField label="Nieuw wachtwoord" autoComplete="new-password" hint="Minstens 8 tekens." />
         ) : (
           <>
             <p className="text-center">Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord te kiezen.</p>
@@ -118,7 +120,7 @@ export function PasswordScreen() {
             {error}
           </p>
         )}
-        <div className="flex-1" />
+        <div className="flex-1 lg:hidden" />
         <button type="submit" className="btn" disabled={busy}>
           {busy ? "Bezig…" : choosing ? "Bewaar wachtwoord" : "Stuur mij een link"}
         </button>

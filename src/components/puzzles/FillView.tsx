@@ -1,7 +1,7 @@
 "use client";
 
 import type { FillPuzzle } from "@/content/types";
-import { gradeItems, shuffled } from "@/lib/game";
+import { gradeItems, leadingPunctuation, shuffled } from "@/lib/game";
 import { Mark } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
@@ -24,27 +24,33 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
             : grades
               ? grades[i]
                 ? "bg-success-soft text-success-ink"
-                : "bg-error-soft text-error-ink line-through"
+                : "bg-error-soft text-error-ink"
               : "bg-accent-soft text-accent-ink";
+          // Punctuation after a gap stays on its line.
+          const [mark] = leadingPunctuation(parts[i + 1] ?? "");
           return (
             <span key={i}>
-              {part}
+              {i ? leadingPunctuation(part)[1] : part}
               {i < parts.length - 1 && (
-                <button
-                  type="button"
-                  className={`mx-1 inline-block min-h-8 min-w-20 rounded-sm px-2 align-baseline leading-8 font-extrabold ${look}`}
-                  disabled={checked || !id}
-                  // After checking, the content (mark and word) is the name.
-                  aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
-                  onClick={() => set(chosen.slice(0, i))}
-                >
-                  {grades && (
-                    <>
-                      <Mark ok={grades[i]} />{" "}
-                    </>
-                  )}
-                  {id ? text(id) : "\u00a0"}
-                </button>
+                <span className="whitespace-nowrap">
+                  <button
+                    type="button"
+                    className={`inline-block min-h-8 min-w-20 whitespace-normal rounded-sm px-2 align-baseline leading-8 font-extrabold ${look}`}
+                    disabled={checked || !id}
+                    // After checking, the content (mark and word) is the name.
+                    aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
+                    onClick={() => set(chosen.slice(0, i))}
+                  >
+                    {grades && (
+                      <>
+                        <Mark ok={grades[i]} />{" "}
+                      </>
+                    )}
+                    {/* The line goes through the word, not through the cross. */}
+                    <span className={grades && !grades[i] ? "line-through" : ""}>{id ? text(id) : "\u00a0"}</span>
+                  </button>
+                  {mark}
+                </span>
               )}
             </span>
           );
@@ -52,7 +58,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
       </p>
       {wrong && (
         <p className="quote whitespace-pre-line" data-right="">
-          <strong>Goed: </strong>
+          <strong>Zo hoort het: </strong>
           {parts.map((part, i) => part + (i < parts.length - 1 ? text(puzzle.answerIds[i]) : "")).join("")}
         </p>
       )}

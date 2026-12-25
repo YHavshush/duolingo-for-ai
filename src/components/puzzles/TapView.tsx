@@ -31,7 +31,8 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
     const face = id === "history-item" ? puzzle.historyTitle : faces[id];
     const base = `min-h-12 min-w-12 rounded-sm px-3 text-sm font-extrabold ${extra}`;
     if (!option) {
-      return <span className={`${base} grid place-items-center text-ink-muted`} aria-hidden="true">{face}</span>;
+      // The same border as a button, so that the texts line up.
+      return <span className={`${base} grid place-items-center border-2 border-transparent text-ink-muted`} aria-hidden="true">{face}</span>;
     }
     return (
       <button
@@ -88,7 +89,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
     <div className="-mx-2 flex min-h-96 short:min-h-80 gap-2 rounded-lg border-4 border-border bg-bg p-2">
       <div className="flex w-36 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 leading-tight">
         {spot("new-chat", "text-left !px-2")}
-        {spot("history", "text-left !px-2 text-xs")}
+        {spot("history", "text-left !px-2")}
         {spot("history-item", "text-left !px-2")}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">

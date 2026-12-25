@@ -1,6 +1,6 @@
 import { beter, card, level, per, same, says, stuurBij, vulAan, waarNietWaar, watMist } from "../builders";
 
-const tijd = "zeg hoeveel tijd er is en wat je wilt overhouden, dan hoeft de assistent niet te gokken.";
+const tijd = "bij 'korter' moet de assistent gokken, en alles houden past niet in de tijd. Zeg wat je wilt overhouden en hoeveel tijd er is.";
 
 const einde = (antwoord: string) =>
   beter({
@@ -12,7 +12,7 @@ const einde = (antwoord: string) =>
     ],
     correct: "b",
     outputs: ['"Zeker! Hier is een nieuwe versie…" (ook de goede opening is anders)', antwoord, '"Hier is een nieuwe versie…" (andere opening, en het einde klinkt nog als reclame)'],
-    why: "zeg wat er anders moet en ook wat moet blijven.",
+    why: "zeg wat er anders moet en wat moet blijven. Vraag je alles opnieuw, dan verandert ook de goede opening.",
   });
 
 const anders = (schreef: string) =>
@@ -22,7 +22,7 @@ const anders = (schreef: string) =>
     prompt: "Kan dit anders?",
     options: ["Wat er anders moet", "De hele opdracht nog een keer", "Een nieuwe rol", "Wie ik precies ben"],
     correct: ["Wat er anders moet"],
-    why: '"anders" kan van alles zijn.',
+    why: '"anders" kan van alles zijn. De opdracht of een rol herhalen zegt niet wat er moet veranderen.',
   });
 
 const punten = (situatie: string, ding: string) =>

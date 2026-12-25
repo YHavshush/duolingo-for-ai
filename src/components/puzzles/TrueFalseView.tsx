@@ -13,11 +13,11 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
   const grades = checked && answer ? gradeItems(puzzle, answer) : null;
 
   return (
-    <ol className="flex flex-col gap-4">
+    <ol className="flex flex-col gap-3">
       {puzzle.statements.map((s) => {
         const value = values[s.id];
         return (
-          <li key={s.id} className="card flex flex-col gap-3" data-wrong={grades && !grades[s.id] ? "" : undefined}>
+          <li key={s.id} className="card flex flex-col gap-2 !p-3" data-wrong={grades && !grades[s.id] ? "" : undefined}>
             <p>
               {grades && <span className="sr-only">{grades[s.id] ? "Goed beantwoord: " : "Fout beantwoord: "}</span>}
               {s.text}
@@ -27,7 +27,7 @@ export function TrueFalseView({ puzzle, answer, checked, onAnswer }: PuzzleViewP
                 <button
                   key={String(option)}
                   type="button"
-                  className="opt opt-small relative"
+                  className="opt opt-small relative !min-h-11 !py-1"
                   disabled={checked}
                   aria-pressed={value === option}
                   data-state={

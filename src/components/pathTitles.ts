@@ -1,13 +1,7 @@
 import type { Level } from "@/content/types";
 
-/** Shorter names for the path, where the full title would run over three lines. */
-const short: Record<string, string> = {
-  "0.10": "Kosten en veiligheid",
-  "1.7": "Eerste versie",
-};
-
 export function pathTitle(level: Level): string {
   if (level.kind === "check" && level.title === "Sectie-check") return "Laat zien wat je kunt";
-  // A non-breaking hyphen keeps "AI-assistenten" in one piece.
-  return (short[level.id] ?? level.title).replace("AI-", "AI\u2011");
+  // A non-breaking hyphen keeps "AI-assistenten" in one piece, a non-breaking space "sectie 1".
+  return level.title.replace("AI-", "AI\u2011").replace(/sectie (?=\d)/, "sectie\u00a0");
 }

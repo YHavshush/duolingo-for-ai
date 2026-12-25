@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { goalResults } from "@/components/labels";
 import { levels } from "@/content/levels";
 import { FOCUSES } from "./focus";
 import { GOALS } from "./sync";
@@ -7,6 +8,7 @@ import { dayOf, plan, TOTALS } from "./plan";
 describe("plan after the daily goal", () => {
   it("finishes all levels on the day the goal question promises", () => {
     expect(GOALS.map((goal) => dayOf(levels.length, goal))).toEqual([24, 12, 8]);
+    for (const goal of GOALS) expect(goalResults[goal]).toBe(`Alle levels in ${dayOf(levels.length, goal)} dagen`);
   });
 
   it("counts what is really in the levels", () => {

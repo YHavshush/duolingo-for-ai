@@ -39,7 +39,7 @@ test.concurrent("sheets", async () => {
     await dialog.getByRole("button", { name: "Annuleren" }).click();
     await page.waitForTimeout(500);
     const before = await switches();
-    for (const answer of ["5 minuten per dag", "10 minuten per dag", "15 minuten per dag"]) {
+    for (const answer of ["5 minuten", "10 minuten", "15 minuten"]) {
       await row.click();
       await page.waitForTimeout(400);
       const box = (await dialog.getByRole("button", { name: answer, exact: true }).boundingBox())!;

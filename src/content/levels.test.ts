@@ -119,6 +119,16 @@ describe("curriculum", () => {
     }
   });
 
+  it("says on a section check how many questions come", () => {
+    for (const level of levels.filter((l) => l.kind === "check")) {
+      for (const card of level.cards) {
+        for (const text of Object.values(card.text)) {
+          const said = /(\d+) vragen/.exec(text ?? "");
+          if (said) expect(Number(said[1]), level.id).toBe(level.puzzles.length);
+        }
+      }
+    }
+  });
   it("has unique puzzle ids", () => {
     expect(unique(levels.flatMap((l) => l.puzzles.map((p) => p.id)))).toBe(true);
   });

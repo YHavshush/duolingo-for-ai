@@ -56,7 +56,7 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await p.link("Instellingen").click();
       await page.getByText(`Ingelogd als ${email}`).waitFor();
       await p.look("settings");
-      for (const [row, answer] of [["Voorbeelden", "Ik studeer"], ["Dagdoel", "5 minuten per dag"], ["Thema", "Licht"]]) {
+      for (const [row, answer] of [["Voorbeelden", "Ik studeer"], ["Dagdoel", "5 minuten"], ["Thema", "Licht"]]) {
         await page.getByRole("button", { name: row }).click();
         await p.look(`settings-${row}`);
         await page.locator("dialog[open]").getByRole("button", { name: answer, exact: true }).click();

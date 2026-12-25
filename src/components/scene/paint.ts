@@ -68,6 +68,8 @@ export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at,
   bubble.textContent = text;
   const width = frame.clientWidth;
   const half = bubble.offsetWidth / 2 + 6;
-  bubble.style.left = `${Math.min(width - half, Math.max(half, (x / 400) * width))}px`;
+  // In the Monday round the calendar hangs on the left, up to 112 of the 400 wide.
+  const from = round.id === "maandag" ? (112 / 400) * width : 0;
+  bubble.style.left = `${Math.min(width - half, Math.max(from + half, (x / 400) * width))}px`;
   bubble.style.top = `${((y + round.up) / (360 + round.up)) * 100}%`;
 }

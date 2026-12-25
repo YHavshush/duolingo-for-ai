@@ -112,9 +112,18 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-5 pt-3 pb-5">
-      <div className="-mb-2 flex min-h-11 items-center justify-between gap-3">
-        <p className="eyebrow">Jouw beurt</p>
+    // With "Verder" docked, padding under it would lift it at the end of the page.
+    <main className={`flex min-h-dvh flex-col gap-4 px-5 pt-3 ${tried ? "" : "pb-5"}`}>
+      <div className="-mb-2 flex min-h-11 items-center gap-2">
+        <button
+          type="button"
+          aria-label="Sluiten"
+          className="-ml-0.5 grid h-11 w-11 flex-none cursor-pointer items-center justify-items-start text-2xl text-ink-muted"
+          onClick={done}
+        >
+          ×
+        </button>
+        <p className="eyebrow mr-auto">Jouw beurt</p>
         {!tried && (
           <button type="button" className="textlink flex-none" onClick={done}>
             Overslaan
@@ -177,7 +186,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
             </button>
           </div>
         )}
-        {reviewed && state !== "error" && <FeedbackCard {...reviewed} consent={consent === true} pose={pose} />}
+        {reviewed && state !== "error" && <FeedbackCard {...reviewed} task={task} consent={consent === true} pose={pose} />}
         {reviewed && state !== "error" && (
           <button
             type="button"
@@ -193,7 +202,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       </div>
 
       {tried ? (
-        <details className="quote">
+        <details className="card !py-2">
           <summary className="cursor-pointer py-2 font-extrabold">Voorbeeld bekijken</summary>
           <Rich text={examplePrompt} />
           {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}
@@ -211,12 +220,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       )}
 
       {example && (
-        <details className="card">
+        <details className="card !py-2">
           <summary className="cursor-pointer py-2 font-extrabold">Extra: probeer het in je eigen AI</summary>
           <div className="mt-3 flex flex-col gap-3">
             <p className="text-sm">{turn.intro}</p>
-            {prompt.trim() && <CopyButton text={prompt} label="Kopieer mijn prompt" />}
-            <CopyButton text={turn.prompt} label="Kopieer voorbeeld" />
+            {prompt.trim() && <CopyButton text={prompt} label="Kopieer mijn prompt" what="je prompt" />}
+            <CopyButton text={turn.prompt} label="Kopieer voorbeeld" what="het voorbeeld" />
             {turn.then && (
               <>
                 <p className="text-sm">{turn.then.text}</p>
@@ -224,7 +233,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
                   <>
                     <Rich text={turn.then.prompt} className="quote" />
                     {!hasBlank(task) && !hasBlank(turn.prompt) && hasBlank(turn.then.prompt) && blankHint}
-                    <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" />
+                    <CopyButton text={turn.then.prompt} label="Kopieer vervolgvraag" what="de vervolgvraag" />
                   </>
                 )}
               </>
@@ -237,7 +246,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       {tried && (
         <div className="sticky bottom-0 -mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <MoreBelow />
-          <button type="button" className="btn" onClick={done}>
+          <button type="button" className={`btn ${!reviewed && prompt.trim() ? "btn-sec" : ""}`} onClick={done}>
             Verder
           </button>
         </div>
@@ -302,7 +311,7 @@ function SaveProgress() {
   );
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+function CopyButton({ text, label, what }: { text: string; label: string; what: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copy() {
@@ -310,14 +319,19 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       await navigator.clipboard.writeText(text);
       setStatus("copied");
     } catch {
+      // Stays, with the text to select: not every example is on the screen.
       setStatus("failed");
+      return;
     }
     setTimeout(() => setStatus("idle"), 2000);
   }
 
   return (
-    <button type="button" className="btn btn-sec" onClick={copy}>
-      {status === "copied" ? "Gekopieerd ✓" : status === "failed" ? "Kopiëren lukt niet, selecteer de tekst" : label}
-    </button>
+    <>
+      <button type="button" className="btn btn-sec" onClick={copy}>
+        {status === "copied" ? "Gekopieerd ✓" : status === "failed" ? `Kopiëren lukt niet, selecteer ${what}` : label}
+      </button>
+      {status === "failed" && <p className="quote text-sm whitespace-pre-wrap select-all">{text}</p>}
+    </>
   );
 }

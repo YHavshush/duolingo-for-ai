@@ -76,7 +76,7 @@ const SECTION_DONE: Record<number, string> = {
 
 export const sectionDoneText = (section: number) => SECTION_DONE[section] ?? `Sectie ${section} klaar!`;
 
-export const ALL_DONE = "Je hebt alles gehaald. Nieuwe levels komen eraan. Herhaal intussen een level.";
+export const ALL_DONE = "Je hebt alles gehaald. Nieuwe levels komen eraan. Speel intussen een bonusronde bij Sectie 0.";
 
 export const allDone = (p: Progress) => levels.every((l) => p.completed[l.id] !== undefined);
 
@@ -94,6 +94,8 @@ export function resultMoments(run: {
   perfect: boolean;
   goal: Goal | null;
   today: Today | null;
+  /** Practice time is only counted on this device: with an account the line says so. */
+  signedIn?: boolean;
   day: string;
 }): Moment[] {
   const { before, after, levelId, perfect, goal, day } = run;
@@ -113,7 +115,7 @@ export function resultMoments(run: {
 
   const practice = practiceOn(run.today, day);
   if (goal && !practice.goalShown && practice.seconds >= goal * 60) {
-    out.push({ id: "goal", text: `Dagdoel gehaald: ${goal} minuten. Meer mag, hoeft niet.` });
+    out.push({ id: "goal", text: `Dagdoel gehaald: ${goal} minuten${run.signedIn ? " op dit apparaat" : ""}. Meer mag, hoeft niet.` });
   }
 
   const xpBefore = skillXp(before);

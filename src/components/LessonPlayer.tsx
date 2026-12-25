@@ -9,6 +9,9 @@ import { cardPages } from "@/lib/cards";
 import {
   accuracyPct,
   checkAnswer,
+  barDone,
+  barNudges,
+  barShare,
   dueCard,
   gradeItems,
   isComplete,
@@ -17,16 +20,18 @@ import {
   localDay,
   puzzleFor,
   recordAnswer,
+  restoreRun,
   startRun,
   XP_PER_CORRECT,
   type Answer,
+  type SavedRun,
 } from "@/lib/game";
 import { addPractice, practiceOn, resultMoments, streakChange } from "@/lib/moments";
 import { GUEST_LEVEL_ID, isUnlocked, visibleStreak } from "@/lib/progress";
 import { levelOf } from "@/lib/review";
 import { planScroll, wholeBlocks } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
-import { readDevice, useDevice, useHydrated, writeDevice } from "@/lib/store";
+import { clearRun, readDevice, readRun, useDevice, useHydrated, writeDevice, writeRun } from "@/lib/store";
 import { asSentence, capital } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
@@ -37,8 +42,9 @@ import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { pathTitle } from "./pathTitles";
 import { Modal } from "./Modal";
-import { MoreBelow } from "./MoreBelow";
+import { MoreBelow, MoreInSheet } from "./MoreBelow";
 import { NextButton } from "./NextButton";
+import { gapLabels } from "./partLabels";
 import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { ReviewDone, type ReviewResult } from "./ReviewDone";
@@ -51,7 +57,7 @@ export function LessonPlayer({ level }: { level: Level }) {
   const account = useAccount();
   const device = useDevice();
   // Once started, a run is never interrupted (finishing changes what is unlocked).
-  const [started, setStarted] = useState<Persona | null>(null);
+  const [started, setStarted] = useState<{ persona: Persona; saved: SavedRun | null } | null>(null);
 
   // Next keeps a left page alive (hidden). A finished run must not come back on the next visit.
   const finished = useRef(false);
@@ -64,7 +70,10 @@ export function LessonPlayer({ level }: { level: Level }) {
     [],
   );
 
-  if (started) return <Run level={level} persona={started} onFinished={() => (finished.current = true)} />;
+  if (started) {
+    const { persona, saved } = started;
+    return <Run level={level} persona={persona} saved={saved} onFinished={() => (finished.current = true)} />;
+  }
 
   const isGuestLevel = level.id === GUEST_LEVEL_ID;
   // The account decides the persona and what is unlocked, so wait for it.
@@ -74,6 +83,7 @@ export function LessonPlayer({ level }: { level: Level }) {
   if (account.status === "guest" && !isGuestLevel) {
     return (
       <Gate
+        close
         pose="carry"
         title="Maak eerst een account"
         text="Level 0.1 kun je zonder account proberen. Voor de rest heb je een account nodig."
@@ -96,8 +106,14 @@ export function LessonPlayer({ level }: { level: Level }) {
       </Gate>
     );
   }
+  // A reload halfway: straight back to the same question.
+  const saved = restoreRun(level, device.persona, device.owner, readRun(level.id));
+  if (saved) {
+    setStarted({ persona: device.persona, saved });
+    return null;
+  }
   function start() {
-    setStarted(device.persona);
+    setStarted({ persona: device.persona, saved: null });
     track("lesson_started", {
       level: level.id,
       persona: device.persona,
@@ -112,15 +128,23 @@ export function Gate({
   title,
   text,
   pose = "idle",
+  close = false,
   children,
 }: {
   title: string;
   text?: string;
   pose?: Pose;
+  /** A cross to the path, where the start of a level has it. */
+  close?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
+    <main className="relative flex min-h-dvh flex-col justify-center gap-4 px-5 text-center">
+      {close && (
+        <Link href="/" aria-label="Sluiten" className={`absolute top-3 left-4.5 text-left ${CROSS}`}>
+          ×
+        </Link>
+      )}
       <Mascot pose={pose} className="mx-auto h-48 w-48" decorative />
       <h1 className="text-xl">{title}</h1>
       {text && <p>{text}</p>}
@@ -136,7 +160,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
   const minutes = Math.max(2, Math.round((count + level.cards.filter((c) => c.text[persona]).length + (level.remember ? 1 : 0)) * 0.4));
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
-      <Link href="/" aria-label="Sluiten" className="-ml-1 grid h-12 w-11 place-items-center text-2xl text-ink-muted">
+      <Link href="/" aria-label="Sluiten" className={`-ml-0.5 ${CROSS}`}>
         ×
       </Link>
       <div className="flex flex-1 flex-col justify-center gap-5 pb-5">
@@ -152,7 +176,7 @@ function Intro({ level, persona, onStart }: { level: Level; persona: Persona; on
           <h1 className={`line-clamp-3 text-balance ${!check && level.title.length > 34 ? "text-xl" : "text-2xl"}`}>
             {check ? pathTitle(level) : level.title}
           </h1>
-          {!check && level.learn && <p className="text-lg">Je leert {level.learn}</p>}
+          {!check && level.learn && <Rich text={`Je leert ${level.learn}`} className="text-lg" />}
           {check && <p className="text-lg">Alles uit Sectie {level.section}. Fouten maken mag: die vragen komen terug.</p>}
           <p className="text-sm font-bold text-ink-muted">
             {count} vragen, ongeveer {minutes} minuten
@@ -170,23 +194,29 @@ export function Run({
   level,
   persona,
   review = false,
+  saved = null,
   onFinished,
 }: {
   level: Level;
   persona: Persona;
   /** A review of missed questions: no level is finished, and it has its own ending. */
   review?: boolean;
+  /** Where a reload left this level. */
+  saved?: SavedRun | null;
   onFinished: () => void;
 }) {
   const account = useAccount();
-  const [run, setRun] = useState(() => startRun(level));
-  const [seenCards, setSeenCards] = useState(0);
-  const [page, setPage] = useState(0);
-  const [tried, setTried] = useState<string[]>([]);
-  const [missed, setMissed] = useState<string[]>([]);
-  const [turn, setTurn] = useState(0);
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [checked, setChecked] = useState<{ ok: boolean } | null>(null);
+  const [run, setRun] = useState(() => saved?.run ?? startRun(level));
+  const [seenCards, setSeenCards] = useState(saved?.seenCards ?? 0);
+  const [page, setPage] = useState(saved?.page ?? 0);
+  const [tried, setTried] = useState<string[]>(saved?.tried ?? []);
+  const [missed, setMissed] = useState<string[]>(saved?.missed ?? []);
+  const [turn, setTurn] = useState(saved?.turn ?? 0);
+  /** Steps since the last question that counted: see `barShare`. */
+  const [nudges, setNudges] = useState(saved?.nudges ?? 0);
+  const [again, setAgain] = useState(saved?.again ?? false);
+  const [answer, setAnswer] = useState<Answer | null>(saved?.checked?.answer ?? null);
+  const [checked, setChecked] = useState<{ ok: boolean } | null>(saved?.checked ? { ok: saved.checked.ok } : null);
   const [result, setResult] = useState<Result | null>(null);
   const [reviewed, setReviewed] = useState<ReviewResult | null>(null);
   const [step, setStep] = useState<"result" | "card" | "question" | "yourTurn">("result");
@@ -194,8 +224,13 @@ export function Run({
   const [materialOpen, setMaterialOpen] = useState(false);
   const [stopping, setStopping] = useState(false);
   /** The levels whose material was read: a review can hold questions from more than one. */
-  const [materialRead, setMaterialRead] = useState<string[]>([]);
-  // The explanation folds away when the answer does not fit above the sheet.
+  const [materialRead, setMaterialRead] = useState<string[]>(saved?.materialRead ?? []);
+  // Checking scrolled the question away: the sheet then repeats it.
+  const [asked, setAsked] = useState(false);
+  // Left out when the sheet would leave too little room to read the answers in.
+  const [crowded, setCrowded] = useState(false);
+  // After a right answer the explanation folds away when the answer does not fit above the sheet.
+  // After a wrong one it is what you need, so it stays and the answers scroll.
   const [folded, setFolded] = useState(false);
   const lastAction = useRef(0);
 
@@ -212,6 +247,26 @@ export function Run({
     [],
   );
 
+  // Kept from the first answer on; finishing and stopping throw it away.
+  useEffect(() => {
+    if (review || result || tried.length === 0) return;
+    const kept: SavedRun = {
+      persona,
+      owner: readDevice().owner,
+      run,
+      seenCards,
+      page,
+      tried,
+      missed,
+      turn,
+      nudges,
+      again,
+      materialRead,
+      checked: checked && answer ? { answer, ok: checked.ok } : null,
+    };
+    writeRun(level.id, kept);
+  }, [review, result, level.id, persona, run, seenCards, page, tried, missed, turn, nudges, again, materialRead, checked, answer]);
+
   // After checking, the mistake and the right answer must sit above the sheet.
   useEffect(() => {
     if (!checked) return;
@@ -219,14 +274,17 @@ export function Run({
       const root = section.current;
       const sheet = document.querySelector("footer.sheet");
       if (!root || !sheet) return;
-      // Between the header and the sheet, with room for the "Meer" button on top of the sheet.
+      // Between the header and the sheet, clear of the "Meer" strip and the soft edge above it.
       const top = root.previousElementSibling?.getBoundingClientRect().height ?? 0;
-      const room = window.innerHeight - sheet.getBoundingClientRect().height - 40 - top;
+      const room = window.innerHeight - sheet.getBoundingClientRect().height - STRIP_AND_EDGE - top;
       const fits = showAnswer(root, room, top);
-      if (!fits && !folded) setFolded(true);
+      if (!fits && !folded && checked.ok) setFolded(true);
+      else if (asked && room < MIN_ROOM) setCrowded(true);
+      const question = root.querySelector("h1");
+      if (question && question.getBoundingClientRect().bottom <= top) setAsked(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [checked, folded]);
+  }, [checked, folded, asked, crowded]);
 
   if (reviewed) return <ReviewDone result={reviewed} />;
   if (result) {
@@ -248,13 +306,11 @@ export function Run({
   const puzzle = puzzleFor(slot, persona);
   // Right before, asked again so that a missed question does not come back right away.
   const repeat = run.done.includes(slot.id);
-  const isLast = checked?.ok && run.queue.length === 1;
-  // Only full once nothing is left: a missed repeat still has to come back.
-  const done = Math.min(run.correct + (checked?.ok && !repeat ? 1 : 0), isLast ? total : total - 1);
-  const percent = Math.round((done / total) * 100);
+  const share = barShare(barDone(run, checked?.ok ?? null, total), nudges, total);
 
   function nextCard() {
     practise(lastAction);
+    setNudges(nudges + 1);
     if (page + 1 < pages.length) setPage(page + 1);
     else {
       setPage(0);
@@ -268,6 +324,7 @@ export function Run({
     practise(lastAction);
     const ok = checkAnswer(puzzle, answer);
     setChecked({ ok });
+    setNudges(barNudges(run, ok, nudges, total));
     // Not in a review: its answers would mix with the first tries that say how hard a question is.
     if (!review) {
       track("question_answered", {
@@ -295,6 +352,9 @@ export function Run({
     setRun(after);
     setTurn(turn + 1);
     setFolded(false);
+    setAsked(false);
+    setCrowded(false);
+    setAgain(missed.includes(after.queue[0]));
     setAnswer(null);
     setChecked(null);
     window.scrollTo(0, 0);
@@ -313,6 +373,7 @@ export function Run({
 
   function finish(correct: number, mistakes: number) {
     onFinished();
+    clearRun(level.id);
     const day = localDay();
     const xp = lessonXp(correct, mistakes);
     const accuracy = accuracyPct(total, missed.length);
@@ -335,6 +396,7 @@ export function Run({
       goal: device.goal,
       today: device.today,
       day,
+      signedIn: account.status === "user",
     });
     if (moments.some((m) => m.id === "goal")) {
       writeDevice({ ...device, today: { ...practiceOn(device.today, day), goalShown: true } });
@@ -363,14 +425,14 @@ export function Run({
   return (
     <main className="flex min-h-dvh flex-col">
       {/* Stays in view: how far you are and the way out, also after "Controleer" scrolled the question. */}
-      <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg pr-5 pl-4 pt-3 pb-2">
+      <header className="soft-under sticky top-0 z-10 flex items-center gap-3 bg-bg pr-5 pl-4.5 pt-3 pb-2">
         {tried.length ? (
           // Closing throws the answers away, so ask first.
-          <button type="button" aria-label="Sluiten" className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted" onClick={() => setStopping(true)}>
+          <button type="button" aria-label="Sluiten" className={`${CROSS} cursor-pointer`} onClick={() => setStopping(true)}>
             ×
           </button>
         ) : (
-          <Link href="/" aria-label="Sluiten" className="grid h-12 w-11 place-items-center text-2xl text-ink-muted">
+          <Link href="/" aria-label="Sluiten" className={CROSS}>
             ×
           </Link>
         )}
@@ -378,28 +440,33 @@ export function Run({
           className="track"
           role="progressbar"
           aria-label="Voortgang"
-          aria-valuenow={percent}
+          aria-valuenow={Math.round(share * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
-          <i style={{ width: `${Math.max(percent, 8)}%` }} />
+          {/* An empty bar still shows its start, and every step after it is seen. */}
+          <i style={{ width: `${8 + share * 92}%` }} />
         </div>
         {source && (
           // In the header, so the material costs no room on the screen.
           <button type="button" className="pill min-h-11 flex-none cursor-pointer text-sm" onClick={() => setMaterialOpen(true)}>
-            <span aria-hidden="true">📄</span> Materiaal
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7" />
+            </svg>
+            Materiaal
           </button>
         )}
       </header>
 
-      <section ref={section} className="flex flex-1 flex-col px-5 pt-2 pb-6">
+      {/* On a laptop the button follows the answers instead of sitting at the far bottom. */}
+      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-6 ${card ? "" : "lg:flex-none"}`}>
         {card ? (
           <div className="my-auto flex flex-col gap-4">
             <CardView
               key={`${seenCards}-${page}`}
               card={card}
               persona={persona}
-              text={pages[page]}
+              text={pages[page] ?? pages[0]}
               turn={seenCards + page}
               title={pathTitle(level)}
             />
@@ -407,7 +474,7 @@ export function Run({
         ) : (
           // From the top, so the question stays where it is between questions and on checking.
           <div key={turn} className="flex flex-col gap-4 short:gap-2">
-            {repeat && <p className="eyebrow -mb-3 short:-mb-1">Even herhalen</p>}
+            {(repeat || again) && <p className="eyebrow -mb-3 short:-mb-1">{repeat ? "Even herhalen" : "Nog een keer"}</p>}
             {slot.tip && !repeat && (
               <div className="flex items-center gap-3">
                 <Mascot pose="wave" decorative className="h-14 w-14 flex-none short:hidden" />
@@ -458,6 +525,7 @@ export function Run({
             ))}
           </div>
           <div className="modal-dock">
+            <MoreInSheet />
             <button type="button" className="btn" onClick={closeMaterial}>
               Sluiten
             </button>
@@ -471,7 +539,14 @@ export function Run({
           <button type="button" className="btn" onClick={() => setStopping(false)}>
             Doorgaan
           </button>
-          <Link href="/" className="btn btn-sec" onClick={onFinished}>
+          <Link
+            href="/"
+            className="btn btn-sec"
+            onClick={() => {
+              if (!review) clearRun(level.id);
+              onFinished();
+            }}
+          >
             Stoppen
           </Link>
         </Modal>
@@ -490,6 +565,9 @@ export function Run({
           partly={!checked.ok && !!answer && Object.values(gradeItems(puzzle, answer)).some(Boolean)}
           comeback={checked.ok && !repeat && missed.includes(slot.id)}
           why={whyOf(puzzle)}
+          better={!checked.ok && answer ? betterParts(puzzle, answer) : []}
+          // "Vul aan" says nothing without the screen it belongs to.
+          question={asked && !crowded && puzzle.question !== "Vul aan" ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
           folded={folded}
           onNext={next}
@@ -504,6 +582,14 @@ export function Run({
     </main>
   );
 }
+
+/** The 44px "Meer" strip, its 14px soft edge and the 4px shadow under a card. */
+const STRIP_AND_EDGE = 62;
+/** Less than this between header and sheet, and the answers can no longer be read by scrolling. */
+const MIN_ROOM = 120;
+
+/** The × that leaves a level: its glyph starts on the left margin of the text. */
+const CROSS = "grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted";
 
 /** Counts the time since the last step toward the daily goal. */
 function practise(lastAction: { current: number }) {
@@ -553,6 +639,8 @@ function FeedbackSheet({
   partly,
   comeback,
   why,
+  better,
+  question,
   turn,
   folded,
   onNext,
@@ -565,13 +653,19 @@ function FeedbackSheet({
   /** Missed before, right now. */
   comeback: boolean;
   why: string | null;
+  /** After a wrong build: the stronger piece per weak gap. It takes the place of `why`. */
+  better: { label: string; text: string }[];
+  /** Given when the question itself is out of view. */
+  question: string | null;
   turn: number;
   /** Too little room: the explanation waits behind a button. */
   folded: boolean;
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const title = ok && ownWords
+  // Passed, but not judged: neither a tick nor a party.
+  const own = ok && ownWords;
+  const title = own
     ? "Lees je eigen woorden na"
     : comeback
     ? "Nu heb je hem!"
@@ -580,14 +674,15 @@ function FeedbackSheet({
       : partly
         ? "Nog niet helemaal"
         : pickLine(mascotLines.wrong, turn);
-  const pose: Pose = ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
+  const pose: Pose = own ? "idle" : ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
-    <footer className={`sheet sticky bottom-0 ${ok ? "sheet-ok" : "sheet-err"}`}>
+    <footer className={`sheet sticky bottom-0 lg:before:rounded-lg ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
       <MoreBelow />
+      {question && <p className="text-sm leading-snug text-ink-muted">Vraag: {question}</p>}
       <div className="flex items-center gap-2" role="status">
         <Mascot pose={pose} decorative className="h-11 w-11 flex-none" />
         <span className="sheet-mark" aria-hidden="true">
-          {ok ? "✓" : "✗"}
+          {own ? "✎" : ok ? "✓" : "✗"}
         </span>
         <h2 className="mr-auto text-lg">{title}</h2>
         {why && folded && (
@@ -596,13 +691,26 @@ function FeedbackSheet({
           </button>
         )}
       </div>
-      {why && (!folded || open) && (
-        <p className="sheet-text">
-          <strong>Waarom:</strong> {capital(why)}
-        </p>
+      {better.length > 0 ? (
+        // Never cut off: this is the answer to their own mistake.
+        <div className="sheet-text flex max-h-none flex-col gap-1">
+          {better.map(({ label, text }) => (
+            <p key={label}>
+              <strong>Sterker ({label}):</strong> {text}
+            </p>
+          ))}
+        </div>
+      ) : (
+        why &&
+        (!folded || open) && (
+          <p className="sheet-text">
+            <strong>Waarom:</strong> {capital(why)}
+          </p>
+        )
       )}
-      {!ok && <p className="mb-2 font-extrabold">Deze vraag komt straks terug.</p>}
-      <NextButton className={ok ? "btn-ok" : "btn-err"} onClick={onNext}>
+      {!ok && <p className="font-extrabold">Deze vraag komt straks terug.</p>}
+      {/* With the gap of the sheet: 14px above the button. */}
+      <NextButton className={`mt-2 ${own ? "" : ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
         Verder
       </NextButton>
     </footer>
@@ -612,6 +720,14 @@ function FeedbackSheet({
 /** The one-line "waarom". True/false explains every statement in the list itself. */
 function whyOf(puzzle: Puzzle): string | null {
   return puzzle.type === "waar-of-niet-waar" ? null : puzzle.why;
+}
+
+function betterParts(puzzle: Puzzle, answer: Answer) {
+  if (puzzle.type !== "bouw") return [];
+  const grades = gradeItems(puzzle, answer);
+  return puzzle.gaps.flatMap((g, i) =>
+    grades[i] ? [] : [{ label: gapLabels[g.part], text: g.options.find((o) => !o.weak)?.text ?? "" }],
+  );
 }
 
 function seedOf(id: string): number {

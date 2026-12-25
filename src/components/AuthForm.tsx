@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { brand } from "@/config/brand";
 import { PERSONAS, type Persona } from "@/content/types";
 import { afterAuth } from "@/lib/account";
 import { analyticsReady, track } from "@/lib/analytics";
 import { AUTH_ERRORS, type AuthError } from "@/lib/analytics/errors";
-import { useDevice } from "@/lib/store";
+import { readDevice, useDevice, writeDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
@@ -16,6 +16,11 @@ import { personaLabels } from "./labels";
 import { PrivacyLink, STATS_SUMMARY } from "./StatsNotice";
 
 const EXISTS = "Dit e-mailadres heeft al een account.";
+
+const MIN_PASSWORD = 8;
+/** Said by the app: the browser's own bubble is in the browser's language. */
+export const shortPassword = (password: string) =>
+  password.length < MIN_PASSWORD ? `Je wachtwoord is te kort: gebruik minstens ${MIN_PASSWORD} tekens.` : null;
 
 /** Dutch messages for the errors people actually run into. */
 export function explain(error: unknown): string {
@@ -59,6 +64,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  // Back on the start screen the start questions ask work or study, so the form does not.
+  const askPersona = signup && !device.onboarded && next !== "/";
 
   useEffect(() => {
     if (signup) track("signup_viewed", {});
@@ -73,11 +80,14 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
     const form = new FormData(element);
     const email = String(form.get("email"));
     const password = String(form.get("password"));
+    const short = signup ? shortPassword(password) : null;
+    if (short) return setError(short);
     setBusy(true);
     setError(null);
     try {
       if (signup) {
         const outcome = await account.signUp(email, password, persona, String(form.get("name") ?? "").trim());
+        if (askPersona) writeDevice({ ...readDevice(), personaAsked: true });
         track("signup_done", { confirm_email: outcome === "confirm-email" });
         if (outcome === "confirm-email") {
           setConfirm(email);
@@ -117,7 +127,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
-      <Link href="/" aria-label="Sluiten" className="grid h-12 w-12 place-items-center text-2xl text-ink-muted">
+      <Link href="/" aria-label="Sluiten" className="-ml-0.5 grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
         ×
       </Link>
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
@@ -143,15 +153,14 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
         <PasswordField
           label="Wachtwoord"
           autoComplete={signup ? "new-password" : "current-password"}
-          minLength={signup ? 8 : undefined}
-          placeholder={signup ? "Minstens 8 tekens" : ""}
+          hint={signup ? `Minstens ${MIN_PASSWORD} tekens.` : undefined}
         />
         {!signup && (
           <Link href="/wachtwoord" className="textlink -mt-2 self-start">
             Wachtwoord vergeten?
           </Link>
         )}
-        {signup && !device.onboarded && (
+        {askPersona && (
           <fieldset>
             <legend className="mb-1 text-sm font-extrabold">Wat past bij jou?</legend>
             <div className="grid grid-cols-2 gap-3">
@@ -183,7 +192,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
           </p>
         )}
         {signup && <WhatWeKeep />}
-        <div className="flex-1" />
+        {/* On a phone the button sits at the bottom; on a wide screen right under the fields. */}
+        <div className="flex-1 lg:hidden" />
         <button type="submit" className="btn" disabled={busy}>
           {busy ? "Bezig…" : signup ? "Account maken" : "Inloggen"}
         </button>
@@ -196,13 +206,22 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 }
 
 /** A password input with a button that shows what was typed. */
-export function PasswordField({ label, ...input }: { label: string } & React.ComponentProps<"input">) {
+export function PasswordField({ label, hint, ...input }: { label: string; hint?: string } & React.ComponentProps<"input">) {
   const [shown, setShown] = useState(false);
+  const hintId = useId();
   return (
-    <label className="field">
-      {label}
+    <div className="field">
+      <label htmlFor={`${hintId}-input`}>{label}</label>
       <span className="relative block">
-        <input {...input} className="input pr-24" type={shown ? "text" : "password"} name="password" required />
+        <input
+          {...input}
+          id={`${hintId}-input`}
+          aria-describedby={hint ? hintId : undefined}
+          className="input pr-24"
+          type={shown ? "text" : "password"}
+          name="password"
+          required
+        />
         <button
           type="button"
           className="absolute inset-y-0 right-0 cursor-pointer px-4 text-sm font-extrabold text-accent-ink"
@@ -212,7 +231,12 @@ export function PasswordField({ label, ...input }: { label: string } & React.Com
           {shown ? "Verberg" : "Toon"}
         </button>
       </span>
-    </label>
+      {hint && (
+        <span id={hintId} className="font-semibold text-ink-muted">
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
 

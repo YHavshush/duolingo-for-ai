@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { levels } from "@/content/levels";
 import type { Level } from "@/content/types";
 import { keepColour } from "@/lib/keep";
@@ -19,6 +19,26 @@ export function KeepCardsScreen() {
   const [open, setOpen] = useState<Level | null>(null);
   // Next keeps a left page alive: an open card must not come back with it.
   useLayoutEffect(() => () => setOpen(null), []);
+  // An open card is a step in the history, so the browser's back button closes it.
+  const closing = useRef(false);
+  useEffect(() => {
+    const back = () => {
+      closing.current = false;
+      setOpen(null);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  function show(level: Level) {
+    window.history.pushState({ card: level.id }, "");
+    setOpen(level);
+  }
+  function close() {
+    // A double tap must not go back twice.
+    if (closing.current) return;
+    closing.current = true;
+    window.history.back();
+  }
 
   const all = levels.filter((l) => l.remember);
   const has = (l: Level) => progress.completed[l.id] !== undefined;
@@ -52,7 +72,7 @@ export function KeepCardsScreen() {
               <button
                 type="button"
                 className={`light-island keep-card part-${keepColour(level)} flex h-full min-h-32 w-full cursor-pointer flex-col items-start justify-between gap-3 p-4 text-left`}
-                onClick={() => setOpen(level)}
+                onClick={() => show(level)}
               >
                 <KeepIcon name={level.remember!.points[0].icon} className="-ml-1 h-9 w-9 text-white" />
                 <span className="text-white">
@@ -65,10 +85,10 @@ export function KeepCardsScreen() {
         ))}
       </ul>
       {open?.remember && (
-        <Modal title={`Level ${open.id}`} onClose={() => setOpen(null)}>
+        <Modal title={`Level ${open.id}`} onClose={close}>
           <KeepCard level={open} card={open.remember} />
           <div className="modal-dock">
-            <button type="button" className="btn" onClick={() => setOpen(null)}>
+            <button type="button" className="btn" onClick={close}>
               Sluiten
             </button>
           </div>

@@ -19,7 +19,7 @@ const art: Record<KeepIconName, string> = {
   person: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7",
   phone: "M7 2h10v20H7zM11 18.500h2",
   plus: "M12 4v16M4 12h16",
-  question: "M8 9a4 4 0 1 1 5.5 3.700c-1 .5-1.5 1.2-1.5 2.300M12 19v.01",
+  question: "M7 8a5 5 0 1 1 6.8 4.700c-1.2.5-1.8 1.4-1.8 2.800M12 20.500v.01",
   refresh: "M4 12a8 8 0 1 0 3-6.200M4 4v4h4",
   ruler: "M2 8h20v8H2zM6 8v4M10 8v4M14 8v4M18 8v4",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.500L21 21",

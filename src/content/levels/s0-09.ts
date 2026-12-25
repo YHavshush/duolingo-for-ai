@@ -5,7 +5,7 @@ const welkDeel = (bord: string) =>
     question: "Wat mist er?",
     context: `Op ${bord} staan ook aantekeningen van een andere groep. Je voegt een foto van het hele bord toe.`,
     prompt: "Zet onze afspraken van deze foto in een lijst.",
-    options: ["De nadenk-stand", "Welk deel van het bord je bedoelt", "Wie de foto heeft gemaakt", "Hoe groot de foto is"],
+    options: ["De nadenkstand", "Welk deel van het bord je bedoelt", "Wie de foto heeft gemaakt", "Hoe groot de foto is"],
     correct: ["Welk deel van het bord je bedoelt"],
     why: "de assistent leest het hele bord en weet niet welk deel van jullie is. Zeg het erbij, of snijd de foto bij.",
   });
@@ -25,7 +25,7 @@ const functie = (pdf: string) =>
 export default level({
   id: "0.9",
   title: "Bestanden, foto's en spraak",
-  learn: "iets anders dan getypte tekst meegeven en kiezen wat je deelt.",
+  learn: "foto's, bestanden en spraak gebruiken en kiezen wat je deelt.",
   cards: [
     card(0, "Met **+** of de paperclip voeg je een document of foto toe. In veel apps kun je ook **praten** in plaats van typen, via de microfoon.", {
       example: same({
@@ -62,15 +62,15 @@ export default level({
     checkEerst({
       question: "Je wilt tips voor de opmaak van een lijst. Er staan namen en telefoonnummers in. Wat check je eerst?",
       options: [
-        "Staat deze lijst al in een gedeelde map van het team?",
+        "Staat deze lijst al in een gedeelde map?",
         "Is de lijst niet te lang om in één keer te delen?",
         "Zijn de echte namen en nummers hiervoor wel nodig?",
       ],
       correct: "c",
-      why: "voor opmaak is nepinformatie genoeg.",
+      why: "voor opmaak is nepinformatie genoeg. Waar de lijst staat of hoe lang hij is, verandert dat niet.",
     }),
     waarNietWaar([
-      ["Een assistent kan woorden op een wazige foto verkeerd lezen.", true, "kijk het na."],
+      ["Een assistent kan woorden op een wazige foto verkeerd lezen.", true, "onscherpe letters en cijfers lijken op elkaar, dus kijk het na."],
       ["In een gewone chat ziet de assistent vanzelf de bestanden op mijn computer.", false, "hij ziet wat jij toevoegt of koppelt."],
       ["Ingesproken tekst hoef ik alleen bij lange stukken na te lezen.", false, "ook in één zin kan een naam of cijfer fout zijn."],
       ["Een lang bestand leest de assistent van begin tot eind even goed.", false, "er kan iets wegvallen. Vraag ook naar iets achterin en kijk het na."],

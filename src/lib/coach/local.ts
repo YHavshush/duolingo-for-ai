@@ -1,3 +1,4 @@
+import { TASKS } from "@/content/tasks";
 import { locate } from "./quote";
 import { PARTS, RUBRICS } from "./rubric";
 import type { CoachFeedback, CoachInput, PromptCoach } from "./types";
@@ -44,9 +45,34 @@ function warnings(prompt: string): string[] {
   return out;
 }
 
+/** "2" to "10", as people also write them. */
+const NUMBERS = ["twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien"];
+
+/**
+ * What a task counts ("3 zinnen"), and whether the prompt asks for it: "yes", "no" when the number
+ * is nowhere in it, "unsure" when the number is there for something else. Null when the task asks the
+ * assistant for no number: one before "vraag" or "laat" ("Noem 3 taken") is what the learner lists.
+ */
+export function askedCount(task: string, prompt: string): { what: string; asked: "yes" | "no" | "unsure" } | null {
+  const from = task.search(/(?<!\p{L})(?:vraag|laat)(?!\p{L})/iu);
+  if (from < 0) return null;
+  const found = new RegExp(`(?<![\\p{L}\\p{N}])(\\d+|${NUMBERS.join("|")}) (?:(?:korte|belangrijkste) )?(\\p{L}+)`, "iu").exec(task.slice(from));
+  if (!found) return null;
+  const [, count, noun] = found;
+  const index = NUMBERS.indexOf(count.toLowerCase());
+  const value = index < 0 ? Number(count) : index + 2;
+  const number = `(?<![\\p{L}\\p{N}])(?:${[value, NUMBERS[value - 2]].filter(Boolean).join("|")})(?![\\p{L}\\p{N}])`;
+  const asked = new RegExp(`${number}[ -]?(?:\\p{L}+ )?${noun}`, "iu").test(prompt)
+    ? "yes"
+    : new RegExp(number, "iu").test(prompt)
+      ? "unsure"
+      : "no";
+  return { what: `${count} ${noun}`, asked };
+}
+
 const listed = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " en $1");
 
-export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
+export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFeedback {
   const rubric = RUBRICS[levelId];
   if (!rubric) throw new Error(`No rubric for level "${levelId}"`);
   const text = prompt.trim();
@@ -61,12 +87,18 @@ export function reviewLocally({ levelId, prompt }: CoachInput): CoachFeedback {
     return { id, label, found: true, ...(quote ? { quote } : {}) };
   });
   const missing = parts.filter((p) => !p.found);
+  const count = askedCount(TASKS[levelId]?.[persona] ?? "", text);
+  const all =
+    count?.asked === "no"
+      ? `Vraag ook nog om ${count.what}.`
+      : `Alles zit erin${count?.asked === "yes" ? `, ook je ${count.what}` : ""}.`;
   const summary =
     missing.length === 0
-      ? "Alle onderdelen van dit level staan erin. Kijk zelf nog: past je prompt bij de opdracht?"
+      ? `${all} Kijk zelf: past het bij de opdracht?`
       : missing.length === parts.length
         ? "Dit is nog een begin. Voeg de onderdelen hieronder toe."
-        : `Dit zie ik nog niet: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.`;
+        : `Dit zie ik nog niet: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.` +
+          (count?.asked === "no" ? ` De opdracht vraagt ook om ${count.what}.` : "");
   return { summary, parts, warnings: warnings(text), simple: true };
 }
 
