@@ -75,9 +75,11 @@ export function person(index: number, mood: Mood, partyHat = false) {
     point: `M${16 * flip} 40Q${26 * flip} 34 ${36 * flip} 26`,
   };
   const arm = arms[mood];
+  // The back row stands higher, so its bodies run on to behind the table.
+  const tall = 52 + TEAM[0][1] - y;
   return `<g transform="translate(${x} ${y})"><g class="scene-p scene-${mood}" data-i="${index}">
   ${index % 3 === 0 ? `<path d="M-17 0q0-20 17-20t17 20v18h-34Z" fill="${hair}"/>` : ""}
-  <path d="M-20 90V38q0-18 20-18t20 18v52Z" fill="${shirt}"/><path d="M0 20q20 0 20 18v52H8V38Q8 24 0 20Z" fill="#0b144022"/>
+  <path d="M-20 ${38 + tall}V38q0-18 20-18t20 18v${tall}Z" fill="${shirt}"/><path d="M0 20q20 0 20 18v${tall}H8V38Q8 24 0 20Z" fill="#0b144022"/>
   <circle r="15.500" fill="${SKIN[(index * 2) % 5]}"/><path d="M-16-1Q-16-18 0-18T16-1Q9-9 0-9T-16-1Z" fill="${hair}"/>${eyesFor(mood)}${MOUTH[mood]}
   ${mood === "sneeze" ? '<path d="M-10 4q-3 0-3 3M10 4q3 0 3 3" stroke="#e8547a" stroke-width="3" stroke-linecap="round" fill="none"/><circle cy="4" r="3.500" fill="#f0506e"/>' : ""}
   ${arm ? `<path d="${arm}" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="${arm}" stroke="#0b144018" stroke-width="8" stroke-linecap="round" fill="none"/>` : ""}
@@ -286,7 +288,7 @@ export function board(spec: BoardSpec | null) {
         : { text: "Pieter: klant bellen, vandaag", colour: "#8e1039" },
     );
     lines.push(
-      spec.secret ? { text: "Vrijdag: planning Noord af" } : { text: "Donderdag: verrassingsfeest Fatima!", colour: "#c2185b" },
+      spec.secret ? { text: "Vrijdag: facturen weg" } : { text: "Donderdag: verrassingsfeest Fatima!", colour: "#c2185b" },
     );
     if (spec.long) lines.push({ text: `Verder: ${spec.total - 5} punten`, colour: "#4a5478" });
   }

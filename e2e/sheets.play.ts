@@ -33,6 +33,25 @@ test.concurrent("sheets", async () => {
     await row.dblclick();
     await page.waitForTimeout(300);
     expect(await dialog.count()).toBe(1);
+
+    // A double tap on an answer does not press the switch under it.
+    const switches = () => page.locator("[aria-pressed], [aria-checked]").evaluateAll((all) => all.map((el) => el.outerHTML.match(/aria-(pressed|checked)="[^"]*"/)![0]).join());
+    await dialog.getByRole("button", { name: "Annuleren" }).click();
+    await page.waitForTimeout(500);
+    const before = await switches();
+    for (const answer of ["5 minuten per dag", "10 minuten per dag", "15 minuten per dag"]) {
+      await row.click();
+      await page.waitForTimeout(400);
+      const box = (await dialog.getByRole("button", { name: answer, exact: true }).boundingBox())!;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(120);
+      await page.mouse.down({ clickCount: 2 });
+      await page.mouse.up({ clickCount: 2 });
+      await page.waitForTimeout(500);
+      expect(await dialog.count(), answer).toBe(0);
+      expect(await switches(), answer).toBe(before);
+    }
     expect(p.problems).toEqual([]);
   } finally {
     await p.close();
@@ -74,7 +93,7 @@ test.concurrent("start questions and no connection", async () => {
     await p.look("your-turn");
     await p.setOffline(true);
     await p.button("Check mijn prompt").click();
-    await p.button("Liever niet").click();
+    await p.button("Akkoord").click();
     await p.button("Geef me simpele tips").waitFor();
     await p.look("no-connection");
     await p.button("Geef me simpele tips").click();

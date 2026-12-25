@@ -11,6 +11,7 @@ import { isUnread, type Goal } from "@/lib/sync";
 import { useDevice, useHydrated } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
 import { Mascot } from "./Mascot";
+import { bonusVisit } from "@/lib/scene/found";
 import { BonusCards } from "./scene/BonusCards";
 import { PlayIcon } from "./icons";
 import { mascotLines } from "./mascotLines";
@@ -25,9 +26,6 @@ const sections = ["Kennismaken met AI", "Goed vragen"];
 /** Node centres as a share of the width: left and right in turn, so the ribbon swings. */
 const swing = [0.29, 0.64, 0.33, 0.61, 0.3, 0.63];
 const place = (i: number) => swing[i % swing.length];
-
-/** Set when a bonus is opened, so coming back shows the bonus cards again and not the current level. */
-let fromBonus = false;
 
 /** The light over a section: four kinds that repeat (globals.css). */
 const light = (section: number) => `light-${section % 4}`;
@@ -255,7 +253,7 @@ export function PathView() {
             </div>
             {section === 0 && (
               <div className="px-4">
-                <BonusCards onOpen={() => (fromBonus = true)} />
+                <BonusCards />
               </div>
             )}
             {finished && section === sections.length - 1 && (
@@ -302,9 +300,9 @@ function useCurrentNode(target: string | null) {
     let observer: IntersectionObserver | null = null;
     // After the router has set its own scroll position.
     const frame = requestAnimationFrame(() => {
-      const bonus = fromBonus && document.getElementById("scene-bonus")?.parentElement;
+      const bonus = bonusVisit.open && document.getElementById("scene-bonus")?.parentElement;
       if (bonus) {
-        fromBonus = false;
+        bonusVisit.open = false;
         bonus.scrollIntoView({ block: "center" });
       }
       // No node to go to once every level is done.

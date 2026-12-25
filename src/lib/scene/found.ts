@@ -9,6 +9,9 @@ export type Found = Record<RoundId, string[]>;
 export const FOUND_KEY = "scenes:v1";
 const nothing: Found = { taart: [], maandag: [] };
 
+/** Set by a bonus round, so the path shows its bonus cards again afterwards and not the current level. */
+export const bonusVisit = { open: false };
+
 let cache: { raw: string | null; value: Found } = { raw: null, value: nothing };
 const listeners = new Set<() => void>();
 

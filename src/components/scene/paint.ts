@@ -48,6 +48,10 @@ export function paintRest(stage: Stage, round: Round, outcome: Outcome | null, u
 /** Just above the heads of the back row, so that a bubble never covers a face. */
 const ABOVE_TEAM = 113;
 
+/** A cake so tall that a bubble above it reaches the robot's own bubble. */
+export const isTall = ({ svg }: Stage, round: Round) =>
+  round.id === "taart" && (part(svg, "prop") as SVGGElement).getBBox().y - 6 < ABOVE_TEAM;
+
 /** A speech bubble above whoever reacts. */
 export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at, text }: Reaction) {
   let x: number;

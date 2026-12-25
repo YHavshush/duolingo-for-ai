@@ -27,7 +27,7 @@ type Part = {
 /** Where a group of words ends: a comma or full stop, or a word that starts something new. */
 const STOP = "[.?!;,\\n]|:(?=\\s)|\\s(?=(?:en|maar|zodat|omdat|want)\\s)";
 const TASK_END = `${STOP}|\\s(?=(?:voor|waar\\p{L}*|die|met|aan|als|alsof|om te|zoals)\\s)`;
-const READER_END = `${STOP}|\\s(?=(?:over|met|dat)\\s)`;
+const READER_END = `${STOP}|\\s(?=(?:over|met|dat|uit|wat|hoe|waar\\p{L}*)\\s)`;
 const MIN_WORDS = 3;
 
 const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
@@ -132,10 +132,10 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"voor een nieuwe collega" of "Mail aan de klant"',
     ...has(
       // Someone described with "die" runs to the end of that description, "en" included.
-      [word("(?:voor |aan |tegen )?(?:iemand|mensen|(?:een|de|mijn|onze) \\p{L}+(?: \\p{L}+)?) die"), "[.?!;,\\n]"],
+      [word("(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:voor|aan|tegen|als) (?:een|de|mijn|onze) (?:[\\p{L}\\p{N}]+ ){1,4}die"), "[.?!;,\\n]"],
       [
         word(
-          "(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+e )?(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|publiek|vriend(?:in|en)?|iemand)",
+          "(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|groep(?:sgenoten)?|medewerkers?|beginners?|ouders|stagiair|publiek|vriend(?:in|en)?|iemand)",
         ),
         READER_END,
       ],

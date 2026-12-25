@@ -174,10 +174,23 @@ describe("orders as people type them", () => {
       "zet er Gefeliciteerd Sanne op",
       "schrijf op de taart Gefeliciteerd Sanne",
       "zet er op: Gefeliciteerd Sanne",
+      "er moet Gefeliciteerd Sanne op staan",
     ]) {
       expect(readCake(`Bestel een taart voor 12 mensen en ${line}`).text, line).toBe("Gefeliciteerd Sanne");
       expect(readCake(`Bestel een taart en ${line}, voor vrijdag 15 uur`).text, line).toBe("Gefeliciteerd Sanne");
     }
+  });
+});
+
+describe("saying no", () => {
+  it("does not bring a cake when you ask for something else", () => {
+    expect(readCake("Ik wil geen taart maar bloemen voor 12 mensen").cake).toBe(false);
+    expect(readCake("Geen chocoladetaart, wel een citroentaart").cake).toBe(true);
+  });
+
+  it("keeps the party secret in other words", () => {
+    expect(readWeek("Maak een overzicht. Vertel Fatima niks over donderdag").secret).toBe(true);
+    expect(readWeek("Maak een overzicht. Vertel Fatima alles").secret).toBe(false);
   });
 });
 

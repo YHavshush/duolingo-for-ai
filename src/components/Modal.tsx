@@ -2,10 +2,25 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
+/** The second half of a double tap that closed a sheet would press whatever lies under it, such as a switch. */
+function dropSecondTap(first: { x: number; y: number; at: number }) {
+  const drop = (e: MouseEvent) => {
+    const near = Math.hypot(e.clientX - first.x, e.clientY - first.y) < 24;
+    // A mouse counts its clicks; a touch screen may not.
+    const second = e.detail > 1 || (e as PointerEvent).pointerType === "touch";
+    if (!near || !second || performance.now() - first.at > 400) return;
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  window.addEventListener("click", drop, true);
+  setTimeout(() => window.removeEventListener("click", drop, true), 400);
+}
+
 /** A sheet on the native dialog element (focus stays inside; Escape or a tap beside it closes). `data-first` gets the focus. */
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const openedAt = useRef(0);
+  const lastTap = useRef({ x: 0, y: 0, at: -Infinity });
 
   useEffect(() => {
     const dialog = ref.current!;
@@ -15,6 +30,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     dialog.querySelector<HTMLElement>("[data-first]")?.focus();
     return () => {
       dialog.close();
+      dropSecondTap(lastTap.current);
       // The dialog is already off the page here, so the browser does not put the focus back.
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
@@ -30,6 +46,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         onClose();
       }}
       onClickCapture={(e) => {
+        lastTap.current = { x: e.clientX, y: e.clientY, at: performance.now() };
         // The second tap of a double tap on what opened the sheet must not press what is under it now.
         if (e.detail > 1 && performance.now() - openedAt.current < 350) e.stopPropagation();
       }}
@@ -43,7 +60,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       }}
     >
       <div className="flex flex-col gap-3">
-        <h2 id="modal-title" className="text-xl">
+        <h2 id="modal-title" className="text-xl select-none">
           {title}
         </h2>
         {children}

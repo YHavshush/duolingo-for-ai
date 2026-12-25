@@ -115,6 +115,13 @@ describe("plain Dutch as people type it", () => {
     });
   });
 
+  it("keeps the reader whole, also in the middle of the task", () => {
+    expect(parts("0.1", "Leg aan een eerstejaars student uit wat jij bent").lezer).toBe("aan een eerstejaars student");
+    expect(parts("0.1", "Leg uit wat jij bent voor een collega van 55 die nog nooit met AI heeft gewerkt").lezer).toBe(
+      "voor een collega van 55 die nog nooit met AI heeft gewerkt",
+    );
+  });
+
   it("says that it may have missed something", () => {
     expect(reviewLocally({ levelId: "0.1", persona: "kantoor", prompt: "Leg uit wat jij bent" }).simple).toBe(true);
   });

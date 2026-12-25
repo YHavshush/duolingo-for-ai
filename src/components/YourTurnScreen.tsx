@@ -78,7 +78,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         total: feedback.parts.length,
       });
     } catch {
-      setState("error");
+      // Whoever chose the simple tips gets them, also without a connection.
+      if (!aiConsent) reviewHere();
+      else setState("error");
       track("prompt_failed", { level: level.id });
     }
     setTried(true);
@@ -133,7 +135,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       </label>
       <p className="text-sm text-ink-muted">
         {consent === false
-          ? "De app kijkt zelf naar je tekst; er gaat niets naar een AI-dienst."
+          ? "De app kijkt zelf naar je tekst; er gaat niets naar een AI‑dienst."
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
       {/* Once checked there is nothing to check again until the text changes. */}
