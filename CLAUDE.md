@@ -1,5 +1,5 @@
-# CLAUDE.md  (toolkit v2026-12-21)
-- Stack: Next.js 16 + Tailwind v4 + TypeScript on Vercel; Supabase for accounts (planned). Checks used as "Done when": `npm run typecheck` `npm run lint` `npm test`.
+# CLAUDE.md  (toolkit v2026-12-25)
+- Stack: Next.js 16 + Tailwind v4 + TypeScript on Vercel; Supabase for accounts. Checks used as "Done when": `npm run typecheck` `npm run lint` `npm test`.
 - Omega: Opus leads: it plans, briefs and checks, and never writes code itself, also not a small fix. scout, builder, engineer, reviewer (`.claude/agents/`) work; building goes to builder or engineer. End a job by reporting who built and the cost per model (Flow step 6). Every brief ends with a runnable "Done when:"; re-run it before accepting work. The full method, follow it as written: @omega.md
 - Looping: spec, build, test, review, fix, repeat until checks pass. I set direction and review.
 - Lessons: read `docs/lessons.md` at session start. When I correct you, append one line (wrong, why, rule) in the same turn, also when it is mixed with a new ask, and end the reply with `Feedback: helder | vaag (mist: …) · gelogd in lessons.md`. If my feedback is vague (no reason or principle), say so and ask for the why before acting.

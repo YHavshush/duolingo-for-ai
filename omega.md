@@ -13,7 +13,7 @@ Items marked (reconstructed) are my wording, not from the page.
 | reviewer | Sonnet 5.5 | high, read-only | Reads a diff against the brief, lists what fails. |
 | ui-reviewer (my addition) | Opus | high | Apps with screens: uses the app by hand in a browser and reports what looks, feels or reads wrong. |
 
-Rule: cheapest model and lowest effort that passes the check. Opus is for planning, checking and the ui-reviewer (judging a screen needs the best eye); building always goes to builder or engineer, because a lead that builds itself burns the usage limit. Role files: `agents/` (copy to `.claude/agents/`).
+Rule: cheapest model and lowest effort that passes the check. Opus is for planning, checking and the ui-reviewer (judging a screen needs the best eye); building always goes to builder or engineer, because a lead that builds itself burns the usage limit. Role files: `.claude/agents/` (from `agents/` in the toolkit).
 
 ## Flow
 1. Start: read CLAUDE.md and `docs/progress.md`, `docs/decisions.md`, `docs/known-issues.md`, `docs/lessons.md`, `docs/todo.md` (create empty if missing).
@@ -21,7 +21,7 @@ Rule: cheapest model and lowest effort that passes the check. Opus is for planni
 3. Haiku for quick well-defined work, Sonnet for judgment calls.
 4. Orchestrator re-runs the worker's check itself. Failure goes back with the output attached. "Never pass on a worker's report unchecked."
 5. Haiku fails the same check twice: hand to engineer.
-6. End: report who built (agent and model) and cost per model (cloud session: `modelUsage` in the newest `result` event of your own session via `list_events`, subagents included, current turn not; none yet: say so. CLI: ask me to run `/usage`); update progress, decisions, gotchas; propose skill edits from this session's evidence; apply only after my OK (`/reflect`, see methods/). `/reflect` also promotes lessons that repeat (2+ entries) into permanent rules in CLAUDE.md or the agent files, then removes them from lessons.md.
+6. End: report who built (agent and model) and cost per model (cloud session: `modelUsage` in the newest `result` event of your own session via `list_events`, subagents included, current turn not; none yet: say so. CLI: ask me to run `/usage`); update progress, decisions, gotchas; propose skill edits from this session's evidence; apply only after my OK (`/reflect`, see methods/ in the toolkit). `/reflect` also promotes lessons that repeat (2+ entries) into permanent rules in CLAUDE.md or the agent files, then removes them from lessons.md.
 
 ## To-do list
 `docs/todo.md` is the one list for open points, review findings and promises. What you promise, or a review finds and you don't fix at once, goes on it. The orchestrator keeps it: when a job is done, say what is still open and start the next item that waits on no one as a new job, until the list is empty. An item leaves only with an outcome: fixed, no longer applies, or decided by me.
@@ -40,7 +40,7 @@ Rule: cheapest model and lowest effort that passes the check. Opus is for planni
 | 5 | Deploy | Vercel preview; production only after my OK | Me (gate) |
 | 6 | Maintain and learn | Feedback into `docs/lessons.md` (see Feedback and lessons); at phase end, count corrections vs logged lines and say the numbers | Agents propose |
 
-Human gates only at 1, 2, 5. No feature code before 1 and 2 are signed off. Then repeat with the next small slice.
+Human gates only at 1, 2, 5, plus what CLAUDE.md says to ask first. No feature code before 1 and 2 are signed off. Then repeat with the next small slice.
 
 Brief format (reconstructed): Repo / Goal / Read first / Done when.
 
