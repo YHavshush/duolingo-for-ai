@@ -87,7 +87,7 @@ export default level({
         outputs: [
           '"Natuurlijk. 1. Wie moet dit weten? 2. Wat verandert er? 3. Wanneer moet het klaar zijn?"',
           '"Beste collega\'s, vanaf [datum] gelden nieuwe werktijden: [tijden]. …"',
-          '"Ik heb alvast een rooster gemaakt: [rooster]. Zal ik het ook in een mail zetten?"',
+          '"Ik stel voor: iedereen werkt van 9 tot 5, met een half uur pauze." (dat is een gok)',
         ],
         why: eerstVragen,
       }),
@@ -102,7 +102,7 @@ export default level({
         outputs: [
           '"Natuurlijk. 1. Welke vakken heb je? 2. Wanneer zijn je toetsen? 3. Hoeveel tijd heb je?"',
           '"**Maandag:** [vak]. **Dinsdag:** [vak]. …"',
-          '"Hier is een planning voor de komende vier weken: [planning]."',
+          '"Leer elke avond een uur en neem het weekend vrij." (de assistent weet niet wat er moet gebeuren)',
         ],
         why: eerstVragen,
       }),

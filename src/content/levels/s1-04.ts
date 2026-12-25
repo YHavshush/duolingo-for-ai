@@ -44,7 +44,7 @@ export default level({
   puzzles: [
     per(
       beter({
-        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke is de beste?",
+        question: "Je wilt in een overleg in één blik laten zien hoe Noord en Zuid ervoor staan. Welke prompt is de beste?",
         source: "Noord: op schema, volgende stap ontwerp naar klant. Zuid: week achter, wacht op cijfers van de leverancier.",
         options: [
           "Zet Noord en Zuid in een tabel: project, status, volgende stap. [gegevens]",
@@ -60,8 +60,8 @@ export default level({
         why: tabel,
       }),
       beter({
-        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke is de beste?",
-        source: "Maaltijdbezorging: veel studenten gebruiken het, maar vaak gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
+        question: "Je wilt met je groep twee onderwerpen snel naast elkaar zien. Welke prompt is de beste?",
+        source: "Maaltijdbezorging: veel studenten gebruiken het, maar al door veel groepen gekozen. Tweedehands kleding: actueel, maar kleinere doelgroep.",
         options: [
           "Kun je deze twee onderwerpen in een lopende tekst vergelijken? [notities]",
           "Kun je deze twee onderwerpen in een tabel zetten: voordeel, nadeel? [notities]",
@@ -70,8 +70,8 @@ export default level({
         correct: "b",
         outputs: [
           '"Maaltijdbezorging heeft als voordeel dat veel studenten het gebruiken. Daar staat tegenover dat…"',
-          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | vaak gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
-          '"Maaltijdbezorging wordt veel gebruikt, maar ook vaak gekozen. Tweedehands kleding is actueel. …"',
+          "| Onderwerp | Voordeel | Nadeel |\n|---|---|---|\n| Maaltijdbezorging | veel studenten gebruiken het | al door veel groepen gekozen |\n| Tweedehands kleding | actueel | kleinere doelgroep |",
+          '"Maaltijdbezorging wordt veel gebruikt, maar is al door veel groepen gekozen. Tweedehands kleding is actueel. …"',
         ],
         why: tabel,
       }),

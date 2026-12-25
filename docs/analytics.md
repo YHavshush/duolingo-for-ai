@@ -31,6 +31,7 @@ Every event also has `environment` and `version`; those from the browser have `l
 | `start_answered` | each start question | `step` 1–3 with `persona`, `focus` or `goal` |
 | `lesson_started`, `lesson_finished` | "Start", last question right | `level`, `persona`, `signed_in`, `replay`; finished also `accuracy`, `mistakes` |
 | `question_answered` | each "Controleer" | `level`, `puzzle`, `type`, `ok`, `first_try` |
+| `review_finished` | last question of a review right | `questions`, `missed` (its answers are not in `question_answered`) |
 | `prompt_checked`, `prompt_failed`, `prompt_skipped` | "Jouw beurt" | `level`; checked also `ai`, `found`, `total` |
 | `save_offered` | "Bewaar je voortgang", after each lesson a guest finishes | |
 | `signup_viewed`, `signup_done`, `signup_failed` | sign-up form | `confirm_email`; `reason` |

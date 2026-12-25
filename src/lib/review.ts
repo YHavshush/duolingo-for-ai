@@ -1,6 +1,6 @@
 /** Missed questions come back on a later day, in a short review. Pure rules; the screens only draw them. */
 import { levels } from "@/content/levels";
-import type { PuzzleSlot } from "@/content/types";
+import type { Level, PuzzleSlot } from "@/content/types";
 import { localDay } from "./game";
 
 /** A question to repeat, by puzzle slot id, from the local day `due` ("YYYY-MM-DD") on. */
@@ -9,7 +9,7 @@ export type ReviewItem = { id: string; due: string };
 export const REVIEW_MIN = 3;
 export const REVIEW_MAX = 5;
 
-function dayAfter(day: string): string {
+export function dayAfter(day: string): string {
   const [y, m, d] = day.split("-").map(Number);
   return localDay(new Date(y, m - 1, d + 1));
 }
@@ -46,4 +46,24 @@ export function reviewSlots(items: ReviewItem[], today: string): PuzzleSlot[] {
 /** After a review: right on the first try is done, missed comes back tomorrow. */
 export function finishReview(items: ReviewItem[], asked: string[], missed: string[], today: string): ReviewItem[] {
   return addMissed(items.filter((i) => !asked.includes(i.id)), missed, today);
+}
+
+/** The level a question belongs to. */
+export function levelOf(slotId: string): Level | undefined {
+  return levels.find((l) => l.puzzles.some((p) => p.id === slotId));
+}
+
+/** The review in the shape of a level, so that the lesson screens can play it. */
+export function reviewLevel(slots: PuzzleSlot[]): Level {
+  const none = { intro: "", prompt: "" };
+  return {
+    id: "herhaling",
+    section: 0,
+    kind: "level",
+    title: "Even opfrissen",
+    cards: [],
+    puzzles: slots,
+    yourTurn: { kantoor: none, student: none },
+    verify: [],
+  };
 }

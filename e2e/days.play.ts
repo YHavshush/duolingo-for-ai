@@ -45,6 +45,23 @@ test.concurrent("the days after the first", async () => {
     await page.goto(`${BASE}/`);
     await nextLevel().waitFor();
     await p.look("day-2");
+    // The question missed yesterday comes back, with two others from that level.
+    const repeat = page.getByRole("link", { name: /Even opfrissen: 3 vragen/ });
+    const answered = p.events.filter((e) => e.event === "question_answered").length;
+    await repeat.click();
+    await p.review(["0.1-p4", "0.1-p1", "0.1-p2"], "kantoor", "last");
+    await p.link("Naar het pad").click();
+    await nextLevel().waitFor();
+    expect(await repeat.count(), "nothing left to repeat today").toBe(0);
+    expect(await streak()).toContain("2");
+    await page.getByText("70 XP", { exact: true }).waitFor();
+    expect(await nextLevel().getAttribute("href")).toBe("/les/0.2");
+    expect(p.events.filter((e) => e.event === "question_answered").length).toBe(answered);
+    expect(p.events.at(-1)).toEqual({ event: "review_finished", props: { questions: 3, missed: 1 } });
+    // Back in the browser: the finished review does not come back.
+    await page.goBack();
+    await page.getByRole("heading", { name: "Vandaag niets te herhalen" }).waitFor();
+    await p.look("herhaling-empty");
     await page.goto(`${BASE}/les/0.2`);
     await p.level("0.2", "kantoor", false);
     await p.look("day-2-result");
@@ -68,6 +85,20 @@ test.concurrent("the days after the first", async () => {
     await page.goto(`${BASE}/`);
     await nextLevel().waitFor();
     await p.look("after-missed-days");
+    await repeat.click();
+    await p.review(["0.1-p2", "0.1-p1", "0.1-p3"], "kantoor", false);
+    await p.link("Naar het pad").click();
+    await nextLevel().waitFor();
+    // Questions from two levels: the material of 1.10 opens once, also when 1.10 comes back after 1.9.
+    const mixed = ["1.10-p1", "1.9-p1", "1.10-p3"];
+    await page.evaluate((ids) => {
+      const device = JSON.parse(localStorage.getItem("progress:v2")!);
+      localStorage.setItem("progress:v2", JSON.stringify({ ...device, review: ids.map((id) => ({ id, due: "2026-01-01" })) }));
+    }, mixed);
+    await page.goto(`${BASE}/herhaling`);
+    expect(await p.review(mixed, "kantoor", true), "material of 1.10 opens once").toBe(1);
+    await p.link("Naar het pad").click();
+    await nextLevel().waitFor();
     await play("0.4");
     await p.look("path-after-restart");
     expect(await streak()).toContain("1");

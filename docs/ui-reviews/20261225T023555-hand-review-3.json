@@ -1,0 +1,31 @@
+{
+  "report": "20261225T023555-hand-review-3.md",
+  "files": {
+    "src/app/globals.css": "2bbf316359c71d3f",
+    "src/app/herhaling/page.tsx": "0f47d9c828f26fea",
+    "src/app/privacy/page.tsx": "6fa34b8fc9a4c350",
+    "src/components/AccountProvider.tsx": "463d5dc0e4d3cc25",
+    "src/components/LessonPlayer.tsx": "9fd7d9c292cde1cd",
+    "src/components/PathView.tsx": "34cec7d85e701680",
+    "src/components/ResultScreen.tsx": "4b182ef0258f51c6",
+    "src/components/ReviewDone.tsx": "18debc372eca0876",
+    "src/components/ReviewLink.tsx": "64ad899acad2f448",
+    "src/components/ReviewPlayer.tsx": "60c60eef1528dbc8",
+    "src/components/puzzles/ChoiceView.tsx": "758baf04bad99be6",
+    "src/content/levels/s0-04.ts": "9b3f47bb1b5c296c",
+    "src/content/levels/s0-09.ts": "5053195bd83f83b5",
+    "src/content/levels/s0-10.ts": "7962d2051e9158f5",
+    "src/content/levels/s1-01.ts": "441d29e3a4b61ea9",
+    "src/content/levels/s1-02.ts": "498401e5a2990fd8",
+    "src/content/levels/s1-04.ts": "248cb5e5f0a3852e",
+    "src/content/levels/s1-05.ts": "0e49619e1be6ac86",
+    "src/content/levels/s1-06.ts": "9fd98e06d90cf66b",
+    "src/content/levels/s1-08.ts": "5613d7de03095543",
+    "src/content/levels/s1-09.ts": "f5643eb03a5e9d95",
+    "src/content/levels/s1-10.ts": "69a5950be7d23b22",
+    "src/content/levels/s1-check.ts": "115bea5385ddff78",
+    "src/lib/moments.ts": "05063c67ee04ab91",
+    "src/lib/review.ts": "b7f33dbb4459f321",
+    "src/lib/scroll.ts": "7412b66f60cd0144"
+  }
+}
