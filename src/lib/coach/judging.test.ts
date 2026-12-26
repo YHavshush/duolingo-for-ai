@@ -509,3 +509,63 @@ describe("24. “stuur” is an instruction", () => {
     expect(part("1.3", "Het stuur van mijn fiets zit los bij de verkoper.", "taak").found).toBe(false);
   });
 });
+
+describe("25. “graag” after a form or a tone is no wish", () => {
+  const off = "Dit past nog niet bij de opdracht: vraag om een korte mail.";
+
+  it.each([
+    ["1.4", "Ik moet mijn team uitleggen hoe je een klacht registreert, in 5 punten graag", "je taak"],
+    ["1.4", "Ik geef maandag uitleg aan mijn team over het declaratiesysteem, graag in 5 punten", "je taak"],
+    ["1.3", "Ik moet de klant mailen dat de levering later komt, kort en vriendelijk graag", "je taak en je doel"],
+  ])("%s: %s", (levelId, prompt, missing) => {
+    const last = levelId === "1.4" ? yes("vorm") : no("doel");
+    const feedback = judged(levelId, prompt, off, [no("taak"), yes("context"), last]);
+    expect(feedback.summary).toBe(`Goed begin. Dit mist nog: ${missing}.`);
+  });
+
+  it.each([
+    "Hoi, graag een gedicht over mijn kat",
+    "Mijn kat is jarig. Graag een gedicht",
+    "Voor mijn gezin zou ik graag een recept voor lasagne",
+  ])("but it is one here: %s", (prompt) => {
+    expect(judged("1.3", prompt, off, [yes("taak"), yes("context"), no("doel")]).summary).toBe(otherTask);
+  });
+});
+
+describe("26. a person after “met” is a reader only after sharing or talking", () => {
+  it.each([
+    "Ik heb ruzie met mijn buurman, leg in 3 zinnen uit wat jij bent",
+    "Ik woon met mijn partner in Utrecht. Leg in 3 zinnen uit wat jij bent",
+    "Ik heb ruzie met mijn nieuwe collega, leg in 3 zinnen uit wat jij bent",
+    "Ik heb ruzie met mijn buurman die naast ons woont, leg uit wat jij bent",
+  ])("no reader: %s", (prompt) => expect(part("0.1", prompt, "lezer").found).toBe(false));
+
+  it.each([
+    ["Leg in 3 zinnen uit wat je bent, ik deel het met mijn oma", "mijn oma"],
+    ["Schrijf 3 zinnen over wat jij bent, die ga ik bespreken met mijn team", "mijn team"],
+    ["Leg in 3 zinnen uit wat jij bent, ik praat er morgen met een nieuwe collega over", "een nieuwe collega"],
+  ])("a reader: %s", (prompt, reader) => expect(part("0.1", prompt, "lezer").quote).toBe(reader));
+});
+
+describe("27. “stuur” counts only where an instruction starts", () => {
+  it("not at the end of the learner's own clause", () => {
+    expect(part("1.3", "Voordat ik de offerte stuur moet mijn baas ernaar kijken", "taak").found).toBe(false);
+  });
+
+  it("at the start", () => {
+    expect(part("1.3", "Stuur Sanne een bericht dat het overleg later begint.", "taak").found).toBe(true);
+  });
+});
+
+describe("28. “kun je niks” after a comma only says how things are", () => {
+  it.each(["Door de storing op kantoor, kun je weinig doen", "Met al die vergaderingen, kun je niks afmaken"])(
+    "%s",
+    (prompt) => expect(clearRequest(prompt)).toBe(false),
+  );
+
+  it.each([
+    "Kun je niks verzinnen, en de berichten van mijn team in 5 punten samenvatten",
+    "Hoi, kun je niks verzinnen als je mijn team uitlegt wat AI is",
+    "Met al die vergaderingen, kun je niks voor me samenvatten?",
+  ])("but %s asks something", (prompt) => expect(clearRequest(prompt)).toBe(true));
+});

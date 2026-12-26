@@ -79,11 +79,11 @@ const NOT_A_NOUN = "(?<!(?:de|het|een|mijn|onze|deze|die|dit|ik|we|wij) )";
 const TASKS =
   // Split verbs first, so the words are the whole instruction ("vat … samen").
   "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|test (?:me|mij)|" +
-  "schrijf|stuur|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
+  "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
   "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
   "beschrijf|orden|sorteer|bekijk|" +
   // Also nouns ("ik heb morgen toets"), so only where an instruction starts.
-  "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo|graag|alsjeblieft|aub|svp))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
+  "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo|graag|alsjeblieft|aub|svp))\\s*)(?:test|toets|leer|check|plan|mail|app|bel|stuur)";
 /** Also used for other parts ("stel me vragen", "zeg eerlijk"), so they come last. */
 const WEAK_VERBS = "zet|stel|help|neem|vraag|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))";
 const WEAK_TASKS =
@@ -93,10 +93,20 @@ const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 /** "Ik kan je helpen" offers help, it asks for none. */
 const OFFER = /(?<![\p{L}\p{N}])(?:ik|we|wij) (?:kan|kun|kunnen) (?:je|jij|jou|u)(?: \p{L}+){0,3}? helpen(?![\p{L}\p{N}])/giu;
 
+/** Greetings that may open a request, each with an optional name of the assistant. */
+const GREETING =
+  "(?:hoi|hallo|hey|hi|alsjeblieft|aub|svp|goedemorgen|goedemiddag|goedenavond|beste|dag)" +
+  "(?: (?:Claude|ChatGPT|Copilot|AI))?,?\\s+";
+
 /** "Ik heb … nodig" asks for something. */
 const NEEDS = /(?<!\p{L})heb(?!\p{L})[^.?!;\n]*?(?<!\p{L})nodig(?!\p{L})/iu;
 /** Words with which a learner says what they would like: such a prompt does not ask nothing. */
-const WISH = /(?<!\p{L})(?:ik wil|wil ik|ik zou graag|ik zoek|zoek ik|graag|ik ben benieuwd)(?!\p{L})/iu;
+const WISH = new RegExp(
+  "(?<!\\p{L})(?:ik wil|wil ik|ik zou(?: \\p{L}+)? graag|zou ik(?: \\p{L}+)? graag|ik zoek|zoek ik|ik ben benieuwd)(?!\\p{L})|" +
+    // "graag" alone only where it opens: after a form or a tone ("in 5 punten graag") it asks nothing.
+    `(?<=(?:^|[.?!\\n])\\s*(?:${GREETING})?)graag(?!\\p{L})`,
+  "iu",
+);
 
 export const wishes = (prompt: string) => WISH.test(prompt) || NEEDS.test(prompt);
 
@@ -131,11 +141,6 @@ const QUESTION = new RegExp(
   "u",
 );
 
-/** Greetings that may open a request, each with an optional name of the assistant. */
-const GREETING =
-  "(?:hoi|hallo|hey|hi|alsjeblieft|aub|svp|goedemorgen|goedemiddag|goedenavond|beste|dag)" +
-  "(?: (?:Claude|ChatGPT|Copilot|AI))?,?\\s+";
-
 /** Dutch asks with the verb first: "kun je" opens a clause, or follows a question word that does. */
 const OPENS_CLAUSE =
   "(?<=(?:^|[.?!;:,\\n•…)\"“„'‘]|(?:^|\\s)[-–—*])\\s*(?:[\"“„'‘]\\s*)?(?:" + GREETING + ")?" +
@@ -144,9 +149,11 @@ const OPENS_CLAUSE =
 /** What clearly asks for something. A verb inside a description ("en help klanten") does not. */
 const REQUESTS = [
   QUESTION,
-  // Not "Als het druk is, kun je weinig doen", which only says how things are.
+  // Not "Als het druk is, kun je geen kant op" or "Door de storing, kun je weinig doen", which only say
+  // how things are. A greeting's comma does not count, and with a "?" it is a QUESTION above.
   new RegExp(
-    `${OPENS_CLAUSE}(?!(?<=(?<!\\p{L})(?:als|wanneer) [^.?!\\n]*,\\s*)(?:kun|kan|wil|zou) (?:je|jij|u) (?:weinig|niets|niks|geen|nooit)${END})` +
+    `${OPENS_CLAUSE}(?!(?<=(?<!\\p{L})(?:als|wanneer) [^.?!\\n]*,\\s*)(?:kun|kan|wil|zou) (?:je|jij|u) (?:geen|nooit)${END})` +
+      `(?!(?<=,\\s*)(?<!(?:^|[.?!\\n])\\s*${GREETING})(?:kun|kan|wil|zou) (?:je|jij|u) (?:weinig|niets|niks)${END})` +
       `(?:kun|kan|wil|zou) (?:je|jij|u)${END}`,
     "iu",
   ),
@@ -194,9 +201,6 @@ const CLAUSE_CLOSES =
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
 
-/** Who you go somewhere with is company: "ga ik met mijn zus naar de markt". */
-const NOT_COMPANY = "(?<!(?<!\\p{L})met (?=(?:\\p{L}+ ){2,3}naar (?:de|het|een)(?!\\p{L})))";
-
 /** Who may read it. */
 /** Where they work is part of who they are: "de dames van de receptie", "de stagiair op de administratie". */
 const FROM_WHERE = "(?: (?:van|op) (?:de|het) (?!hoogte)\\p{L}+)?";
@@ -204,6 +208,10 @@ const FAMILY = `(?:\\p{L}*(?:moeder|vader|buurman|buurvrouw)|\\p{L}*zus|oma|opa|
 const PERSON =
   "(?:lezers?|klant(?:en)?|docent(?:en)?|collega(?:['’]s|s)?|team|leidinggevende|manager|baas|directeur|student(?:en)?|receptionist(?:e)?|publiek|groep(?:sgenoten)?|medewerkers?|beginners?|receptie|afdeling|ouders|ouderen|stagiair|vriend(?:in|en)?|iemand|dames|heren|conciërge|secretaresse)" +
   FROM_WHERE;
+
+/** Who you are "met" is company ("ruzie met mijn buurman"), unless you share it or talk about it. */
+const NOT_AFTER_MET = `(?<!(?<!\\p{L})met (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+(?:e|jaars) )?)`;
+const SHARED_WITH = "(?:deel|deelt|delen|gedeeld|bespreek|bespreekt|bespreken|besproken|praat|praten|gepraat)(?: \\p{L}+){0,4}? met ";
 
 export const PARTS: Record<PartId, Part> = {
   zin: {
@@ -292,15 +300,16 @@ export const PARTS: Record<PartId, Part> = {
       // In "alsof je het aan mijn vader vertelt" only "aan mijn vader" is the reader.
       [word(`alsof (?:ik|je|jij)(?![^.?!;,\\n]* aan (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))`), STOP],
       // Someone described with "die" runs to the end of that description, "en" included.
-      [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],
+      [word(`${NOT_AFTER_MET}(?:(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die)`), CLAUSE_END],
       // "Je bent een docent" is a role, not the reader.
-      word(`(?<!je bent (?:een |mijn )?)(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
+      word(`(?<!je bent (?:een |mijn )?)${NOT_AFTER_MET}(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
       // "Een tekst over mijn moeder" is about them, not for them.
       word(
-        `(?<!(?:over|van|ben) )${NOT_COMPANY}(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
+        `(?<!(?:over|van|ben) )${NOT_AFTER_MET}(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
       ),
       // Also company when you go on to speak of "hem" or "haar".
       word(`(?<=met )${OUR} (?:\\p{L}+e )?${FAMILY}(?=[\\s\\S]*(?<!\\p{L})(?:hem|haar)(?!\\p{L}))`),
+      word(`(?<=${SHARED_WITH})(?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+(?:e|jaars) )?(?:${PERSON}|${FAMILY})`),
       /(?<![\p{L}\p{N}])aan (?!het |tafel|de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
       word("ik (?:heb|ben|weet|werk) (?:[\\p{L}\\p{N}]+ ){0,4}(?:nog nooit|nieuw|niks|niets|weinig (?:ervaring|kennis|verstand)|beginner|leek)(?: [\\p{L}\\p{N}]+){0,3}"),
       word("alsof"),
