@@ -515,7 +515,8 @@ export function Run({
           </div>
         ) : (
           // From the top, so the question stays where it is between questions and on checking.
-          <div key={turn} className="flex flex-col gap-4 short:gap-2">
+          // A fill-in is tighter on a low phone, so that all its words are in view.
+          <div key={turn} className={`flex flex-col gap-4 short:gap-2 ${puzzle.type === "vul-aan" ? "snug:gap-3" : ""}`}>
             {(repeat || again) && <p className="eyebrow -mb-3 short:-mb-1">{repeat ? "Even herhalen" : "Nog een keer"}</p>}
             {/* A build places its tip itself: up here it pushes the first choice off a phone screen. */}
             {slot.tip && !repeat && puzzle.type !== "bouw" && (
@@ -545,7 +546,7 @@ export function Run({
                   ))}
                 </div>
               ) : (
-                <Rich text={puzzle.source} className="quote" />
+                <Rich text={puzzle.source} className={`quote ${puzzle.type === "vul-aan" ? "snug:!py-2" : ""}`} />
               ))}
             <PuzzleView
               puzzle={puzzle}

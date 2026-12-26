@@ -102,7 +102,8 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed, tip }: Puzz
                   <i style={{ width: isOwn(i) ? "50%" : good ? "100%" : "18%" }} />
                 </span>
                 <span>{gapLabels[g.part]}</span>
-                <span className={isOwn(i) ? "text-ink-muted" : good ? "text-success-ink" : "text-error-ink"}>
+                {/* At the bottom: the verdicts line up, also under a label of two lines. */}
+                <span className={isOwn(i) ? "mt-auto text-ink-muted" : good ? "mt-auto text-success-ink" : "mt-auto text-error-ink"}>
                   {isOwn(i) ? "Eigen" : good ? "Sterk" : "Vaag"}
                 </span>
               </li>

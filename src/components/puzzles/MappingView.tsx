@@ -14,7 +14,8 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
   // Three answers, or four very short ones, share a row, each as wide as its word needs.
   const letters = puzzle.targets.reduce((sum, t) => sum + t.text.length, 0);
   const row = puzzle.targets.length === 3 || (puzzle.targets.length === 4 && letters <= 18);
-  const columns = row ? "grid-flow-col auto-cols-auto gap-2" : "grid-cols-2 gap-3";
+  // In two columns a last odd button takes the full width.
+  const columns = row ? "grid-flow-col auto-cols-auto gap-2" : "grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2";
 
   return (
     <ol className="flex flex-col gap-3">

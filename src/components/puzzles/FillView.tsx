@@ -15,8 +15,8 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
   const wrong = grades !== null && Object.values(grades).includes(false);
 
   return (
-    // Tighter on a low phone, so that all the words are in view under the sentence.
-    <div className="flex flex-col gap-5 snug:gap-2">
+    // Seen as 16px: the card's lower edge takes 4 of the gap.
+    <div className="flex flex-col gap-5">
       <p className="card whitespace-pre-line leading-[2.2] snug:!py-1.5 snug:leading-[2]" data-wrong={wrong ? "" : undefined}>
         {parts.map((part, i) => {
           const id = chosen[i];
@@ -36,15 +36,15 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
                 <span className="whitespace-nowrap">
                   <button
                     type="button"
-                    // Room for the tick or cross on both sides from the start: checking widens nothing.
-                    className={`relative inline-block min-h-8 min-w-20 whitespace-normal rounded-sm px-5 align-baseline leading-8 font-extrabold ${look}`}
+                    // Checking widens nothing: the tick or cross takes the place of the left padding (1px + 19px = 20px).
+                    className={`inline-block min-h-8 min-w-20 whitespace-normal rounded-sm align-baseline leading-8 font-extrabold ${grades ? "pl-px pr-5" : "px-5"} ${look}`}
                     disabled={checked || !id}
                     // After checking, the content (mark and word) is the name.
                     aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
                     onClick={() => set(chosen.slice(0, i))}
                   >
                     {grades && (
-                      <span className="absolute left-0.5">
+                      <span className="inline-block w-[19px]">
                         <Mark ok={grades[i]} />
                       </span>
                     )}
@@ -77,7 +77,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
             <button
               key={c.id}
               type="button"
-              className="opt opt-small !w-auto min-w-12 disabled:border-dashed disabled:opacity-35 disabled:shadow-none"
+              className="opt opt-small !w-auto min-w-12 snug:!min-h-11 disabled:border-dashed disabled:opacity-35 disabled:shadow-none"
               // Only words that are in the sentence fade; the others stay as they are.
               disabled={chosen.includes(c.id)}
               aria-disabled={chosen.length >= puzzle.answerIds.length || undefined}

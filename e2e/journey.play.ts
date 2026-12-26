@@ -137,12 +137,31 @@ async function yourTurn(p: Player, id: string, i: number) {
   await page.locator("textarea:visible").waitFor();
   await p.look(`${id}-yourturn`);
   if (i % 4 !== 0) return p.button("Overslaan").click();
-  await page.locator("textarea:visible").fill("Vat deze berichten samen in 3 punten voor mijn team, met wie wat moet doen.");
-  await p.button("Check mijn prompt").click();
+  const field = page.locator("textarea:visible");
+  const check = p.button("Check mijn prompt");
+  // An incomplete prompt: "Pas je prompt aan" is the main button, and the tips stay while the text changes.
+  await field.fill("Vat samen.");
+  await check.click();
   if (await page.locator("dialog[open]").count()) {
     await p.look("consent");
     await page.locator("dialog[open]").getByRole("button", { name: "Liever niet" }).click();
   }
+  const adjust = p.button("Pas je prompt aan");
+  await adjust.waitFor({ timeout: 30_000 });
+  const classes = (await adjust.getAttribute("class")) ?? "";
+  expect(classes.split(" ")).toContain("btn");
+  expect(classes.split(" ")).not.toContain("btn-sec");
+  await field.fill("Vat samen.\nZet er 3 punten bij, voor mijn team.");
+  const older = page.getByRole("status").filter({ hasText: "vorige versie" });
+  await older.waitFor();
+  await page.locator("section.card:visible").first().waitFor();
+  await check.click();
+  // Gone once the new feedback is in: while checking, the old card still says so.
+  for (let n = 0; n < 300 && (await page.getByText("vorige versie").count()); n++) await page.waitForTimeout(100);
+  expect(await page.getByText("vorige versie").count()).toBe(0);
+
+  await field.fill("Vat deze berichten samen in 3 punten voor mijn team, met wie wat moet doen.");
+  await check.click();
   await p.button("Verder").waitFor({ timeout: 30_000 });
   await p.look(`${id}-yourturn-feedback`);
   await p.closeup(`feedback-${id}`, page.locator("section.card:visible").first());

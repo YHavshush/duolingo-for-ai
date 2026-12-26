@@ -430,27 +430,34 @@
     background: var(--color-surface);
     font-weight: 800;
   }
-  /* An AI answer has columns of any width, too many for a phone: each row is a block of its own,
+  .ai-answer {
+    container-type: inline-size;
+  }
+  /* Three columns or more don't fit on a phone: each row is then a block of its own,
      with the name of the column before each cell. */
-  .ai-answer .answer-table :is(tbody, tr, td) {
-    display: block;
-  }
-  .ai-answer .answer-table thead {
-    display: none;
-  }
-  .ai-answer .answer-table tr {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 6px 8px;
-    margin-top: 6px;
-  }
-  .ai-answer .answer-table td {
-    border: 0;
-    padding: 1px 0;
-  }
-  .ai-answer .answer-table td::before {
-    content: attr(data-label) ": ";
-    font-weight: 800;
+  @container (width < 26rem) {
+    .ai-answer .answer-table:has(th:nth-child(3)) {
+      :is(tbody, tr, td) {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        padding: 6px 8px;
+        margin-top: 6px;
+      }
+      td {
+        border: 0;
+        padding: 1px 0;
+      }
+      td::before {
+        content: attr(data-label) ": ";
+        font-weight: 800;
+      }
+    }
   }
   /* Messages to check against: small and at most a third of the screen, then they scroll. */
   /* The whole source on the page: in a box of its own, the proof could sit unseen below its edge. */
@@ -1229,6 +1236,13 @@
   .build {
     line-height: 2.1;
   }
+  @variant snug {
+    /* The choices start under the prompt, so it is tighter. */
+    .card.build {
+      padding-block: 10px;
+      line-height: 1.9;
+    }
+  }
   @variant short {
     /* The options of the first step start at the question, so the prompt is tighter. */
     .card.build {
@@ -1281,6 +1295,7 @@
   .partbar > i {
     display: block;
     height: 100%;
+    border-radius: inherit;
     background: var(--part);
     transition: width 0.4s ease-out;
   }
@@ -1329,7 +1344,7 @@
   .tick {
     /* Grows away from the flame. */
     transform-origin: left;
-    animation: pop 0.6s ease-out 1.1s both;
+    animation: bump 0.6s ease-out 1.1s;
   }
   .confetti {
     position: absolute;
@@ -1392,6 +1407,12 @@
   }
   70% {
     transform: scale(1.25);
+  }
+}
+/* For text: it is at its own size before and after. */
+@keyframes bump {
+  50% {
+    transform: scale(1.08);
   }
 }
 @keyframes burst {

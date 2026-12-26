@@ -7,9 +7,9 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - Een punt gaat pas weg met een uitkomst: opgelost, vervallen, of door Yonathan besloten. Zet het dan onder "Afgehandeld" met datum en uitkomst.
 
 ## Open
-- [ ] Volgende ronde, alles in één keer bouwen en één keer bekijken (docs/ui-reviews, hand-tekst, 26 dec). Middel: tabel van de AI wordt losse kaartjes, ook op een laptop (3); feedback na doortypen staat ongezien onder "Meer" en zegt niet dat ze over je vorige tekst gaat (4); 1.8 vraag 1, vijfde knop alleen links (5); 1.7 woorden achter "Meer" op 390x664 (6). Laag: 8 en 14 t/m 20.
-- [ ] Zelfde ronde, Jouw beurt (`ui-review/jouw-beurt/ronde11.md`, punten 4, 5 en 10): "Verder" blijft de grote knop als er iets mist, tips verdwijnen zodra je je prompt wijzigt, tekstvak op de laptop groeit niet mee.
+- [ ] "Wat we meten" op een laptop: onder de knoppen 44px, opzij 20px (hand-tekst 19). Met 20px steekt de rand van "Begin" weer onder het blad uit (26 december geprobeerd). Vraagt een andere plek voor het blad.
 - [ ] Lesteksten uit hand-tekst: 1.7 uitleg spreekt vraag 3 tegen (1), 1.2 "mijn notulen" (2), 1.7 kop (7), 1.8 uitleg ChatGPT-vraag (9), 0.8 "Een maand later" (10), 1.10 student uitleg en namen (11, 12), 1.10 "deze week" (13). Voorgelegd aan Yonathan op 26 december.
+- [ ] Samen met die lesteksten (docs/ui-reviews, hand-slotpunten, 26 dec). Middel: regel over je vorige versie valt op de telefoon achter "Meer" (1); bouwvraag stap 1 toont op de telefoon maar één antwoord, het goede (2); wolkje over de klok bij de taart (3); kaarten te dicht op elkaar op het eindscherm van 360x640 (4). Laag: 5 t/m 15.
 - [ ] Eigen check van de app (zonder AI): negen kleine missers in taak en lezer, hand10-33, 54, 55, 59, 60, 63, 66, 67 en 68, en "maken voor klant weet niet hoe" als taak. Na de nieuwe beoordelingsregels van de AI.
 - [ ] Jouw beurt, uit de rapporten van 25 december (`ui-review/jouw-beurt/` in de gedeelde projectmap). Ronde 1: onderdeel zonder kleur of citaat (4, 5), voorbeeldantwoord dwaalt af (6), je leest je prompt twee keer (13), een extraatje zonder kleur (14), de kop noemt "je rol" (15), "Voorbeeld bekijken" zegt niet waarvan (16).
 - [ ] Jouw beurt, latere rondes: een prompt over iets heel anders krijgt toch een vinkje bij "Taak"; "Dit past nog niet bij de opdracht" staat ook bij halve antwoorden, met een lange kop; "checklist ai" krijgt "Vorm: nog niet"; de eigen check (zonder AI) mist een slordige vraag in 0.6 ("mails, planning, notulen wat kan jij doen en wat ik"); bij "test mij" in 0.check zegt niets dat het onderwerp ontbreekt; citaat dat met een komma begint. Nakijken: via Instellingen en terug begint het level opnieuw.
@@ -38,6 +38,7 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] /kort: twee telefoonplaatjes zijn onderaan midden door een tekstregel afgesneden; tussen twee regels afsnijden. Bron: handcontrole lijst 2, punt 12.
 
 ## Afgehandeld
+- [x] 26 december gebouwd (hand-tekst 3 t/m 6, 8 en 14 t/m 20 behalve de maat in 19; Jouw beurt ronde 11 punten 4, 5 en 10): echte tabel in het AI-antwoord waar hij past, feedback blijft staan als "over je vorige versie", "Pas je prompt aan" als hoofdknop als er iets mist, tekstvak groeit mee, vijfde knop in 1.8, woorden in 1.7 in beeld, en de kleine punten. Bij 15 (bouwvraag) staat nu de eerste keuze heel in beeld, niet alle drie.
 - [x] Twaalf lesteksten (0.1, 0.8, 1.2, 1.7, 1.8, 1.10 en de voorbeeldantwoorden in 1.8 en 1.10): door Yonathan goedgekeurd en op 26 december gebouwd.
 - [x] `docs/known-issues.md` nagelopen op 25 december: getest wat te testen was, verouderde regels weg. Wat overblijft staat hierboven.
 - [x] Beoordelingsregels van de coach en de sorteervraag in 0.10: door Yonathan goedgekeurd op 25 december. Vier regels aangepast, de drie bakken blijven.
