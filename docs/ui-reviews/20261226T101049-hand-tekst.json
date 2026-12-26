@@ -1,0 +1,25 @@
+{
+  "report": "20261226T101049-hand-tekst.md",
+  "files": {
+    "src/app/globals.css": "7a2e40e8ea1840b7",
+    "src/components/BenefitList.tsx": "82a245787d7384d8",
+    "src/components/FeedbackCard.tsx": "a2e0010da6849573",
+    "src/components/KeepCard.tsx": "ed575038fd4e24c7",
+    "src/components/LessonPlayer.tsx": "39db581f72a4e34b",
+    "src/components/ResultScreen.tsx": "0fb17f421b61bd9d",
+    "src/components/StatsNotice.tsx": "0fbb0074cb6df84a",
+    "src/components/YourTurnScreen.tsx": "0a5800929a86b99f",
+    "src/components/puzzles/FillView.tsx": "ae911a66a5a21b48",
+    "src/components/scene/SceneLevel.tsx": "68270889648a588c",
+    "src/components/scene/paint.ts": "8211146e73f6d993",
+    "src/components/scene/scene.module.css": "6af737c99575aab8",
+    "src/components/ui.tsx": "5399d9688749fbbf",
+    "src/content/levels/s0-01.ts": "437543d769eab93f",
+    "src/content/levels/s0-08.ts": "7ac5133963752dbf",
+    "src/content/levels/s1-02.ts": "0cd120dfefcee600",
+    "src/content/levels/s1-07.ts": "2314a1ca1a448e3e",
+    "src/content/levels/s1-08.ts": "96117707bd6416d9",
+    "src/content/levels/s1-10.ts": "8e6022e1e0abcd39",
+    "src/lib/moments.ts": "2a518ae277e1fe49"
+  }
+}
