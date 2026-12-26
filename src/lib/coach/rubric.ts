@@ -79,7 +79,7 @@ const NOT_A_NOUN = "(?<!(?:de|het|een|mijn|onze|deze|die|dit|ik|we|wij) )";
 const TASKS =
   // Split verbs first, so the words are the whole instruction ("vat … samen").
   "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|test (?:me|mij)|" +
-  "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
+  "schrijf|stuur|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
   "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
   "beschrijf|orden|sorteer|bekijk|" +
   // Also nouns ("ik heb morgen toets"), so only where an instruction starts.

@@ -467,3 +467,45 @@ describe("22. another task in 0.8, which has no task part", () => {
     expect(feedback.summary).toBe(`Dit past nog niet bij de opdracht. De opdracht was: ${TASKS["0.8"].kantoor}`);
   });
 });
+
+describe("23. another task in every level without a task part", () => {
+  const off = "Dit past nog niet bij de opdracht: vraag om een tekst over je rol.";
+
+  it.each(["0.8", "1.1"])("names the assignment in the heading in %s when everything is ticked", (levelId) => {
+    const feedback = judged(levelId, "Kun je 3 tips geven voor mijn team? Verzin niets.", off, allYes(levelId));
+    expect(feedback.summary).toBe(`Dit past nog niet bij de opdracht. De opdracht was: ${TASKS[levelId].kantoor}`);
+  });
+
+  it("keeps the plain heading in a level with a task part", () => {
+    const feedback = judged("1.3", "Geef me een recept voor lasagne", off, allYes("1.3"));
+    expect(feedback.summary).toBe(otherTask);
+  });
+});
+
+describe("24. “stuur” is an instruction", () => {
+  it("keeps the task when the model found it and quoted exactly that", () => {
+    const prompt = "Stuur Sanne een bericht dat het overleg later begint.";
+    const feedback = judged("1.3", prompt, "Sterke prompt.", [yes("taak", "Stuur Sanne een bericht"), yes("context"), yes("doel")]);
+    expect(feedback.parts.find((p) => p.id === "taak")).toEqual({
+      id: "taak",
+      label: "Taak",
+      found: true,
+      quote: "Stuur Sanne een bericht",
+    });
+  });
+
+  it("finds the task by the word rules when the model missed it", () => {
+    const prompt = "Stuur Sanne een bericht dat het overleg later begint.";
+    expect(part("1.3", prompt, "taak").found).toBe(true);
+    const feedback = judged("1.3", prompt, "Sterke prompt.", [no("taak"), yes("context"), yes("doel")]);
+    expect(feedback.parts.find((p) => p.id === "taak")?.found).toBe(true);
+  });
+
+  it("does not count “ik stuur” as a task", () => {
+    expect(part("1.3", "Ik stuur Sanne elke week de planning van het team.", "taak").found).toBe(false);
+  });
+
+  it("does not count “het stuur” as a task", () => {
+    expect(part("1.3", "Het stuur van mijn fiets zit los bij de verkoper.", "taak").found).toBe(false);
+  });
+});

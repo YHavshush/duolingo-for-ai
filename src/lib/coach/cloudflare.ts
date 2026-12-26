@@ -180,8 +180,8 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const extra = data.warnings.filter((w): w is string => isText(w, 300)).slice(0, 2);
   // The privacy and blanks checks stay rule-based, so the model cannot drop them.
   const warnings = [...new Set([...local.warnings, ...extra])];
-  // 0.8 has no task part to carry the assignment, so with all ticked the heading names it.
-  const unsaid = otherTask && input.levelId === "0.8" && parts.every((p) => p.found);
+  // A level without a task part (0.8, 1.1) has no part to carry the assignment, so with all ticked the heading names it.
+  const unsaid = otherTask && !rubric.includes("taak") && parts.every((p) => p.found);
   const title = unsaid
     ? curlyQuotes(`${OFF_TASK}. De opdracht was: ${TASKS[input.levelId][input.persona]}`)
     : heading(summary, otherTask, parts, input.prompt);
