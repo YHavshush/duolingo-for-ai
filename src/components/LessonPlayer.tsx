@@ -520,7 +520,9 @@ export function Run({
             // A fill-in and a build are tighter on a low phone, so that the answers are in view.
             className={`flex flex-col gap-4 short:gap-2 ${puzzle.type === "vul-aan" ? "snug:gap-3" : ""} ${puzzle.type === "bouw" ? "snug:gap-2" : ""}`}
           >
-            {(repeat || again) && <p className="eyebrow -mb-3 short:-mb-1">{repeat ? "Even herhalen" : "Nog een keer"}</p>}
+            {(repeat || again) && (
+              <p className={`eyebrow -mb-3 short:-mb-1 ${puzzle.type === "bouw" ? "snug:-mb-1" : ""}`}>{repeat ? "Even herhalen" : "Nog een keer"}</p>
+            )}
             {/* A build places its tip itself: up here it pushes the first choice off a phone screen. */}
             {slot.tip && !repeat && puzzle.type !== "bouw" && (
               <div className="flex items-center gap-3">

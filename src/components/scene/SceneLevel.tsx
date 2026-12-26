@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { addFound, bonusVisit, readFound, useFound } from "@/lib/scene/found";
-import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
+import { addFact, FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
 import { useAccount } from "../AccountProvider";
 import { useDevice } from "@/lib/store";
@@ -200,7 +200,7 @@ function Scene({ round }: { round: Round }) {
             type="button"
             className="opt opt-small disabled:border-transparent disabled:bg-success-soft disabled:text-success-ink disabled:shadow-none"
             disabled={done}
-            onClick={() => changeText(`${text.trim()} ${fact.add}`.trim())}
+            onClick={() => changeText(addFact(fact, text))}
           >
             {done ? "✓ " : "+ "}
             {(done && fact.shown?.(text)) || fact.label}

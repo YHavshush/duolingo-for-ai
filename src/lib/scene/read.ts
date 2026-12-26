@@ -73,6 +73,29 @@ export type CakeOrder = {
   taste: Taste;
 };
 
+/** Every way readCake reads a time, with "om" kept apart. Amounts of money are left alone. */
+const SAID_TIME = new RegExp(
+  `(?<![\\p{L}\\d€]|€ )(om )?(?:(?:kwart (?:voor|over)|half) (?:${HOURS})(?: uur)?|\\d{1,2}[:.]\\d{2}(?: uur)?|(?:${HOURS}) ?(?:uur|u)|(?<=om )(?:${HOURS}))` +
+    `(?![\\p{L}\\d]| euro)(?: ['’]s (?:ochtends|morgens|middags|avonds|nachts))?`,
+  "giu",
+);
+const SAID_DAY = new RegExp(`(?:${DAYS.join("|")})(?:ochtend|morgen|middag|avond|nacht)?`, "gi");
+
+/** The text with every day and time in it changed to these; the words for on the cake stay. */
+export function putWhen(text: string, day: string, hour: number): string {
+  const label = readCake(text).text?.replace(/!$/, "");
+  const swap = (input: string, said: RegExp, by: (found: string, om?: string) => string) => {
+    const from = label ? input.indexOf(label) : -1;
+    return input.replace(said, (found: string, ...rest: unknown[]) => {
+      const at = rest.at(-2) as number;
+      const inLabel = from >= 0 && at >= from && at < from + label!.length;
+      return inLabel ? found : by(found, rest.length > 2 ? (rest[0] as string | undefined) : undefined);
+    });
+  };
+  const timed = swap(text, SAID_TIME, (_, om) => `${om ?? ""}${hour} uur`);
+  return swap(timed, SAID_DAY, (found) => (found[0] === found[0].toUpperCase() ? day[0].toUpperCase() + day.slice(1) : day));
+}
+
 /** Tried in order; the first hit is the text for the cake. */
 const LABELS = [
   /["“”„«]([^"“”„»]{1,40})["“”»]/,

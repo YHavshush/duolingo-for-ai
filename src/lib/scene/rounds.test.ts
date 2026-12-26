@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROUND_IDS, ROUNDS, type RoundId, type RowKey } from "./rounds";
+import { addFact, ROUND_IDS, ROUNDS, type RoundId, type RowKey } from "./rounds";
 
 const full = (id: RoundId) => [ROUNDS[id].start, ...ROUNDS[id].facts.map((f) => f.add)].join(" ");
 
@@ -120,5 +120,23 @@ describe("what the robot says with nothing to guess", () => {
   it("promises nothing when something else is wrong", () => {
     const long = ROUNDS.maandag.play(ROUNDS.maandag.presets[1].text);
     expect(long).toMatchObject({ guesses: [], ready: "Oké, ik doe precies wat je zegt." });
+  });
+});
+
+describe("the cake's time chip", () => {
+  const chip = ROUNDS.taart.facts[0];
+  it.each([
+    ["Kom om 15 uur", "Kom om 10 uur. Zorg dat hij er vrijdag om 10 uur is."],
+    ["vrijdag 14:00", "vrijdag 10 uur"],
+    ["Taart vrijdag om half 3", "Taart vrijdag om 10 uur"],
+    ["Regel een taart voor Sanne.", "Regel een taart voor Sanne. Zorg dat hij er vrijdag om 10 uur is."],
+    ["Kom om 15 uur Zorg dat hij er vrijdag om 10 uur is.", "Kom om 10 uur Zorg dat hij er vrijdag om 10 uur is."],
+    ["Vrijdag om 15 uur, of om 16 uur", "Vrijdag om 10 uur, of om 10 uur"],
+    ["Maandagmiddag om 3 uur ’s middags taart", "Vrijdag om 10 uur taart"],
+    ["Vrijdag om 15 uur, zet erop: “Om 3 uur feest”", "Vrijdag om 10 uur, zet erop: “Om 3 uur feest”"],
+  ])("%s", (typed, after) => {
+    const text = addFact(chip, typed);
+    expect(text).toBe(after);
+    expect(chip.has(text)).toBe(true);
   });
 });

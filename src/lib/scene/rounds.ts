@@ -16,7 +16,7 @@ import {
   type Mood,
 } from "./draw";
 import { capital } from "../text";
-import { clock, readCake, readWeek } from "./read";
+import { clock, putWhen, readCake, readWeek } from "./read";
 
 export type RoundId = "taart" | "maandag";
 export const ROUND_IDS: RoundId[] = ["taart", "maandag"];
@@ -64,7 +64,15 @@ export type Round = {
   ask: string;
   /** Things the learner knows and the robot does not. */
   /** `shown` replaces the label once the fact is in, when the learner's words differ from it. */
-  facts: { label: string; add: string; said: string; has: (text: string) => boolean; shown?: (text: string) => string }[];
+  /** `put` changes what the text already says, where adding the sentence alone would not count. */
+  facts: {
+    label: string;
+    add: string;
+    said: string;
+    has: (text: string) => boolean;
+    put?: (text: string) => string;
+    shown?: (text: string) => string;
+  }[];
   /** "Iets geks". */
   presets: { label: string; text: string }[];
   endings: { id: string; name: string; hint: string }[];
@@ -398,6 +406,15 @@ const weekTips: Record<WeekKey, string> = {
 /** What the robot says after a flawless attempt. */
 export const FLAWLESS = "Zo duidelijk heb ik het graag! Soms vraagt een assistent zelf door, maar reken daar niet op.";
 
+/** The text after a tap on a fact. */
+export function addFact(fact: Round["facts"][number], text: string): string {
+  const kept = fact.put?.(text.trim()) ?? text.trim();
+  if (fact.put && fact.has(kept)) return kept;
+  // A full stop, so the new sentence is not read as the end of the old one.
+  const stop = fact.put && kept && !/[.!?…”"]$/.test(kept) ? "." : "";
+  return `${kept.replace(/[,;:]$/, "")}${stop} ${fact.add}`.trim();
+}
+
 export const ROUNDS: Record<RoundId, Round> = {
   taart: {
     id: "taart",
@@ -414,6 +431,7 @@ export const ROUNDS: Record<RoundId, Round> = {
           const order = readCake(text);
           return order.day === "vrijdag" && order.hour === 10;
         },
+        put: (text) => putWhen(text, "vrijdag", 10),
       },
       {
         label: "Jullie zijn met 12 collega’s",
