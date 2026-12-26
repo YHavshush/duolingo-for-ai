@@ -75,8 +75,8 @@ export function person(index: number, mood: Mood, partyHat = false) {
     point: `M${16 * flip} 40Q${26 * flip} 34 ${36 * flip} 26`,
   };
   const arm = arms[mood];
-  // The back row stands higher, so its bodies run on to behind the table.
-  const tall = 52 + TEAM[0][1] - y;
+  // Bodies end behind the table, also in a jump; the back row stands higher, so its bodies are longer.
+  const tall = 66 + TEAM[0][1] - y;
   return `<g transform="translate(${x} ${y})"><g class="scene-p scene-${mood}" data-i="${index}">
   ${index % 3 === 0 ? `<path d="M-17 0q0-20 17-20t17 20v18h-34Z" fill="${hair}"/>` : ""}
   <path d="M-20 ${38 + tall}V38q0-18 20-18t20 18v${tall}Z" fill="${shirt}"/><path d="M0 20q20 0 20 18v${tall}H8V38Q8 24 0 20Z" fill="#0b144022"/>
@@ -225,22 +225,30 @@ export const sheet = (x: number, y: number, day: string) =>
 export const walls =
   '<rect y="-200" width="400" height="560" fill="#cddaff"/><path d="M0-200H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
 
+/** The cord of the bunting: two curves, each given by its start, bend and end. */
+const CORD = "M122 70Q200 104 280 74T400 80";
+const CURVES = [
+  [122, 70, 200, 104, 280, 74],
+  [280, 74, 360, 44, 400, 80],
+];
+
+/** Flags from the knot to the wall, both top corners on the cord. */
+const flags = CURVES.flatMap(([x0, y0, x1, y1, x2, y2], curve) => {
+  const at = (t: number) =>
+    [x0 * (1 - t) ** 2 + 2 * x1 * t * (1 - t) + x2 * t ** 2, y0 * (1 - t) ** 2 + 2 * y1 * t * (1 - t) + y2 * t ** 2]
+      .map((n) => Math.round(n * 10) / 10);
+  const count = curve ? 4 : 6;
+  return Array.from({ length: count }, (_, i) => {
+    const [left, right] = [at((i + 0.2) / count), at((i + 0.8) / count)];
+    const tip = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2 + 15];
+    return `<path d="M${left}L${right} ${tip}Z" fill="${SHIRT[(curve * 6 + i) % 6]}"/>`;
+  });
+}).join("");
+
 /** The office with window, bunting, calendar and clock. `uid` keeps the gradient id unique on the page. */
 export function office(day: string, hour: number, dark: boolean, uid: string) {
   const sky = dark ? "#141b4a" : hour < 8 || hour > 17 ? "#ffb98a" : "#8fd0ff";
   const gradient = `scene-sky-${uid}`;
-  const flags = [
-    [136, 75],
-    [162, 83],
-    [188, 87],
-    [214, 87],
-    [240, 83],
-    [266, 78],
-    [292, 72],
-    [318, 70],
-  ]
-    .map(([x, y], i) => `<path d="M${x - 8} ${y}h16l-8 15Z" fill="${SHIRT[i % 6]}"/>`)
-    .join("");
   const weather = dark
     ? '<path d="M84 100a11 11 0 1 0 10 17 9 9 0 0 1-10-17Z" fill="#ffe9a8"/><circle cx="45" cy="106" r="1.500" fill="#fff"/><circle cx="60" cy="122" r="1.500" fill="#fff"/>'
     : '<circle cx="88" cy="109" r="9" fill="#ffd23f"/><path d="M38 124q2-9 11-7 6-8 13 1 8 0 7 6Z" fill="#fff"/>';
@@ -248,7 +256,7 @@ export function office(day: string, hour: number, dark: boolean, uid: string) {
   <g transform="translate(0 -130)"><rect x="22" y="84" width="92" height="84" rx="8" fill="#fff"/><rect x="29" y="91" width="78" height="70" rx="4" fill="url(#${gradient})"/>
   ${weather}
   <path d="M29 161v-16h13v-9h16v14h14v-20h15v14h20v17Z" fill="${dark ? "#0d1236" : "#6b8fd0"}"/><path d="M68 91v70M29 126h78" stroke="#fff" stroke-width="4"/></g>
-  <g transform="translate(0 -70)"><circle cx="122" cy="70" r="4" fill="#17309e"/><path d="M122 70Q200 104 280 74T400 80" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}</g>
+  <g transform="translate(0 -70)"><circle cx="122" cy="70" r="4" fill="#17309e"/><path d="${CORD}" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}</g>
   ${sheet(288, -86, day)}${clockFace(262, -60, hour)}`;
 }
 

@@ -83,7 +83,12 @@ export function PasswordScreen() {
   // Not checked on opening: that would let a mail scanner use the link up.
   if (tokenHash && !dead) {
     return (
-      <Message pose="carry" title="Nieuw wachtwoord" text="Tik op de knop om verder te gaan.">
+      <Message
+        pose="carry"
+        title="Nieuw wachtwoord"
+        // Whose link it is shows only after the check, and it may not be who is signed in here.
+        text={account.status === "user" ? "Tik op de knop. Je gaat verder met het account uit de mail." : "Tik op de knop om verder te gaan."}
+      >
         {error && (
           <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
             {error}
@@ -123,6 +128,7 @@ export function PasswordScreen() {
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
         <Mascot pose={error ? "oops" : "idle"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
         <h1 className="text-center text-xl">{choosing ? "Kies een nieuw wachtwoord" : "Wachtwoord vergeten?"}</h1>
+        {choosing && account.email && <p className="text-center break-words">Voor {account.email}</p>}
         {!choosing && (dead || fromLink) && (
           <p role="alert" className="card text-sm">
             {/* Only an older `code` link depends on the browser that asked for it. */}

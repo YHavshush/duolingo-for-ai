@@ -97,6 +97,7 @@ test.concurrent("the mails", async () => {
     await other.reload();
     await open.click();
     await other.locator("input[name=password]").waitFor();
+    await other.getByText(`Voor ${email}`).waitFor();
     // A reload after the check keeps the password fields.
     await other.reload();
     await other.locator("input[name=password]").waitFor();
@@ -104,6 +105,14 @@ test.concurrent("the mails", async () => {
     await other.locator("input[name=password]").fill(`${PASSWORD}-nieuw`);
     await other.getByRole("button", { name: "Bewaar wachtwoord" }).click();
     await other.getByText("Je wachtwoord is aangepast").waitFor();
+
+    // A used link says so and leaves whoever is signed in alone.
+    await other.goto(link);
+    await other.getByText("Je gaat verder met het account uit de mail.").waitFor();
+    await open.click();
+    await other.getByText("Deze link werkt niet meer").waitFor();
+    await other.goto(`${BASE}/wachtwoord`);
+    await other.getByText(`Voor ${email}`).waitFor();
 
     // The link works once, and only the new password opens the account.
     await other.context().clearCookies();

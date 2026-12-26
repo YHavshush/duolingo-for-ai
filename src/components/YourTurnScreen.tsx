@@ -114,7 +114,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
   return (
     // With "Verder" docked, padding under it would lift it at the end of the page.
-    <main className={`flex min-h-dvh flex-col gap-4 px-5 pt-3 ${tried ? "" : "pb-5"}`}>
+    <main className={`flex min-h-dvh flex-col gap-4 snug:gap-3 short:gap-2 px-5 pt-3 short:pt-2 ${tried ? "" : "pb-5"}`}>
       <div className="-mb-2 flex min-h-11 items-center gap-2">
         <button
           type="button"
@@ -139,7 +139,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         Jouw prompt
         <textarea
           ref={input}
-          className="input"
+          // Lower on a low phone until there is text, so the button and the example link are in view.
+          className="input snug:h-20 snug:not-placeholder-shown:h-32"
           rows={4}
           maxLength={4000}
           value={prompt}

@@ -46,7 +46,7 @@ export function paintRest(stage: Stage, round: Round, outcome: Outcome | null, u
 }
 
 /** Just above the heads of the back row, so that a bubble never covers a face. */
-const ABOVE_TEAM = 113;
+const ABOVE_TEAM = 100;
 
 /** A cake so tall that a bubble above it reaches the robot's own bubble. */
 export const isTall = ({ svg }: Stage, round: Round) =>

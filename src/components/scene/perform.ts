@@ -28,7 +28,8 @@ export async function perform({ show, stage, round, outcome, uid, say }: Run) {
 
   // 1. The robot thinks aloud: every guess is heard before it is seen.
   if (!outcome.guesses.length) {
-    say("Alles staat erin. Ik hoef niets te gokken!", true);
+    say(outcome.ready, true);
+    paintRobot(svg, "idle");
     tune([520, 660, 780]);
     await show.wait(1300);
   }

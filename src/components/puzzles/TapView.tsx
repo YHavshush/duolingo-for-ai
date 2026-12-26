@@ -5,7 +5,7 @@ import type { PuzzleViewProps } from "./types";
 
 /** What each element looks like on the mock screen. */
 const faces: Record<Exclude<HotspotId, "history-item">, string> = {
-  "new-chat": "✎ Nieuwe chat",
+  "new-chat": "Nieuwe chat",
   history: "Eerdere gesprekken",
   attach: "+",
   "model-picker": "Snel ▾",
@@ -56,7 +56,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
       {/* Always tappable, so the text field is a real choice even when it is not listed. */}
       <button
         type="button"
-        className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center rounded-full border-2 px-1 text-sm text-ink-muted ${lookOf("input")}`}
+        className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full border-2 px-1 text-sm text-ink-muted ${lookOf("input")}`}
         disabled={checked}
         aria-pressed={chosen === "input"}
         aria-label="Tekstvak"

@@ -13,8 +13,9 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
     { n: TOTALS.levels, label: "opdrachten", chip: "chip-flame" },
   ];
   return (
-    <main className="flex min-h-dvh flex-col gap-3 px-5 pt-2 text-center snug:gap-1 short:gap-2">
-      <button type="button" aria-label="Terug" className="-ml-[3px] grid h-12 w-11 snug:h-10 short:h-9 cursor-pointer items-center justify-items-start text-2xl text-ink-muted" onClick={onBack}>
+    <main className="flex min-h-dvh flex-col gap-3 px-5 pt-3 text-center snug:gap-1 short:gap-2">
+      {/* As high as on the questions before it; on a low phone the text moves up under it. */}
+      <button type="button" aria-label="Terug" className="-ml-[3px] grid h-12 w-11 snug:-mb-2 short:-mb-3 cursor-pointer items-center justify-items-start text-2xl text-ink-muted" onClick={onBack}>
         ←
       </button>
       <div className="rise my-auto flex flex-col gap-3 snug:gap-2 lg:mb-0">
@@ -53,7 +54,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
             </li>
           ))}
         </ol>
-        <p className="pb-4 snug:pb-2 text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
+        <p className="py-2 snug:pb-0 text-sm text-ink-muted">Schatting als je elke dag {goal} minuten oefent.</p>
       </div>
       <div className="dock lg:mb-auto">
         <button type="button" className="btn" onClick={onStart}>

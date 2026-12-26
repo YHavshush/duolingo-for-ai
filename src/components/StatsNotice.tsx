@@ -6,14 +6,15 @@ import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
 import { KEEP_DAYS } from "@/lib/analytics/visitor";
 import { usePrefs } from "@/lib/prefs";
 import { Modal } from "./Modal";
+import { unbroken } from "./ui";
 
 export const STATS_SUMMARY =
-  "We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat, om de app te verbeteren. Nooit wat je typt, je naam of je e\u2011mailadres.";
+  "We meten welke levels je doet, wat je goed hebt, wat je kiest en of er iets stukgaat, om de app te verbeteren. Nooit wat je typt, je naam of je e-mailadres.";
 
 /** Asks for the account link in plain words. The details are on /privacy. */
 export const LINK_LABEL = `Help ${brand.name} beter maken`;
 export const LINK_SUMMARY =
-  "Normaal staan onze metingen los van je account. Zet je dit aan, dan koppelen we ze, ook wat je op dit apparaat al deed. Zo zien we beter of mensen terugkomen. Je naam en e\u2011mailadres gaan nooit mee.";
+  "Normaal staan onze metingen los van je account. Zet je dit aan, dan koppelen we ze, ook wat je op dit apparaat al deed. Zo zien we beter of mensen terugkomen. Je naam en e-mailadres gaan nooit mee.";
 
 /** In a new tab, so nobody loses what they were filling in. */
 export function PrivacyLink() {
@@ -48,7 +49,7 @@ export function StatsNotice() {
       {open && (
         <div className="text-left">
           <Modal title="Wat we meten" onClose={() => setOpen(false)}>
-            <p>{STATS_SUMMARY}</p>
+            <p>{unbroken(STATS_SUMMARY)}</p>
             <p>
               Je apparaat krijgt een willekeurig nummer, zodat we zien of mensen terugkomen. Dat nummer vervalt na{" "}
               {KEEP_DAYS} dagen en hangt niet aan je account, tenzij je daar zelf ja op zegt. De cijfers staan bij PostHog, in de EU.

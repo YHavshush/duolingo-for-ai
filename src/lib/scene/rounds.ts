@@ -34,6 +34,8 @@ export type Outcome = {
   rows: Row[];
   /** What the robot says out loud about everything it has to make up. */
   guesses: string[];
+  /** What the robot says first when it has nothing to guess. */
+  ready: string;
   /** Ending ids this attempt reaches, most important first. */
   endings: string[];
   reactions: Reaction[];
@@ -78,6 +80,12 @@ export type Round = {
   win: { title: string; text: string; button: string; next: RoundId | null };
   tips: Partial<Record<RowKey, string>>;
 };
+
+/** "Alles staat erin" only when the assignment leaves nothing open. */
+const ready = (rows: Row[], otherwise: string) =>
+  rows.every((row) => row.ok) ? "Alles staat erin. Ik hoef niets te gokken!" : otherwise;
+
+const OBEDIENT = "Oké, ik doe precies wat je zegt.";
 
 /** Collects rows and the robot's guesses while a round is played. */
 function tally() {
@@ -222,6 +230,11 @@ function playCake(text: string): Outcome {
   return {
     rows,
     guesses,
+    // A day or hour the learner gave, but not the party's: say it back.
+    ready: ready(
+      rows,
+      there ? OBEDIENT : `${day[0].toUpperCase()}${day.slice(1)}${day === "vrijdag" ? ` om ${clock(hour)}` : ""} dus? Oké.`,
+    ),
     endings,
     reactions,
     mistakes: rows.filter((r) => !r.ok).length,
@@ -329,6 +342,7 @@ function playWeek(text: string): Outcome {
   return {
     rows,
     guesses,
+    ready: ready(rows, OBEDIENT),
     endings,
     reactions,
     mistakes: rows.filter((r) => !r.ok).length,

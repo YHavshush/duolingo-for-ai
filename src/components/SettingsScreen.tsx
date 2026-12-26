@@ -15,7 +15,7 @@ import { Modal } from "./Modal";
 import { ReminderRow, useReminder } from "./Reminder";
 import { Row, Rows } from "./Rows";
 import { LINK_LABEL, LINK_SUMMARY } from "./StatsNotice";
-import { Toggle } from "./ui";
+import { Toggle, unbroken } from "./ui";
 
 const themes: Record<Theme, string> = { systeem: "Zoals je apparaat", licht: "Licht", donker: "Donker" };
 
@@ -137,7 +137,7 @@ export function SettingsScreen() {
             icon="chart"
             tint="green"
             label="Gebruik meten"
-            hint="Wat je in de app doet, om hem beter te maken. Nooit wat je typt, je naam of je e‑mailadres."
+            hint="Wat je in de app doet, om hem beter te maken. Nooit wat je typt, je naam of je e-mailadres."
             on={measuring}
             onClick={() => {
               chooseStats(!measuring);
@@ -211,7 +211,7 @@ export function SettingsScreen() {
       )}
       {sheet === "link" && (
         <Modal title={LINK_LABEL} onClose={close}>
-          <p>{LINK_SUMMARY}</p>
+          <p>{unbroken(LINK_SUMMARY)}</p>
           <Toggle label="Metingen koppelen aan mijn account" on={account.statsLink !== null} onChange={(on) => void linkStats(on)} />
           {alert}
           <button type="button" className="btn" onClick={close}>
