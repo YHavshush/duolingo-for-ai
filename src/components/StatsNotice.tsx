@@ -33,14 +33,14 @@ export function StatsNotice() {
   // Also for a browser that asks not to be followed.
   if (!statsOn(stats))
     return (
-      <div className="text-ink-muted">
-        <p className="pt-2 text-sm">We meten niet hoe jij de app gebruikt.</p>
-        <PrivacyLink />
-      </div>
+      <p className="-mb-3 min-h-12 text-sm text-ink-muted">
+        We meten niet hoe jij de app gebruikt. <PrivacyLink />
+      </p>
     );
   return (
     <>
-      <p className="text-sm text-ink-muted">
+      {/* As high as the two lines after "Liever niet", so the screen does not jump. */}
+      <p className="-mb-3 min-h-12 text-sm text-ink-muted">
         We meten het gebruik.{" "}
         <button type="button" className="cursor-pointer py-2 underline" onClick={() => setOpen(true)}>
           Wat precies?
@@ -60,7 +60,8 @@ export function StatsNotice() {
             </p>
             <PrivacyLink />
             {/* Both answers stay in view, also on a low phone; side by side they leave the privacy link free. */}
-            <div className="modal-dock grid grid-cols-2 gap-3">
+            {/* Higher under the buttons on a wide screen: else the edge of "Begin" peeks out under the floating sheet. */}
+            <div className="modal-dock grid grid-cols-2 gap-3 sm:!pb-11">
               <button type="button" className="btn" onClick={() => setOpen(false)}>
                 Prima
               </button>

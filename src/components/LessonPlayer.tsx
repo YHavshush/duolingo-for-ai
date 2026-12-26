@@ -50,7 +50,7 @@ import { PuzzleView } from "./puzzles/PuzzleView";
 import { ResultScreen, type Result } from "./ResultScreen";
 import { ReviewDone, type ReviewResult } from "./ReviewDone";
 import { Explained, Rich } from "./ui";
-import { YourTurnScreen } from "./YourTurnScreen";
+import { readDraft, YourTurnScreen } from "./YourTurnScreen";
 
 /** Keeps out visitors without an account and levels that are still locked. */
 export function LessonPlayer({ level }: { level: Level }) {
@@ -58,21 +58,22 @@ export function LessonPlayer({ level }: { level: Level }) {
   const account = useAccount();
   const device = useDevice();
   // Once started, a run is never interrupted (finishing changes what is unlocked).
-  const [started, setStarted] = useState<{ persona: Persona; saved: SavedRun | null } | null>(null);
+  const [started, setStarted] = useState<{ persona: Persona; saved: SavedRun | null; yourTurn?: boolean } | null>(null);
 
   // Next keeps a left page alive (hidden). A finished run must not come back on the next visit.
   const finished = useRef(false);
   useLayoutEffect(
     () => () => {
-      if (!finished.current) return;
+      const done = finished.current;
       finished.current = false;
-      setStarted(null);
+      setStarted((s) => (done || s?.yourTurn ? null : s));
     },
     [],
   );
 
   if (started) {
-    const { persona, saved } = started;
+    const { persona, saved, yourTurn } = started;
+    if (yourTurn) return <YourTurnScreen level={level} persona={persona} />;
     return <Run level={level} persona={persona} saved={saved} onFinished={() => (finished.current = true)} />;
   }
 
@@ -111,6 +112,11 @@ export function LessonPlayer({ level }: { level: Level }) {
   const saved = restoreRun(level, device.persona, device.owner, readRun(level.id));
   if (saved) {
     setStarted({ persona: device.persona, saved });
+    return null;
+  }
+  // Reloaded while writing a prompt: back to that screen, with the text.
+  if (device.progress.completed[level.id] !== undefined && readDraft(level.id, device.persona)?.here) {
+    setStarted({ persona: device.persona, saved: null, yourTurn: true });
     return null;
   }
   function start() {
@@ -228,6 +234,8 @@ export function Run({
   const [materialRead, setMaterialRead] = useState<string[]>(saved?.materialRead ?? []);
   // Checking scrolled the question away: the sheet then repeats it.
   const [asked, setAsked] = useState(false);
+  // Scrolling back up brings the question into view again: then the sheet leaves it out.
+  const [gone, setGone] = useState(false);
   // Left out when the sheet would leave too little room to read the answers in.
   const [crowded, setCrowded] = useState(false);
   // After a right answer the explanation folds away when the answer does not fit above the sheet.
@@ -285,9 +293,9 @@ export function Run({
       const fits = showAnswer(root, room, top);
       if (!fits && !folded && checked.ok) setFolded(true);
       else if (asked && room < MIN_ROOM) setCrowded(true);
-      const question = root.querySelector("h1");
-      // A few pixels under the header still count as out of view: nobody can read them.
-      if (question && question.getBoundingClientRect().bottom <= top + QUESTION_SLIVER) setAsked(true);
+      const away = questionGone(root);
+      setGone(away);
+      if (away) setAsked(true);
       // The letter of an option that is under the header, or behind the sheet or its "Meer" strip.
       const unseen = (mark: string) => {
         const em = root.querySelector(`button[${mark}] > em`);
@@ -303,6 +311,15 @@ export function Run({
     });
     return () => cancelAnimationFrame(frame);
   }, [checked, folded, asked, crowded, hiddenPick, hiddenRight]);
+
+  useEffect(() => {
+    if (!checked) return;
+    const read = () => {
+      if (section.current) setGone(questionGone(section.current));
+    };
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, [checked]);
 
   if (reviewed) return <ReviewDone result={reviewed} />;
   if (result) {
@@ -482,8 +499,9 @@ export function Run({
         )}
       </header>
 
-      {/* On a laptop the button follows the answers instead of sitting at the far bottom. */}
-      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-8 ${card ? "" : "lg:flex-none"}`}>
+      {/* On a laptop the button follows the answers instead of sitting at the far bottom. The feedback
+          sheet does belong there: under it, on a short question, it would float with its corners cut off. */}
+      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-8 ${card || checked ? "" : "lg:flex-none"}`}>
         {card ? (
           <div className="my-auto flex flex-col gap-4">
             <CardView
@@ -599,7 +617,7 @@ export function Run({
           why={whyOf(puzzle)}
           better={better}
           // These say nothing without the screen they belong to.
-          question={asked && !crowded && !BARE_QUESTIONS.includes(puzzle.question) ? puzzle.question.replace(/\*\*?|`/g, "") : null}
+          question={asked && gone && !crowded && !BARE_QUESTIONS.includes(puzzle.question) ? puzzle.question.replace(/\*\*?|`/g, "") : null}
           turn={turn}
           folded={folded}
           picked={hiddenPick && (numbered ? `zin ${hiddenPick}` : hiddenPick)}
@@ -625,6 +643,13 @@ const QUESTION_SLIVER = 12;
 const STRIP_AND_EDGE = 62;
 /** Less than this between header and sheet, and the answers can no longer be read by scrolling. */
 const MIN_ROOM = 120;
+
+/** A few pixels under the header still count as out of view: nobody can read them. */
+function questionGone(root: HTMLElement): boolean {
+  const header = root.previousElementSibling?.getBoundingClientRect().height ?? 0;
+  const question = root.querySelector("h1");
+  return !!question && question.getBoundingClientRect().bottom <= header + QUESTION_SLIVER;
+}
 
 /** Questions that the sheet does not repeat. */
 const BARE_QUESTIONS = ["Vul aan", "Waar of niet waar?"];
@@ -730,7 +755,7 @@ function FeedbackSheet({
   return (
     <footer className={`sheet sticky bottom-0 ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
       <MoreBelow />
-      {question && <p className="text-sm leading-snug text-ink-muted">Vraag: {question}</p>}
+      {question && <p className="mt-1.5 text-sm leading-snug text-ink-muted">Vraag: {question}</p>}
       <div className="flex items-center gap-2" role="status">
         <Mascot pose={pose} decorative className="h-11 w-11 flex-none" />
         <span className="sheet-mark" aria-hidden="true">

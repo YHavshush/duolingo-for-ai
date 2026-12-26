@@ -29,7 +29,8 @@ export function BenefitList() {
   return (
     <ul className="card flex w-full flex-col gap-3 p-4 text-left snug:gap-2 snug:p-3">
       {benefits.map((b) => (
-        <li key={b.text} className="flex items-center gap-3 font-bold leading-tight">
+        // As high as two lines, also with one: the icons then stand evenly apart.
+        <li key={b.text} className="flex min-h-11 items-center gap-3 font-bold leading-tight">
           <span className={`chip ${b.chip}`}>
             <svg {...icon}>{b.art}</svg>
           </span>

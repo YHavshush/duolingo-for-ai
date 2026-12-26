@@ -1,7 +1,8 @@
 /* The illustration keeps its own colours in light and dark mode. */
 .stage {
   position: relative;
-  overflow: hidden;
+  /* Clip, not hidden: the robot's balloon can then stick to the top of the screen. */
+  overflow: clip;
   border-radius: var(--radius-lg);
   background: #cddaff;
   scroll-margin-top: 8px;
@@ -25,10 +26,16 @@
 .bubble[hidden] {
   display: none;
 }
+.sayTrack {
+  position: absolute;
+  inset: 0 12px 12px;
+  pointer-events: none;
+}
 .say {
-  left: 12px;
+  position: sticky;
   top: 12px;
-  max-width: calc(100% - 24px);
+  width: fit-content;
+  margin-top: 12px;
   padding: 9px 14px;
   border-radius: 18px;
 }
@@ -104,6 +111,11 @@
 }
 
 /* Parts inside the drawings. */
+/* Confetti turns around itself, not around the corner of the picture: every piece falls out of view. */
+.stage :global(.scene-conf rect) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .stage :global(.scene-eye) {
   transform-box: fill-box;
   transform-origin: center;
