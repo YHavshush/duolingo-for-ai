@@ -596,6 +596,14 @@ describe("coach instructions", () => {
     }
   });
 
+  it("says what the learner must do yourself is context, not a task, only where the level asks a task", () => {
+    const line =
+      '- Een zin over wat de leerling zelf moet of gaat doen ("ik moet mijn team uitleggen hoe het werkt", "ik geef een presentatie") is geen "Taak" maar context. Er moet iets aan de assistent gevraagd worden. "Ik zoek een mail" of "ik wil een lijst van je" vraagt wel iets.';
+    for (const [levelId, rubric] of Object.entries(RUBRICS)) {
+      expect(system(levelId).split("\n").includes(line), levelId).toBe(rubric.includes("taak"));
+    }
+  });
+
   it("asks to say first that a strong prompt is strong", () => {
     expect(system("1.10")).toContain("begin de summary dan met dat het een sterke prompt is");
   });
