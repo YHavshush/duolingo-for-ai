@@ -34,31 +34,38 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   const account = useAccount();
   const check = level.kind === "check";
   const grew = result.change !== "same";
-  // The list below may tell about the streak: then the pill only counts.
+  // The list below may tell about the streak: then there is no pill, so it is said once.
   const told = result.moments.some((m) => m.id === "streak");
-  const streak = (told ? null : streakLine(result.change, result.streak)) ?? `${result.streak} ${result.streak === 1 ? "dag" : "dagen"} op rij`;
+  const streak = streakLine(result.change, result.streak) ?? `${result.streak} ${result.streak === 1 ? "dag" : "dagen"} op rij`;
   const moments = listedMoments(result.moments, check);
 
-  const pills = (
+  // A low score is no reward, and a perfect one is listed below.
+  const score = result.accuracy >= 50 && !result.perfect;
+  // Without any, no empty list: it would leave a gap.
+  const pills = (!told || score) && (
     <ul className="flex flex-wrap justify-center gap-2" aria-label="Je score">
-      <li className="party-pill rise delay-1">
-        <Flame size={20} className="flame-flicker" />
-        <span className={grew ? "tick" : undefined}>{streak}</span>
-      </li>
-      {/* A low score is no reward, and a perfect one is listed below. */}
-      {result.accuracy >= 50 && !result.perfect && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
+      {!told && (
+        <li className="party-pill rise delay-1">
+          {/* The flame is part of the text, so it stays beside the first word when the line wraps. */}
+          <span className={`text-balance ${grew ? "tick" : ""}`}>
+            <Flame size={20} className="flame-flicker mr-2 inline align-[-4px]" />
+            {streak}
+          </span>
+        </li>
+      )}
+      {score && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
     </ul>
   );
 
   const missed = comebackLine(result.accuracy, level.puzzles.length);
   // On a level, 4px on top evens the wider gap under it.
-  const comeback = missed && <p className={`text-sm ${check ? "" : "mt-1"}`}>{missed}</p>;
+  const comeback = missed && <p className={`text-sm text-balance ${check ? "" : "mt-1"}`}>{missed}</p>;
 
   return (
     <main
       // A section finish holds more (chest and four skills), so it is tighter at every height. A level
       // is tighter on a phone with browser bars, so that the reminder offer is in view under it.
-      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8 snug:gap-2 snug:pt-2"}`}
+      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8 snug:pt-2"}`}
     >
       <Confetti />
       {check ? (
@@ -75,7 +82,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Mascot pose="cheer" className="bounce h-56 w-56 snug:h-24 snug:w-24" decorative />
           <Xp xp={result.xp} className="text-[3.75rem] leading-none snug:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
-          <div className="mt-2 snug:mt-0">{pills}</div>
+          {pills && <div className="mt-2 snug:mt-0">{pills}</div>}
           {comeback}
         </div>
       )}
@@ -91,11 +98,11 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {check && !moments.some((m) => m.id === "all-done") && (
         <p className="font-extrabold">{level.section === 0 ? "Hierna wacht Sectie 1." : "Sectie 2 komt eraan."}</p>
       )}
-      {!check && level.outro && <p className="card">{level.outro}</p>}
+      {!check && level.outro && <p className="card text-pretty">{level.outro}</p>}
       {/* Last, so that nothing above it moves when it appears. */}
       {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
       {/* Takes the free room at the end, so none of it comes between the score and the list. On a level it cancels its own gap. */}
-      <div className={check ? "mb-auto" : "-mt-4 mb-auto snug:-mt-2"} />
+      <div className={check ? "mb-auto" : "-mt-4 mb-auto short:-mt-2"} />
       {/* As wide as the screen: the shadow of a card passing under it would show beside a narrower bar. */}
       <div className="sticky bottom-0 w-[calc(100%+2.5rem)] bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />

@@ -33,7 +33,7 @@ import { levelOf } from "@/lib/review";
 import { clearOfEdge, planScroll, wholeBlocks } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
 import { clearRun, readDevice, readRun, useDevice, useHydrated, writeDevice, writeRun } from "@/lib/store";
-import { asSentence, capital } from "@/lib/text";
+import { asSentence, capital, curlyQuotes } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
 import { CardView } from "./CardView";
@@ -438,7 +438,9 @@ export function Run({
 
   // A question in a review brings the material of its own level.
   const owner = (review && levelOf(slot.id)) || level;
-  const source = owner.source?.[persona];
+  const material = owner.source?.[persona];
+  // A level looked up for a review is as written, so its quote marks are still straight.
+  const source = material && curlyQuotes(material);
   function closeMaterial() {
     setMaterialOpen(false);
     setMaterialRead([...materialRead, owner.id]);
@@ -602,6 +604,7 @@ export function Run({
           folded={folded}
           picked={hiddenPick && (numbered ? `zin ${hiddenPick}` : hiddenPick)}
           right={hiddenRight && (numbered ? nameSentence(puzzle.question, hiddenRight) : `Goed is ${hiddenRight}.`)}
+          score={!checked.ok && !!answer && puzzle.type === "waar-of-niet-waar" ? scoreLine(gradeItems(puzzle, answer)) : null}
           onNext={next}
         />
       ) : (
@@ -685,6 +688,7 @@ function FeedbackSheet({
   folded,
   picked,
   right,
+  score,
   onNext,
 }: {
   ok: boolean;
@@ -706,6 +710,8 @@ function FeedbackSheet({
   picked: string | null;
   /** Names the right answer, when that one is out of view after a mistake. */
   right: string | null;
+  /** Several statements in one question: how many were right. The second mistake can be out of view. */
+  score: string | null;
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -722,7 +728,7 @@ function FeedbackSheet({
         : pickLine(mascotLines.wrong, turn);
   const pose: Pose = own ? "idle" : ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
-    <footer className={`sheet sticky bottom-0 lg:before:rounded-lg ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
+    <footer className={`sheet sticky bottom-0 ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
       <MoreBelow />
       {question && <p className="text-sm leading-snug text-ink-muted">Vraag: {question}</p>}
       <div className="flex items-center gap-2" role="status">
@@ -737,12 +743,13 @@ function FeedbackSheet({
           </button>
         )}
       </div>
+      {score && <p className="font-extrabold">{score}</p>}
       {(picked || right) && (
         <p className="font-extrabold">{[picked && `Jij koos ${picked}.`, right].filter(Boolean).join(" ")}</p>
       )}
       {better.length > 0 ? (
         // Never cut off: this is the answer to their own mistake.
-        <div className="sheet-text flex max-h-none flex-col gap-1">
+        <div className="sheet-text flex max-h-none flex-col gap-3">
           {better.map(({ label, text }) => (
             <p key={label}>
               <strong>Sterker ({label}):</strong> {text}
@@ -763,7 +770,7 @@ function FeedbackSheet({
           </p>
         )
       )}
-      {!ok && <p className="font-extrabold">Deze vraag komt straks terug.</p>}
+      {!ok && <p className="mt-1.5 font-extrabold">Deze vraag komt straks terug.</p>}
       {/* With the gap of the sheet: 14px above the button. */}
       <NextButton className={`mt-2 ${own ? "" : ok ? "btn-ok" : "btn-err"}`} onClick={onNext}>
         Verder
@@ -771,6 +778,11 @@ function FeedbackSheet({
     </footer>
   );
 }
+
+const scoreLine = (grades: Record<string, boolean>) => {
+  const all = Object.values(grades);
+  return `${all.filter(Boolean).length} van de ${all.length} goed`;
+};
 
 /** The one-line "waarom". True/false explains every statement in the list itself. */
 function whyOf(puzzle: Puzzle): string | null {

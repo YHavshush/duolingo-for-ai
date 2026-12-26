@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CoachFeedback } from "@/lib/coach";
 import { marks, shownQuote } from "@/lib/coach/quote";
+import { curlyQuotes } from "@/lib/text";
 import { Mascot, type Pose } from "./Mascot";
 import { Rich } from "./ui";
 
@@ -28,7 +29,7 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
       </div>
       {/* The task itself has scrolled away by now, and the verdict asks about it. */}
       <p className="text-sm text-ink-muted">
-        <strong>Opdracht:</strong> {task}
+        <strong>Opdracht:</strong> {curlyQuotes(task)}
       </p>
       <p className="quote whitespace-pre-line leading-loose wrap-anywhere">
         {pieces.map(({ text, id }, i) =>

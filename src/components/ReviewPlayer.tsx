@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Level, Persona } from "@/content/types";
 import { localDay } from "@/lib/game";
+import { curlyLevel } from "@/lib/text";
 import { dayAfter, reviewLevel, reviewSlots } from "@/lib/review";
 import { useDevice, useHydrated } from "@/lib/store";
 import { Gate, Run } from "./LessonPlayer";
@@ -68,7 +69,7 @@ export function ReviewPlayer() {
           </p>
         </div>
       </div>
-      <button type="button" className="btn" onClick={() => setStarted({ level: reviewLevel(slots), persona: device.persona, owner: device.owner })}>
+      <button type="button" className="btn" onClick={() => setStarted({ level: curlyLevel(reviewLevel(slots)), persona: device.persona, owner: device.owner })}>
         Start
       </button>
     </main>

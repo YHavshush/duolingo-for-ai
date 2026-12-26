@@ -75,11 +75,12 @@ export function person(index: number, mood: Mood, partyHat = false) {
     point: `M${16 * flip} 40Q${26 * flip} 34 ${36 * flip} 26`,
   };
   const arm = arms[mood];
-  // The back row stands higher, so its bodies run on to behind the table.
-  const tall = 52 + TEAM[0][1] - y;
+  // Bodies end behind the table, also in a jump; the back row stands higher, so its bodies are longer.
+  const tall = 66 + TEAM[0][1] - y;
   return `<g transform="translate(${x} ${y})"><g class="scene-p scene-${mood}" data-i="${index}">
   ${index % 3 === 0 ? `<path d="M-17 0q0-20 17-20t17 20v18h-34Z" fill="${hair}"/>` : ""}
   <path d="M-20 ${38 + tall}V38q0-18 20-18t20 18v${tall}Z" fill="${shirt}"/><path d="M0 20q20 0 20 18v${tall}H8V38Q8 24 0 20Z" fill="#0b144022"/>
+  <path d="M-5 9h10v13q-5 4-10 0Z" fill="${SKIN[(index * 2) % 5]}"/>
   <circle r="15.500" fill="${SKIN[(index * 2) % 5]}"/><path d="M-16-1Q-16-18 0-18T16-1Q9-9 0-9T-16-1Z" fill="${hair}"/>${eyesFor(mood)}${MOUTH[mood]}
   ${mood === "sneeze" ? '<path d="M-10 4q-3 0-3 3M10 4q3 0 3 3" stroke="#e8547a" stroke-width="3" stroke-linecap="round" fill="none"/><circle cy="4" r="3.500" fill="#f0506e"/>' : ""}
   ${arm ? `<path d="${arm}" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="${arm}" stroke="#0b144018" stroke-width="8" stroke-linecap="round" fill="none"/>` : ""}
@@ -157,8 +158,10 @@ export function cake(spec: CakeSpec) {
   const n = spec.count;
   // More people: a wider cake with more layers.
   // Never narrower than a readable text needs.
-  const baseWidth = Math.min(262, Math.max(96, 40 + n * 11));
   const layers = n < 25 ? 1 : n < 60 ? 4 : n < 150 ? 6 : 8;
+  // Many layers make a tower, not a wall: Sanne's and Mark's faces stay free beside it.
+  const widest = Math.max(...split(spec.text).map((l) => l.length));
+  const baseWidth = Math.min(262, layers > 1 ? Math.max(108, widest * 7.5) : Math.max(96, 40 + n * 11));
   // Two lines of text need room under the icing.
   const baseHeight = split(spec.text).length > 1 ? 52 : n < 5 ? 30 : 44;
   const shrink = 0.09;
@@ -167,8 +170,8 @@ export function cake(spec: CakeSpec) {
   for (let i = 0; i < layers; i++) {
     const width = baseWidth * (1 - i * shrink);
     const x = cx - width / 2;
-    // However many layers, the top stays below the calendar.
-    const height = i ? 112 / (layers - 1) : baseHeight;
+    // However many layers, there is room for a speech bubble above the top.
+    const height = i ? 90 / (layers - 1) : baseHeight;
     y -= height;
     const drips = Math.max(2, Math.round(width / 18));
     const step = width / drips;
@@ -219,34 +222,43 @@ export const clockFace = (x: number, y: number, hour: number) =>
 export const sheet = (x: number, y: number, day: string) =>
   `<g transform="translate(${x} ${y})"><rect width="100" height="46" rx="8" fill="#fff"/><path d="M0 15V8q0-8 8-8h84q8 0 8 8v7Z" fill="#f25c8a"/><text x="50" y="36" text-anchor="middle" ${DISPLAY_FONT} font-size="17" fill="#121a3a">${esc(day)}</text></g>`;
 
+/** Tall: above the calendar and the screen is free wall, where the robot’s speech bubble hangs. */
 export const walls =
-  '<rect y="-172" width="400" height="532" fill="#cddaff"/><path d="M0-172H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
+  '<rect y="-200" width="400" height="560" fill="#cddaff"/><path d="M0-200H400V62L0 150Z" fill="#dbe5ff"/><rect y="290" width="400" height="70" fill="#e9a873"/><path d="M0 290h400v8H0Z" fill="#c98450"/>';
+
+/** The cord of the bunting: two curves, each given by its start, bend and end. */
+const CORD = "M122 70Q200 104 280 74T400 80";
+const CURVES = [
+  [122, 70, 200, 104, 280, 74],
+  [280, 74, 360, 44, 400, 80],
+];
+
+/** Flags from the knot to the wall, both top corners on the cord. */
+const flags = CURVES.flatMap(([x0, y0, x1, y1, x2, y2], curve) => {
+  const at = (t: number) =>
+    [x0 * (1 - t) ** 2 + 2 * x1 * t * (1 - t) + x2 * t ** 2, y0 * (1 - t) ** 2 + 2 * y1 * t * (1 - t) + y2 * t ** 2]
+      .map((n) => Math.round(n * 10) / 10);
+  const count = curve ? 4 : 6;
+  return Array.from({ length: count }, (_, i) => {
+    const [left, right] = [at((i + 0.2) / count), at((i + 0.8) / count)];
+    const tip = [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2 + 15];
+    return `<path d="M${left}L${right} ${tip}Z" fill="${SHIRT[(curve * 6 + i) % 6]}"/>`;
+  });
+}).join("");
 
 /** The office with window, bunting, calendar and clock. `uid` keeps the gradient id unique on the page. */
 export function office(day: string, hour: number, dark: boolean, uid: string) {
   const sky = dark ? "#141b4a" : hour < 8 || hour > 17 ? "#ffb98a" : "#8fd0ff";
   const gradient = `scene-sky-${uid}`;
-  const flags = [
-    [136, 75],
-    [162, 83],
-    [188, 87],
-    [214, 87],
-    [240, 83],
-    [266, 78],
-    [292, 72],
-    [318, 70],
-  ]
-    .map(([x, y], i) => `<path d="M${x - 8} ${y}h16l-8 15Z" fill="${SHIRT[i % 6]}"/>`)
-    .join("");
   const weather = dark
     ? '<path d="M84 100a11 11 0 1 0 10 17 9 9 0 0 1-10-17Z" fill="#ffe9a8"/><circle cx="45" cy="106" r="1.500" fill="#fff"/><circle cx="60" cy="122" r="1.500" fill="#fff"/>'
     : '<circle cx="88" cy="109" r="9" fill="#ffd23f"/><path d="M38 124q2-9 11-7 6-8 13 1 8 0 7 6Z" fill="#fff"/>';
   return `<defs><linearGradient id="${gradient}" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${dark ? "#33408a" : "#e9f6ff"}"/></linearGradient></defs>${walls}
-  <rect x="22" y="84" width="92" height="84" rx="8" fill="#fff"/><rect x="29" y="91" width="78" height="70" rx="4" fill="url(#${gradient})"/>
+  <g transform="translate(0 -130)"><rect x="22" y="84" width="92" height="84" rx="8" fill="#fff"/><rect x="29" y="91" width="78" height="70" rx="4" fill="url(#${gradient})"/>
   ${weather}
-  <path d="M29 161v-16h13v-9h16v14h14v-20h15v14h20v17Z" fill="${dark ? "#0d1236" : "#6b8fd0"}"/><path d="M68 91v70M29 126h78" stroke="#fff" stroke-width="4"/>
-  <circle cx="122" cy="70" r="4" fill="#17309e"/><path d="M122 70Q200 104 280 74T400 80" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}
-  ${sheet(288, -16, day)}${clockFace(262, 10, hour)}`;
+  <path d="M29 161v-16h13v-9h16v14h14v-20h15v14h20v17Z" fill="${dark ? "#0d1236" : "#6b8fd0"}"/><path d="M68 91v70M29 126h78" stroke="#fff" stroke-width="4"/></g>
+  <g transform="translate(0 -70)"><circle cx="122" cy="70" r="4" fill="#17309e"/><path d="${CORD}" fill="none" stroke="#7d97f2" stroke-width="2"/>${flags}</g>
+  ${sheet(288, -86, day)}${clockFace(262, -60, hour)}`;
 }
 
 export const table = `<path d="M130 286h14v62h-14ZM368 286h14v62h-14Z" fill="#a86a3c"/><rect x="116" y="${TABLE_TOP}" width="278" height="17" rx="7" fill="#f7c999"/><path d="M116 ${TABLE_TOP + 10}h278q0 7-7 7H123q-7 0-7-7Z" fill="#d89a63"/>`;
@@ -263,7 +275,8 @@ export const laptop =
 export const confetti = () =>
   Array.from(
     { length: 54 },
-    (_, i) => `<rect x="${(i * 7.4) % 400}" y="-12" width="6" height="10" rx="1.500" fill="${SHIRT[i % 6]}"/>`,
+    // Spread over the width and the height, so the pieces never fall in a string.
+    (_, i) => `<rect x="${(i * 151) % 394}" y="${-12 - ((i * 67) % 180)}" width="6" height="10" rx="1.500" fill="${SHIRT[i % 6]}"/>`,
   ).join("");
 
 /* ---------- screen and paper roll (Monday overview) ---------- */
@@ -297,15 +310,18 @@ export function board(spec: BoardSpec | null) {
     );
     if (spec.long) lines.push({ text: `Verder: ${spec.total - 5} punten`, colour: "#4a5478" });
   }
+  // Room between the lines; five of them (a long list) only fit closer together and smaller.
+  const [size, pitch] = lines.length > 4 ? [16, 17] : [18, 22];
   const content = spec
-    ? `<g class="scene-board-text"><text x="30" y="-35" ${DISPLAY_FONT} font-size="17" fill="#2348e0">${title}</text>${lines
+    ? `<g class="scene-board-text"><text x="30" y="-39" ${DISPLAY_FONT} font-size="17" fill="#2348e0">${title}</text>${lines
         .map(
           (l, i) =>
-            `<text x="30" y="${-16 + i * 17}" ${BODY_FONT} font-size="16" fill="${l.colour ?? "#121a3a"}">${l.text}</text>`,
+            `<text x="30" y="${-16 + i * pitch}" ${BODY_FONT} font-size="${size}" fill="${l.colour ?? "#121a3a"}">${l.text}</text>`,
         )
         .join("")}</g>`
-    : `<text x="200" y="5" text-anchor="middle" ${DISPLAY_FONT} font-size="18" fill="#7d97f2">Hier komt je overzicht</text>`;
-  return `<rect x="12" y="-64" width="376" height="130" rx="10" fill="#17309e"/><rect x="18" y="-58" width="364" height="118" rx="6" fill="#fff"/>${content}`;
+    : `<text x="200" y="5" text-anchor="middle" ${DISPLAY_FONT} font-size="18" fill="#2348e0">Hier komt je overzicht</text>`;
+  // High enough for a two-line speech bubble between the screen and the heads.
+  return `<g transform="translate(0 -30)"><rect x="12" y="-64" width="376" height="130" rx="10" fill="#17309e"/><rect x="18" y="-58" width="364" height="118" rx="6" fill="#fff"/>${content}</g>`;
 }
 
 export const paperRoll = `<g class="scene-roll"><path d="M210 ${TABLE_TOP}h64v48q0 12-30 14H96q-22 1-22 10t22 9h210v-10" fill="none" stroke="none"/><path d="M206 ${TABLE_TOP - 2}h66v62q0 8-8 8H214q-8 0-8-8Z" fill="#fff"/><path d="M206 334q0-12 12-12h190v20H206Z" fill="#f3f6ff"/><path d="M206 332h202M216 ${TABLE_TOP + 8}h46M216 ${TABLE_TOP + 18}h38M216 ${TABLE_TOP + 28}h46M216 ${TABLE_TOP + 38}h30M216 ${TABLE_TOP + 48}h46" stroke="#9fb0e6" stroke-width="3"/><circle cx="196" cy="334" r="16" fill="#fff"/><path d="M196 334m-10 0a10 10 0 1 1 10 10m-5-10a5 5 0 1 1 5 5" fill="none" stroke="#9fb0e6" stroke-width="2.500"/></g>`;

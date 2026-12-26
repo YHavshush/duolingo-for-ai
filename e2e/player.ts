@@ -7,6 +7,7 @@ import type { Level, Persona, Puzzle } from "@/content/types";
 import { cleanEvent } from "@/lib/analytics/events";
 import { isFinished, recordAnswer, startRun } from "@/lib/game";
 import { reviewLevel } from "@/lib/review";
+import { curlyLevel } from "@/lib/text";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 
@@ -18,6 +19,9 @@ export const OUT = process.env.PLAY_OUT ?? "/tmp/play";
 export const PASSWORD = "oefenen-met-luktie-1";
 
 export type Setup = { name: string; width: number; height: number; dark?: boolean; motion?: boolean };
+
+/** Lesson texts as the screen shows them. */
+const shown = levels.map(curlyLevel);
 
 export class Player {
   readonly problems: string[] = [];
@@ -119,7 +123,7 @@ export class Player {
 
   /** Plays one level from its intro to the result screen, answering every puzzle wrong once (`true`) or only the last one. */
   async level(id: string, persona: Persona, wrongFirst: boolean | "last") {
-    const level = levels.find((l) => l.id === id)!;
+    const level = shown.find((l) => l.id === id)!;
     const { page } = this;
     await this.button("Start").waitFor();
     await this.look(`${id}-intro`);
@@ -132,7 +136,7 @@ export class Player {
 
   /** Plays the review of these questions, from its intro to its last screen. */
   async review(ids: string[], persona: Persona, wrongFirst: boolean | "last") {
-    const slots = ids.map((id) => levels.flatMap((l) => l.puzzles).find((p) => p.id === id)!);
+    const slots = ids.map((id) => shown.flatMap((l) => l.puzzles).find((p) => p.id === id)!);
     await this.button("Start").waitFor();
     await this.look("herhaling-intro");
     await this.button("Start").click();
@@ -203,7 +207,7 @@ export class Player {
   async takeCard(id: string) {
     const next = this.page.locator("main button.btn:visible").last();
     await next.click();
-    const card = levels.find((l) => l.id === id)!.remember;
+    const card = shown.find((l) => l.id === id)!.remember;
     if (!card) return;
     await this.page.getByRole("heading", { name: card.title, exact: true }).waitFor();
     await this.look(`${id}-keep-card`);

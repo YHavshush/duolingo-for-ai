@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
+import { unbroken } from "./ui";
 
 export type Tint = "blue" | "orange" | "green";
 
@@ -50,7 +51,7 @@ export function Row({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold">{label}</span>
-        {hint && <span className="block text-sm text-ink-muted">{hint}</span>}
+        {hint && <span className="block text-sm text-ink-muted">{unbroken(hint)}</span>}
       </span>
       {value && <span className="text-right text-sm font-bold text-ink-muted">{value}</span>}
       {on !== undefined ? (

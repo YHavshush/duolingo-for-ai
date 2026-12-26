@@ -3,17 +3,22 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useAccount } from "./AccountProvider";
+import { UnsavedError, useAccount } from "./AccountProvider";
 import { explain, PasswordField, shortPassword } from "./AuthForm";
 import { Mascot, type Pose } from "./Mascot";
 
 /** A mailed link that was used or has expired. */
 const DEAD_LINK = ["otp_expired", "otp_disabled", "user_not_found", "user_banned"];
 
+/** Only here: another person is signed in on this device, so the warning is about their progress. */
+const OTHER_UNSAVED =
+  "Op dit apparaat is nog iemand anders ingelogd. De laatste voortgang van dat account is niet opgeslagen en gaat verloren als je doorgaat.";
+
 /**
  * Both halves of "Wachtwoord vergeten?": asking for the mail, and (arriving from its link)
- * choosing a new password. A `token_hash` link works in any browser and signs in on submit;
- * an older `code` link has signed the visitor in already.
+ * choosing a new password. A `token_hash` link works in any browser: one button checks it and
+ * signs in, so an expired link is told before anything is typed. An older `code` link has signed
+ * the visitor in already.
  */
 export function PasswordScreen() {
   const account = useAccount();
@@ -26,7 +31,7 @@ export function PasswordScreen() {
   });
   const [deadToken, setDeadToken] = useState<string | null>(null);
   const dead = tokenHash !== null && tokenHash === deadToken;
-  const choosing = tokenHash ? !dead : account.status === "user";
+  const choosing = !tokenHash && account.status === "user";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
@@ -41,7 +46,7 @@ export function PasswordScreen() {
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (tokenHash && code && DEAD_LINK.includes(code)) setDeadToken(tokenHash);
-      else setError(explain(e));
+      else setError(e instanceof UnsavedError ? OTHER_UNSAVED : explain(e));
     }
     setBusy(false);
   }
@@ -53,7 +58,7 @@ export function PasswordScreen() {
       const short = shortPassword(String(form.get("password")));
       if (short) return setError(short);
       void run(
-        () => account.updatePassword(String(form.get("password")), tokenHash),
+        () => account.updatePassword(String(form.get("password"))),
         () => setSaved(true),
       );
     } else {
@@ -75,6 +80,40 @@ export function PasswordScreen() {
       </Message>
     );
   }
+  // Not checked on opening: that would let a mail scanner use the link up.
+  if (tokenHash && !dead) {
+    return (
+      <Message
+        pose="carry"
+        title="Nieuw wachtwoord"
+        // Whose link it is shows only after the check, and it may not be who is signed in here.
+        text={account.status === "user"
+            ? `Je bent nu ingelogd als ${account.email}. Is deze link voor een ander account, dan ga je daarmee verder en log je hier uit.`
+            : "Tik op de knop om verder te gaan."}
+      >
+        {error && (
+          <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          className="btn"
+          disabled={busy}
+          // After the warning, a second tap switches all the same.
+          onClick={() => void run(() => account.openResetLink(tokenHash, error === OTHER_UNSAVED), () => {})}
+        >
+          {busy ? "Bezig…" : error === OTHER_UNSAVED ? "Ga toch door" : "Kies een nieuw wachtwoord"}
+        </button>
+        {/* Back to the app: the link stays unused. */}
+        {account.status === "user" && error !== OTHER_UNSAVED && (
+          <Link href="/" className="textlink">
+            Terug
+          </Link>
+        )}
+      </Message>
+    );
+  }
   if (sent) {
     return (
       <Message
@@ -91,12 +130,13 @@ export function PasswordScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
-      <Link href="/inloggen" aria-label="Terug" className="-ml-0.5 grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
+      <Link href="/inloggen" aria-label="Terug" className="-ml-[3px] grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
         ←
       </Link>
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>
         <Mascot pose={error ? "oops" : "idle"} className="mx-auto h-40 w-40 short:h-32 short:w-32" decorative />
         <h1 className="text-center text-xl">{choosing ? "Kies een nieuw wachtwoord" : "Wachtwoord vergeten?"}</h1>
+        {choosing && account.email && <p className="text-center break-words">Voor {account.email}</p>}
         {!choosing && (dead || fromLink) && (
           <p role="alert" className="card text-sm">
             {/* Only an older `code` link depends on the browser that asked for it. */}

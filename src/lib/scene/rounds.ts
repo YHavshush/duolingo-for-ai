@@ -34,6 +34,8 @@ export type Outcome = {
   rows: Row[];
   /** What the robot says out loud about everything it has to make up. */
   guesses: string[];
+  /** What the robot says first when it has nothing to guess. */
+  ready: string;
   /** Ending ids this attempt reaches, most important first. */
   endings: string[];
   reactions: Reaction[];
@@ -79,6 +81,14 @@ export type Round = {
   tips: Partial<Record<RowKey, string>>;
 };
 
+/** "Alles staat erin" only when the assignment leaves nothing open. */
+const ready = (rows: Row[], otherwise: string) =>
+  rows.every((row) => row.ok) ? "Alles staat erin. Ik hoef niets te gokken!" : otherwise;
+
+const OBEDIENT = "Oké, ik doe precies wat je zegt.";
+/** Only the nuts request is unclear: the row says so, and the robot says so too. */
+const UNSURE = "Eén ding snap ik niet helemaal. Ik begin alvast.";
+
 /** Collects rows and the robot's guesses while a round is played. */
 function tally() {
   const rows: Row[] = [];
@@ -93,7 +103,7 @@ function tally() {
 function playCake(text: string): Outcome {
   const order = readCake(text);
   const day = order.day ?? (order.hour !== null ? "maandag" : "dinsdag");
-  const hour = order.hour ?? (order.day ? 6 : 23);
+  const hour = order.hour ?? (order.afternoon ? 14 : order.day ? 6 : 23);
   const count = order.count ?? 2;
   const label = order.text ?? "Taart";
   const there = day === "vrijdag" && hour >= 9 && hour <= 10.5;
@@ -152,10 +162,13 @@ function playCake(text: string): Outcome {
             ? `Ik zag geen weekdag. Ik gokte: ${day}. ${empty}`
             : `Ik zag geen weekdag en geen uur. Ik gokte: ${when}. ${empty}`,
     order.day
-      ? order.hour === null && "Hoe laat? Zes uur ’s ochtends, lekker vroeg."
+      ? order.hour === null && (order.afternoon ? "Hoe laat? Twee uur ’s middags, lekker na de lunch." : "Hoe laat? Zes uur ’s ochtends, lekker vroeg.")
       : order.hour !== null
         ? "Welke dag? Maandag. Mensen houden van maandag."
-        : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
+        : order.afternoon
+          ? "Welke dag? Dinsdagmiddag heb ik nog plek."
+          : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
+    order.day && order.hour !== null ? "Check de dag en de tijd. Ik ken je agenda niet." : undefined,
   );
   if (order.cake) {
     add(
@@ -220,6 +233,15 @@ function playCake(text: string): Outcome {
   return {
     rows,
     guesses,
+    // A day or hour the learner gave, but not the party's: say it back.
+    ready: ready(
+      rows,
+      order.unclearNuts && rows.every((r) => r.ok || r.key === "Noten")
+        ? UNSURE
+        : there
+          ? OBEDIENT
+          : `${day[0].toUpperCase()}${day.slice(1)}${day === "vrijdag" ? ` om ${clock(hour)}` : ""} dus? Oké.`,
+    ),
     endings,
     reactions,
     mistakes: rows.filter((r) => !r.ok).length,
@@ -246,7 +268,7 @@ function playCake(text: string): Outcome {
 }
 
 /** Nine o'clock before the robot starts, four minutes later when it is done. */
-const weekRoom = (hour = 9 + 1 / 15) => walls + sheet(12, 76, "maandag") + clockFace(62, 146, hour) + board(null);
+const weekRoom = (hour = 9 + 1 / 15) => walls + sheet(12, 76, "maandag") + clockFace(62, 152, hour) + board(null);
 
 function playWeek(text: string): Outcome {
   const order = readWeek(text);
@@ -327,6 +349,7 @@ function playWeek(text: string): Outcome {
   return {
     rows,
     guesses,
+    ready: ready(rows, OBEDIENT),
     endings,
     reactions,
     mistakes: rows.filter((r) => !r.ok).length,
@@ -430,7 +453,7 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playCake,
     emptyRoom: (uid) => office("vrijdag", 9, false, uid),
-    up: 30,
+    up: 180,
     hat: SANNE,
     gone: null,
     win: {
@@ -498,8 +521,8 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playWeek,
     emptyRoom: () => weekRoom(9),
-    // Room for a speech bubble of two lines above the screen, also on a narrow phone.
-    up: 172,
+    // Room for a speech bubble of three lines above the screen, also on a narrow phone.
+    up: 200,
     hat: null,
     gone: PIETER,
     win: {

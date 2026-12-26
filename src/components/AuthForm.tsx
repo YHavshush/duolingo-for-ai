@@ -14,6 +14,7 @@ import { Mascot } from "./Mascot";
 import { MascotSays } from "./MascotSays";
 import { personaLabels } from "./labels";
 import { PrivacyLink, STATS_SUMMARY } from "./StatsNotice";
+import { unbroken } from "./ui";
 
 const EXISTS = "Dit e-mailadres heeft al een account.";
 
@@ -255,7 +256,7 @@ function WhatWeKeep() {
           Dat krijgt daarvoor je e-mailadres en voornaam.
         </p>
         <p>Een prompt gaat alleen naar een AI-dienst (Cloudflare) als jij daar ja op zegt.</p>
-        {analyticsReady && <p>{STATS_SUMMARY}</p>}
+        {analyticsReady && <p>{unbroken(STATS_SUMMARY)}</p>}
         <p>Bij Instellingen kun je je account en alles wat erbij hoort verwijderen.</p>
         <PrivacyLink />
       </div>
