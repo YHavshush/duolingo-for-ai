@@ -654,3 +654,47 @@ describe("33. a reason is no goal, and a word is not cut", () => {
     expect(part("1.3", "Mail mijn collega’s over de planning.", "context").quote).toBe("mijn collega’s");
   });
 });
+
+describe("34. a word inside an unfilled blank is no part", () => {
+  it("1.3: the words in [situatie] and [doel] are not context and goal", () => {
+    const prompt = "Schrijf een mail aan [klant]. [situatie]. [doel].";
+    const feedback = local("1.3", prompt);
+    expect(feedback.parts.find((p) => p.id === "context")).toEqual({
+      id: "context",
+      label: "Context",
+      found: false,
+      tip: "Vul [situatie] nog in.",
+    });
+    expect(feedback.parts.find((p) => p.id === "doel")).toEqual({
+      id: "doel",
+      label: "Doel",
+      found: false,
+      tip: "Vul [doel] nog in.",
+    });
+    expect(feedback.summary).toBe("Dit mist nog: je context en je doel.");
+  });
+
+  it("0.1: the word in [lezer] is no reader", () => {
+    const prompt = "Leg in 3 zinnen uit wat je bent aan [lezer].";
+    expect(part("0.1", prompt, "lezer")).toEqual({ id: "lezer", label: "Lezer", found: false, tip: "Vul [lezer] nog in." });
+    expect(local("0.1", prompt).summary).toBe("Dit mist nog: je lezer.");
+  });
+});
+
+describe("35. a whole sentence needs a small connecting word", () => {
+  const zin = (prompt: string) =>
+    judged("0.1", prompt, "Goed.", [no("zin", "Schrijf in hele zinnen."), no("taak"), no("lezer")]).parts[0];
+
+  it.each(["leg uit wat jij bent", "Kun je uitleggen wat AI is"])("%s is a whole sentence", (prompt) => {
+    expect(zin(prompt)).toEqual({ id: "zin", label: "Hele zinnen", found: true });
+  });
+
+  it.each([
+    "schrijf mail klant vertraging",
+    "maak uitnodiging borrel vrijdag",
+    "checklist ai voor werk",
+    "uitleg AI collega, help me",
+  ])("%s is telegram style and follows the model", (prompt) => {
+    expect(zin(prompt).found).toBe(false);
+  });
+});

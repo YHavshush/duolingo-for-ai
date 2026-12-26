@@ -94,12 +94,24 @@ const LIMIT_AT_END = /(?<!\p{L})(?:maximaal|hooguit|max) \d+ \p{L}+$/iu;
 
 const DANGLING = /(?:\s+(?:in|van|met))+$/iu;
 
+/** Small words that a real sentence has: "wat", "jij", "een". A list of nouns and verbs has none. */
+const CONNECTING = new Set(
+  "de het een ik jij je jou mij me mijn wat hoe wie waar dat die voor aan over met om van in a the my to for".split(" "),
+);
+
+/** A connecting word, but not the "me" of "help me": that is what the learner asks, not how the sentence goes. */
+const hasConnecting = (marked: string) => {
+  const words = marked.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return words.some((word, i) => CONNECTING.has(word) && !(word === "me" && words[i - 1] === "help"));
+};
+
 /**
- * "leg uit wat jij bent" is a whole sentence: four words or more that clearly ask with a verb. A "?"
- * alone does not count, as "checklist ai voor werk?" asks too. Blanks are written as `[]`.
+ * "leg uit wat jij bent" is a whole sentence: four words or more that clearly ask with a verb, and at
+ * least one small connecting word. A "?" alone does not count, as "checklist ai voor werk?" asks too.
+ * Blanks are written as `[]`.
  */
 const wholeRequest = (marked: string) =>
-  marked.trim().split(/\s+/).length >= 4 && clearRequest(marked.replaceAll("?", "."));
+  marked.trim().split(/\s+/).length >= 4 && hasConnecting(marked) && clearRequest(marked.replaceAll("?", "."));
 
 /** The lesson calls such a limit form, so it moves there when enough of the task is left. */
 function limitToForm(prompt: string, parts: CoachPart[]): CoachPart[] {

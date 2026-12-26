@@ -52,12 +52,19 @@ export function blankTip(quote: string, test: (text: string) => boolean): string
   return left <= 3 && !test(rest) ? `Vul ${blanks[0]} nog in.` : undefined;
 }
 
-/** A match of the word rules that stops inside a blank ("aan [ontvanger") runs on to its end. */
+/**
+ * A match of the word rules that stops inside a blank ("aan [ontvanger") runs on to its end, and a
+ * match that starts inside one ("situatie]" in "[situatie]") is the whole blank: a word in a blank is no part.
+ */
 function closeBlank(text: string, quote: string): string {
   const from = text.indexOf(quote);
-  if (from < 0 || !/\[[^\]]*$/.test(quote)) return quote;
-  const end = text.indexOf("]", from + quote.length);
-  return end < 0 ? quote : text.slice(from, end + 1);
+  if (from < 0) return quote;
+  const open = text.lastIndexOf("[", from);
+  const inside = open >= 0 && !text.slice(open, from).includes("]");
+  if (!inside && !/\[[^\]]*$/.test(quote)) return quote;
+  const end = text.indexOf("]", inside ? from : from + quote.length);
+  if (end < 0) return quote;
+  return text.slice(inside ? open : from, Math.max(end + 1, from + quote.length));
 }
 
 function warnings(prompt: string): string[] {
