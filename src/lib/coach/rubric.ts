@@ -93,21 +93,31 @@ const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
 /** "Ik kan je helpen" offers help, it asks for none. */
 const OFFER = /(?<![\p{L}\p{N}])(?:ik|we|wij) (?:kan|kun|kunnen) (?:je|jij|jou|u)(?: \p{L}+){0,3}? helpen(?![\p{L}\p{N}])/giu;
 
+/** "Ik heb … nodig" asks for something. */
+const NEEDS = /(?<!\p{L})heb(?!\p{L})[^.?!;\n]*?(?<!\p{L})nodig(?!\p{L})/iu;
+/** Words with which a learner says what they would like: such a prompt does not ask nothing. */
+const WISH = /(?<!\p{L})(?:ik wil|wil ik|ik zou graag|ik zoek|zoek ik|graag|ik ben benieuwd)(?!\p{L})/iu;
+
+export const wishes = (prompt: string) => WISH.test(prompt) || NEEDS.test(prompt);
+
 /**
  * A clause about what the learner does themselves ("ik moet mijn team uitleggen hoe het werkt",
  * "maken voor klant weet niet hoe"), up to where the assistant is addressed.
  */
 const OWN_JOB =
-  /(?<!\p{L})(?:ik|we|wij) (?:moet|moeten|ga|gaan|zal|zullen|wil|willen)(?!\p{L})(?! (?:graag )?(?:je|jij|jou|dat)(?!\p{L}))(?:(?!(?<!\p{L})(?:kun|kan|wil|zou) (?:je|jij|u)(?!\p{L}))[^.?!;,\n])*|[^.?!;,\n]*(?<!ik )weet niet hoe[^.?!;,\n]*/giu;
+  /(?<!\p{L})(?:ik|we|wij) (?:moet|moeten|ga|gaan|zal|zullen|geef|geven)(?!\p{L})(?! (?:graag )?(?:je|jij|jou|dat)(?!\p{L}))(?:(?!(?<!\p{L})(?:(?:kun|kan|wil|zou) (?:je|jij|u)|ik wil)(?!\p{L}))[^.?!;,\n])*|[^.?!;,\n]*(?<!ik )weet niet hoe[^.?!;,\n]*/giu;
 /** In such a clause these say what the learner does, so they ask nothing. */
 const INFINITIVE = /(?<!\p{L})(?:maken|schrijven|samenvatten|uitleggen|helpen)(?!\p{L})/giu;
 
 /**
- * The same rules, blind to an offer and to the learner's own job. The full stop keeps the quotes
- * pieces of the prompt.
+ * The same rules, blind to an offer and to the learner's own job; a prompt that also says it needs
+ * something keeps the latter. The full stop keeps the quotes pieces of the prompt.
  */
 const onlyAsked = ({ find, test }: ReturnType<typeof has>) => {
-  const asked = (prompt: string) => prompt.replace(OFFER, ".").replace(OWN_JOB, (job) => job.replace(INFINITIVE, "."));
+  const asked = (prompt: string) => {
+    const text = prompt.replace(OFFER, ".");
+    return NEEDS.test(text) ? text : text.replace(OWN_JOB, (job) => job.replace(INFINITIVE, "."));
+  };
   return { find: (prompt: string) => find(asked(prompt)), test: (prompt: string) => test(asked(prompt)) };
 };
 
@@ -134,8 +144,12 @@ const OPENS_CLAUSE =
 /** What clearly asks for something. A verb inside a description ("en help klanten") does not. */
 const REQUESTS = [
   QUESTION,
-  // Not "kun je weinig doen" or "kun je niets", which only say how things are.
-  new RegExp(`${OPENS_CLAUSE}(?:kun|kan|wil|zou) (?:je|jij|u)(?! (?:weinig|niets|niks|geen|nooit)${END})${END}`, "iu"),
+  // Not "Als het druk is, kun je weinig doen", which only says how things are.
+  new RegExp(
+    `${OPENS_CLAUSE}(?!(?<=(?<!\\p{L})(?:als|wanneer) [^.?!\\n]*,\\s*)(?:kun|kan|wil|zou) (?:je|jij|u) (?:weinig|niets|niks|geen|nooit)${END})` +
+      `(?:kun|kan|wil|zou) (?:je|jij|u)${END}`,
+    "iu",
+  ),
   word("(?:help|test) (?:me|mij)"),
   // An instruction verb that opens the prompt or a sentence, also after a greeting.
   new RegExp(
@@ -179,6 +193,9 @@ const CLAUSE_CLOSES =
 
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
+
+/** Who you go somewhere with is company: "ga ik met mijn zus naar de markt". */
+const NOT_COMPANY = "(?<!(?<!\\p{L})met (?=(?:\\p{L}+ ){2,3}naar (?:de|het|een)(?!\\p{L})))";
 
 /** Who may read it. */
 /** Where they work is part of who they are: "de dames van de receptie", "de stagiair op de administratie". */
@@ -273,16 +290,16 @@ export const PARTS: Record<PartId, Part> = {
           `(?<=(?:doelgroep|lezers?)(?: is| zijn|:) )(?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY})`,
       ),
       // In "alsof je het aan mijn vader vertelt" only "aan mijn vader" is the reader.
-      [word("alsof (?:ik|je|jij)(?![^.?!;,\\n]* aan )"), STOP],
+      [word(`alsof (?:ik|je|jij)(?![^.?!;,\\n]* aan (?:(?:een|de|het|alle|jouw|${OUR}) )?(?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))`), STOP],
       // Someone described with "die" runs to the end of that description, "en" included.
       [word(`(?:voor |aan |tegen )?(?:iemand|mensen)(?: [\\p{L}\\p{N}]+){0,3} die|(?:(?:voor|aan|tegen|als) (?:een|de(?! hand)|onze|mijn)|mijn(?= (?:\\p{L}+e )?(?:${PERSON}|${FAMILY}))) (?:[\\p{L}\\p{N}]+ ){1,4}die`), CLAUSE_END],
       // "Je bent een docent" is a role, not the reader.
       word(`(?<!je bent (?:een |mijn )?)(?:(?:voor|aan|tegen|als) )?(?:(?:een|de|mijn|ons|onze|het|alle|jouw) )?(?:\\p{L}+(?:e|jaars) )?${PERSON}`),
       // "Een tekst over mijn moeder" is about them, not for them.
       word(
-        `(?<!(?:over|van|ben|met) )(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
+        `(?<!(?:over|van|ben) )${NOT_COMPANY}(?:(?:voor|aan|tegen|als) (?:${OUR} |een |de |jouw )?|(?:${OUR}|jouw) )(?:\\p{L}+e )?${FAMILY}`,
       ),
-      // Who you do something "met" is company, unless you go on to speak of "hem" or "haar".
+      // Also company when you go on to speak of "hem" or "haar".
       word(`(?<=met )${OUR} (?:\\p{L}+e )?${FAMILY}(?=[\\s\\S]*(?<!\\p{L})(?:hem|haar)(?!\\p{L}))`),
       /(?<![\p{L}\p{N}])aan (?!het |tafel|de slag|de hand|\d)(?:(?:een|de|mijn|onze|alle) (?:\p{L}+(?:ële|ele|se|nde|we|ijke) )?)?\[?[\p{L}\p{N}]+/u,
       word("ik (?:heb|ben|weet|werk) (?:[\\p{L}\\p{N}]+ ){0,4}(?:nog nooit|nieuw|niks|niets|weinig (?:ervaring|kennis|verstand)|beginner|leek)(?: [\\p{L}\\p{N}]+){0,3}"),

@@ -10,7 +10,7 @@ import type { Persona } from "@/content/types";
 import { curlyQuotes } from "@/lib/text";
 import { ALL_THERE, listed, quoteAround, reviewLocally, unfilledBlanks } from "./local";
 import { locate, trimQuote, verbatim } from "./quote";
-import { clearRequest, PARTS, RUBRICS, type PartId } from "./rubric";
+import { clearRequest, PARTS, RUBRICS, wishes, type PartId } from "./rubric";
 import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
 
 export const CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -92,13 +92,18 @@ const capitalised = (text: string) => text.replace(/^[^\p{L}\p{N}]*\p{L}/u, (sta
 /** A limit on the length at the end of the task, as in "geef me maximaal 5 punten". */
 const LIMIT_AT_END = /(?<!\p{L})(?:maximaal|hooguit|max) \d+ \p{L}+$/iu;
 
+const DANGLING = /(?:\s+(?:in|van|met))+$/iu;
+
 /** The lesson calls such a limit form, so it moves there when enough of the task is left. */
 function limitToForm(prompt: string, parts: CoachPart[]): CoachPart[] {
   const task = parts.find((p) => p.id === "taak")?.quote;
   const form = parts.find((p) => p.id === "vorm" && p.found);
   const limit = task ? LIMIT_AT_END.exec(task) : null;
-  const rest = limit ? trimQuote(limit.input.slice(0, limit.index)) : "";
-  if (!form || !limit || !/\s/.test(rest)) return parts;
+  const before = limit ? trimQuote(limit.input.slice(0, limit.index)) : "";
+  // "Leg AI uit aan mijn team in" ends on a word that belonged to the limit.
+  const rest = trimQuote(before.replace(DANGLING, ""));
+  // Two words may stay ("Geef me"), but not when a word had to be cut as well.
+  if (!form || !limit || !/\s/.test(rest) || (rest !== before && rest.split(/\s+/).length < 3)) return parts;
   const from = locate(prompt, limit.input)!.index + limit.index;
   const at = form.quote ? (locate(prompt, form.quote)?.index ?? -1) : -1;
   // One piece with the form the model quoted, when only punctuation stands between them.
@@ -141,10 +146,13 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
       let quote = find && verbatim(input.prompt.trim(), answer.quote);
       // A lone "leg" does not show the task; the clause around it does, if there is one.
       if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
-      // "De lezer moet [actie]" is no goal yet: what is left of the quote has to do the part itself.
-      const [blank] = unfilledBlanks(quote ?? "");
-      if (blank && !test(unfilledBlanks(quote!).reduce((rest, b) => rest.replace(b, " "), quote!))) {
-        return { id, label, found: false, tip: `Vul ${blank} nog in.` };
+      // "De lezer moet [actie]" is no goal yet: when only a few words are left without the blank,
+      // they have to do the part themselves. A whole sentence around a blank keeps the model's tick.
+      const blanks = unfilledBlanks(quote ?? "");
+      if (blanks.length) {
+        const rest = blanks.reduce((text, b) => text.replace(b, " "), quote!);
+        const left = rest.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+        if (left <= 3 && !test(rest)) return { id, label, found: false, tip: `Vul ${blanks[0]} nog in.` };
       }
       return found(quote);
     }
@@ -157,8 +165,13 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   });
   parts = limitToForm(input.prompt.trim(), parts);
   // A prompt that asks nothing at all but has another part is not about something else: it is incomplete.
+  // A wish asks something, and whole sentences ("zin") are no part of the task.
   const incomplete =
-    offTask && !clearRequest(marked) && parts.some((p) => p.id !== "taak" && p.found) && parts.some((p) => !p.found);
+    offTask &&
+    !clearRequest(marked) &&
+    !wishes(marked) &&
+    parts.some((p) => p.id !== "taak" && p.id !== "zin" && p.found) &&
+    parts.some((p) => !p.found);
   const otherTask = offTask && !incomplete;
   if (otherTask) {
     const assignment = curlyQuotes(`De opdracht was: ${TASKS[input.levelId][input.persona]}`);
@@ -167,7 +180,12 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const extra = data.warnings.filter((w): w is string => isText(w, 300)).slice(0, 2);
   // The privacy and blanks checks stay rule-based, so the model cannot drop them.
   const warnings = [...new Set([...local.warnings, ...extra])];
-  return { summary: heading(summary, otherTask, parts, input.prompt), parts, warnings };
+  // 0.8 has no task part to carry the assignment, so with all ticked the heading names it.
+  const unsaid = otherTask && input.levelId === "0.8" && parts.every((p) => p.found);
+  const title = unsaid
+    ? curlyQuotes(`${OFF_TASK}. De opdracht was: ${TASKS[input.levelId][input.persona]}`)
+    : heading(summary, otherTask, parts, input.prompt);
+  return { summary: title, parts, warnings };
 }
 
 /** What a summary can say is not there: "geen namen" or "zonder probleem" is no complaint. */
@@ -179,8 +197,9 @@ const STILL_ASKS = new RegExp(
   "iu",
 );
 
-/** The model's friendly remark to someone who did not type Dutch. */
-const DUTCH_REMARK = /(?=.*(?<!\p{L})Nederlands(?!\p{L})).*(?<!\p{L})(?:hoeft|(?:mag|is) ook|ook (?:prima|goed))(?!\p{L})/iu;
+/** The model's remark to someone who did not type Dutch: it says that Dutch is not needed. */
+const DUTCH_REMARK =
+  /(?=.*(?<!\p{L})Nederlands(?!\p{L})).*(?<!\p{L})(?:hoeft(?: \p{L}+){0,2}? niet|niet hoeft|niet nodig|mag ook in)(?!\p{L})/iu;
 
 const OTHER_TASK = `${OFF_TASK}. Kijk nog eens wat er gevraagd wordt.`;
 

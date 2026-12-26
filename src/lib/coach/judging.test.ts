@@ -3,7 +3,7 @@ import { TASKS } from "@/content/tasks";
 import { buildMessages, parseFeedback } from "./cloudflare";
 import { reviewLocally } from "./local";
 import { marks, shownQuote } from "./quote";
-import { clearRequest } from "./rubric";
+import { clearRequest, RUBRICS } from "./rubric";
 import { OFF_TASK } from "./types";
 
 type Answer = { id: string; found: boolean; quote?: string; tip?: string };
@@ -292,5 +292,178 @@ describe("12. a short heading from the simple check", () => {
       "Dit is nog een begin. Voeg de onderdelen hieronder toe.",
     );
     expect(local("1.4", "Geef me een tabel").summary).toBe("Dit zie ik nog niet: “Context”. Kijk of het bij de opdracht past.");
+  });
+});
+
+/** Every part of the level ticked, each with the quote given for it. */
+const allYes = (levelId: string, quotes: Record<string, string> = {}) => RUBRICS[levelId].map((id) => yes(id, quotes[id]));
+
+describe("13. a wish is not asking nothing", () => {
+  const off = "Dit past nog niet bij de opdracht: vraag om een korte mail.";
+
+  it.each([
+    "Ik wil graag een recept voor lasagne voor mijn gezin",
+    "Ik zoek een leuk cadeau voor mijn collega",
+    "Graag een gedicht over mijn kat",
+    "Ik ben benieuwd naar een lasagnerecept voor mijn team",
+    "Ik heb een lasagnerecept voor mijn gezin nodig",
+  ])("keeps the off-task heading: %s", (prompt) => {
+    const feedback = judged("1.3", prompt, off, [yes("taak"), yes("context"), no("doel")]);
+    expect(feedback.summary).toBe(otherTask);
+    expect(feedback.parts[0]).toEqual({ id: "taak", label: "Taak", found: false, tip: `De opdracht was: ${TASKS["1.3"].kantoor}` });
+  });
+
+  it("does not count whole sentences as the other part", () => {
+    const prompt = "De zon schijnt vandaag heel mooi boven de stad";
+    expect(judged("1.2", prompt, off, [yes("zin"), no("taak")]).summary).toBe(otherTask);
+  });
+
+  it("still calls the learner's own job incomplete", () => {
+    const prompt = "Ik moet mijn team uitleggen hoe je een klacht registreert, in een kort lijstje van 5 punten";
+    const feedback = judged("1.4", prompt, off, [no("taak"), yes("context"), yes("vorm")]);
+    expect(feedback.summary).toBe("Goed begin. Dit mist nog: je taak.");
+  });
+});
+
+describe("14. a blank inside a whole sentence keeps the tick", () => {
+  it.each([
+    [
+      "1.3",
+      "Schrijf een mail aan de klant. Het gaat over de verbouwing van [locatie]. Hij moet bevestigen.",
+      { taak: "Schrijf een mail aan de klant", context: "Het gaat over de verbouwing van [locatie]", doel: "Hij moet bevestigen" },
+    ],
+    [
+      "1.3",
+      "Mail de klant over de levering. De klant kan dan op tijd iemand klaarzetten op [datum].",
+      {
+        taak: "Mail de klant over de levering",
+        context: "over de levering",
+        doel: "De klant kan dan op tijd iemand klaarzetten op [datum]",
+      },
+    ],
+    [
+      "1.3",
+      "Stuur [naam] een bericht dat de vergadering vrijdag niet doorgaat, ze moet een nieuwe datum kiezen",
+      {
+        taak: "Stuur [naam] een bericht dat de vergadering vrijdag niet doorgaat",
+        context: "de vergadering vrijdag niet doorgaat",
+        doel: "ze moet een nieuwe datum kiezen",
+      },
+    ],
+    [
+      "0.6",
+      "Mijn taken: facturen boeken bij [bedrijf], de telefoon en de agenda. Waar kun je helpen en wat moet ik zelf controleren?",
+      {
+        taak: "Waar kun je helpen",
+        context: "Mijn taken: facturen boeken bij [bedrijf], de telefoon en de agenda",
+        controleren: "wat moet ik zelf controleren?",
+      },
+    ],
+    [
+      "0.2",
+      "Als receptioniste bij [bedrijf] neem ik de telefoon aan. Geef 3 dingen waarmee je kunt helpen.",
+      { taak: "Geef 3 dingen waarmee je kunt helpen", context: "Als receptioniste bij [bedrijf] neem ik de telefoon aan", vorm: "3 dingen" },
+    ],
+    [
+      "1.3",
+      "Write a short email to [name] that the meeting moved, so they can plan",
+      { taak: "Write a short email to [name] that the meeting moved", context: "the meeting moved", doel: "so they can plan" },
+    ],
+  ])("%s: %s", (levelId, prompt, quotes) => {
+    const feedback = judged(levelId, prompt, "Sterke prompt.", allYes(levelId, quotes));
+    expect(feedback.parts.filter((p) => !p.found)).toEqual([]);
+    expect(feedback.summary).toBe("Goede opzet! Vul de lege plekken nog in.");
+  });
+});
+
+describe("15. a wish or a need is no own job", () => {
+  it.each([
+    "Ik werk op de HR afdeling. Ik wil graag 3 dingen horen waarmee jij mij kunt helpen",
+    "Ik werk als assistent. Ik wil u vragen mij met 3 dingen te helpen",
+    "Ik ben planner en ik wil van de assistent 3 dingen horen waarmee hij kan helpen",
+    "Ik ga mijn team uitleggen wat AI is en heb een korte uitleg nodig in 5 punten",
+  ])("%s", (prompt) => expect(part("0.2", prompt, "taak").found).toBe(true));
+
+  it("but what you give yourself is no task", () => {
+    expect(part("0.2", "Ik geef maandag een training over mails schrijven", "taak").found).toBe(false);
+  });
+});
+
+describe("16. a request with a no-word", () => {
+  it.each([
+    "Kun je geen moeilijke woorden gebruiken als je AI uitlegt aan mijn team in 5 punten",
+    "Kun je niks verzinnen, en de berichten van mijn team in 5 punten samenvatten",
+  ])("%s", (prompt) => expect(clearRequest(prompt)).toBe(true));
+
+  it("but a statement is not", () => {
+    expect(clearRequest("Als het druk is, kun je weinig doen")).toBe(false);
+  });
+});
+
+describe("17. who you share it with is a reader", () => {
+  it.each([
+    "Leg in 3 zinnen uit wat jij bent, ik deel het met mijn oma",
+    "Schrijf een uitleg van 3 zinnen die ik kan delen met mijn moeder",
+  ])("%s", (prompt) => expect(part("0.1", prompt, "lezer").found).toBe(true));
+});
+
+describe("18. no bullet in front of a quote", () => {
+  it.each(["• ", "* ", "- ", "•"])("“%s”", (bullet) => {
+    const prompt = `${bullet}Schrijf een mail aan de klant.`;
+    const feedback = judged("1.3", prompt, "Goed.", [yes("taak", prompt), no("context"), no("doel")]);
+    expect(feedback.parts[0].quote).toBe("Schrijf een mail aan de klant.");
+  });
+
+  it("keeps a closing exclamation mark", () => {
+    const feedback = judged("1.3", "Schrijf een mail!", "Goed.", [yes("taak", "Schrijf een mail!"), no("context"), no("doel")]);
+    expect(feedback.parts[0].quote).toBe("Schrijf een mail!");
+  });
+});
+
+describe("19. no dangling word after moving a limit", () => {
+  const moved = (prompt: string) =>
+    judged("1.4", prompt, "Goed.", [yes("taak", prompt), no("context"), yes("vorm", "max 5 zinnen")]).parts;
+
+  it("cuts “in”", () => {
+    const parts = moved("Leg AI uit aan mijn team in max 5 zinnen");
+    expect(parts[0].quote).toBe("Leg AI uit aan mijn team");
+    expect(parts[2].quote).toBe("max 5 zinnen");
+  });
+
+  it("leaves the task when too little would remain", () => {
+    expect(moved("Leg uit in max 5 zinnen")[0].quote).toBe("Leg uit in max 5 zinnen");
+  });
+});
+
+describe("20. “alsof ik … aan de computer” is the reader", () => {
+  it("quotes it whole", () => {
+    const prompt = "Leg in 3 zinnen uit wat je bent alsof ik nog nooit aan de computer heb gezeten";
+    expect(part("0.1", prompt, "lezer").quote).toBe("alsof ik nog nooit aan de computer heb gezeten");
+  });
+});
+
+describe("21. when the Dutch remark is added", () => {
+  const prompt = "What can you help me with? I do the planning and the invoices.";
+  const summary = (model: string) => judged("0.2", prompt, model, allYes("0.2")).summary;
+
+  it.each([
+    "Sterke prompt! Fijn dat je in het Nederlands typt.",
+    "Sterke prompt! Fijn dat je ook goed in het Nederlands typt.",
+    "Sterke prompt! Nederlands typen is ook prima.",
+  ])("not for: %s", (model) => expect(summary(model)).not.toContain("hoeft niet"));
+
+  it.each([
+    "Sterke prompt! Nederlands typen is niet nodig.",
+    "Sterke prompt! Nederlands mag, maar je mag ook in het Engels typen.",
+    "Sterke prompt! In het Nederlands typen hoeft niet.",
+  ])("but for: %s", (model) => expect(summary(model)).toBe(`${strong} Nederlands typen is ook prima, maar hoeft niet.`));
+});
+
+describe("22. another task in 0.8, which has no task part", () => {
+  const off = "Dit past nog niet bij de opdracht: vraag om een tekst over je rol.";
+
+  it("names the assignment in the heading when everything is ticked", () => {
+    const feedback = judged("0.8", "Kun je 3 tips geven voor mijn team? Verzin niets.", off, allYes("0.8"));
+    expect(feedback.summary).toBe(`Dit past nog niet bij de opdracht. De opdracht was: ${TASKS["0.8"].kantoor}`);
   });
 });
