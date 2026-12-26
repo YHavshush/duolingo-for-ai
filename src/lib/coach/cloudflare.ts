@@ -187,8 +187,37 @@ function honest(summary: string, parts: CoachPart[], prompt: string, overruled: 
     return `${start}Voeg nog toe: ${listed(missing)}.`;
   }
   if (unfilledBlanks(prompt).length) return "Goede opzet! Vul de lege plekken nog in.";
-  // An overruled model wrote its summary thinking something was missing.
-  return overruled || STILL_ASKS.test(summary) ? `Goed gedaan! ${ALL_THERE}.` : summary;
+  // An overruled model wrote its summary thinking something was missing. Only a summary that asks for
+  // nothing is kept; any other wording is replaced.
+  return overruled || !asksNothing(summary) ? `Goed gedaan! ${ALL_THERE}.` : summary;
+}
+
+/** The whole word sterk or sterke. */
+const STRONG_WORD = /(?<!\p{L})sterke?(?!\p{L})/iu;
+/** A negation anywhere in the first sentence: "niet een sterke prompt" and "nog niet sterk" are no verdict. */
+const NEGATION = /(?<!\p{L})(?:niet|geen)(?!\p{L})/iu;
+const BUT_WORD = /(?<!\p{L})maar(?!\p{L})/iu;
+/** Words with which the summary says the learner still has to do something. */
+const MUST_DO = /(?<!\p{L})(?:moet nog|je moet)(?!\p{L})/iu;
+
+/** Words with which a summary can ask for something, whatever its verdict. */
+const ASKING_WORD = /(?<!\p{L})(?:maar|nog|moet|moeten|kan|kun|kunt|zou|begin|start|beter|probeer|tenzij|niet|geen|zonder)(?!\p{L})/iu;
+
+/** A clean strong verdict, and nothing that asks. */
+function callsStrongAndAsksNothing(summary: string): boolean {
+  const first = firstSentence(summary);
+  return (
+    STRONG_WORD.test(first) &&
+    !NEGATION.test(first) &&
+    !BUT_WORD.test(first) &&
+    !STILL_ASKS.test(summary) &&
+    !MUST_DO.test(summary)
+  );
+}
+
+/** Whitelist for a summary kept when all parts are found: a clean strong verdict, or no asking word at all. */
+function asksNothing(summary: string): boolean {
+  return callsStrongAndAsksNothing(summary) || (!ASKING_WORD.test(summary) && !STILL_ASKS.test(summary));
 }
 
 /** The REST API wraps the model output in `result`; Gemma 4 answers in the chat-completions shape. */

@@ -182,6 +182,38 @@ describe("cloudflare coach", () => {
       expect(await review(note, all)).toBe(note);
     });
 
+    it("never asks for more when all parts are found, even when the model's first sentence is not a strong verdict", async () => {
+      expect(
+        await review(
+          "Dit is een goede start, maar je moet nog 3 specifieke taken uit je week noemen.",
+          all,
+          "ik doe elke week mails en notulen, waar kan je bij helpen",
+        ),
+      ).toBe("Goed gedaan! Alles zit erin.");
+    });
+
+    it("keeps a good but not strong verdict that asks for nothing", async () => {
+      expect(await review("Dit is een goede prompt.", all)).toBe("Dit is een goede prompt.");
+    });
+
+    it("keeps the strong verdict with the reason it names", async () => {
+      expect(await review("Dit is een sterke prompt. Je hebt de taak, context en vorm goed benoemd.", all)).toBe(
+        "Dit is een sterke prompt. Je hebt de taak, context en vorm goed benoemd.",
+      );
+    });
+
+    it.each([
+      "Dit is een sterke prompt, maar je moet nog 3 taken noemen.",
+      "Dit is een sterke prompt. Noem nog de lezer.",
+      "Dit is een sterke prompt. Je moet nog een vorm kiezen.",
+      "Dit is niet een sterke prompt.",
+      "Dit is geen sterke prompt.",
+      "Dit is nog niet een sterke prompt.",
+      "Dit is een sterke prompt. Voeg context toe.",
+    ])("does not keep a summary that is not a clean strong verdict: %s", async (summary) => {
+      expect(await review(summary, all)).toBe("Goed gedaan! Alles zit erin.");
+    });
+
     it.each([
       "Sterke prompt: taak, context en vorm zijn duidelijk.",
       "Je noemt de maand maart en je gemiste overleg.",
