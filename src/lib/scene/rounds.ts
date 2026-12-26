@@ -86,6 +86,8 @@ const ready = (rows: Row[], otherwise: string) =>
   rows.every((row) => row.ok) ? "Alles staat erin. Ik hoef niets te gokken!" : otherwise;
 
 const OBEDIENT = "Oké, ik doe precies wat je zegt.";
+/** Only the nuts request is unclear: the row says so, and the robot says so too. */
+const UNSURE = "Eén ding snap ik niet helemaal. Ik begin alvast.";
 
 /** Collects rows and the robot's guesses while a round is played. */
 function tally() {
@@ -233,7 +235,11 @@ function playCake(text: string): Outcome {
     // A day or hour the learner gave, but not the party's: say it back.
     ready: ready(
       rows,
-      there ? OBEDIENT : `${day[0].toUpperCase()}${day.slice(1)}${day === "vrijdag" ? ` om ${clock(hour)}` : ""} dus? Oké.`,
+      order.unclearNuts && rows.every((r) => r.ok || r.key === "Noten")
+        ? UNSURE
+        : there
+          ? OBEDIENT
+          : `${day[0].toUpperCase()}${day.slice(1)}${day === "vrijdag" ? ` om ${clock(hour)}` : ""} dus? Oké.`,
     ),
     endings,
     reactions,
