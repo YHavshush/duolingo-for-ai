@@ -70,6 +70,10 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const result = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const exampleRef = useRef<HTMLDivElement>(null);
+  const checkButton = useRef<HTMLButtonElement>(null);
+
+  // The text changed since the check, also by typing on while it was busy: the feedback is about the older one.
+  const older = !!reviewed && prompt.trim() !== reviewed.prompt;
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -84,6 +88,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   useEffect(() => {
     if (showExample) exampleRef.current?.scrollIntoView({ block: "nearest" });
   }, [showExample]);
+
+  // Typing on after a check: the line that says where the feedback is, and the button under it, come
+  // into view, also when a long prompt pushed them down. Once: later keystrokes leave the screen alone.
+  useEffect(() => {
+    if (older && document.activeElement === input.current) checkButton.current?.scrollIntoView({ block: "nearest" });
+  }, [older]);
 
   // Next keeps a left page alive: an open sheet must not come back with it.
   useLayoutEffect(() => () => setAsking(false), []);
@@ -138,8 +148,6 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   if (saving) return <SaveProgress />;
 
   const example = showExample || tried;
-  // The text changed since the check, also by typing on while it was busy: the feedback is about the older one.
-  const older = !!reviewed && prompt.trim() !== reviewed.prompt;
   const unchecked = !!prompt.trim() && prompt.trim() !== reviewed?.prompt;
   const missing = !!feedback && !feedback.summary.includes(ALL_THERE);
   const task = TASKS[level.id][persona];
@@ -182,9 +190,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         <span className="relative flex">
           <textarea
             ref={input}
-            // Grows with the text. On a low phone it starts lower and stops sooner, so the button stays in view;
+            // Grows with the text, to about eight lines on a low phone. There it starts lower, so the button stays in view;
             // a low laptop window has no browser bars or keyboard over it, so there it may grow further.
-            className={`input [field-sizing:content] min-h-32 max-h-80 snug:min-h-20 snug:max-h-32 lg:snug:max-h-64 ${prompt ? "not-supports-[field-sizing:content]:snug:h-32" : "not-supports-[field-sizing:content]:snug:h-20"}`}
+            className={`input [field-sizing:content] min-h-32 max-h-80 snug:min-h-20 snug:max-h-57 lg:snug:max-h-64 ${prompt ? "not-supports-[field-sizing:content]:snug:h-32" : "not-supports-[field-sizing:content]:snug:h-20"}`}
             rows={4}
             maxLength={4000}
             value={prompt}
@@ -202,26 +210,29 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           ? "Onze eigen server kijkt je tekst na; er gaat niets naar een AI‑dienst."
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
+      {/* The feedback is further down, out of sight after typing on. */}
+      {/* Always in the page, so that a screen reader announces the text when it appears. Empty and out of the flow until then. */}
+      {/* While checking again its room stays, so the button does not jump under the finger. */}
+      <p role="status" className={`text-center text-sm font-bold ${older && state !== "error" ? (state === "busy" ? "invisible" : "") : "sr-only"}`}>
+        {older && state !== "error" && (
+          <>
+            Feedback op je vorige versie staat hieronder <span aria-hidden="true">↓</span>
+          </>
+        )}
+      </p>
       {/* Once checked there is nothing to check until the text changes: then it shows, but off. */}
       {state !== "error" && (!reviewed || editing || older) && (
         <button
+          ref={checkButton}
           type="button"
-          className="btn"
+          // Clear of the bar at the bottom and its "Meer" strip.
+          className={`btn ${tried ? "scroll-mb-36" : "scroll-mb-4"}`}
           disabled={!unchecked || state === "busy"}
           onClick={check}
         >
           {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
         </button>
       )}
-      {/* The feedback is further down, out of sight after typing on. */}
-      {/* Always in the page, so that a screen reader announces the text when it appears. Empty and out of the flow until then. */}
-      <p role="status" className={`text-center text-sm font-bold ${older && state === "idle" ? "" : "sr-only"}`}>
-        {older && state === "idle" && (
-          <>
-            Feedback op je vorige versie staat hieronder <span aria-hidden="true">↓</span>
-          </>
-        )}
-      </p>
       {/* After checking, the feedback card is the one headline. */}
       {!reviewed && state !== "error" && (!tried || state === "busy") && (
         // Not on a low phone before the check: the example button below would be out of view.

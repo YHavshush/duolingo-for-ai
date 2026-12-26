@@ -15,7 +15,8 @@ import {
   walls,
   type Mood,
 } from "./draw";
-import { clock, readCake, readWeek } from "./read";
+import { capital } from "../text";
+import { clock, putWhen, readCake, readWeek } from "./read";
 
 export type RoundId = "taart" | "maandag";
 export const ROUND_IDS: RoundId[] = ["taart", "maandag"];
@@ -63,7 +64,15 @@ export type Round = {
   ask: string;
   /** Things the learner knows and the robot does not. */
   /** `shown` replaces the label once the fact is in, when the learner's words differ from it. */
-  facts: { label: string; add: string; said: string; has: (text: string) => boolean; shown?: (text: string) => string }[];
+  /** `put` changes what the text already says, where adding the sentence alone would not count. */
+  facts: {
+    label: string;
+    add: string;
+    said: string;
+    has: (text: string) => boolean;
+    put?: (text: string) => string;
+    shown?: (text: string) => string;
+  }[];
   /** "Iets geks". */
   presets: { label: string; text: string }[];
   endings: { id: string; name: string; hint: string }[];
@@ -100,6 +109,9 @@ function tally() {
   return { rows, guesses, add };
 }
 
+/** An hour as you say it, in one piece: "14 uur", or "14:30" for any other minute. */
+const spokenTime = (hour: number) => (Number.isInteger(hour) ? `${hour}\u00a0uur` : clock(hour));
+
 function playCake(text: string): Outcome {
   const order = readCake(text);
   const day = order.day ?? (order.hour !== null ? "maandag" : "dinsdag");
@@ -107,7 +119,7 @@ function playCake(text: string): Outcome {
   const count = order.count ?? 2;
   const label = order.text ?? "Taart";
   const there = day === "vrijdag" && hour >= 9 && hour <= 10.5;
-  const empty = "Er is niemand: het feestje is vrijdag om 10 uur.";
+  const empty = "Er is niemand: het feestje is vrijdag om 10\u00a0uur.";
   const rightDay = day === "vrijdag";
   const dark = hour < 7 || hour >= 19;
   const when = `${day} ${clock(hour)}`;
@@ -154,9 +166,9 @@ function playCake(text: string): Outcome {
     "Wanneer",
     there,
     there
-      ? `Op ${when}. Iedereen is er.`
+      ? `${capital(day)} om ${spokenTime(hour)}. Iedereen is er.`
       : order.day && order.hour !== null
-        ? `Op ${when}, zoals je zei. ${rightDay && hour > 10.5 ? "Er is niemand: het feestje was al om 10 uur." : empty}`
+        ? `${capital(day)} om ${spokenTime(hour)}, zoals je zei. ${rightDay && hour > 10.5 ? "Er is niemand: het feestje was al om 10\u00a0uur." : empty}`
         : order.day
           ? `Ik zag geen uur. Ik gokte: ${clock(hour)}. ${empty}`
           : order.hour !== null
@@ -394,6 +406,15 @@ const weekTips: Record<WeekKey, string> = {
 /** What the robot says after a flawless attempt. */
 export const FLAWLESS = "Zo duidelijk heb ik het graag! Soms vraagt een assistent zelf door, maar reken daar niet op.";
 
+/** The text after a tap on a fact. */
+export function addFact(fact: Round["facts"][number], text: string): string {
+  const kept = fact.put?.(text.trim()) ?? text.trim();
+  if (fact.put && fact.has(kept)) return kept;
+  // A full stop, so the new sentence is not read as the end of the old one.
+  const stop = fact.put && kept && !/[.!?…”"]$/.test(kept) ? "." : "";
+  return `${kept.replace(/[,;:]$/, "")}${stop} ${fact.add}`.trim();
+}
+
 export const ROUNDS: Record<RoundId, Round> = {
   taart: {
     id: "taart",
@@ -410,6 +431,7 @@ export const ROUNDS: Record<RoundId, Round> = {
           const order = readCake(text);
           return order.day === "vrijdag" && order.hour === 10;
         },
+        put: (text) => putWhen(text, "vrijdag", 10),
       },
       {
         label: "Jullie zijn met 12 collega’s",

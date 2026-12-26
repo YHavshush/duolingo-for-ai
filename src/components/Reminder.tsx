@@ -174,7 +174,7 @@ export function ReminderOffer({ owner }: { owner: string | null }) {
   }
   return (
     <section className="card rise flex w-full flex-col gap-2 short:!py-3" aria-label="Dagelijkse herinnering">
-      <p className="font-extrabold">Zal ik je elke dag rond {hourLabel(hour)} mailen als je nog niet geoefend hebt?</p>
+      <p className="font-extrabold text-balance">Zal ik je elke dag rond {hourLabel(hour)} mailen als je nog niet geoefend hebt?</p>
       <div className="grid grid-cols-2 items-center gap-3">
         <button type="button" className="btn btn-sec" disabled={busy} onClick={() => void reply(true)}>
           Ja, graag

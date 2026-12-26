@@ -39,6 +39,11 @@
   padding: 9px 14px;
   border-radius: 18px;
 }
+/* Not along with the scroll. */
+.say.stay {
+  position: relative;
+  top: 0;
+}
 .say:not(.think)::after {
   content: "";
   position: absolute;

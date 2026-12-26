@@ -23,6 +23,9 @@ describe("cake assignments", () => {
       readCake("Kun je vrijdag om tien uur een chocoladetaart regelen voor 12 man? Zet 'Hoera Sanne' op de taart."),
     ).toMatchObject({ cake: true, text: "Hoera Sanne", count: 12, day: "vrijdag", hour: 10, taste: "choc" });
     expect(readCake("half 11").hour).toBe(10.5);
+    // Spoken times just before one o'clock are in the day, not after midnight.
+    expect(readCake("half 1").hour).toBe(12.5);
+    expect(readCake("kwart voor 1").hour).toBe(12.75);
     expect(readCake("'s middags om 3 uur").hour).toBe(15);
     expect(ROUNDS.taart.play("Taart zaterdagmiddag.").rows.find((r) => r.key === "Wanneer")!.text).toContain("14:00");
     expect(readCake("Sanne wordt 40 jaar").count).toBeNull();

@@ -60,8 +60,8 @@ export function StatsNotice() {
             </p>
             <PrivacyLink />
             {/* Both answers stay in view, also on a low phone; side by side they leave the privacy link free. */}
-            {/* Higher under the buttons on a wide screen: else the edge of "Begin" peeks out under the floating sheet. */}
-            <div className="modal-dock grid grid-cols-2 gap-3 sm:!pb-11">
+            {/* On a wide screen as much room under the buttons as beside them (see .stats-dock in globals.css). */}
+            <div className="modal-dock stats-dock grid grid-cols-2 gap-3 sm:!pb-5">
               <button type="button" className="btn" onClick={() => setOpen(false)}>
                 Prima
               </button>

@@ -57,7 +57,7 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
 function Table({ head, rows, className }: { head: string[]; rows: string[][]; className: string }) {
   return (
     // Too wide for a phone: the table scrolls, not the page.
-    <div className="overflow-x-auto">
+    <div className="answer-table-wrap overflow-x-auto">
       <table className={`answer-table ${className}`}>
         <thead>
           <tr>

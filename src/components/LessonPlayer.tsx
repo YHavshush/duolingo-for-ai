@@ -501,7 +501,7 @@ export function Run({
 
       {/* On a laptop the button follows the answers instead of sitting at the far bottom. The feedback
           sheet does belong there: under it, on a short question, it would float with its corners cut off. */}
-      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-8 ${card || checked ? "" : "lg:flex-none"}`}>
+      <section ref={section} className={`flex flex-1 flex-col px-5 pt-2 pb-8 ${card || checked ? "" : "lg:flex-none"} ${!card && puzzle.type === "bouw" ? "snug:pt-0" : ""}`}>
         {card ? (
           <div className="my-auto flex flex-col gap-4">
             <CardView
@@ -515,9 +515,14 @@ export function Run({
           </div>
         ) : (
           // From the top, so the question stays where it is between questions and on checking.
-          // A fill-in is tighter on a low phone, so that all its words are in view.
-          <div key={turn} className={`flex flex-col gap-4 short:gap-2 ${puzzle.type === "vul-aan" ? "snug:gap-3" : ""}`}>
-            {(repeat || again) && <p className="eyebrow -mb-3 short:-mb-1">{repeat ? "Even herhalen" : "Nog een keer"}</p>}
+          <div
+            key={turn}
+            // A fill-in and a build are tighter on a low phone, so that the answers are in view.
+            className={`flex flex-col gap-4 short:gap-2 ${puzzle.type === "vul-aan" ? "snug:gap-3" : ""} ${puzzle.type === "bouw" ? "snug:gap-2" : ""}`}
+          >
+            {(repeat || again) && (
+              <p className={`eyebrow -mb-3 short:-mb-1 ${puzzle.type === "bouw" ? "snug:-mb-1" : ""}`}>{repeat ? "Even herhalen" : "Nog een keer"}</p>
+            )}
             {/* A build places its tip itself: up here it pushes the first choice off a phone screen. */}
             {slot.tip && !repeat && puzzle.type !== "bouw" && (
               <div className="flex items-center gap-3">
@@ -528,13 +533,13 @@ export function Run({
                 </div>
               </div>
             )}
-            <h1 className={puzzle.type === "bouw" ? "text-lg" : "text-xl"}>
+            <h1 className={puzzle.type === "bouw" ? "text-lg snug:leading-tight" : "text-xl"}>
               <Rich text={puzzle.question} />
             </h1>
             {puzzle.context && (
               <Rich
                 text={asSentence(puzzle.context)}
-                className={puzzle.type === "wat-check-je-eerst" || puzzle.type === "stuur-bij" ? "quote" : ""}
+                className={puzzle.type === "wat-check-je-eerst" || puzzle.type === "stuur-bij" ? "quote" : puzzle.type === "bouw" ? "snug:leading-snug" : ""}
               />
             )}
             {puzzle.source &&
@@ -653,7 +658,7 @@ function questionGone(root: HTMLElement): boolean {
 }
 
 /** Questions that the sheet does not repeat. */
-const BARE_QUESTIONS = ["Vul aan", "Vul je bericht aan de assistent aan", "Waar of niet waar?"];
+const BARE_QUESTIONS = ["Vul aan", "Maak je bericht aan de assistent af", "Waar of niet waar?"];
 
 /** The × that leaves a level: its glyph starts on the left margin of the text. */
 const CROSS = "grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted";

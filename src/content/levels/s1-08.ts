@@ -78,7 +78,7 @@ export default level({
         says("ChatGPT", '"Ik heb het gecontroleerd: het is ongeveer 30 procent."'),
         says("ChatGPT", '"Ja, dit percentage klopt."'),
       ],
-      why: "nog een keer vragen is geen controle. Vraag waar het vandaan komt, en open die bron zelf. Krijg je een bron, kijk dan of die bestaat en het getal echt noemt.",
+      why: "nog een keer vragen is geen controle. Krijg je een bron, open die en kijk of het getal er staat. Krijg je er geen, gebruik het getal dan niet.",
     }),
     waarNietWaar([
       ["Is een antwoord te algemeen, dan lost de nadenkstand dat vanzelf op.", false, "Langer nadenken helpt niet als jouw situatie ontbreekt."],

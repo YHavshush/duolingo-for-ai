@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { addFound, bonusVisit, readFound, useFound } from "@/lib/scene/found";
-import { FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
+import { addFact, FLAWLESS, ROUNDS, type Outcome, type Round, type RoundId } from "@/lib/scene/rounds";
 import { useHydrated } from "@/lib/store";
 import { useAccount } from "../AccountProvider";
 import { useDevice } from "@/lib/store";
@@ -80,11 +80,19 @@ function Scene({ round }: { round: Round }) {
     bonusVisit.open = true;
   }, []);
 
-  // After a run with mistakes the first one comes wholly into view, above the fixed button.
+  // After a run with mistakes the first one comes wholly into view, above the fixed button. On a wide
+  // screen also the robot's tip, where the screen holds both: on a phone that takes the clock away.
   const firstWrong = useRef<HTMLLIElement>(null);
+  const tip = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
+    const wrong = firstWrong.current;
+    if (!wrong || !tip.current) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    firstWrong.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    // The tip's scroll margin is the room of the button.
+    const room = window.innerHeight - parseFloat(getComputedStyle(tip.current).scrollMarginBottom);
+    const both =
+      matchMedia("(min-width: 64rem)").matches && tip.current.getBoundingClientRect().bottom - wrong.getBoundingClientRect().top <= room;
+    (both ? tip.current : wrong).scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
   }, [report]);
 
   // Draws the still picture. Leaving stops a run.
@@ -192,7 +200,7 @@ function Scene({ round }: { round: Round }) {
             type="button"
             className="opt opt-small disabled:border-transparent disabled:bg-success-soft disabled:text-success-ink disabled:shadow-none"
             disabled={done}
-            onClick={() => changeText(`${text.trim()} ${fact.add}`.trim())}
+            onClick={() => changeText(addFact(fact, text))}
           >
             {done ? "✓ " : "+ "}
             {(done && fact.shown?.(text)) || fact.label}
@@ -226,7 +234,12 @@ function Scene({ round }: { round: Round }) {
         />
         {/* The robot's balloon stays in view when the page scrolls past the top of the drawing. */}
         <div className={styles.sayTrack}>
-          <div className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""}`} role="status" hidden={!say.text}>
+          <div
+            // With the result on screen it would lie over the clock and the calendar: there it stays put.
+            className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""} ${report && round.id === "taart" ? styles.stay : ""}`}
+            role="status"
+            hidden={!say.text}
+          >
             {say.text}
           </div>
         </div>
@@ -272,7 +285,7 @@ function Scene({ round }: { round: Round }) {
         </section>
       )}
 
-      {report && <Score round={round} report={report} firstWrong={firstWrong} />}
+      {report && <Score round={round} report={report} firstWrong={firstWrong} tip={tip} />}
 
       {report && !won && (
         // Soft edge, so a card behind the bar never looks cut off.
@@ -369,7 +382,17 @@ function Scene({ round }: { round: Round }) {
 }
 
 /** What went wrong and right, with the robot's own tip. */
-function Score({ round, report, firstWrong }: { round: Round; report: Report; firstWrong: React.Ref<HTMLLIElement> }) {
+function Score({
+  round,
+  report,
+  firstWrong,
+  tip,
+}: {
+  round: Round;
+  report: Report;
+  firstWrong: React.Ref<HTMLLIElement>;
+  tip: React.Ref<HTMLParagraphElement>;
+}) {
   const { rows, mistakes } = report.outcome;
   const wrong = rows.filter((r) => !r.ok);
   const right = rows.filter((r) => r.ok);
@@ -398,7 +421,7 @@ function Score({ round, report, firstWrong }: { round: Round; report: Report; fi
           </li>
         )}
       </ul>
-      <p className="card">
+      <p ref={tip} className="card scroll-mb-24">
         <b className="block text-sm font-extrabold text-accent-ink">Tip van de robot</b>
         {wrong.length ? (wrong[0].tip ?? round.tips[wrong[0].key]) : FLAWLESS}
       </p>
