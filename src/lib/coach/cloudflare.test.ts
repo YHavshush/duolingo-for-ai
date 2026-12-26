@@ -18,7 +18,10 @@ const good = {
   warnings: [],
 };
 /** `good` misses two parts, so the app writes the summary itself. */
-const goodSummary = "Goed begin! Voeg nog toe: “Lezer” en “Toon”.";
+const goodSummary = "Goed begin. Dit mist nog: je lezer en de toon.";
+/** All there, and the model's summary asks for nothing. */
+const strong = "Sterke prompt! Alles zit erin.";
+const otherTask = "Dit past nog niet bij de opdracht. Kijk nog eens wat er gevraagd wordt.";
 
 const reply = (content: string, status = 200) =>
   new Response(JSON.stringify({ success: status === 200, result: { choices: [{ message: { content } }] } }), { status });
@@ -98,15 +101,13 @@ describe("cloudflare coach", () => {
     const answer = async (summary: string, lezer: boolean) => {
       const parts = [{ id: "zin", found: true }, { id: "taak", found: true }, { id: "lezer", found: lezer }];
       fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
-      return (await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt: "Kun je uitleggen wat AI is?" })).summary;
+      return (await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt: "Kun je in 3 zinnen uitleggen wat AI is?" })).summary;
     };
-    expect(await answer("Dit is een sterke prompt.", false)).toBe("Goed begin! Voeg nog toe: “Lezer”.");
-    expect(await answer("Dit is een sterke prompt.", true)).toBe("Dit is een sterke prompt.");
-    expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg. Je prompt is wel sterk.", true)).toBe(
-      "Dit past nog niet bij de opdracht: vraag om uitleg.",
-    );
-    expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg, al zijn je zinnen sterk. Noem ook de lezer.", true)).toMatch(
-      /^Dit past nog niet bij de opdracht:/,
+    expect(await answer("Dit is een sterke prompt.", false)).toBe("Goed begin. Dit mist nog: je lezer.");
+    expect(await answer("Dit is een sterke prompt.", true)).toBe(strong);
+    expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg. Je prompt is wel sterk.", true)).toBe(otherTask);
+    expect(await answer("Dit past nog niet bij de opdracht: vraag om uitleg, al zijn je zinnen sterk. Noem ook de lezer.", true)).toBe(
+      otherTask,
     );
   });
 
@@ -127,19 +128,19 @@ describe("cloudflare coach", () => {
       "Dit is een sterke prompt.",
     ])("is written by the app while a part is missing: %s", async (summary) => {
       expect(await review(summary, { taak: true, context: false, vorm: true })).toBe(
-        "Goed begin! Voeg nog toe: “Context”.",
+        "Goed begin. Dit mist nog: je context.",
       );
     });
 
     it("names every missing part, also next to a blank", async () => {
       expect(await review("Mooie start.", { taak: true, context: false, vorm: false }, "Help met [onderwerp]")).toBe(
-        "Goed begin! Voeg nog toe: “Context” en “Vorm”.",
+        "Goed begin. Dit mist nog: je context en de vorm.",
       );
     });
 
     it("does not call it a good start when no part is found", async () => {
       expect(await review("Goed bezig!", { taak: false, context: false, vorm: false }, "vergadering morgen")).toBe(
-        "Voeg nog toe: “Taak”, “Context” en “Vorm”.",
+        "Dit mist nog: wat de assistent moet doen, je context en de vorm.",
       );
     });
 
@@ -153,7 +154,7 @@ describe("cloudflare coach", () => {
     );
 
     it("does not take a place for pasted material as a blank", async () => {
-      expect(await review("Sterke prompt.", all, "Vat in 3 punten samen: [plak hier de mail]")).toBe("Sterke prompt.");
+      expect(await review("Sterke prompt.", all, "Vat in 3 punten samen: [plak hier de mail]")).toBe(strong);
     });
 
     it.each([
@@ -179,7 +180,7 @@ describe("cloudflare coach", () => {
 
     it("keeps the model's note about other languages on a strong prompt", async () => {
       const note = "Dit is een sterke prompt. Nederlands typen mag ook, maar hoeft niet.";
-      expect(await review(note, all)).toBe(note);
+      expect(await review(note, all)).toBe(`${strong} Nederlands typen is ook prima, maar hoeft niet.`);
     });
 
     it("never asks for more when all parts are found, even when the model's first sentence is not a strong verdict", async () => {
@@ -192,14 +193,12 @@ describe("cloudflare coach", () => {
       ).toBe("Goed gedaan! Alles zit erin.");
     });
 
-    it("keeps a good but not strong verdict that asks for nothing", async () => {
-      expect(await review("Dit is een goede prompt.", all)).toBe("Dit is een goede prompt.");
+    it("writes the fixed sentence for a good but not strong verdict that asks for nothing", async () => {
+      expect(await review("Dit is een goede prompt.", all)).toBe(strong);
     });
 
-    it("keeps the strong verdict with the reason it names", async () => {
-      expect(await review("Dit is een sterke prompt. Je hebt de taak, context en vorm goed benoemd.", all)).toBe(
-        "Dit is een sterke prompt. Je hebt de taak, context en vorm goed benoemd.",
-      );
+    it("writes the fixed sentence instead of the reason the model names", async () => {
+      expect(await review("Dit is een sterke prompt. Je hebt de taak, context en vorm goed benoemd.", all)).toBe(strong);
     });
 
     it.each([
@@ -220,15 +219,18 @@ describe("cloudflare coach", () => {
       "Mooi dat je de voegwoorden oefent.",
       "Sterke prompt! Je vraagt om een korte tekst zonder namen.",
       "Sterke prompt! Engels is geen probleem.",
-    ])("is the model's otherwise: %s", async (summary) => {
-      expect(await review(summary, all)).toBe(summary);
+    ])("is the fixed strong sentence when the model asks for nothing: %s", async (summary) => {
+      expect(await review(summary, all)).toBe(strong);
     });
 
     it.each([off, `${off} Je mist ook een vorm.`, `${off} Voeg context toe, maar kort.`])(
-      "keeps the model's off-task message, whatever the parts and blanks: %s",
+      "writes its own heading for another task, whatever the parts and blanks: %s",
       async (summary) => {
-        expect(await review(summary, all, "Help [naam]")).toBe(summary);
-        expect(await review(summary, { taak: false, context: false, vorm: true })).toBe(summary);
+        expect(await review(summary, all, "Help [naam]")).toBe(otherTask);
+        // "checklist ai" asks nothing, so with one part found it is incomplete, not another task.
+        expect(await review(summary, { taak: false, context: false, vorm: true })).toBe(
+          "Goed begin. Dit mist nog: wat de assistent moet doen en je context.",
+        );
       },
     );
 
@@ -239,37 +241,35 @@ describe("cloudflare coach", () => {
           context: true,
           vorm: true,
         }),
-      ).toBe("Goed begin! Voeg nog toe: “Taak”.");
+      ).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     });
 
-    it("keeps the off-task summary about an incomplete prompt when no part is found", async () => {
+    it("keeps the off-task heading for an incomplete prompt when no part is found", async () => {
       const incomplete = "Dit past nog niet bij de opdracht: je mist een taak en een vorm.";
-      expect(await review(incomplete, { taak: false, context: false, vorm: false })).toBe(incomplete);
+      expect(await review(incomplete, { taak: false, context: false, vorm: false })).toBe(otherTask);
     });
 
-    it("keeps the off-task summary when it asks for a checklist and one part is found", async () => {
-      expect(await review(off, { taak: false, context: true, vorm: false })).toBe(off);
+    it("calls a prompt that asks nothing but has one part incomplete", async () => {
+      expect(await review(off, { taak: false, context: true, vorm: false })).toBe(
+        "Goed begin. Dit mist nog: wat de assistent moet doen en de vorm.",
+      );
     });
 
-    it("keeps the off-task summary when the missing word is not followed by a part", async () => {
+    it("needs no word about a missing part for that", async () => {
       const summary = "Dit past nog niet bij de opdracht: je mist de vraag om een checklist over werkinformatie.";
-      expect(await review(summary, { taak: true, context: true, vorm: false })).toBe(summary);
+      expect(await review(summary, { taak: true, context: true, vorm: false })).toBe("Goed begin. Dit mist nog: de vorm.");
     });
 
     it.each([
       "Dit past nog niet bij de opdracht: je mist nog de “taak”.",
       "Dit past nog niet bij de opdracht: een taak en een vorm ontbreken.",
     ])("treats an off-task summary that names a missing part as incomplete: %s", async (summary) => {
-      expect(await review(summary, { taak: false, context: true, vorm: true })).toBe(
-        "Goed begin! Voeg nog toe: “Taak”.",
-      );
+      expect(await review(summary, { taak: false, context: true, vorm: true })).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     });
 
-    it("drops only the praise from an off-task message", async () => {
-      expect(await review(`${off} Je zinnen zijn sterk. Noem ook de vorm.`, all)).toBe(`${off} Noem ook de vorm.`);
-      expect(await review("Dit past nog niet bij de opdracht: je sterke zinnen helpen niet.", all)).toBe(
-        "Dit past nog niet bij de opdracht: lees de opdracht hierboven nog eens.",
-      );
+    it("never shows the model's own words about another task", async () => {
+      expect(await review(`${off} Je zinnen zijn sterk. Noem ook de vorm.`, all)).toBe(otherTask);
+      expect(await review("Dit past nog niet bij de opdracht: je sterke zinnen helpen niet.", all)).toBe(otherTask);
     });
   });
 
@@ -320,7 +320,7 @@ describe("cloudflare coach", () => {
       // The local coach's own verdict is not what counts here.
       const feedback = await noTask(prompt);
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
-      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Taak”.");
+      expect(feedback.summary).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     });
 
     it.each([
@@ -450,7 +450,7 @@ describe("cloudflare coach", () => {
       const feedback = await answered("0.10", prompt, [{ id: "taak", found: false }, { id: "vorm", found: false }]);
       expect(feedback.parts.map((p) => p.found)).toEqual([true, false]);
       for (const part of feedback.parts.filter((p) => p.found)) expect("Kun je 3 tips geven?").toContain(part.quote!);
-      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Vorm”.");
+      expect(feedback.summary).toBe("Goed begin. Dit mist nog: de vorm.");
     });
 
     it("keeps the form missing when the model says so, even with a checklist in the prompt", async () => {
@@ -460,7 +460,7 @@ describe("cloudflare coach", () => {
       ]);
       expect(feedback.parts[1]).toEqual({ id: "vorm", label: "Vorm", found: false, tip: "Zeg hoe het eruit moet zien." });
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
-      expect(feedback.summary).toBe("Voeg nog toe: “Taak” en “Vorm”.");
+      expect(feedback.summary).toBe("Dit mist nog: wat de assistent moet doen en de vorm.");
     });
 
     it("keeps the form missing when the model says so, next to a clear task", async () => {
@@ -470,7 +470,7 @@ describe("cloudflare coach", () => {
         { id: "vorm", found: false, tip: "Zeg hoe het eruit moet zien." },
       ]);
       expect(feedback.parts[2]).toMatchObject({ id: "vorm", found: false });
-      expect(feedback.summary).toBe("Goed begin! Voeg nog toe: “Vorm”.");
+      expect(feedback.summary).toBe("Goed begin. Dit mist nog: de vorm.");
     });
 
     it("never takes away a part the model found", async () => {
@@ -499,14 +499,14 @@ describe("cloudflare coach", () => {
         { id: "taak", found: false },
         { id: "vorm", found: false },
       ], off);
-      expect(feedback.summary).toBe(off);
+      expect(feedback.summary).toBe(otherTask);
       expect(feedback.parts.map((p) => p.found)).toEqual([false, false]);
     });
 
     it.each([
       ["zeg hoe het moet klinken.", "Zeg hoe het moet klinken."],
       ["  één toon is genoeg.", "Één toon is genoeg."],
-      ['"kort" mag ook.', '"Kort" mag ook.'],
+      ['"kort" mag ook.', "“Kort” mag ook."],
       ["3 woorden is genoeg.", "3 woorden is genoeg."],
     ])("starts the model's tip with a capital: %s", async (tip, shown) => {
       const feedback = await answered("1.5", input.prompt, [

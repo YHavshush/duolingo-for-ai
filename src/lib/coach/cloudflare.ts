@@ -7,9 +7,10 @@ import { measureModel, ModelHttpError, type Usage } from "@/lib/analytics/server
 import { getLevel } from "@/content/levels";
 import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
-import { ALL_THERE, listed, quoteAround, reviewLocally, unfilledBlanks } from "./local";
-import { verbatim } from "./quote";
-import { clearRequest, PARTS, RUBRICS, type PartId } from "./rubric";
+import { curlyQuotes } from "@/lib/text";
+import { ALL_THERE, askedCount, blankTip, BLANKS_LEFT, missingHeading, quoteAround, reviewLocally, unfilledBlanks } from "./local";
+import { locate, trimQuote, verbatim } from "./quote";
+import { clearRequest, PARTS, RUBRICS, wishes, type PartId } from "./rubric";
 import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
 
 export const CLOUDFLARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
@@ -47,11 +48,15 @@ export function buildMessages({ levelId, persona, prompt }: CoachInput, delimite
     ...asks("vorm", '- "Vorm": een aantal of soort uitkomst dat de opdracht vraagt en de prompt noemt, is genoeg, zoals "3 dingen", "4 vragen" of "een checklist". Eis geen extra opmaak zoals bullets of kopjes.'),
     ...asks("context", '- "Context": vraagt de opdracht alleen dat het over je werk, studie of materiaal gaat, dan is dat noemen genoeg (zoals "mijn organisatie en mijn team" of "mijn opleiding"). Vraagt zij om te vertellen wat je doet of wat er speelt, dan moet dat erin staan.'),
     ...asks("context", "- Alleen een moment of persoon (“mijn week”, “mijn collega”) is geen context."),
+    // The assignment of 0.6 asks for tasks, and the word "context" is not in it.
+    ...(levelId === "0.6"
+      ? ['- "Context" is hier de taken uit de week van de leerling: genoemde taken zijn genoeg, alleen “mijn werk” of “mijn week” niet. Vraag nooit meer over het werk van de leerling. Een tip over taken vraagt om taken die de leerling zelf doet, niet om taken die de assistent voorstelt.']
+      : []),
     ...asks("taak", '- "Taak": vraagt de prompt om iets dat bij de opdracht hoort, dan is dat genoeg, ook als vraag of heel kort, zoals "waar kun je bij helpen?" of "test mij".'),
     ...asks("taak", `- Een zin over wat de leerling zelf moet of gaat doen ("ik moet mijn team uitleggen hoe het werkt", "ik geef een presentatie") is geen "Taak"${rubric.includes("context") ? " maar context" : ""}. Er moet iets aan de assistent gevraagd worden. "Ik zoek een mail" of "ik wil een lijst van je" vraagt wel iets.`),
     `- Een nog niet ingevulde lege plek tussen [haakjes] is geen ${blank}.`,
     "- De prompt mag in elke taal zijn en wordt op dezelfde manier beoordeeld. Is hij niet in het Nederlands, zeg dan in de summary vriendelijk dat Nederlands typen ook prima is, maar niet hoeft. Dat is geen minpunt.",
-    `- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met "${OFF_TASK}" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.`,
+    `- Vergelijk de prompt eerst met de opdracht. Vraagt hij om iets heel anders, begin de summary dan met "${OFF_TASK}:" en zeg wat de opdracht wel vraagt. Noem de prompt dan niet sterk. De onderdelen beoordeel je gewoon.`,
     "- De summary noemt alleen als ontbrekend wat bij de onderdelen op false staat.",
     '- Staat er een onderdeel op false, noem de prompt dan nergens "sterk". Zeg wat al goed is en wat er nog bij moet.',
     "- De summary is hooguit 20 woorden.",
@@ -84,6 +89,49 @@ const isText = (value: unknown, max: number): value is string =>
 /** With a capital on the first word, also behind a quote mark; "3 woorden" stays as it is. */
 const capitalised = (text: string) => text.replace(/^[^\p{L}\p{N}]*\p{L}/u, (start) => start.toUpperCase());
 
+/** A limit on the length at the end of the task, as in "geef me maximaal 5 punten". */
+const LIMIT_AT_END = /(?<!\p{L})(?:maximaal|hooguit|max) \d+ \p{L}+$/iu;
+
+const DANGLING = /(?:\s+(?:in|van|met))+$/iu;
+
+/** Small words that a real sentence has: "wat", "jij", "een". A list of nouns and verbs has none. */
+const CONNECTING = new Set(
+  "de het een ik jij je jou mij me mijn wat hoe wie waar dat die voor aan over met om van in a the my to for".split(" "),
+);
+
+/** A connecting word, but not the "me" of "help me": that is what the learner asks, not how the sentence goes. */
+const hasConnecting = (marked: string) => {
+  const words = marked.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return words.some((word, i) => CONNECTING.has(word) && !(word === "me" && words[i - 1] === "help"));
+};
+
+/**
+ * "leg uit wat jij bent" is a whole sentence: four words or more that clearly ask with a verb, and at
+ * least one small connecting word. A "?" alone does not count, as "checklist ai voor werk?" asks too.
+ * Blanks are written as `[]`.
+ */
+const wholeRequest = (marked: string) =>
+  marked.trim().split(/\s+/).length >= 4 && hasConnecting(marked) && clearRequest(marked.replaceAll("?", "."));
+
+/** The lesson calls such a limit form, so it moves there when enough of the task is left. */
+function limitToForm(prompt: string, parts: CoachPart[]): CoachPart[] {
+  const task = parts.find((p) => p.id === "taak")?.quote;
+  const form = parts.find((p) => p.id === "vorm" && p.found);
+  const limit = task ? LIMIT_AT_END.exec(task) : null;
+  const before = limit ? trimQuote(limit.input.slice(0, limit.index)) : "";
+  // "Leg AI uit aan mijn team in" ends on a word that belonged to the limit.
+  const rest = trimQuote(before.replace(DANGLING, ""));
+  // Two words may stay ("Geef me"), but not when a word had to be cut as well.
+  if (!form || !limit || !/\s/.test(rest) || (rest !== before && rest.split(/\s+/).length < 3)) return parts;
+  const from = locate(prompt, limit.input)!.index + limit.index;
+  const at = form.quote ? (locate(prompt, form.quote)?.index ?? -1) : -1;
+  // One piece with the form the model quoted, when only punctuation stands between them.
+  const end = from + limit[0].length;
+  const joined = at >= end && /^[\s,;:]*$/.test(prompt.slice(end, at));
+  const quote = joined ? prompt.slice(from, at + form.quote!.length) : (form.quote ?? limit[0]);
+  return parts.map((p) => (p.id === "taak" ? { ...p, quote: rest } : p === form ? { ...p, quote } : p));
+}
+
 /** Validates the model's JSON. Ids, labels and order always come from our rubric. */
 export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   // Models sometimes wrap JSON in a code block or a sentence.
@@ -95,41 +143,66 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const answers: unknown[] = data.parts;
   const local = reviewLocally(input);
   const summary = data.summary.trim();
+  const offTask = summary.startsWith(OFF_TASK);
   // The word rules may overrule the model on the task only, and not on another task, nor on what an unfilled blank says.
   const marked = unfilledBlanks(input.prompt).reduce((rest, blank) => rest.replace(blank, "[]"), input.prompt);
   const bare = marked.replaceAll("[]", " ");
-  const seen = summary.startsWith(OFF_TASK) ? [] : reviewLocally({ ...input, prompt: bare }).parts;
-  let overruled = false;
+  const seen = offTask ? [] : reviewLocally({ ...input, prompt: bare }).parts;
   // Parts outside the rubric are ignored: only what the level asks is read.
-  const parts = rubric.map((id): CoachPart => {
+  let parts = rubric.map((id): CoachPart => {
     const same = answers.filter(isObject).filter((a) => a.id === id);
     const answer = same[0];
     if (!answer || !same.every((a) => typeof a.found === "boolean")) throw new Error(`Missing part "${id}"`);
     if (same.some((a) => a.found !== answer.found)) throw new Error(`Conflicting part "${id}"`);
-    const { label, tip } = PARTS[id];
+    const { label, tip, test, find } = PARTS[id];
+    const found = (quote: string | undefined): CoachPart => {
+      const shown = quote && trimQuote(quote);
+      return { id, label, found: true, ...(shown ? { quote: shown } : {}) };
+    };
     if (answer.found) {
       // A quote the learner did not type is dropped, so the app never shows invented text as theirs.
       // A part about the whole text ("Hele zinnen") has no piece to point at.
-      let quote = PARTS[id].find && verbatim(input.prompt.trim(), answer.quote);
+      let quote = find && verbatim(input.prompt.trim(), answer.quote);
       // A lone "leg" does not show the task; the clause around it does, if there is one.
       if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
-      return { id, label, found: true, ...(quote ? { quote } : {}) };
+      const unfilled = blankTip(quote ?? "", test);
+      return unfilled ? { id, label, found: false, tip: unfilled } : found(quote);
     }
     // The model's verdict on the task varies per call, so a match of the word rules counts there,
     // but only for a clear request: a verb in a description is not one. The form is always the
     // model's verdict, so a missing form stays missing.
     const sure = id === "taak" && clearRequest(marked) && seen.find((p) => p.id === id && p.found);
-    if (sure) {
-      overruled = true;
-      const quote = verbatim(input.prompt.trim(), sure.quote);
-      return { id, label, found: true, ...(quote ? { quote } : {}) };
-    }
-    return { id, label, found: false, tip: isText(answer.tip, 300) ? capitalised(answer.tip.trim()) : tip };
+    if (sure) return found(verbatim(input.prompt.trim(), sure.quote));
+    // The model now and then misses that a short request is a whole sentence.
+    if (id === "zin" && wholeRequest(marked)) return found(undefined);
+    return { id, label, found: false, tip: curlyQuotes(isText(answer.tip, 300) ? capitalised(answer.tip.trim()) : tip) };
   });
+  parts = limitToForm(input.prompt.trim(), parts);
+  // A prompt that asks nothing at all but has another part is not about something else: it is incomplete.
+  // A wish asks something, and whole sentences ("zin") are no part of the task.
+  const incomplete =
+    offTask &&
+    !clearRequest(marked) &&
+    !wishes(marked) &&
+    parts.some((p) => p.id !== "taak" && p.id !== "zin" && p.found) &&
+    parts.some((p) => !p.found);
+  const otherTask = offTask && !incomplete;
+  if (otherTask) {
+    const assignment = curlyQuotes(`De opdracht was: ${TASKS[input.levelId][input.persona]}`);
+    parts = parts.map((p) => (p.id === "taak" ? { id: p.id, label: p.label, found: false, tip: assignment } : p));
+  }
   const extra = data.warnings.filter((w): w is string => isText(w, 300)).slice(0, 2);
   // The privacy and blanks checks stay rule-based, so the model cannot drop them.
   const warnings = [...new Set([...local.warnings, ...extra])];
-  return { summary: honest(summary, parts, input.prompt, overruled), parts, warnings };
+  // A level without a task part (0.8, 1.1) has no part to carry the assignment, so with all ticked the heading names it.
+  const unsaid = otherTask && !rubric.includes("taak") && parts.every((p) => p.found);
+  // Without "vorm" no part carries the number the task asks for, so the heading has to.
+  const count = rubric.includes("vorm") ? null : askedCount(TASKS[input.levelId][input.persona], input.prompt);
+  const unasked = count?.asked === "no" ? count.what : undefined;
+  const title = unsaid
+    ? curlyQuotes(`${OFF_TASK}. De opdracht was: ${TASKS[input.levelId][input.persona]}`)
+    : heading(summary, otherTask, parts, input.prompt, unasked);
+  return { summary: title, parts, warnings };
 }
 
 /** What a summary can say is not there: "geen namen" or "zonder probleem" is no complaint. */
@@ -141,56 +214,32 @@ const STILL_ASKS = new RegExp(
   "iu",
 );
 
-/**
- * Words with which a model summary says that a part is missing: the missing word is followed by the
- * name of a part ("je mist een taak", "mist de “vorm”"), or a part name list comes before it ("een
- * taak en een vorm ontbreken"). "Je mist de vraag om een checklist" names no part.
- */
-const MISSING_WORD = new RegExp(
-  "(?<!\\p{L})(?:" +
-    `(?:mis|mist|missen|ontbreekt|ontbreken)(?:\\s+(?:een|de|het|je|nog|ook))*\\s+[“"‘']?(?:${PART_NAMES})(?!\\p{L})` +
-    "|" +
-    `(?:(?:een|de|het) )?[“"‘']?(?:${PART_NAMES})(?!\\p{L})(?:\\s+(?:en|of)\\s+(?:(?:een|de|het) )?[“"‘']?(?:${PART_NAMES})(?!\\p{L}))*` +
-    "\\s+(?:ontbreekt|ontbreken|mist|missen)(?!\\p{L})" +
-    ")",
-  "iu",
-);
+/** The model's remark to someone who did not type Dutch: it says that Dutch is not needed. */
+const DUTCH_REMARK =
+  /(?=.*(?<!\p{L})Nederlands(?!\p{L})).*(?<!\p{L})(?:hoeft(?: \p{L}+){0,2}? niet|niet hoeft|niet nodig|mag ook in)(?!\p{L})/iu;
 
-/** The text up to the first . ! or ?, so the words right after the off-task heading. */
-const firstSentence = (text: string) => text.split(/[.!?]/)[0];
+const OTHER_TASK = `${OFF_TASK}. Kijk nog eens wat er gevraagd wordt.`;
 
 /**
- * The summary must not contradict the list, and reading Dutch with word rules to find out goes
- * wrong both ways. So the app writes it itself while a part is missing or a blank is open, or
- * when it overruled the model, and keeps the model's words only when they cannot ask for
- * something that is there.
+ * The heading is always the app's own sentence: the model's words can contradict the list. They
+ * only pick the tone when all is there, and whether to say that Dutch is not a must. `unasked` is a
+ * number the task asks for and the prompt does not; open blanks come first.
  */
-function honest(summary: string, parts: CoachPart[], prompt: string, overruled: boolean): string {
-  // An incomplete prompt is not another task: when the first sentence says something is missing,
-  // some part is found and some is missing, the list decides the heading, so the summary cannot
-  // contradict the ticks. An off-task message whose first sentence names the task is kept as the
-  // model wrote it, also when a part is missing.
-  const incomplete =
-    summary.startsWith(OFF_TASK) &&
-    MISSING_WORD.test(firstSentence(summary)) &&
-    parts.some((p) => p.found) &&
-    parts.some((p) => !p.found);
-  // Another task: the model has to say what the task does ask, but not call the prompt strong.
-  if (summary.startsWith(OFF_TASK) && !incomplete) {
-    if (!/\bsterke?\b/i.test(summary)) return summary;
-    const kept = summary.split(/(?<=[.!?])\s+/).filter((sentence) => !/\bsterke?\b/i.test(sentence)).join(" ");
-    return kept.startsWith(OFF_TASK) ? kept : `${OFF_TASK} lees de opdracht hierboven nog eens.`;
-  }
-  const missing = parts.filter((p) => !p.found).map((p) => `“${p.label}”`);
-  if (missing.length) {
-    const start = missing.length < parts.length ? "Goed begin! " : "";
-    return `${start}Voeg nog toe: ${listed(missing)}.`;
-  }
-  if (unfilledBlanks(prompt).length) return "Goede opzet! Vul de lege plekken nog in.";
-  // An overruled model wrote its summary thinking something was missing. Only a summary that asks for
-  // nothing is kept; any other wording is replaced.
-  return overruled || !asksNothing(summary) ? `Goed gedaan! ${ALL_THERE}.` : summary;
+function heading(summary: string, otherTask: boolean, parts: CoachPart[], prompt: string, unasked?: string): string {
+  if (otherTask) return OTHER_TASK;
+  const blanks = unfilledBlanks(prompt).length > 0;
+  if (parts.some((p) => !p.found)) return missingHeading(parts, unasked && !blanks ? [unasked] : []);
+  if (blanks) return BLANKS_LEFT;
+  if (unasked) return `Bijna! Vraag ook nog om ${unasked}.`;
+  const sentences = summary.split(/(?<=[.!?])\s+/);
+  const rest = sentences.filter((sentence) => !DUTCH_REMARK.test(sentence)).join(" ");
+  const clean = asksNothing(rest) && !STILL_ASKS.test(summary);
+  const verdict = `${clean ? "Sterke prompt!" : "Goed gedaan!"} ${ALL_THERE}.`;
+  return rest === sentences.join(" ") ? verdict : `${verdict} Nederlands typen is ook prima, maar hoeft niet.`;
 }
+
+/** The text up to the first . ! or ?, where the verdict stands. */
+const firstSentence = (text: string) => text.split(/[.!?]/)[0];
 
 /** The whole word sterk or sterke. */
 const STRONG_WORD = /(?<!\p{L})sterke?(?!\p{L})/iu;
@@ -215,7 +264,7 @@ function callsStrongAndAsksNothing(summary: string): boolean {
   );
 }
 
-/** Whitelist for a summary kept when all parts are found: a clean strong verdict, or no asking word at all. */
+/** A clean strong verdict, or no asking word at all. */
 function asksNothing(summary: string): boolean {
   return callsStrongAndAsksNothing(summary) || (!ASKING_WORD.test(summary) && !STILL_ASKS.test(summary));
 }

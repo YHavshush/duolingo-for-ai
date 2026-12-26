@@ -6,6 +6,12 @@ export function verbatim(prompt: string, quote: unknown): string | undefined {
   return locate(prompt, quote.trim())?.[0];
 }
 
+/**
+ * A quote without loose punctuation at its ends and without a bullet in front; a closing full stop,
+ * "!" or "?" and closing quotes or brackets stay.
+ */
+export const trimQuote = (quote: string) => quote.replace(/^[\s,;:.!?–—•*-]+|[\s,;:–—-]+$/g, "");
+
 /** Where `piece` stands in the text as whole words, ignoring case: "leg" is not in "collega". */
 export function locate(text: string, piece: string): RegExpExecArray | null {
   const escaped = piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

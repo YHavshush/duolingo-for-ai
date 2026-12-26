@@ -1,0 +1,8 @@
+{
+  "report": "20261226T112536-hand-jouwbeurt15.md",
+  "files": {
+    "src/components/FeedbackCard.tsx": "eeb4b2ec60f1e9e2",
+    "src/components/YourTurnScreen.tsx": "197aa2aac2644bf8",
+    "src/lib/coach/local.ts": "2e4a81de5d8b8ecd"
+  }
+}

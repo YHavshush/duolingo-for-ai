@@ -7,8 +7,7 @@ import { EXAMPLES, TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
 import { track } from "@/lib/analytics";
 import type { CoachFeedback } from "@/lib/coach";
-import { reviewLocally } from "@/lib/coach/local";
-import { OFF_TASK } from "@/lib/coach/types";
+import { ALL_THERE, reviewLocally } from "@/lib/coach/local";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
 import { clearRun, readDevice, readRun, useDevice, writeRun } from "@/lib/store";
@@ -142,7 +141,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   // The text changed since the check, also by typing on while it was busy: the feedback is about the older one.
   const older = !!reviewed && prompt.trim() !== reviewed.prompt;
   const unchecked = !!prompt.trim() && prompt.trim() !== reviewed?.prompt;
-  const missing = !!feedback && (feedback.summary.startsWith(OFF_TASK) || !feedback.parts.every((p) => p.found));
+  const missing = !!feedback && !feedback.summary.includes(ALL_THERE);
   const task = TASKS[level.id][persona];
   const [pose, line] = coachSays(state, feedback, prompt.length);
   const examplePrompt = EXAMPLES[level.id] ?? turn.prompt;
@@ -334,9 +333,10 @@ function coachSays(state: "idle" | "busy" | "error", feedback: CoachFeedback | n
   if (state === "busy") return ["think", pickLine(mascotLines.reading, typed)];
   if (state === "error") return ["oops", pickLine(mascotLines.failed, typed)];
   if (!feedback) return ["idle", mascotLines.typing[0]];
-  return feedback.parts.every((p) => p.found) && !feedback.summary.startsWith(OFF_TASK)
-    ? ["proud", pickLine(mascotLines.strong, typed)]
-    : ["think", pickLine(mascotLines.improve, typed)];
+  if (feedback.summary.includes(ALL_THERE)) return ["proud", pickLine(mascotLines.strong, typed)];
+  // Encouraging headings ("Goed begin", "Goede opzet", "Bijna") get the friendly face; the rest keep the thinking one.
+  const encouraging = /^(Goed begin|Goede opzet|Bijna)/.test(feedback.summary);
+  return [encouraging ? "idle" : "think", pickLine(mascotLines.improve, typed)];
 }
 
 function SaveProgress() {

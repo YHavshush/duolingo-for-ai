@@ -1,0 +1,11 @@
+{
+  "report": "20261226T103812-hand-jouwbeurt13.md",
+  "files": {
+    "src/components/YourTurnScreen.tsx": "89b78a9bfc349da3",
+    "src/lib/coach/cloudflare.ts": "f59508e8c45f8827",
+    "src/lib/coach/local.ts": "cdfebc680218dc30",
+    "src/lib/coach/quote.ts": "ff5f9aa2a830d17d",
+    "src/lib/coach/rubric.ts": "8588be1849a7ba68",
+    "src/lib/coach/types.ts": "aa5d8b75c211e1bc"
+  }
+}
