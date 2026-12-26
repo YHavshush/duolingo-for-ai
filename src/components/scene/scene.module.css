@@ -28,7 +28,7 @@
 .say {
   left: 12px;
   top: 12px;
-  max-width: min(54%, 330px);
+  max-width: calc(100% - 24px);
   padding: 9px 14px;
   border-radius: 18px;
 }
@@ -41,10 +41,10 @@
   border-top-color: #fff;
   border-bottom: 0;
 }
-.skip {
+.skip,
+.write {
   position: absolute;
   right: 10px;
-  bottom: 10px;
   min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
@@ -53,12 +53,11 @@
   font-weight: 800;
   font-size: 1rem;
 }
-/* Nothing hangs beside the bubble in the Monday round. */
-.wide {
-  max-width: calc(100% - 24px);
+.skip {
+  bottom: 10px;
 }
-.wide ~ .reaction {
-  max-width: 76%;
+.write {
+  translate: 0 -50%;
 }
 .think {
   border-radius: 22px;
@@ -76,7 +75,7 @@
 }
 .reaction {
   width: max-content;
-  max-width: min(230px, 62%);
+  max-width: min(250px, 72%);
   padding: 6px 12px;
   border-radius: 16px;
   text-align: center;

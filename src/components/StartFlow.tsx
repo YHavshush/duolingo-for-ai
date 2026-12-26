@@ -7,7 +7,7 @@ import { brand } from "@/config/brand";
 import { track } from "@/lib/analytics";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import type { Persona } from "@/content/types";
-import { FOCUS_LEVEL, FOCUSES, type Focus } from "@/lib/focus";
+import { FOCUSES, type Focus } from "@/lib/focus";
 import { sourceOf } from "@/lib/share";
 import { firstStep, skipsWelcome } from "@/lib/start";
 import { GOALS, type Goal } from "@/lib/sync";
@@ -20,6 +20,7 @@ import { focusLabels, goalLabel, goalResults, personaLabels } from "./labels";
 import { OptionIcon, type OptionIconName } from "./OptionIcon";
 import { PlanScreen } from "./PlanScreen";
 import { StatsNotice } from "./StatsNotice";
+import { useMoreBelow } from "./MoreBelow";
 
 type Answers = { persona?: Persona; focus?: Focus; goal?: Goal };
 
@@ -68,6 +69,7 @@ export function StartFlow(props: Props) {
 
 function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
   const router = useRouter();
+  const more = useMoreBelow();
   const account = useAccount();
   const fromLanding = skip && !signedIn;
   const first = firstStep(signedIn, signedIn && !!readDevice().personaAsked, skip);
@@ -167,7 +169,8 @@ function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
           <p className="text-lg text-balance">{brand.tagline}</p>
           <BenefitList />
         </div>
-        <div className="dock">
+        {/* The soft edge only while something scrolls behind the button: else it dims the card above. */}
+        <div className={`dock ${more === "more" ? "" : "before:hidden"}`}>
           <button type="button" className="btn" onClick={() => next()}>
             Begin
           </button>
@@ -190,7 +193,7 @@ function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
   /** Picked before, seen again after going back. */
   const isChosen = (answer: Answers) => (Object.keys(answer) as (keyof Answers)[]).every((key) => answers[key] === answer[key]);
   // Right after the choice, say where it comes back.
-  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && `Dat doe je zelf in level ${FOCUS_LEVEL[answers.focus]}. Nu je tempo!`;
+  const goalLine = answers.focus === "snappen" ? "Daar beginnen we mee. Nu je tempo!" : answers.focus && "Dat ga je hier zelf doen. Nu je tempo!";
   const line = (at === 3 && goalLine) || question.line;
   return (
     <main className="flex min-h-dvh flex-col gap-6 px-5 pt-3 pb-6 snug:gap-2 snug:pb-3">
@@ -200,7 +203,7 @@ function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
           <button
             type="button"
             aria-label="Terug"
-            className="grid h-12 w-11 cursor-pointer place-items-center text-2xl text-ink-muted"
+            className="-ml-[3px] grid h-12 w-11 cursor-pointer items-center justify-items-start text-2xl text-ink-muted"
             onClick={back}
           >
             ←

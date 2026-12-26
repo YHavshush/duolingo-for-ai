@@ -298,6 +298,8 @@
   }
   .panel {
     --wide: 270px;
+    /* Side by side with their words, the colour areas are equally high. */
+    height: calc(24px + var(--wide) * 1.76);
   }
   .end {
     padding-block: 80px 48px;

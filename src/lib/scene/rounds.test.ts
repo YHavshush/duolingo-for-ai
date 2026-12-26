@@ -74,3 +74,31 @@ describe.each(ROUND_IDS)("round %s", (id) => {
     }
   });
 });
+
+describe("what the robot says with nothing to guess", () => {
+  const taart = (when: string) =>
+    ROUNDS.taart.play(`Een taart ${when}, voor 12 mensen, zonder noten, met de tekst “Hoi Sanne”`);
+
+  it("says everything is there only when nothing is left open", () => {
+    expect(taart("vrijdag om 10 uur").ready).toBe("Alles staat erin. Ik hoef niets te gokken!");
+    expect(ROUNDS.maandag.play(full("maandag")).ready).toBe("Alles staat erin. Ik hoef niets te gokken!");
+  });
+
+  it("says the given day back when it is not the party's", () => {
+    expect(taart("zaterdagmiddag om 3 uur")).toMatchObject({ guesses: [], ready: "Zaterdag dus? Oké." });
+    expect(taart("vrijdag om 15 uur")).toMatchObject({ guesses: [], ready: "Vrijdag om 15:00 dus? Oké." });
+  });
+
+  it("says it is unsure only when the nuts are the one thing it cannot place", () => {
+    const unclear = ROUNDS.taart.play("Een taart vrijdag om 10 uur, voor 12 mensen, met de tekst “Hoi Sanne”, noten: Mark");
+    expect(unclear.rows.find((r) => r.key === "Noten")?.ok).toBe(false);
+    expect(unclear.ready).toBe("Eén ding snap ik niet helemaal. Ik begin alvast.");
+    const late = ROUNDS.taart.play("Een taart zaterdag om 3 uur, voor 12 mensen, met de tekst “Hoi Sanne”, noten: Mark");
+    expect(late.ready).toBe("Zaterdag dus? Oké.");
+  });
+
+  it("promises nothing when something else is wrong", () => {
+    const long = ROUNDS.maandag.play(ROUNDS.maandag.presets[1].text);
+    expect(long).toMatchObject({ guesses: [], ready: "Oké, ik doe precies wat je zegt." });
+  });
+});

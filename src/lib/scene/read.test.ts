@@ -24,6 +24,7 @@ describe("cake assignments", () => {
     ).toMatchObject({ cake: true, text: "Hoera Sanne", count: 12, day: "vrijdag", hour: 10, taste: "choc" });
     expect(readCake("half 11").hour).toBe(10.5);
     expect(readCake("'s middags om 3 uur").hour).toBe(15);
+    expect(ROUNDS.taart.play("Taart zaterdagmiddag.").rows.find((r) => r.key === "Wanneer")!.text).toContain("14:00");
     expect(readCake("Sanne wordt 40 jaar").count).toBeNull();
     expect(readCake("taart zonder noten")).toMatchObject({ noNuts: true, wantsNuts: false });
     expect(readCake("taart met noten")).toMatchObject({ noNuts: false, wantsNuts: true });
@@ -51,7 +52,7 @@ describe("everyday phrasings", () => {
     ["Vrijdag 3 januari om 10 uur voor 12 mensen", { count: 12, hour: 10 }],
     ["Een taart van €25 met twee lagen", { count: null }],
     ["Sanne wordt 40. Taart voor 12", { count: 12 }],
-    ["Met de tekst: Gefeliciteerd, Sanne!", { text: "Gefeliciteerd, Sanne" }],
+    ["Met de tekst: Gefeliciteerd, Sanne!", { text: "Gefeliciteerd, Sanne!" }],
     ["Zet Sanne erop.", { text: "Sanne" }],
     ["Zet erop: Sanne, vrijdag om 10 uur, 12 mensen", { text: "Sanne", day: "vrijdag", count: 12 }],
     ["Tekst op de taart is Gefeliciteerd Sanne", { text: "Gefeliciteerd Sanne" }],
@@ -264,5 +265,20 @@ describe("sentences from the reviews", () => {
   it("has its own tip for nuts that were asked for", () => {
     const rows = ROUNDS.taart.play("Taart met noten voor 12 mensen, vrijdag om 10 uur, met de tekst “Hoi Sanne”").rows;
     expect(rows.find((r) => r.key === "Noten")?.tip).toContain("Mark");
+  });
+});
+
+describe("a vague remark about nuts", () => {
+  it.each([
+    "iets met noten geloof ik, weet niet meer precies",
+    "Mark had iets met noten",
+    "noten, ik weet het niet meer",
+  ])("is unclear, not a wish: %s", (line) => {
+    const order = readCake(`Regel een taart voor 12 mensen. ${line}`);
+    expect([order.noNuts, order.wantsNuts, order.unclearNuts]).toEqual([false, false, true]);
+  });
+  it("still hears a clear wish next to a doubt", () => {
+    expect(readCake("Ik weet niet precies hoe laat, maar geen noten").noNuts).toBe(true);
+    expect(readCake("Mark heeft iets met noten, hij is allergisch").noNuts).toBe(true);
   });
 });

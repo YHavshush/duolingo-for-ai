@@ -12,6 +12,7 @@ import { OFF_TASK } from "@/lib/coach/types";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
 import { useDevice } from "@/lib/store";
+import { curlyQuotes } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { ConsentSheet } from "./ConsentSheet";
 import { FeedbackCard, type Reviewed } from "./FeedbackCard";
@@ -113,7 +114,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
   return (
     // With "Verder" docked, padding under it would lift it at the end of the page.
-    <main className={`flex min-h-dvh flex-col gap-4 px-5 pt-3 ${tried ? "" : "pb-5"}`}>
+    <main className={`flex min-h-dvh flex-col gap-4 snug:gap-3 short:gap-2 px-5 pt-3 short:pt-2 ${tried ? "" : "pb-5"}`}>
       <div className="-mb-2 flex min-h-11 items-center gap-2">
         <button
           type="button"
@@ -131,14 +132,19 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         )}
       </div>
       <h1 className="text-xl">Schrijf zelf een prompt voor deze opdracht</h1>
-      <p className="card text-lg">{task}</p>
+      <p className="card text-lg">{curlyQuotes(task)}</p>
       {hasBlank(task) && blankHint}
 
       <label className="field">
         Jouw prompt
         <textarea
           ref={input}
-          className="input"
+          // On a low phone it starts at the low height and grows only with the text, so the button and the example link stay in view.
+          className={
+            prompt
+              ? "input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content] not-supports-[field-sizing:content]:snug:h-32"
+              : "input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content] not-supports-[field-sizing:content]:snug:h-20"
+          }
           rows={4}
           maxLength={4000}
           value={prompt}
@@ -151,7 +157,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       </label>
       <p className="text-sm text-ink-muted">
         {consent === false
-          ? "De app kijkt zelf naar je tekst; er gaat niets naar een AI‑dienst."
+          ? "Onze eigen server kijkt je tekst na; er gaat niets naar een AI‑dienst."
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
       {/* Once checked there is nothing to check again until the text changes. */}
@@ -167,11 +173,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       )}
       {/* After checking, the feedback card is the one headline. */}
       {!reviewed && state !== "error" && (
-        <div role="status">
+        // Not on a low phone before the check: the example button below would be out of view.
+        <div role="status" className={state === "idle" ? "snug:hidden" : undefined}>
           <MascotSays pose={pose} line={line} />
         </div>
       )}
-      <div ref={result} className="flex scroll-mt-4 scroll-mb-28 flex-col gap-4 empty:hidden">
+      <div ref={result} className="flex scroll-mt-2 scroll-mb-28 flex-col gap-4 empty:hidden">
         {state === "error" && (
           <div role="alert" className="card flex flex-col gap-3">
             <div className="flex items-center gap-3">
@@ -223,12 +230,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         <details className="card !py-2">
           <summary className="cursor-pointer py-2 font-extrabold">Extra: probeer het in je eigen AI</summary>
           <div className="mt-3 flex flex-col gap-3">
-            <p className="text-sm">{turn.intro}</p>
+            <p className="text-sm">{curlyQuotes(turn.intro)}</p>
             {prompt.trim() && <CopyButton text={prompt} label="Kopieer mijn prompt" what="je prompt" />}
             <CopyButton text={turn.prompt} label="Kopieer voorbeeld" what="het voorbeeld" />
             {turn.then && (
               <>
-                <p className="text-sm">{turn.then.text}</p>
+                <p className="text-sm">{curlyQuotes(turn.then.text)}</p>
                 {turn.then.prompt && (
                   <>
                     <Rich text={turn.then.prompt} className="quote" />

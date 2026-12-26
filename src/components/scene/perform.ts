@@ -28,7 +28,8 @@ export async function perform({ show, stage, round, outcome, uid, say }: Run) {
 
   // 1. The robot thinks aloud: every guess is heard before it is seen.
   if (!outcome.guesses.length) {
-    say("Alles staat erin. Ik hoef niets te gokken!", true);
+    say(outcome.ready, true);
+    paintRobot(svg, "idle");
     tune([520, 660, 780]);
     await show.wait(1300);
   }
@@ -248,7 +249,7 @@ function party(show: Show, svg: SVGSVGElement) {
       piece,
       [
         { transform: "none" },
-        { transform: `translate(${((i * 53) % 60) - 30}px,390px) rotate(${(i * 67) % 720}deg)` },
+        { transform: `translate(${((i * 53) % 60) - 30}px,570px) rotate(${(i * 67) % 720}deg)` },
       ],
       { duration: 1700 + ((i * 47) % 1100), delay: (i * 29) % 600, easing: "cubic-bezier(.3,.1,.7,1)" },
     );

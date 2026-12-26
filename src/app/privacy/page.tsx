@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { brand, owner } from "@/config/brand";
 import { BackLink } from "@/components/BackLink";
+import { unbroken } from "@/components/ui";
 import { KEEP_DAYS } from "@/lib/analytics/visitor";
 
 export const metadata: Metadata = { title: "Privacy" };
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function PrivacyPage() {
   return (
     <main className="flex flex-col gap-5 px-5 pt-3 pb-10">
-      <header className="flex items-center gap-3">
+      <header className="flex flex-wrap items-center gap-3">
         <BackLink />
         <h1 className="text-xl">Privacy</h1>
       </header>
@@ -18,7 +19,7 @@ export default function PrivacyPage() {
         <h2 className="text-lg">In het kort</h2>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>Zonder account blijft je voortgang op je eigen apparaat. We meten wel hoe je de app gebruikt, tenzij je dat uitzet.</li>
-          <li>Wat je typt, gaat alleen naar een AI‑dienst als jij daar ja op zegt.</li>
+          <li>{unbroken("Wat je typt, gaat alleen naar een AI-dienst als jij daar ja op zegt.")}</li>
           <li>We verkopen je gegevens niet, tonen geen advertenties en volgen je niet op andere sites.</li>
           <li>Je kunt je account zelf verwijderen, met alles wat erin staat.</li>
         </ul>
@@ -33,12 +34,11 @@ export default function PrivacyPage() {
 
       <Part title="Wat we bewaren in je account">
         <p>
-          Je e‑mailadres, je wachtwoord (versleuteld, wij kunnen het niet lezen), je voornaam als je die invult, je keuzes in de app, je XP, je reeks, hoe lang je vandaag oefende, welke extra eindes je vond, en per level wanneer je het deed en hoe goed het ging. Ook je keuze over de dagelijkse herinnering en wanneer we die stuurden. En als je ja zegt: de koppeling voor onze metingen.
+          Je e-mailadres, je wachtwoord (versleuteld, wij kunnen het niet lezen), je voornaam als je die invult, je keuzes in de app, je XP, je reeks, hoe lang je vandaag oefende, welke extra eindes je vond, en per level wanneer je het deed en hoe goed het ging. Ook je keuze over de dagelijkse herinnering en wanneer we die stuurden. En als je ja zegt: de koppeling voor onze metingen.
         </p>
-        <p>Supabase, waar je account staat, bewaart ook je IP‑adres en het type browser waarmee je inlogt.</p>
+        <p>{unbroken("Supabase, waar je account staat, bewaart ook je IP-adres en het type browser waarmee je inlogt.")}</p>
         <p>
-          Dat is nodig om je account te laten werken. We bewaren het tot je je account verwijdert. Dat kan bij Instellingen.
-          Je e‑mailadres en wachtwoord zijn verplicht voor een account. Zonder account kun je alleen het eerste level doen.
+          {unbroken("Dat is nodig om je account te laten werken. We bewaren het tot je je account verwijdert. Dat kan bij Instellingen. Je e-mailadres en wachtwoord zijn verplicht voor een account. Zonder account kun je alleen het eerste level doen.")}
         </p>
       </Part>
 
@@ -48,13 +48,13 @@ export default function PrivacyPage() {
         </p>
       </Part>
 
-      <Part title="AI‑feedback, alleen als je ja zegt">
+      <Part title="AI-feedback, alleen als je ja zegt">
         <p>
-          Bij “Jouw beurt” gaat de tekst van je prompt naar een AI‑model bij Cloudflare, samen met de opdracht en of je kantoorwerk doet of studeert. Niet je naam, je e‑mailadres of je account. Cloudflare bewaart de tekst niet na het antwoord en traint er geen AI mee.
+          {unbroken("Bij “Jouw beurt” gaat de tekst van je prompt naar een AI-model bij Cloudflare, samen met de opdracht en of je kantoorwerk doet of studeert. Niet je naam, je e-mailadres of je account. Cloudflare bewaart de tekst niet na het antwoord en traint er geen AI mee.")}{" "}
           Wij bewaren hem ook niet.
         </p>
         <p>Zeg je nee, dan kijkt onze eigen server je tekst na, zonder AI. Ook dan bewaren we hem niet.</p>
-        <p>Typ zelf liever geen namen of andere persoonsgegevens. AI‑feedback uitzetten kan altijd bij Instellingen.</p>
+        <p>{unbroken("Typ zelf liever geen namen of andere persoonsgegevens. AI-feedback uitzetten kan altijd bij Instellingen.")}</p>
       </Part>
 
       <Part title="Meten hoe de app gebruikt wordt">
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
           <li>of aanmelden en inloggen lukt en of er iets stukgaat</li>
         </ul>
         <p>
-          Dat doen we omdat we de app willen verbeteren (ons gerechtvaardigd belang). We meten nooit wat je typt, je naam of je e‑mailadres.
+          {unbroken("Dat doen we omdat we de app willen verbeteren (ons gerechtvaardigd belang). We meten nooit wat je typt, je naam of je e-mailadres.")}
         </p>
         <p>
           Je apparaat krijgt daarvoor een willekeurig nummer. Dat vervalt na {KEEP_DAYS} dagen. </p>
@@ -74,8 +74,7 @@ export default function PrivacyPage() {
           Alleen als je bij Instellingen “Help {brand.name} beter maken” aanzet, koppelen we het aan je account. Dan tellen we je op al je apparaten als één persoon, ook met wat je op dit apparaat al deed. Het nummer blijft dan bestaan tot je de koppeling uitzet of je account verwijdert. De metingen zelf worden na ongeveer een jaar gewist. Stop je met de koppeling, dan blijft wat al gemeten is tot die tijd staan, maar niet meer gekoppeld aan je account.
         </p>
         <p>
-          Je kunt het meten uitzetten bij Instellingen, op elk apparaat apart. Storingen op onze server en hoe goed de AI‑feedback werkt, tellen we
-          altijd, zonder nummer of tekst.
+          {unbroken("Je kunt het meten uitzetten bij Instellingen, op elk apparaat apart. Storingen op onze server en hoe goed de AI-feedback werkt, tellen we altijd, zonder nummer of tekst.")}
         </p>
       </Part>
 
@@ -93,21 +92,20 @@ export default function PrivacyPage() {
             <strong>Supabase</strong>: je account en voortgang. Die staan in Frankfurt.
           </li>
           <li>
-            <strong>Vercel</strong>: laat de app draaien. Onze server staat in Frankfurt, maar je verzoek kan via een ander land lopen. Vercel ziet je IP‑adres en bewaart technische logboeken kort.
+            <strong>Vercel</strong>{unbroken(": laat de app draaien. Onze server staat in Frankfurt, maar je verzoek kan via een ander land lopen. Vercel ziet je IP-adres en bewaart technische logboeken kort.")}
           </li>
           <li>
-            <strong>Cloudflare</strong>: de AI‑feedback. Kan op servers buiten Europa draaien.
+            <strong>Cloudflare</strong>{unbroken(": de AI-feedback. Kan op servers buiten Europa draaien.")}
           </li>
           <li>
             <strong>PostHog</strong>: de metingen. Die staan in Frankfurt.
           </li>
           <li>
-            <strong>Resend</strong>: verstuurt de mail. Bewaart je e‑mailadres en de mail, met je voornaam als je die invulde, 30 dagen in de Verenigde Staten.
+            <strong>Resend</strong>{unbroken(": verstuurt de mail. Bewaart je e-mailadres en de mail, met je voornaam als je die invulde, 30 dagen in de Verenigde Staten.")}
           </li>
         </ul>
         <p>
-          Deze bedrijven zijn Amerikaans of werken met Amerikaanse bedrijven. Komen gegevens buiten Europa terecht, dan
-          gelden de standaardafspraken van de Europese Commissie of het EU‑VS‑privacykader. Wil je weten wat voor welk bedrijf geldt? Mail naar <MailLink />.
+          {unbroken("Deze bedrijven zijn Amerikaans of werken met Amerikaanse bedrijven. Komen gegevens buiten Europa terecht, dan gelden de standaardafspraken van de Europese Commissie of het EU-VS-privacykader. Wil je weten wat voor welk bedrijf geldt? Mail naar")} <MailLink />.
         </p>
       </Part>
 
@@ -139,7 +137,7 @@ export default function PrivacyPage() {
 function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg">{title}</h2>
+      <h2 className="text-lg">{unbroken(title)}</h2>
       {children}
     </section>
   );

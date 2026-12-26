@@ -15,8 +15,9 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
   const wrong = grades !== null && Object.values(grades).includes(false);
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="card whitespace-pre-line leading-[2.2]" data-wrong={wrong ? "" : undefined}>
+    // Tighter on a low phone, so that all the words are in view under the sentence.
+    <div className="flex flex-col gap-5 snug:gap-2">
+      <p className="card whitespace-pre-line leading-[2.2] snug:!py-1.5 snug:leading-[2]" data-wrong={wrong ? "" : undefined}>
         {parts.map((part, i) => {
           const id = chosen[i];
           const look = !id
@@ -70,7 +71,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
         </p>
       )}
       {!checked && (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 snug:gap-2">
           {shuffled(puzzle.chips, seed).map((c) => (
             <button
               key={c.id}
@@ -88,7 +89,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
       )}
       {/* Below the words, so that they stay where they are. */}
       {!checked && chosen.length > 0 && (
-        <p className="text-sm font-bold text-ink-muted">Tik op een woord in de zin om het weg te halen.</p>
+        <p className="text-sm font-bold text-ink-muted">Weghalen? Tik op het woord in de zin.</p>
       )}
     </div>
   );

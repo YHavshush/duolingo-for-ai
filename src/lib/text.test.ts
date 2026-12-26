@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLines, asSentence, capital, comebackLine, parseTable, splitTable } from "./text";
+import { answerLines, asSentence, capital, comebackLine, parseTable, curlyLevel, splitTable, curlyQuotes } from "./text";
 
 describe("text", () => {
   it("starts with a capital, also behind a quote mark or bold", () => {
@@ -43,4 +43,16 @@ it("the line about missed questions counts one as one", () => {
   expect(comebackLine(75, 8)).toBe("Je foute vragen komen morgen terug in een korte herhaling.");
   expect(comebackLine(80, 5)).toBe("Je foute vraag komt morgen terug in een korte herhaling.");
   expect(comebackLine(0, 1)).toBe("Je foute vraag komt morgen terug in een korte herhaling.");
+});
+
+it("quote marks become curly double ones, apostrophes stay", () => {
+  expect(curlyQuotes("over 'klant A' en \"deelnemer 1\".")).toBe("over “klant A” en “deelnemer 1”.");
+  expect(curlyQuotes("Wat zijn de 4 P's? Foto's, z'n drieën, 's ochtends en 't kan.")).toBe("Wat zijn de 4 P's? Foto's, z'n drieën, 's ochtends en 't kan.");
+  expect(curlyQuotes("\"1. Geef een voorbeeld van 'plaats'.\"")).toBe("“1. Geef een voorbeeld van “plaats”.”");
+  expect(curlyQuotes("'foto's van 's avonds' (kort)")).toBe("“foto's van 's avonds” (kort)");
+});
+
+it("a level as shown keeps what the learner copies as written", () => {
+  const level = { why: "'ja'", options: [{ id: "a", text: '"nee"' }], yourTurn: { kantoor: { prompt: "Zeg 'hoi'" } } };
+  expect(curlyLevel(level)).toEqual({ why: "“ja”", options: [{ id: "a", text: "“nee”" }], yourTurn: level.yourTurn });
 });

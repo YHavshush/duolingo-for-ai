@@ -33,7 +33,7 @@ export function Rich({ text, className = "" }: { text: string; className?: strin
       </>
     );
   }
-  const lines = unquoteList(text).split("\n").map((line) => ({ line, item: /^("?)(?:- |• )(.*)$/.exec(line) }));
+  const lines = unquoteList(text).split("\n").map((line) => ({ line, item: /^(["“]?)(?:- |• )(.*)$/.exec(line) }));
   return (
     <p className={`whitespace-pre-line ${className}`}>
       {lines.map(({ line, item }, i) =>
@@ -87,21 +87,24 @@ function inline(text: string): ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
     if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) return <em key={i}>{part.slice(1, -1)}</em>;
     if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) return <q key={i}>{part.slice(1, -1)}</q>;
-    // "AI-assistent" stays in one piece at the end of a line.
-    return (
-      <Fragment key={i}>
-        {part.split(/(AI-\p{L}+)/gu).map((piece, j) =>
-          j % 2 ? (
-            <span key={j} className="whitespace-nowrap">
-              {piece}
-            </span>
-          ) : (
-            piece
-          ),
-        )}
-      </Fragment>
-    );
+    return <Fragment key={i}>{unbroken(part)}</Fragment>;
   });
+}
+
+/**
+ * "AI-assistent" and "e-mailadres" stay in one piece at the end of a line. With a plain hyphen:
+ * the non-breaking one is not in our font and looks different.
+ */
+export function unbroken(text: string): ReactNode {
+  return text.split(/((?:AI|IP|EU-VS|\be)-\p{L}+)/gu).map((piece, j) =>
+    j % 2 ? (
+      <span key={j} className="whitespace-nowrap">
+        {piece}
+      </span>
+    ) : (
+      piece
+    ),
+  );
 }
 
 /** Marks the button that was tapped, on its corner so a narrow button keeps its word on one line. */

@@ -31,7 +31,7 @@ export function paintPeople(svg: SVGSVGElement, round: Round, mood: (i: number) 
 /** A fresh stage: the room (as the outcome leaves it) with empty layers on top. */
 export function paintRoom({ svg, bubble }: Stage, round: Round, outcome: Outcome | null, uid: string) {
   const room = outcome ? outcome.room(uid) : round.emptyRoom(uid);
-  svg.innerHTML = `<g class="scene-room">${room}</g><g class="scene-people"></g>${table}<rect class="scene-dark" y="-172" width="400" height="532" fill="#0a1040" opacity="${outcome?.dark ? 0.5 : 0}"/><g class="scene-prop"></g><g class="scene-extra"></g><g class="scene-robot"></g><g class="scene-conf"></g>`;
+  svg.innerHTML = `<g class="scene-room">${room}</g><g class="scene-people"></g>${table}<rect class="scene-dark" y="-200" width="400" height="560" fill="#0a1040" opacity="${outcome?.dark ? 0.5 : 0}"/><g class="scene-prop"></g><g class="scene-extra"></g><g class="scene-robot"></g><g class="scene-conf"></g>`;
   bubble.hidden = true;
 }
 
@@ -46,7 +46,7 @@ export function paintRest(stage: Stage, round: Round, outcome: Outcome | null, u
 }
 
 /** Just above the heads of the back row, so that a bubble never covers a face. */
-const ABOVE_TEAM = 113;
+const ABOVE_TEAM = 100;
 
 /** A cake so tall that a bubble above it reaches the robot's own bubble. */
 export const isTall = ({ svg }: Stage, round: Round) =>
@@ -63,7 +63,10 @@ export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at,
   else if (at === "pieter") {
     [x, y] = [319, 236];
     fill(svg, "extra", laptop);
-  } else [x, y] = [TEAM[at][0], Math.min(ABOVE_TEAM, cakeTop)];
+  } else {
+    // The tail points straight down at the speaker; a front-row speaker sits in the gap between two back-row heads.
+    [x, y] = [TEAM[at][0], Math.min(ABOVE_TEAM, cakeTop)];
+  }
   bubble.hidden = false;
   bubble.textContent = text;
   const width = frame.clientWidth;

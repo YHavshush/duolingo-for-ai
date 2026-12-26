@@ -67,7 +67,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed, tip }: Puzz
                 role="button"
                 tabIndex={checked ? -1 : 0}
                 aria-disabled={checked || undefined}
-                className={`gap part-${puzzle.gaps[i].part} ${picks[i] ? "gap-filled" : ""} ${!checked && open === i ? "gap-open" : ""} ${grades && !grades[i] ? "gap-wrong" : ""}`}
+                className={`gap part-${puzzle.gaps[i].part} ${picks[i] ? "gap-filled" : ""} ${!checked && open === i ? "gap-open" : ""} ${grades ? (!grades[i] ? "gap-wrong" : isOwn(i) ? "gap-own" : "gap-right") : ""}`}
                 aria-label={
                   grades ? undefined : `${beforeText(gapLabels[puzzle.gaps[i].part])} ${picks[i] ? pickText(puzzle.gaps[i], picks[i]) : "leeg"}`
                 }
