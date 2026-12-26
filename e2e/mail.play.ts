@@ -108,7 +108,7 @@ test.concurrent("the mails", async () => {
 
     // A used link says so and leaves whoever is signed in alone.
     await other.goto(link);
-    await other.getByText("Deze link is voor het account uit de mail.").waitFor();
+    await other.getByText(`Je bent nu ingelogd als ${email}. Is deze link voor een ander account, dan ga je daarmee verder en log je hier uit.`).waitFor();
     await open.click();
     await other.getByText("Deze link werkt niet meer").waitFor();
     await other.goto(`${BASE}/wachtwoord`);

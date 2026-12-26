@@ -728,7 +728,7 @@ function FeedbackSheet({
         : pickLine(mascotLines.wrong, turn);
   const pose: Pose = own ? "idle" : ok ? (comeback || turn % 3 === 0 ? "cheer" : "proud") : turn % 2 ? "oops" : "think";
   return (
-    <footer className={`sheet sticky bottom-0 lg:bottom-4 lg:mb-4 lg:before:rounded-lg ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
+    <footer className={`sheet sticky bottom-0 ${own ? "sheet-own" : ok ? "sheet-ok" : "sheet-err"}`}>
       <MoreBelow />
       {question && <p className="text-sm leading-snug text-ink-muted">Vraag: {question}</p>}
       <div className="flex items-center gap-2" role="status">
