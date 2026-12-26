@@ -28,9 +28,14 @@ export function BackLink() {
           Sluiten
         </button>
         {stuck && (
-          <p role="status" className="order-last text-sm">
-            Sluit dit tabblad om verder te gaan.
-          </p>
+          <>
+            <p role="status" className="order-last text-sm">
+              Sluit dit tabblad om verder te gaan.
+            </p>
+            <Link href="/" className="textlink order-last">
+              Naar de app
+            </Link>
+          </>
         )}
       </>
     );

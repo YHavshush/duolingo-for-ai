@@ -140,7 +140,11 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         <textarea
           ref={input}
           // On a low phone it starts at the low height and grows only with the text, so the button and the example link stay in view.
-          className="input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content]"
+          className={
+            prompt
+              ? "input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content] not-supports-[field-sizing:content]:snug:h-32"
+              : "input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content] not-supports-[field-sizing:content]:snug:h-20"
+          }
           rows={4}
           maxLength={4000}
           value={prompt}
