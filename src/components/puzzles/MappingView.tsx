@@ -17,12 +17,15 @@ export function MappingView({ puzzle, answer, checked, onAnswer, seed }: PuzzleV
   // In two columns a last odd button takes the full width.
   const columns = row ? "grid-flow-col auto-cols-auto gap-2" : "grid-cols-2 gap-3 [&>:last-child:nth-child(odd)]:col-span-2";
 
+  // Under a full-width last button: its shadow takes 4 of the padding, so it gets more.
+  const lone = !row && puzzle.targets.length % 2 === 1;
+
   return (
     <ol className="flex flex-col gap-3">
       {shuffled(puzzle.items, seed).map((item) => {
         const chosen = mapping[item.id];
         return (
-          <li key={item.id} className="card flex flex-col gap-2 !p-3" data-wrong={grades && !grades[item.id] ? "" : undefined}>
+          <li key={item.id} className={`card flex flex-col gap-2 !p-3 ${lone ? "!pb-[17px]" : ""}`} data-wrong={grades && !grades[item.id] ? "" : undefined}>
             <p id={`item-${item.id}`} className="whitespace-pre-line">
               {grades && <span className="sr-only">{grades[item.id] ? "Goed beantwoord: " : "Fout beantwoord: "}</span>}
               {item.text}

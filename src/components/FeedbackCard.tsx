@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CoachFeedback } from "@/lib/coach";
 import { marks, shownQuote } from "@/lib/coach/quote";
-import { curlyQuotes } from "@/lib/text";
+import { curlyQuotes, shortQuote } from "@/lib/text";
 import { Mascot, type Pose } from "./Mascot";
 import { Rich, unbroken } from "./ui";
 
@@ -72,7 +72,7 @@ export function FeedbackCard({
               )}
               <span className="min-w-0">
                 <strong>{OWN.has(part.id) ? `Je ${part.label.toLowerCase()}` : part.label}:</strong>{" "}
-                {part.quote ? `“${shownQuote(pieces, part)}”` : "zit erin."}
+                {part.quote ? `“${shortQuote(shownQuote(pieces, part) ?? part.quote)}”` : "zit erin."}
               </span>
             </li>
           ))}

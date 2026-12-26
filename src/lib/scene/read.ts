@@ -111,9 +111,11 @@ export function readCake(raw: string): CakeOrder {
     .replace(/€ ?\d+(?:[.,]\d+)?|\d+ euro|\d+ jaar|wordt \d+/g, " ")
     .replace(new RegExp(`(?:\\d+|${ALL_NUMBERS}) (?:lagen|laagjes|kaars\\w*)`, "g"), " ");
 
+  // "half 1" and "kwart voor 1" are in the day, not after midnight.
+  const inDay = (hour: number) => (hour < 1 ? hour + 12 : hour);
   const times: [RegExp, (m: RegExpMatchArray) => number][] = [
-    [new RegExp(`kwart (voor|over) (${HOURS})(?!\\w)`), (m) => toNumber(m[2]) + (m[1] === "voor" ? -0.25 : 0.25)],
-    [new RegExp(`half (${HOURS})(?!\\w)(?: uur)?`), (m) => toNumber(m[1]) - 0.5],
+    [new RegExp(`kwart (voor|over) (${HOURS})(?!\\w)`), (m) => inDay(toNumber(m[2]) + (m[1] === "voor" ? -0.25 : 0.25))],
+    [new RegExp(`half (${HOURS})(?!\\w)(?: uur)?`), (m) => inDay(toNumber(m[1]) - 0.5)],
     [/(\d{1,2})[:.](\d{2})(?: uur)?/, (m) => Number(m[1]) + Number(m[2]) / 60],
     [new RegExp(`(?:om )?(?<!\\w)(${HOURS}) ?(?:uur|u(?!\\w))`), (m) => toNumber(m[1])],
     [new RegExp(` om (${HOURS})(?!\\w)`), (m) => toNumber(m[1])],

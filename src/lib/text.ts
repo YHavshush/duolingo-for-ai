@@ -64,3 +64,16 @@ export function curlyLevel<T>(level: T): T {
   if (!level || typeof level !== "object") return level;
   return Object.fromEntries(Object.entries(level).map(([key, value]) => [key, key === "yourTurn" ? value : curlyLevel(value)])) as T;
 }
+
+/**
+ * A quote as the feedback list shows it: a long one is cut after a whole word, with "…". Only for
+ * the screen; the text that was judged stays as it is.
+ */
+export function shortQuote(quote: string, max = 60): string {
+  const text = quote.replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max + 1);
+  const space = cut.lastIndexOf(" ");
+  // One endless word is cut where it is.
+  return `${(space > 0 ? cut.slice(0, space) : text.slice(0, max)).replace(/[\s,;:.!?–—-]+$/, "")}…`;
+}

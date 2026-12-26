@@ -15,6 +15,7 @@ import {
   walls,
   type Mood,
 } from "./draw";
+import { capital } from "../text";
 import { clock, readCake, readWeek } from "./read";
 
 export type RoundId = "taart" | "maandag";
@@ -100,6 +101,9 @@ function tally() {
   return { rows, guesses, add };
 }
 
+/** An hour as you say it, in one piece: "14 uur", or "14:30" for any other minute. */
+const spokenTime = (hour: number) => (Number.isInteger(hour) ? `${hour}\u00a0uur` : clock(hour));
+
 function playCake(text: string): Outcome {
   const order = readCake(text);
   const day = order.day ?? (order.hour !== null ? "maandag" : "dinsdag");
@@ -107,7 +111,7 @@ function playCake(text: string): Outcome {
   const count = order.count ?? 2;
   const label = order.text ?? "Taart";
   const there = day === "vrijdag" && hour >= 9 && hour <= 10.5;
-  const empty = "Er is niemand: het feestje is vrijdag om 10 uur.";
+  const empty = "Er is niemand: het feestje is vrijdag om 10\u00a0uur.";
   const rightDay = day === "vrijdag";
   const dark = hour < 7 || hour >= 19;
   const when = `${day} ${clock(hour)}`;
@@ -154,9 +158,9 @@ function playCake(text: string): Outcome {
     "Wanneer",
     there,
     there
-      ? `Op ${when}. Iedereen is er.`
+      ? `${capital(day)} om ${spokenTime(hour)}. Iedereen is er.`
       : order.day && order.hour !== null
-        ? `Op ${when}, zoals je zei. ${rightDay && hour > 10.5 ? "Er is niemand: het feestje was al om 10 uur." : empty}`
+        ? `${capital(day)} om ${spokenTime(hour)}, zoals je zei. ${rightDay && hour > 10.5 ? "Er is niemand: het feestje was al om 10\u00a0uur." : empty}`
         : order.day
           ? `Ik zag geen uur. Ik gokte: ${clock(hour)}. ${empty}`
           : order.hour !== null

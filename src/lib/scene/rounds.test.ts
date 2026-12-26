@@ -75,6 +75,26 @@ describe.each(ROUND_IDS)("round %s", (id) => {
   });
 });
 
+describe("the line about the time", () => {
+  const when = (time: string) =>
+    ROUNDS.taart.play(`Een taart ${time}, voor 12 mensen, zonder noten`).rows.find((r) => r.key === "Wanneer")?.text;
+
+  it("says a given day and hour back as you would say it", () => {
+    expect(when("vrijdag om 14 uur")).toBe("Vrijdag om 14\u00a0uur, zoals je zei. Er is niemand: het feestje was al om 10\u00a0uur.");
+    expect(when("maandag om 9 uur")).toBe("Maandag om 9\u00a0uur, zoals je zei. Er is niemand: het feestje is vrijdag om 10\u00a0uur.");
+  });
+
+  it("says the right time the same way", () => {
+    expect(when("vrijdag om 10 uur")).toBe("Vrijdag om 10\u00a0uur. Iedereen is er.");
+  });
+
+  it("handles half and quarter hours", () => {
+    expect(when("vrijdag om 14:30")).toBe("Vrijdag om 14:30, zoals je zei. Er is niemand: het feestje was al om 10\u00a0uur.");
+    expect(when("vrijdag om half negen")).toMatch(/^Vrijdag om 8:30, zoals je zei\./);
+    expect(when("vrijdag om kwart over drie 's middags")).toMatch(/^Vrijdag om 15:15, zoals je zei\./);
+  });
+});
+
 describe("what the robot says with nothing to guess", () => {
   const taart = (when: string) =>
     ROUNDS.taart.play(`Een taart ${when}, voor 12 mensen, zonder noten, met de tekst “Hoi Sanne”`);

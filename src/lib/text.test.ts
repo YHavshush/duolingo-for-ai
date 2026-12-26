@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerLines, asSentence, capital, comebackLine, parseTable, curlyLevel, splitTable, curlyQuotes } from "./text";
+import { answerLines, asSentence, capital, comebackLine, parseTable, curlyLevel, splitTable, curlyQuotes, shortQuote } from "./text";
 
 describe("text", () => {
   it("starts with a capital, also behind a quote mark or bold", () => {
@@ -55,4 +55,24 @@ it("quote marks become curly double ones, apostrophes stay", () => {
 it("a level as shown keeps what the learner copies as written", () => {
   const level = { why: "'ja'", options: [{ id: "a", text: '"nee"' }], yourTurn: { kantoor: { prompt: "Zeg 'hoi'" } } };
   expect(curlyLevel(level)).toEqual({ why: "“ja”", options: [{ id: "a", text: "“nee”" }], yourTurn: level.yourTurn });
+});
+
+describe("shortQuote", () => {
+  it("leaves a short quote as it is", () => {
+    expect(shortQuote("Vat deze berichten samen")).toBe("Vat deze berichten samen");
+    expect(shortQuote("a".repeat(60))).toBe("a".repeat(60));
+  });
+
+  it("cuts a long quote after a whole word, without loose punctuation", () => {
+    expect(shortQuote("Ik werk bij een klein team, en morgen is er overleg", 27)).toBe("Ik werk bij een klein team…");
+    expect(shortQuote("een twee drie", 8)).toBe("een twee…");
+  });
+
+  it("shows a quote over several lines on one", () => {
+    expect(shortQuote("eerste regel\ntweede regel")).toBe("eerste regel tweede regel");
+  });
+
+  it("cuts one endless word where it is", () => {
+    expect(shortQuote("a".repeat(70), 10)).toBe(`${"a".repeat(10)}…`);
+  });
 });

@@ -56,7 +56,7 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed, tip }: Puzz
   }
 
   return (
-    <div className="flex flex-col gap-4 short:gap-2">
+    <div className="flex flex-col gap-4 snug:gap-2">
       <p className="card build whitespace-pre-line" data-wrong={grades && strong + ownCount < puzzle.gaps.length ? "" : undefined}>
         {text.map((part, i) => (
           <span key={i}>
@@ -113,8 +113,8 @@ export function BuildView({ puzzle, answer, checked, onAnswer, seed, tip }: Puzz
       )}
 
       {!checked && (
-        <div ref={step} key={open} className="rise flex scroll-mb-28 flex-col gap-3 short:gap-2" role="group" aria-label={`Kies: ${gapLabels[gap.part]}`}>
-          <p className="eyebrow">
+        <div ref={step} key={open} className="rise flex scroll-mb-28 flex-col gap-3 snug:gap-2" role="group" aria-label={`Kies: ${gapLabels[gap.part]}`}>
+          <p className="eyebrow snug:-my-1">
             Stap {open + 1} van {puzzle.gaps.length}: {gapLabels[gap.part]}
           </p>
           {/* From the second step on: there it helps, and the first choice stays on a phone screen. */}

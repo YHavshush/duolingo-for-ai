@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Level } from "@/content/types";
 import { listedMoments, sectionDoneText, streakLine, type Moment, type StreakChange } from "@/lib/moments";
 import type { Progress } from "@/lib/progress";
@@ -30,6 +30,20 @@ export type Result = {
 export function ResultScreen({ level, result, onNext }: { level: Level; result: Result; onNext: () => void }) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
+  }, []);
+  // On a very low phone the cards stand further apart only while the whole screen still fits: else
+  // the reminder offer goes further behind "Verder". Watched, because the offer comes in later.
+  const cards = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = cards.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      delete el.dataset.tight;
+      // The height of the layout, which the rising cards don't change.
+      if ((el.closest("main")?.offsetHeight ?? 0) > window.innerHeight) el.dataset.tight = "";
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
   const account = useAccount();
   const check = level.kind === "check";
@@ -100,9 +114,12 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       )}
       {!check && (
         // The cards of a level, all as far apart as the ones in the list.
-        <div className="flex w-full flex-col items-center gap-5 empty:hidden short:gap-2.5">
+        <div
+          ref={cards}
+          className="group flex w-full flex-col items-center gap-5 empty:hidden short:mt-1.5 short:gap-4.5 short:data-tight:mt-0 short:data-tight:gap-2.5"
+        >
           {/* Seen as 16px: each card's lower edge takes 4 of the gap. */}
-          <MomentList moments={moments} gap="gap-5" />
+          <MomentList moments={moments} gap="gap-5 short:gap-4.5 short:group-data-tight:gap-2.5" />
           {level.outro && <p className="card text-pretty">{level.outro}</p>}
           {/* Last, so that nothing above it moves when it appears. */}
           <ReminderOffer owner={account.status === "user" ? account.email : null} />

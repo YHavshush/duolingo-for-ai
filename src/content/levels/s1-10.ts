@@ -34,6 +34,7 @@ const nietInBron = (source: string, sentences: string[], why: string) =>
   kloptDit({ question: "Tik op de zin die niet uit de bron komt.", source, sentences, correct: 3, why });
 
 const waarHoort = "zeg onder welk kopje het wél hoort. Haal je het weg of kies je een fout kopje, dan klopt het overzicht nog niet.";
+const waarHoortStudent = "zeg onder welk kopje het wél hoort. Haal je het weg of zet je er de verkeerde naam bij, dan klopt het overzicht nog niet.";
 
 export default level({
   id: "1.10",
@@ -69,9 +70,9 @@ export default level({
       beter({
         question: "Je wilt vanavond de les leren en je taken doen, zonder alles terug te lezen. Welke prompt is de beste?",
         options: [
-          "Geef de les in het kort en mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
-          "Geef de les in het kort en alle appjes op volgorde. Ik ben Lisa. Verzin niets. [tekst]",
-          "Geef alleen mijn to-do's met deadlines. Ik ben Lisa. Verzin niets. [tekst]",
+          "Geef de les in het kort en mijn to-do's met deadlines. Ik ben A. Verzin niets. [tekst]",
+          "Geef de les in het kort en alle appjes op volgorde. Ik ben A. Verzin niets. [tekst]",
+          "Geef alleen mijn to-do's met deadlines. Ik ben A. Verzin niets. [tekst]",
         ],
         correct: "a",
         outputs: [
@@ -127,12 +128,12 @@ export default level({
           says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Open:** wie doet de inleiding?"'),
           says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Anderen:** Noor maakt de enquête. **Open:** wie doet de inleiding?"'),
         ],
-        why: waarHoort,
+        why: waarHoortStudent,
       }),
     ),
     beter({
       question: "Je wilt dit volgende week weer doen. Wat kun je het best bewaren?",
-      options: ["Je goede prompt, zonder de berichten", "De berichten van deze week, zodat je ze niet kwijtraakt"],
+      options: ["Je goede prompt, zonder de berichten", "De berichten van vorige week, zodat je ze niet kwijtraakt"],
       correct: "a",
       why: "met een bewaarde prompt maak je volgende week snel een nieuw overzicht. De oude berichten heb je daar niet voor nodig. Je vaste achtergrond (zoals je rol en stijl) kun je ook in een project bewaren, zoals in level 0.8.",
     }),

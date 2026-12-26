@@ -109,7 +109,7 @@ export default level({
       per(
         beter({
           question: "Welke vaste instructie werkt over een maand nog?",
-          context: "Een maand later vraag je hulp bij je weekbericht.",
+          context: "Je stelt vandaag een vaste instructie in. Een maand later vraag je hulp bij je weekbericht.",
           options: ["Ons team doet de projecten Noord en Zuid. Antwoord in punten.", "Project Zuid loopt nu een week achter. Antwoord in punten.", "Schrijf net zo kort als gisteren. Antwoord in punten."],
           correct: "a",
           outputs: [
@@ -121,7 +121,7 @@ export default level({
         }),
         beter({
           question: "Welke vaste instructie werkt over een maand nog?",
-          context: "Een maand later vraag je waar je die dag mee moet beginnen.",
+          context: "Je stelt vandaag een vaste instructie in. Een maand later vraag je waar je die dag mee moet beginnen.",
           options: ["Daan wil woensdag de enquête versturen. Antwoord in punten.", "Ik doe met twee anderen een project marketing. Antwoord in punten.", "Leg het net zo uit als gisteren. Antwoord in punten."],
           correct: "b",
           outputs: [

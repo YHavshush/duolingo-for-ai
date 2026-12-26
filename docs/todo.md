@@ -7,9 +7,6 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - Een punt gaat pas weg met een uitkomst: opgelost, vervallen, of door Yonathan besloten. Zet het dan onder "Afgehandeld" met datum en uitkomst.
 
 ## Open
-- [ ] "Wat we meten" op een laptop: onder de knoppen 44px, opzij 20px (hand-tekst 19). Met 20px steekt de rand van "Begin" weer onder het blad uit (26 december geprobeerd). Vraagt een andere plek voor het blad.
-- [ ] Lesteksten uit hand-tekst: 1.7 uitleg spreekt vraag 3 tegen (1), 1.2 "mijn notulen" (2), 1.7 kop (7), 1.8 uitleg ChatGPT-vraag (9), 0.8 "Een maand later" (10), 1.10 student uitleg en namen (11, 12), 1.10 "deze week" (13). Voorgelegd aan Yonathan op 26 december.
-- [ ] Samen met die lesteksten (docs/ui-reviews, hand-slotpunten, 26 dec). Middel: regel over je vorige versie valt op de telefoon achter "Meer" (1); bouwvraag stap 1 toont op de telefoon maar één antwoord, het goede (2); wolkje over de klok bij de taart (3); kaarten te dicht op elkaar op het eindscherm van 360x640 (4). Laag: 5 t/m 15.
 - [ ] Jouw beurt, uit de rapporten van 25 december (`ui-review/jouw-beurt/` in de gedeelde projectmap). Ronde 1: onderdeel zonder kleur of citaat (4, 5), voorbeeldantwoord dwaalt af (6), je leest je prompt twee keer (13), een extraatje zonder kleur (14), de kop noemt "je rol" (15), "Voorbeeld bekijken" zegt niet waarvan (16).
 - [ ] Jouw beurt, latere rondes. Nakijken: via Instellingen en terug begint het level opnieuw.
 - [ ] Jouw beurt, ronde 5: in 1.3 telt een doel in gewone woorden soms niet (3).
@@ -32,8 +29,10 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] /kort: de telefoonplaatjes bij "Met voorbeelden die je kent" en "Elke dag een klein stapje" zijn ouder dan de app (terugpijl 5px naast de tekst). Geen script in de repo maakt ze; opnieuw maken. Bron: eigen controle van de gewijzigde schermen, punt 12. Ook: de gekleurde stukken bij "Je leert door te doen" raken elkaar (app: 6px ertussen), en het plan op /kort zegt 114 vragen tegen 115 in de app (kan per keuze verschillen). Bron: handcontrole lijst 2, punt 11 en twijfel 1.
 - [ ] "Jouw beurt" op 360x640 met een lange prompt: "Laat een voorbeeld zien" valt onder het scherm. Past alleen met kleinere tekst of een veld van twee regels.
 - [ ] /kort: twee telefoonplaatjes zijn onderaan midden door een tekstregel afgesneden; tussen twee regels afsnijden. Bron: handcontrole lijst 2, punt 12.
+- [ ] 1.10 student: de antwoorden zeggen nu "Ik ben A", maar de uitlegkaart zegt "Jij bent Lisa" en de groepsapp "Lisa, kun jij". Lestekst, dus wacht op Yonathan.
 
 ## Afgehandeld
+- [x] Acht lesteksten (0.8, 1.2, 1.7, 1.8 en 1.10): door Yonathan goedgekeurd en op 26 december gebouwd, samen met hand-slotpunten 1 t/m 15 (docs/ui-reviews, 26 december; punt 12 was al opgelost; daarbij ook "Wat we meten" op een laptop).
 - [x] 26 december gebouwd (hand-tekst 3 t/m 6, 8 en 14 t/m 20 behalve de maat in 19; Jouw beurt ronde 11 punten 4, 5 en 10): echte tabel in het AI-antwoord waar hij past, feedback blijft staan als "over je vorige versie", "Pas je prompt aan" als hoofdknop als er iets mist, tekstvak groeit mee, vijfde knop in 1.8, woorden in 1.7 in beeld, en de kleine punten. Bij 15 (bouwvraag) staat nu de eerste keuze heel in beeld, niet alle drie.
 - [x] Twaalf lesteksten (0.1, 0.8, 1.2, 1.7, 1.8, 1.10 en de voorbeeldantwoorden in 1.8 en 1.10): door Yonathan goedgekeurd en op 26 december gebouwd.
 - [x] `docs/known-issues.md` nagelopen op 25 december: getest wat te testen was, verouderde regels weg. Wat overblijft staat hierboven.

@@ -213,7 +213,8 @@ describe("curriculum", () => {
             const { question } = slot[persona];
             // Yonathan did not understand this heading: it does not say what to tap.
             expect(question, slot.id).not.toBe("Klopt dit?");
-            expect(question, slot.id).toMatch(/\?$|(^|[.?!:] )(Tik|Vul|Kies|Koppel|Label|Bouw)\b/);
+            // The last one is a heading Yonathan approved word for word.
+            expect(question, slot.id).toMatch(/\?$|(^|[.?!:] )(Tik|Vul|Kies|Koppel|Label|Bouw)\b|^Maak je bericht aan de assistent af$/);
           }
         }
       });

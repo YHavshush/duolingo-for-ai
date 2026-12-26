@@ -130,7 +130,7 @@ export default level({
         bouw({
           question: "Bouw de prompt. Kies bij elk vak een sterk stuk.",
           context: "Na een lang overleg wil je weten wie wat moet doen.",
-          template: "Dit zijn mijn notulen.\n___.\n___.\nZet het ___.\n[plak notulen]",
+          template: "Dit zijn de notulen van ons overleg.\n___.\n___.\nZet het ___.\n[plak notulen]",
           gaps: [
             ["taak", "Doe iets met de actiepunten", "Zet op een rij wie wat moet doen", "Haal de actiepunten eruit"],
             ["context", "Het is voor werk", "Ik moet morgen mijn team bijpraten", "Ik was er zelf niet bij"],

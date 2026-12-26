@@ -14,10 +14,10 @@ const art: Record<MomentId, { icon: ReactNode; chip: string }> = {
 };
 
 /** What this lesson unlocked, one row each. */
-export function MomentList({ moments, gap = "gap-3" }: { moments: Moment[]; gap?: string }) {
+export function MomentList({ moments, gap = "gap-3 short:gap-2.5" }: { moments: Moment[]; gap?: string }) {
   if (moments.length === 0) return null;
   return (
-    <ul className={`flex w-full flex-col text-left short:gap-2.5 ${gap}`} aria-label="Bereikt">
+    <ul className={`flex w-full flex-col text-left ${gap}`} aria-label="Bereikt">
       {moments.map((m, i) => (
         <li key={m.text} className="card rise flex items-center gap-3 !py-3 short:!py-1.5 short:text-base" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
           <span className={`chip ${art[m.id].chip}`} aria-hidden="true">

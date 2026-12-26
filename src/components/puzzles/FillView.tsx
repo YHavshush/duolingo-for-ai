@@ -17,16 +17,19 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
   return (
     // Seen as 16px: the card's lower edge takes 4 of the gap.
     <div className="flex flex-col gap-5">
-      <p className="card whitespace-pre-line leading-[2.2] snug:!py-1.5 snug:leading-[2]" data-wrong={wrong ? "" : undefined}>
+      <p
+        // Checked, the filled boxes stand 6px apart. Before that the lines stay close, so that all the words fit under it.
+        className={`card whitespace-pre-line snug:!py-1.5 ${grades ? "leading-[38px]" : "leading-[2.2] snug:leading-[2]"}`}
+        data-wrong={wrong ? "" : undefined}>
         {parts.map((part, i) => {
           const id = chosen[i];
           const look = !id
             ? "border-b-2 border-ink-muted"
             : grades
               ? grades[i]
-                ? "bg-success-soft text-success-ink"
-                : "bg-error-soft text-error-ink"
-              : "bg-accent-soft text-accent-ink";
+                ? "rounded-sm bg-success-soft text-success-ink"
+                : "rounded-sm bg-error-soft text-error-ink"
+              : "rounded-sm bg-accent-soft text-accent-ink";
           // Punctuation after a gap stays on its line.
           const [mark] = leadingPunctuation(parts[i + 1] ?? "");
           return (
@@ -36,15 +39,16 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
                 <span className="whitespace-nowrap">
                   <button
                     type="button"
-                    // Checking widens nothing: the tick or cross takes the place of the left padding (1px + 19px = 20px).
-                    className={`inline-block min-h-8 min-w-20 whitespace-normal rounded-sm align-baseline leading-8 font-extrabold ${grades ? "pl-px pr-5" : "px-5"} ${look}`}
+                    // Checking widens nothing: the tick or cross (19px) takes half of the padding on each side,
+                    // so that mark and word stand in the middle together.
+                    className={`inline-block min-h-8 min-w-20 whitespace-normal align-baseline leading-8 font-extrabold ${grades ? "px-[10.5px]" : "px-5"} ${look}`}
                     disabled={checked || !id}
                     // After checking, the content (mark and word) is the name.
                     aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
                     onClick={() => set(chosen.slice(0, i))}
                   >
                     {grades && (
-                      <span className="inline-block w-[19px]">
+                      <span className="inline-block w-[19px] text-left">
                         <Mark ok={grades[i]} />
                       </span>
                     )}
@@ -72,7 +76,7 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
         </p>
       )}
       {!checked && (
-        <div className="flex flex-wrap gap-3 snug:gap-2">
+        <div className="flex flex-wrap gap-3 snug:gap-x-2">
           {shuffled(puzzle.chips, seed).map((c) => (
             <button
               key={c.id}
