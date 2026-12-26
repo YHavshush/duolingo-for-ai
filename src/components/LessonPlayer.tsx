@@ -33,7 +33,7 @@ import { levelOf } from "@/lib/review";
 import { clearOfEdge, planScroll, wholeBlocks } from "@/lib/scroll";
 import { signal } from "@/lib/feedback";
 import { clearRun, readDevice, readRun, useDevice, useHydrated, writeDevice, writeRun } from "@/lib/store";
-import { asSentence, capital } from "@/lib/text";
+import { asSentence, capital, curlyQuotes } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { AppQuestionScreen } from "./AppQuestionScreen";
 import { CardView } from "./CardView";
@@ -438,7 +438,9 @@ export function Run({
 
   // A question in a review brings the material of its own level.
   const owner = (review && levelOf(slot.id)) || level;
-  const source = owner.source?.[persona];
+  const material = owner.source?.[persona];
+  // A level looked up for a review is as written, so its quote marks are still straight.
+  const source = material && curlyQuotes(material);
   function closeMaterial() {
     setMaterialOpen(false);
     setMaterialRead([...materialRead, owner.id]);

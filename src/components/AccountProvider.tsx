@@ -13,7 +13,8 @@ import { forgetAssistant } from "@/lib/assistant";
 import { forgetFound } from "@/lib/scene/found";
 import { dropParked, park, unpark } from "@/lib/parked";
 import { savePractice } from "@/lib/practiceSync";
-import { createClient } from "@/lib/supabase/client";
+import { openResetLink, type Checked } from "@/lib/resetLink";
+import { createClient, createSideClient } from "@/lib/supabase/client";
 import { deleteAccount } from "@/lib/account";
 import { emptyDevice, fromRows, mergeAccount, missingSettings, toProfile, toRows, type ProfileRow, type Settings } from "@/lib/sync";
 
@@ -41,8 +42,12 @@ type Account = {
   signOut: (anyway?: boolean) => Promise<void>;
   /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
   requestPasswordReset: (email: string) => Promise<void>;
-  /** Checks the token of the mailed link and signs its account in. The token works once. */
-  openResetLink: (tokenHash: string) => Promise<void>;
+  /**
+   * Checks the token of the mailed link and signs its account in. The token works once. Someone
+   * else signed in here is signed out first: unless `anyway`, throws UnsavedError when their
+   * account does not have everything yet.
+   */
+  openResetLink: (tokenHash: string, anyway?: boolean) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   /** Yes or no to one number for this account on all devices. A no removes it, so nothing measured leads back here. */
   linkStats: (on: boolean) => Promise<void>;
@@ -54,6 +59,9 @@ const SAVE_WAIT_MS = 10_000;
 
 /** The last progress is only on this device. */
 export class UnsavedError extends Error {}
+
+/** While this shows, the button signs out anyway. */
+export const UNSAVED = "Je laatste voortgang is nog niet opgeslagen. Log je nu toch uit, dan ben je die kwijt.";
 
 const Context = createContext<Account | null>(null);
 
@@ -131,6 +139,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [synced, setSynced] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const userRef = useRef<User | null>(null);
+  const checkedLink = useRef<Checked | null>(null);
   // Saves run one after the other, so an older one can never overwrite a newer one.
   const queue = useRef<Promise<void>>(Promise.resolve());
 
@@ -188,6 +197,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (!supabase) throw new Error("Accounts zijn hier nog niet ingesteld.");
       return supabase;
     };
+    async function signOut(anyway = false) {
+      // On a connection that hangs, do not wait for ever.
+      const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), SAVE_WAIT_MS));
+      if (!(await Promise.race([save(), late])) && !anyway) throw new UnsavedError();
+      const { error } = await client().auth.signOut({ scope: "local" });
+      // Without internet this device is signed out all the same.
+      if (error && (await client().auth.getSession()).data.session) throw error;
+    }
     return {
       ...auth,
       saveFailed,
@@ -245,24 +262,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const { error } = await client().auth.signInWithPassword({ email, password });
         if (error) throw error;
       },
-      async signOut(anyway = false) {
-        // On a connection that hangs, do not wait for ever.
-        const late = new Promise<false>((resolve) => setTimeout(() => resolve(false), SAVE_WAIT_MS));
-        if (!(await Promise.race([save(), late])) && !anyway) throw new UnsavedError();
-        const { error } = await client().auth.signOut({ scope: "local" });
-        // Without internet this device is signed out all the same.
-        if (error && (await client().auth.getSession()).data.session) throw error;
-      },
+      signOut,
       async requestPasswordReset(email) {
         const { error } = await client().auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/wachtwoord`,
         });
         if (error) throw error;
       },
-      async openResetLink(tokenHash) {
+      async openResetLink(tokenHash, anyway = false) {
         // Only on a tap: a mail scanner that opens the link must not use it up.
-        const { error } = await client().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
-        if (error) throw error;
+        await openResetLink({ supabase: client(), aside: createSideClient, signOut }, checkedLink, tokenHash, anyway);
         // The token works once, so it leaves the address: a reload finds the account signed in.
         window.history.replaceState(null, "", window.location.pathname);
       },

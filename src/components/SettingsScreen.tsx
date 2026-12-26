@@ -8,7 +8,7 @@ import { analyticsReady, chooseStats, statsOn } from "@/lib/analytics";
 import { usePrefs, writePrefs, type Theme } from "@/lib/prefs";
 import { useDevice, useHydrated } from "@/lib/store";
 import { GOALS } from "@/lib/sync";
-import { UnsavedError, useAccount } from "./AccountProvider";
+import { UNSAVED, UnsavedError, useAccount } from "./AccountProvider";
 import { Icon } from "./icons";
 import { personaLabels, personaShort } from "./labels";
 import { Modal } from "./Modal";
@@ -18,9 +18,6 @@ import { LINK_LABEL, LINK_SUMMARY } from "./StatsNotice";
 import { Toggle } from "./ui";
 
 const themes: Record<Theme, string> = { systeem: "Zoals je apparaat", licht: "Licht", donker: "Donker" };
-
-/** While this shows, the button signs out anyway. */
-const UNSAVED = "Je laatste voortgang is nog niet opgeslagen. Log je nu toch uit, dan ben je die kwijt.";
 
 type Sheet = "persona" | "goal" | "theme" | "link" | "delete";
 

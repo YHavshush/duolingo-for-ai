@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useAccount } from "./AccountProvider";
+import { UNSAVED, UnsavedError, useAccount } from "./AccountProvider";
 import { explain, PasswordField, shortPassword } from "./AuthForm";
 import { Mascot, type Pose } from "./Mascot";
 
@@ -42,7 +42,7 @@ export function PasswordScreen() {
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (tokenHash && code && DEAD_LINK.includes(code)) setDeadToken(tokenHash);
-      else setError(explain(e));
+      else setError(e instanceof UnsavedError ? UNSAVED : explain(e));
     }
     setBusy(false);
   }
@@ -85,7 +85,13 @@ export function PasswordScreen() {
             {error}
           </p>
         )}
-        <button type="button" className="btn" disabled={busy} onClick={() => void run(() => account.openResetLink(tokenHash), () => {})}>
+        <button
+          type="button"
+          className="btn"
+          disabled={busy}
+          // After the warning, a second tap switches all the same.
+          onClick={() => void run(() => account.openResetLink(tokenHash, error === UNSAVED), () => {})}
+        >
           {busy ? "Bezig…" : "Kies een nieuw wachtwoord"}
         </button>
       </Message>

@@ -33,6 +33,7 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] 1.10 bouwvraag: "het sterkste stuk" terwijl er meer stukken goed zijn; lestekst, wacht op akkoord van Yonathan (punt 9). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
 - [ ] 1.7: "Vul aan" zegt niet dat je je bericht aan de assistent maakt; lestekst, wacht op akkoord van Yonathan (punt 10). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
 - [ ] 0.8: de extra regel over het weekbericht lijkt een tweede vraag; lestekst, wacht op akkoord van Yonathan (punt 13). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
+- [ ] 1.7 invulvraag op een heel klein scherm (360x640): bij het openen staan de woorden grotendeels achter "Meer"; na het invullen staan ze in beeld. Op 390x664 staan ze bij openen en na invullen in beeld.
 
 ## Afgehandeld
 - [x] Landingspagina voor Luktie: op 25 december de simpele versie gekozen, op /kort (besluit van Yonathan).
@@ -41,3 +42,4 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [x] Derde ronde, punten 2, 4 t/m 7, 9, 10 en 12 t/m 15, en uit de codereview de aanhalingstekens in 1.1 en 1.6 en het waarom na een foute bouwvraag: opgelost op 25 december. De handcontrole staat hierboven.
 - [x] De drie kolommen voor dagdoel en bonuseindes op het echte Supabase-project: door Yonathan goedgekeurd en op 25 december toegepast.
 - [x] 25 december opgelost: wachtwoordlink meldt vóór het invullen dat hij verlopen is (A25), toestemmingsvel zegt wie nakijkt, robot op Jouw beurt, terugpijl, eindschermen, ruimte in 1.2 en 1.7, score bij waar of niet waar, gekrulde aanhalingstekens, chatvenster in 0.3, bonusrondes (tijd, uitroepteken, tekstwolkjes, taart) en de punten van /kort. Gast na 0.1 nagemeten: de route verspringt niet (vervallen).
+- [x] Codereview van de regel hierboven: niet alles klopte nog (rechte aanhalingstekens bij het citaatelement, herhaalmateriaal en de titel van check 0; privacylink half achter de knoppen; 1.7 woorden achter "Meer"; robot afgesneden en tekstveld onzichtbaar in de bonusrondes; gat op het eindscherm; wachtwoordlink kon de niet opgeslagen voortgang van een ander wissen). Opgelost op 26 december; nog niet met de hand bekeken door de ui-reviewer.

@@ -39,7 +39,10 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
   const streak = streakLine(result.change, result.streak) ?? `${result.streak} ${result.streak === 1 ? "dag" : "dagen"} op rij`;
   const moments = listedMoments(result.moments, check);
 
-  const pills = (
+  // A low score is no reward, and a perfect one is listed below.
+  const score = result.accuracy >= 50 && !result.perfect;
+  // Without any, no empty list: it would leave a gap.
+  const pills = (!told || score) && (
     <ul className="flex flex-wrap justify-center gap-2" aria-label="Je score">
       {!told && (
         <li className="party-pill rise delay-1">
@@ -50,8 +53,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           </span>
         </li>
       )}
-      {/* A low score is no reward, and a perfect one is listed below. */}
-      {result.accuracy >= 50 && !result.perfect && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
+      {score && <li className="party-pill rise delay-2">{result.accuracy}% in één keer goed</li>}
     </ul>
   );
 
@@ -80,7 +82,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
           <Mascot pose="cheer" className="bounce h-56 w-56 snug:h-24 snug:w-24" decorative />
           <Xp xp={result.xp} className="text-[3.75rem] leading-none snug:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
-          <div className="mt-2 snug:mt-0">{pills}</div>
+          {pills && <div className="mt-2 snug:mt-0">{pills}</div>}
           {comeback}
         </div>
       )}

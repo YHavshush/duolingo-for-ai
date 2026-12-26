@@ -447,7 +447,7 @@
   }
   /* The same marks as the quotes typed in the lessons. */
   q {
-    quotes: '"' '"';
+    quotes: "“" "”" "‘" "’";
   }
   .quote {
     background: var(--color-surface-2);

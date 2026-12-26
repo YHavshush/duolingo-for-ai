@@ -162,6 +162,12 @@ function Scene({ round }: { round: Round }) {
     }
   }
 
+  /** To the text field, which can be far below the stage. */
+  function toField() {
+    textRef.current?.focus({ preventScroll: true });
+    textRef.current?.labels[0]?.scrollIntoView({ block: "start" });
+  }
+
   const played = lastMistakes !== null;
   const won = lastMistakes === 0;
 
@@ -190,7 +196,8 @@ function Scene({ round }: { round: Round }) {
   );
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-4 pt-3 pb-10">
+    // Tighter on a low phone, so that the robot under the stage's free wall is whole.
+    <main className="flex min-h-dvh flex-col gap-4 px-4 pt-3 pb-10 snug:gap-3 snug:pt-1">
       <header className="flex items-center gap-2">
         <Link href="/" aria-label="Terug naar het pad" className="grid h-12 w-11 flex-none place-items-center text-2xl text-ink-muted">
           ←
@@ -214,6 +221,18 @@ function Scene({ round }: { round: Round }) {
           {say.text}
         </div>
         <div ref={bubbleRef} className={`${styles.bubble} ${styles.reaction}`} hidden />
+        {/* Before the first run, on the free wall: on a phone the field starts under the screen. */}
+        {!played && !busy && (
+          <button
+            type="button"
+            className={styles.write}
+            // Height 80 of the drawing is free wall in both rounds.
+            style={{ top: `${((80 + round.up) / (360 + round.up)) * 100}%` }}
+            onClick={toField}
+          >
+            Typ je opdracht <span aria-hidden="true">↓</span>
+          </button>
+        )}
         {/* The tap reaches the stage, which skips. */}
         {busy && (
           <button type="button" className={styles.skip}>
@@ -248,14 +267,7 @@ function Scene({ round }: { round: Round }) {
       {report && !won && (
         // Soft edge, so a card behind the bar never looks cut off.
         <div className="sticky bottom-0 z-10 -mx-4 bg-bg px-4 pt-2 pb-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:bg-linear-to-t before:from-bg before:to-transparent">
-          <button
-            type="button"
-            className="btn btn-sec"
-            onClick={() => {
-              textRef.current?.focus({ preventScroll: true });
-              textRef.current?.labels[0]?.scrollIntoView({ block: "start" });
-            }}
-          >
+          <button type="button" className="btn btn-sec" onClick={toField}>
             Vul je opdracht aan
           </button>
         </div>
