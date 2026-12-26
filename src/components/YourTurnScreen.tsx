@@ -137,13 +137,20 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   if (saving) return <SaveProgress />;
 
   const example = showExample || tried;
-  // Also after typing on while the check was busy: then the feedback is about the older text.
+  // The text changed since the check, also by typing on while it was busy: the feedback is about the older one.
+  const older = !!reviewed && prompt.trim() !== reviewed.prompt;
   const unchecked = !!prompt.trim() && prompt.trim() !== reviewed?.prompt;
+  const missing = !!feedback && (feedback.summary.startsWith(OFF_TASK) || !feedback.parts.every((p) => p.found));
   const task = TASKS[level.id][persona];
   const [pose, line] = coachSays(state, feedback, prompt.length);
   const examplePrompt = EXAMPLES[level.id] ?? turn.prompt;
   const check = () => (consent === null ? setAsking(true) : void review(consent));
   const blankHint = <p className="text-sm font-bold">Vul zelf in wat tussen [haakjes] staat.</p>;
+  const adjust = () => {
+    setEditing(true);
+    input.current?.scrollIntoView({ block: "center" });
+    input.current?.focus({ preventScroll: true });
+  };
 
   return (
     // With "Verder" docked, padding under it would lift it at the end of the page.
@@ -174,17 +181,16 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         <span className="relative flex">
           <textarea
             ref={input}
-            // Grows with the text. On a low phone it starts lower and stops sooner, so the button stays in view.
-            className={`input [field-sizing:content] min-h-32 max-h-80 snug:min-h-20 snug:max-h-32 ${prompt ? "not-supports-[field-sizing:content]:snug:h-32" : "not-supports-[field-sizing:content]:snug:h-20"}`}
+            // Grows with the text. On a low phone it starts lower and stops sooner, so the button stays in view;
+            // a low laptop window has no browser bars or keyboard over it, so there it may grow further.
+            className={`input [field-sizing:content] min-h-32 max-h-80 snug:min-h-20 snug:max-h-32 lg:snug:max-h-64 ${prompt ? "not-supports-[field-sizing:content]:snug:h-32" : "not-supports-[field-sizing:content]:snug:h-20"}`}
             rows={4}
             maxLength={4000}
             value={prompt}
             placeholder="Typ je prompt…"
             onScroll={(e) => setAbove(e.currentTarget.scrollTop > 4)}
-            onChange={(e) => {
-              setPrompt(e.target.value);
-              setReviewed(null);
-            }}
+            // The feedback stays: its tips are needed while changing the text.
+            onChange={(e) => setPrompt(e.target.value)}
           />
           {/* The same sign as under "Meer": there is more above this line. */}
           {above && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-6 rounded-md bg-linear-to-b from-surface to-transparent" />}
@@ -196,7 +202,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
       {/* Once checked there is nothing to check until the text changes: then it shows, but off. */}
-      {state !== "error" && (!reviewed || editing || unchecked) && (
+      {state !== "error" && (!reviewed || editing || older) && (
         <button
           type="button"
           className="btn"
@@ -205,6 +211,12 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         >
           {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
         </button>
+      )}
+      {/* The feedback is further down, out of sight after typing on. */}
+      {older && state === "idle" && (
+        <p role="status" className="text-center text-sm font-bold">
+          Feedback op je vorige versie staat hieronder <span aria-hidden="true">↓</span>
+        </p>
       )}
       {/* After checking, the feedback card is the one headline. */}
       {!reviewed && state !== "error" && (!tried || state === "busy") && (
@@ -228,17 +240,13 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
             </button>
           </div>
         )}
-        {reviewed && state !== "error" && <FeedbackCard {...reviewed} task={task} consent={consent === true} pose={pose} />}
+        {/* A new check is a new card: no example answer stays behind from the older one. */}
         {reviewed && state !== "error" && (
-          <button
-            type="button"
-            className="btn btn-sec"
-            onClick={() => {
-              setEditing(true);
-              input.current?.scrollIntoView({ block: "center" });
-              input.current?.focus({ preventScroll: true });
-            }}
-          >
+          <FeedbackCard key={reviewed.prompt} {...reviewed} older={older} task={task} consent={consent === true} pose={pose} />
+        )}
+        {/* With something missing this button is in the bar at the bottom. */}
+        {reviewed && state !== "error" && !older && !missing && (
+          <button type="button" className="btn btn-sec" onClick={adjust}>
             Pas je prompt aan
           </button>
         )}
@@ -289,9 +297,17 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       {tried && (
         <div className="sticky bottom-0 -mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <MoreBelow />
-          <button type="button" className={`btn ${unchecked ? "btn-sec" : ""}`} onClick={done}>
-            Verder
-          </button>
+          <div className="flex flex-col gap-2">
+            {/* Something is missing: changing the prompt comes first, going on stays possible. */}
+            {missing && !older && !editing && state !== "error" && (
+              <button type="button" className="btn" onClick={adjust}>
+                Pas je prompt aan
+              </button>
+            )}
+            <button type="button" className={`btn ${unchecked || missing ? "btn-sec" : ""}`} onClick={done}>
+              Verder
+            </button>
+          </div>
         </div>
       )}
       {asking && (

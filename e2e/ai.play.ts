@@ -33,9 +33,13 @@ test.skipIf(!COACH)("feedback from the real AI", async () => {
     await p.takeCard("0.1");
     for (const [name, prompt] of Object.entries(prompts)) {
       await page.locator("textarea:visible").fill(prompt);
+      // The older card stays on the screen until the new answer is there.
+      const answered = page.waitForResponse((r) => r.url().endsWith("/api/coach"), { timeout: 30_000 });
       await p.button("Check mijn prompt").click();
       const consent = page.locator("dialog[open]");
       if (await consent.count()) await consent.locator("button.btn").first().click();
+      await answered;
+      await p.button("Even kijken…").waitFor({ state: "hidden" });
       const card = page.locator("section.card:visible").first();
       await card.waitFor({ timeout: 30_000 });
       await p.look(`ai-${name}`);

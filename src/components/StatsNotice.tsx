@@ -55,8 +55,8 @@ export function StatsNotice() {
               {KEEP_DAYS} dagen en hangt niet aan je account, tenzij je daar zelf ja op zegt. De cijfers staan bij PostHog, in de EU.
             </p>
             <p className="text-sm text-ink-muted">
-              Je kunt dit altijd wijzigen bij Instellingen. Storingen op onze server en hoe snel en hoe vaak AI-feedback
-              lukt tellen we altijd, zonder nummer of tekst.
+              Je kunt dit altijd wijzigen bij Instellingen. We tellen altijd storingen op onze server en hoe snel en hoe
+              vaak AI-feedback lukt, zonder nummer of tekst.
             </p>
             <PrivacyLink />
             {/* Both answers stay in view, also on a low phone; side by side they leave the privacy link free. */}
