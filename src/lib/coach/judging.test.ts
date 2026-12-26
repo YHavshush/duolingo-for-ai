@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { TASKS } from "@/content/tasks";
+import { levels } from "@/content/levels";
+import { EXAMPLES, TASKS } from "@/content/tasks";
+import { PERSONAS } from "@/content/types";
 import { buildMessages, parseFeedback } from "./cloudflare";
-import { reviewLocally } from "./local";
+import { ALL_THERE, askedCount, BLANKS_LEFT, reviewLocally } from "./local";
 import { marks, shownQuote } from "./quote";
 import { clearRequest, RUBRICS } from "./rubric";
 import { OFF_TASK } from "./types";
@@ -134,9 +136,9 @@ describe("6. curly quotation marks", () => {
 describe("7. the heading for missing parts", () => {
   it("is plain for one and for several", () => {
     const prompt = "Vraag om een mail";
-    expect(judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary).toBe("Goed begin. Dit mist nog: je doel.");
+    expect(judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary).toBe("Goed begin. Dit mist nog: wat de lezer moet doen of weten.");
     expect(judged("1.3", prompt, "Goed.", [yes("taak"), no("context"), no("doel")]).summary).toBe(
-      "Goed begin. Dit mist nog: je context en je doel.",
+      "Goed begin. Dit mist nog: je context en wat de lezer moet doen of weten.",
     );
   });
 });
@@ -287,7 +289,7 @@ describe("12. a short heading from the simple check", () => {
   it("names the missing parts and the number in one list", () => {
     expect(local("0.1", "leg uit wat jij bent").summary).toBe("Dit mist nog: je lezer en 3 zinnen.");
     expect(local("1.3", "vergadering morgen maar verder niks").summary).toBe(
-      "Dit mist nog: wat de assistent moet doen, je context en je doel.",
+      "Dit mist nog: wat de assistent moet doen, je context en wat de lezer moet doen of weten.",
     );
     expect(local("1.4", "Geef me een tabel").summary).toBe("Dit mist nog: je context.");
   });
@@ -514,7 +516,7 @@ describe("25. “graag” after a form or a tone is no wish", () => {
   it.each([
     ["1.4", "Ik moet mijn team uitleggen hoe je een klacht registreert, in 5 punten graag", "wat de assistent moet doen"],
     ["1.4", "Ik geef maandag uitleg aan mijn team over het declaratiesysteem, graag in 5 punten", "wat de assistent moet doen"],
-    ["1.3", "Ik moet de klant mailen dat de levering later komt, kort en vriendelijk graag", "wat de assistent moet doen en je doel"],
+    ["1.3", "Ik moet de klant mailen dat de levering later komt, kort en vriendelijk graag", "wat de assistent moet doen en wat de lezer moet doen of weten"],
   ])("%s: %s", (levelId, prompt, missing) => {
     const last = levelId === "1.4" ? yes("vorm") : no("doel");
     const feedback = judged(levelId, prompt, off, [no("taak"), yes("context"), last]);
@@ -624,7 +626,7 @@ describe("31. the name of the task part", () => {
 describe("32. the simple check names what is missing as the AI path does", () => {
   it("in the same sentence", () => {
     const prompt = "Schrijf een mail aan mijn team over de planning.";
-    expect(local("1.3", prompt).summary).toBe("Dit mist nog: je doel.");
+    expect(local("1.3", prompt).summary).toBe("Dit mist nog: wat de lezer moet doen of weten.");
     // Only the simple check leaves out "Goed begin." (it cannot judge the subject); the names are the same.
     expect(local("1.3", prompt).summary).toBe(
       judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary.replace("Goed begin. ", ""),
@@ -671,7 +673,7 @@ describe("34. a word inside an unfilled blank is no part", () => {
       found: false,
       tip: "Vul [doel] nog in.",
     });
-    expect(feedback.summary).toBe("Dit mist nog: je context en je doel.");
+    expect(feedback.summary).toBe("Dit mist nog: je context en wat de lezer moet doen of weten.");
   });
 
   it("0.1: the word in [lezer] is no reader", () => {
@@ -696,5 +698,118 @@ describe("35. a whole sentence needs a small connecting word", () => {
     "uitleg AI collega, help me",
   ])("%s is telegram style and follows the model", (prompt) => {
     expect(zin(prompt).found).toBe(false);
+  });
+});
+
+describe("36. the AI path asks for the number when no part carries it", () => {
+  const about = "Kun je uitleggen wat je bent voor iemand op kantoor die nog nooit AI heeft gebruikt";
+  const all = [yes("zin"), yes("taak"), yes("lezer")];
+  const nearly = "Bijna! Vraag ook nog om 3 zinnen.";
+  const heading = (prompt: string, parts: Answer[] = all, summary = "Sterke prompt!") =>
+    judged("0.1", prompt, summary, parts).summary;
+
+  it("when all parts are there", () => {
+    expect(heading(`${about}?`)).toBe(nearly);
+  });
+
+  it("as the last item when parts are missing, as in the simple check", () => {
+    expect(heading("Kun je uitleggen wat je bent?", [yes("zin"), yes("taak"), no("lezer")])).toBe(
+      "Goed begin. Dit mist nog: je lezer en 3 zinnen.",
+    );
+    expect(heading("uitleg", [no("zin"), no("taak"), no("lezer")])).toBe(
+      "Dit mist nog: hele zinnen, wat de assistent moet doen, je lezer en 3 zinnen.",
+    );
+  });
+
+  it.each(["in één zin", "kort", "in een paar zinnen"])("still asks for 3 sentences with “%s”", (length) => {
+    expect(heading(`${about}, ${length}?`)).toBe(nearly);
+  });
+
+  it.each([
+    "in 3 zinnen",
+    "in drie zinnen",
+    "in drie korte zinnen",
+    "kort: drie zinnen",
+    "three sentences",
+    "3 sentences",
+    "in Three short sentences",
+    "a three-sentence answer",
+    "ten sentences",
+    "in 3 punten",
+  ])("says nothing about the number with “%s”", (length) => {
+    expect(heading(`${about}, ${length}?`)).toBe(strong);
+  });
+
+  it.each(["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"])(
+    "cannot tell what “%s sentences” asks, so claims nothing",
+    (number) => {
+      expect(askedCount(TASKS["0.1"].kantoor, `Explain it in ${number} sentences`)?.asked).not.toBe("no");
+    },
+  );
+
+  it.each(["ten behoeve van een nieuwe collega", "ten minste voor een nieuwe collega", "ten eerste is dat handig"])(
+    "does not read the Dutch “%s” as a number",
+    (words) => {
+      expect(heading(`${about}, ${words}?`)).toBe(nearly);
+    },
+  );
+
+  it("keeps the heading with blanks open", () => {
+    const prompt = `${about}, zoals bij [onderwerp]?`;
+    expect(heading(prompt)).toBe(BLANKS_LEFT);
+    expect(heading(prompt, [yes("zin"), yes("taak"), no("lezer")])).toBe("Goed begin. Dit mist nog: je lezer.");
+  });
+
+  it("keeps the heading for another task", () => {
+    const off = "Dit past nog niet bij de opdracht: vraag om uitleg.";
+    expect(heading("Geef me een recept voor lasagne voor mijn team.", all, off)).toBe(otherTask);
+  });
+
+  it("leaves the number to the model when the level has “vorm”", () => {
+    const prompt = "Ik werk op kantoor. Waarmee kun je mij deze week helpen?";
+    expect(judged("0.2", prompt, "Sterke prompt!", [yes("taak"), yes("context"), yes("vorm")]).summary).toBe(strong);
+  });
+
+  /** Every level and persona where only the heading can ask for the number. */
+  const unsaid = levels.flatMap((level) =>
+    PERSONAS.filter((persona) => !RUBRICS[level.id].includes("vorm") && askedCount(TASKS[level.id][persona], "")).map(
+      (persona) => ({ level, persona, name: `${level.id} ${persona}` }),
+    ),
+  );
+
+  it("touches these levels", () => {
+    expect(unsaid.map((u) => u.name)).toEqual([
+      "0.1 kantoor",
+      "0.1 student",
+      "1.1 kantoor",
+      "1.1 student",
+      "1.2 kantoor",
+      "1.2 student",
+      "1.5 student",
+    ]);
+  });
+
+  it.each(unsaid)("the example of $name asks for the number", ({ level, persona }) => {
+    const example = EXAMPLES[level.id] ?? level.yourTurn[persona].prompt;
+    expect(askedCount(TASKS[level.id][persona], example)?.asked).toBe("yes");
+  });
+});
+
+describe("37. only a heading that says all is there makes the robot proud", () => {
+  const about = "Kun je uitleggen wat je bent voor iemand op kantoor die nog nooit AI heeft gebruikt";
+
+  it("says so in both coaches when nothing is left", () => {
+    const parts = [yes("zin"), yes("taak"), yes("lezer")];
+    expect(judged("0.1", `${about}, in 3 zinnen?`, "Sterke prompt!", parts).summary).toContain(ALL_THERE);
+    expect(judged("0.1", `${about}, in 3 zinnen?`, "Goed, maar nog niet.", parts).summary).toContain(ALL_THERE);
+    expect(local("0.1", `${about}, in 3 zinnen?`).summary).toContain(ALL_THERE);
+  });
+
+  it("does not say so while the number is not asked", () => {
+    const parts = [yes("zin"), yes("taak"), yes("lezer")];
+    expect(judged("0.1", `${about}?`, "Sterke prompt!", parts).summary).not.toContain(ALL_THERE);
+    expect(local("0.1", `${about}?`).parts.every((p) => p.found)).toBe(true);
+    expect(local("0.1", `${about}?`).summary).toBe("Vraag ook nog om 3 zinnen. Kijk zelf of het bij de opdracht past.");
+    expect(local("0.1", `${about}?`).summary).not.toContain(ALL_THERE);
   });
 });

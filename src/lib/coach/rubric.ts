@@ -276,7 +276,7 @@ export const PARTS: Record<PartId, Part> = {
   },
   doel: {
     label: "Doel",
-    name: "je doel",
+    name: "wat de lezer moet doen of weten",
     tip: "Zeg waar het voor is: wat moet de lezer doen of weten?",
     examples: '"Ik wil dat mijn team weet wat er verandert." of "om te kiezen welke offerte we nemen"',
     ...has([word("ik wil dat|we willen dat|zodat|om te|waarom"), "[.?!;,\\n]"], [word("doel"), "[.?!;\\n]"],

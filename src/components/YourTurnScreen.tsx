@@ -7,8 +7,7 @@ import { EXAMPLES, TASKS } from "@/content/tasks";
 import type { Level, Persona } from "@/content/types";
 import { track } from "@/lib/analytics";
 import type { CoachFeedback } from "@/lib/coach";
-import { BLANKS_LEFT, reviewLocally } from "@/lib/coach/local";
-import { OFF_TASK } from "@/lib/coach/types";
+import { ALL_THERE, reviewLocally } from "@/lib/coach/local";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
 import { clearRun, readDevice, readRun, useDevice, writeRun } from "@/lib/store";
@@ -313,7 +312,7 @@ function coachSays(state: "idle" | "busy" | "error", feedback: CoachFeedback | n
   if (state === "busy") return ["think", pickLine(mascotLines.reading, typed)];
   if (state === "error") return ["oops", pickLine(mascotLines.failed, typed)];
   if (!feedback) return ["idle", mascotLines.typing[0]];
-  return feedback.parts.every((p) => p.found) && !feedback.summary.startsWith(OFF_TASK) && feedback.summary !== BLANKS_LEFT
+  return feedback.summary.includes(ALL_THERE)
     ? ["proud", pickLine(mascotLines.strong, typed)]
     : ["think", pickLine(mascotLines.improve, typed)];
 }

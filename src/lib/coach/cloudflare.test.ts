@@ -101,7 +101,7 @@ describe("cloudflare coach", () => {
     const answer = async (summary: string, lezer: boolean) => {
       const parts = [{ id: "zin", found: true }, { id: "taak", found: true }, { id: "lezer", found: lezer }];
       fetchMock.mockResolvedValue(reply(JSON.stringify({ summary, parts, warnings: [] })));
-      return (await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt: "Kun je uitleggen wat AI is?" })).summary;
+      return (await getCoach().review({ levelId: "0.1", persona: "kantoor", prompt: "Kun je in 3 zinnen uitleggen wat AI is?" })).summary;
     };
     expect(await answer("Dit is een sterke prompt.", false)).toBe("Goed begin. Dit mist nog: je lezer.");
     expect(await answer("Dit is een sterke prompt.", true)).toBe(strong);

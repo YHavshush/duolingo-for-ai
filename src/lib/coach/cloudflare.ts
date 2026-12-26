@@ -8,7 +8,7 @@ import { getLevel } from "@/content/levels";
 import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
 import { curlyQuotes } from "@/lib/text";
-import { ALL_THERE, blankTip, BLANKS_LEFT, missingHeading, quoteAround, reviewLocally, unfilledBlanks } from "./local";
+import { ALL_THERE, askedCount, blankTip, BLANKS_LEFT, missingHeading, quoteAround, reviewLocally, unfilledBlanks } from "./local";
 import { locate, trimQuote, verbatim } from "./quote";
 import { clearRequest, PARTS, RUBRICS, wishes, type PartId } from "./rubric";
 import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
@@ -196,9 +196,12 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
   const warnings = [...new Set([...local.warnings, ...extra])];
   // A level without a task part (0.8, 1.1) has no part to carry the assignment, so with all ticked the heading names it.
   const unsaid = otherTask && !rubric.includes("taak") && parts.every((p) => p.found);
+  // Without "vorm" no part carries the number the task asks for, so the heading has to.
+  const count = rubric.includes("vorm") ? null : askedCount(TASKS[input.levelId][input.persona], input.prompt);
+  const unasked = count?.asked === "no" ? count.what : undefined;
   const title = unsaid
     ? curlyQuotes(`${OFF_TASK}. De opdracht was: ${TASKS[input.levelId][input.persona]}`)
-    : heading(summary, otherTask, parts, input.prompt);
+    : heading(summary, otherTask, parts, input.prompt, unasked);
   return { summary: title, parts, warnings };
 }
 
@@ -219,12 +222,15 @@ const OTHER_TASK = `${OFF_TASK}. Kijk nog eens wat er gevraagd wordt.`;
 
 /**
  * The heading is always the app's own sentence: the model's words can contradict the list. They
- * only pick the tone when all is there, and whether to say that Dutch is not a must.
+ * only pick the tone when all is there, and whether to say that Dutch is not a must. `unasked` is a
+ * number the task asks for and the prompt does not; open blanks come first.
  */
-function heading(summary: string, otherTask: boolean, parts: CoachPart[], prompt: string): string {
+function heading(summary: string, otherTask: boolean, parts: CoachPart[], prompt: string, unasked?: string): string {
   if (otherTask) return OTHER_TASK;
-  if (parts.some((p) => !p.found)) return missingHeading(parts);
-  if (unfilledBlanks(prompt).length) return BLANKS_LEFT;
+  const blanks = unfilledBlanks(prompt).length > 0;
+  if (parts.some((p) => !p.found)) return missingHeading(parts, unasked && !blanks ? [unasked] : []);
+  if (blanks) return BLANKS_LEFT;
+  if (unasked) return `Bijna! Vraag ook nog om ${unasked}.`;
   const sentences = summary.split(/(?<=[.!?])\s+/);
   const rest = sentences.filter((sentence) => !DUTCH_REMARK.test(sentence)).join(" ");
   const clean = asksNothing(rest) && !STILL_ASKS.test(summary);

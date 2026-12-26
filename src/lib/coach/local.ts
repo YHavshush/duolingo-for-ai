@@ -80,10 +80,14 @@ function warnings(prompt: string): string[] {
 /** "2" to "10", as people also write them. */
 const NUMBERS = ["twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien"];
 
+/** The same in English, which a prompt may use. "ten" is also Dutch ("ten minste"), so only before what is counted. */
+const ENGLISH_NUMBER = /(?<![\p{L}\p{N}])(?:two|three|four|five|six|seven|eight|nine|ten(?= (?:\p{L}+ )?(?:sentences|lines|words|points|bullets|questions)(?!\p{L})))(?![\p{L}\p{N}])/iu;
+
 /**
  * What a task counts ("3 zinnen"), and whether the prompt asks for it: "yes", "no" when the number
- * is nowhere in it, "unsure" when the number is there for something else. Null when the task asks the
- * assistant for no number: one before "vraag" or "laat" ("Noem 3 taken") is what the learner lists.
+ * is nowhere in it, "unsure" when the number is there for something else or the prompt has an English
+ * number. Null when the task asks the assistant for no number: one before "vraag" or "laat" ("Noem 3
+ * taken") is what the learner lists.
  */
 export function askedCount(task: string, prompt: string): { what: string; asked: "yes" | "no" | "unsure" } | null {
   const from = task.search(/(?<!\p{L})(?:vraag|laat)(?!\p{L})/iu);
@@ -96,13 +100,13 @@ export function askedCount(task: string, prompt: string): { what: string; asked:
   const number = `(?<![\\p{L}\\p{N}])(?:${[value, NUMBERS[value - 2]].filter(Boolean).join("|")})(?![\\p{L}\\p{N}])`;
   const asked = new RegExp(`${number}[ -]?(?:\\p{L}+ )?${noun}`, "iu").test(prompt)
     ? "yes"
-    : new RegExp(number, "iu").test(prompt)
+    : new RegExp(number, "iu").test(prompt) || ENGLISH_NUMBER.test(prompt)
       ? "unsure"
       : "no";
   return { what: `${count} ${noun}`, asked };
 }
 
-/** Said by both coaches when no part is missing. */
+/** Said by both coaches when nothing is left to do; only then is the robot proud. */
 export const ALL_THERE = "Alles zit erin";
 
 const listed = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " en $1");
