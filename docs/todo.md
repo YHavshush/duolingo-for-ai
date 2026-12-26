@@ -9,6 +9,7 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 ## Open
 - [ ] Twaalf lesteksten (0.1, 0.8, 1.2, 1.7, 1.8, 1.10 en de ingekorte voorbeeldantwoorden, C8): voorstel oud naast nieuw staat klaar (https://claude.ai/artifact/1URU8WGLucvD3DtiqUgKyn). Wacht op Yonathan.
 - [ ] Hele app nog één keer doorlopen, zodra de nieuwe beoordelingsregels van de AI in de testversie staan. Neem mee wat nog niet bekeken is: echte AI-feedback, 1.9, 1.10 en de eindschermen in donker.
+- [ ] Volgende ronde, samen met de lesteksten (docs/ui-reviews, hand-lijst4, 26 dec). Middel: het antwoordpaneel zweeft op een laptop bij een korte vraag 97px boven de rand met rechte onderhoeken. Laag: punten 2 t/m 8, en de ballon van de robot die na de taart boven beeld valt.
 - [ ] Blad "Wat we meten" op een laptop: onder het witte vlak steekt een donker randje van "Begin" uit (hand-lijst3, punt 14).
 - [ ] Eigen check van de app (zonder AI): negen kleine missers in taak en lezer, hand10-33, 54, 55, 59, 60, 63, 66, 67 en 68, en "maken voor klant weet niet hoe" als taak. Na de nieuwe beoordelingsregels van de AI.
 - [ ] Live gaan op luktie.nl, of een andere manier waarop testers binnenkomen. Wacht op Yonathan. Daarbij: uurschema voor herinneringen aanzetten en de adressen in Supabase nakijken (`docs/known-issues.md`, "E-mail").
