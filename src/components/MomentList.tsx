@@ -23,7 +23,7 @@ export function MomentList({ moments }: { moments: Moment[] }) {
           <span className={`chip ${art[m.id].chip}`} aria-hidden="true">
             {art[m.id].icon}
           </span>
-          <span className="min-w-0 font-extrabold leading-snug">{m.text}</span>
+          <span className="min-w-0 font-extrabold leading-snug text-pretty">{m.text}</span>
         </li>
       ))}
     </ul>

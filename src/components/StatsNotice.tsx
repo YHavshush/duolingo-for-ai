@@ -58,19 +58,22 @@ export function StatsNotice() {
               lukt tellen we altijd, zonder nummer of tekst.
             </p>
             <PrivacyLink />
-            <button type="button" className="btn" onClick={() => setOpen(false)}>
-              Prima
-            </button>
-            <button
-              type="button"
-              className="btn btn-sec"
-              onClick={() => {
-                chooseStats(false);
-                setOpen(false);
-              }}
-            >
-              Liever niet
-            </button>
+            {/* Both answers stay in view, also on a low phone. */}
+            <div className="modal-dock flex flex-col gap-3">
+              <button type="button" className="btn" onClick={() => setOpen(false)}>
+                Prima
+              </button>
+              <button
+                type="button"
+                className="btn btn-sec"
+                onClick={() => {
+                  chooseStats(false);
+                  setOpen(false);
+                }}
+              >
+                Liever niet
+              </button>
+            </div>
           </Modal>
         </div>
       )}

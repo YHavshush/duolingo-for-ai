@@ -37,3 +37,9 @@ export async function shareApp(origin: string): Promise<ShareResult> {
     return "failed";
   }
 }
+
+/** A link into the app that keeps the source the visitor arrived with; anything else is dropped. */
+export function withSource(link: string, search: string): string {
+  const via = sourceOf(search);
+  return via ? `${link}${link.includes("?") ? "&" : "?"}via=${via}` : link;
+}

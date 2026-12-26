@@ -56,7 +56,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
       {/* Always tappable, so the text field is a real choice even when it is not listed. */}
       <button
         type="button"
-        className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center rounded-full border-2 px-2 text-sm text-ink-muted ${lookOf("input")}`}
+        className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center rounded-full border-2 px-1 text-sm text-ink-muted ${lookOf("input")}`}
         disabled={checked}
         aria-pressed={chosen === "input"}
         aria-label="Tekstvak"
@@ -84,13 +84,12 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
     );
   }
 
-  // Wider than the text column, so the labels of the wide screen stay on one line.
   return (
-    <div className="-mx-2 flex min-h-96 short:min-h-80 gap-2 rounded-lg border-4 border-border bg-bg p-2">
-      <div className="flex w-36 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 leading-tight">
+    <div className="flex min-h-96 short:min-h-80 gap-1.5 rounded-lg border-4 border-border bg-bg p-1.5">
+      <div className="flex w-35 flex-none flex-col gap-2 rounded-md bg-surface-2 p-1.5 leading-tight">
         {spot("new-chat", "text-left !px-2")}
         {spot("history", "text-left !px-2")}
-        {spot("history-item", "text-left !px-2")}
+        {spot("history-item", "text-left !px-1.5")}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex justify-start">{spot("model-picker")}</div>

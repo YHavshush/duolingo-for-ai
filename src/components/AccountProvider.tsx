@@ -41,8 +41,9 @@ type Account = {
   signOut: (anyway?: boolean) => Promise<void>;
   /** Mails a link to /wachtwoord. Succeeds too when there is no account with this address. */
   requestPasswordReset: (email: string) => Promise<void>;
-  /** With the token from the mailed link, that link's account is signed in first. */
-  updatePassword: (password: string, tokenHash?: string | null) => Promise<void>;
+  /** Checks the token of the mailed link and signs its account in. The token works once. */
+  openResetLink: (tokenHash: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   /** Yes or no to one number for this account on all devices. A no removes it, so nothing measured leads back here. */
   linkStats: (on: boolean) => Promise<void>;
   /** Removes the account and everything in it, and empties this device. */
@@ -258,14 +259,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         });
         if (error) throw error;
       },
-      async updatePassword(password, tokenHash) {
-        // Only now, on submit: a mail scanner that opens the link must not use it up.
-        if (tokenHash) {
-          const verified = await client().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
-          if (verified.error) throw verified.error;
-          // The token works once, so it leaves the address: a second try does not send it again.
-          window.history.replaceState(null, "", window.location.pathname);
-        }
+      async openResetLink(tokenHash) {
+        // Only on a tap: a mail scanner that opens the link must not use it up.
+        const { error } = await client().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+        if (error) throw error;
+        // The token works once, so it leaves the address: a reload finds the account signed in.
+        window.history.replaceState(null, "", window.location.pathname);
+      },
+      async updatePassword(password) {
         const { error } = await client().auth.updateUser({ password });
         if (error) throw error;
       },

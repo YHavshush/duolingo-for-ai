@@ -210,7 +210,7 @@ function Scene({ round }: { round: Round }) {
           role="img"
           aria-label="Kantoor met een blauwe robot en een team collega's"
         />
-        <div className={`${styles.bubble} ${styles.say} ${round.id === "maandag" ? styles.wide : ""} ${say.thinking ? styles.think : ""}`} role="status" hidden={!say.text}>
+        <div className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""}`} role="status" hidden={!say.text}>
           {say.text}
         </div>
         <div ref={bubbleRef} className={`${styles.bubble} ${styles.reaction}`} hidden />

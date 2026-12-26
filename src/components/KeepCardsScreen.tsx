@@ -11,6 +11,7 @@ import { KeepCard } from "./KeepCard";
 import { KeepIcon } from "./KeepIcon";
 import { MascotSays } from "./MascotSays";
 import { Modal } from "./Modal";
+import { curlyLevel } from "@/lib/text";
 
 /** All cards of the finished levels, to read again. */
 export function KeepCardsScreen() {
@@ -40,7 +41,7 @@ export function KeepCardsScreen() {
     window.history.back();
   }
 
-  const all = levels.filter((l) => l.remember);
+  const all = levels.filter((l) => l.remember).map(curlyLevel);
   const has = (l: Level) => progress.completed[l.id] !== undefined;
   const count = all.filter(has).length;
 

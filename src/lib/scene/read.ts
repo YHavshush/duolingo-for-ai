@@ -64,6 +64,8 @@ export type CakeOrder = {
   day: string | null;
   /** Hours since midnight, 9.5 is half past nine. */
   hour: number | null;
+  /** “middag” was said, so a guessed hour is one in the afternoon. */
+  afternoon: boolean;
   noNuts: boolean;
   wantsNuts: boolean;
   /** Nuts are mentioned, but not clearly for or against. */
@@ -96,7 +98,8 @@ export function readCake(raw: string): CakeOrder {
     const match = rest.match(pattern);
     const found = match?.[1].trim();
     if (!match || !found) continue;
-    label = found;
+    // An exclamation mark right after the words belongs to them.
+    label = rest[rest.indexOf(found, match.index) + found.length] === "!" ? `${found}!` : found;
     rest = rest.replace(match[0], " ");
     break;
   }
@@ -154,6 +157,7 @@ export function readCake(raw: string): CakeOrder {
     count,
     day,
     hour,
+    afternoon: /(?<!voor)middag/.test(rest),
     noNuts,
     wantsNuts,
     unclearNuts: !noNuts && !wantsNuts && new RegExp(nuts).test(rest),

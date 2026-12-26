@@ -602,6 +602,7 @@ export function Run({
           folded={folded}
           picked={hiddenPick && (numbered ? `zin ${hiddenPick}` : hiddenPick)}
           right={hiddenRight && (numbered ? nameSentence(puzzle.question, hiddenRight) : `Goed is ${hiddenRight}.`)}
+          score={!checked.ok && !!answer && puzzle.type === "waar-of-niet-waar" ? scoreLine(gradeItems(puzzle, answer)) : null}
           onNext={next}
         />
       ) : (
@@ -685,6 +686,7 @@ function FeedbackSheet({
   folded,
   picked,
   right,
+  score,
   onNext,
 }: {
   ok: boolean;
@@ -706,6 +708,8 @@ function FeedbackSheet({
   picked: string | null;
   /** Names the right answer, when that one is out of view after a mistake. */
   right: string | null;
+  /** Several statements in one question: how many were right. The second mistake can be out of view. */
+  score: string | null;
   onNext: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -737,12 +741,13 @@ function FeedbackSheet({
           </button>
         )}
       </div>
+      {score && <p className="font-extrabold">{score}</p>}
       {(picked || right) && (
         <p className="font-extrabold">{[picked && `Jij koos ${picked}.`, right].filter(Boolean).join(" ")}</p>
       )}
       {better.length > 0 ? (
         // Never cut off: this is the answer to their own mistake.
-        <div className="sheet-text flex max-h-none flex-col gap-1">
+        <div className="sheet-text flex max-h-none flex-col gap-3">
           {better.map(({ label, text }) => (
             <p key={label}>
               <strong>Sterker ({label}):</strong> {text}
@@ -771,6 +776,11 @@ function FeedbackSheet({
     </footer>
   );
 }
+
+const scoreLine = (grades: Record<string, boolean>) => {
+  const all = Object.values(grades);
+  return `${all.filter(Boolean).length} van de ${all.length} goed`;
+};
 
 /** The one-line "waarom". True/false explains every statement in the list itself. */
 function whyOf(puzzle: Puzzle): string | null {

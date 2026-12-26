@@ -14,7 +14,7 @@ export function PlanScreen({ goal, focus, onBack, onStart }: { goal: Goal; focus
   ];
   return (
     <main className="flex min-h-dvh flex-col gap-3 px-5 pt-2 text-center snug:gap-1 short:gap-2">
-      <button type="button" aria-label="Terug" className="grid h-12 w-11 snug:h-10 short:h-9 cursor-pointer items-center justify-items-start text-2xl text-ink-muted" onClick={onBack}>
+      <button type="button" aria-label="Terug" className="-ml-[3px] grid h-12 w-11 snug:h-10 short:h-9 cursor-pointer items-center justify-items-start text-2xl text-ink-muted" onClick={onBack}>
         ←
       </button>
       <div className="rise my-auto flex flex-col gap-3 snug:gap-2 lg:mb-0">

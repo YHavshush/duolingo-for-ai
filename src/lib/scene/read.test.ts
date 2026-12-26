@@ -24,6 +24,7 @@ describe("cake assignments", () => {
     ).toMatchObject({ cake: true, text: "Hoera Sanne", count: 12, day: "vrijdag", hour: 10, taste: "choc" });
     expect(readCake("half 11").hour).toBe(10.5);
     expect(readCake("'s middags om 3 uur").hour).toBe(15);
+    expect(ROUNDS.taart.play("Taart zaterdagmiddag.").rows.find((r) => r.key === "Wanneer")!.text).toContain("14:00");
     expect(readCake("Sanne wordt 40 jaar").count).toBeNull();
     expect(readCake("taart zonder noten")).toMatchObject({ noNuts: true, wantsNuts: false });
     expect(readCake("taart met noten")).toMatchObject({ noNuts: false, wantsNuts: true });
@@ -51,7 +52,7 @@ describe("everyday phrasings", () => {
     ["Vrijdag 3 januari om 10 uur voor 12 mensen", { count: 12, hour: 10 }],
     ["Een taart van €25 met twee lagen", { count: null }],
     ["Sanne wordt 40. Taart voor 12", { count: 12 }],
-    ["Met de tekst: Gefeliciteerd, Sanne!", { text: "Gefeliciteerd, Sanne" }],
+    ["Met de tekst: Gefeliciteerd, Sanne!", { text: "Gefeliciteerd, Sanne!" }],
     ["Zet Sanne erop.", { text: "Sanne" }],
     ["Zet erop: Sanne, vrijdag om 10 uur, 12 mensen", { text: "Sanne", day: "vrijdag", count: 12 }],
     ["Tekst op de taart is Gefeliciteerd Sanne", { text: "Gefeliciteerd Sanne" }],

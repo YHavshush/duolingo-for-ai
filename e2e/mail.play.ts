@@ -90,7 +90,16 @@ test.concurrent("the mails", async () => {
     await other.screenshot({ path: `${OUT}/${p.setup.name}/password-mail.jpg`, type: "jpeg" });
     const link = /href="([^"]*token_hash[^"]*)"/.exec(HTML)![1].replaceAll("&amp;", "&");
     await other.goto(link);
-    await other.getByText("Kies een nieuw wachtwoord").waitFor();
+    // One button first: opening the link does not use it up, so a second opening still works.
+    const open = other.getByRole("button", { name: "Kies een nieuw wachtwoord" });
+    await open.waitFor();
+    expect(await other.locator("input[name=password]").count()).toBe(0);
+    await other.reload();
+    await open.click();
+    await other.locator("input[name=password]").waitFor();
+    // A reload after the check keeps the password fields.
+    await other.reload();
+    await other.locator("input[name=password]").waitFor();
     await other.screenshot({ path: `${OUT}/${p.setup.name}/password-new.jpg`, type: "jpeg" });
     await other.locator("input[name=password]").fill(`${PASSWORD}-nieuw`);
     await other.getByRole("button", { name: "Bewaar wachtwoord" }).click();
@@ -99,8 +108,7 @@ test.concurrent("the mails", async () => {
     // The link works once, and only the new password opens the account.
     await other.context().clearCookies();
     await other.goto(link);
-    await other.locator("input[name=password]").fill(`${PASSWORD}-nog-een`);
-    await other.getByRole("button", { name: "Bewaar wachtwoord" }).click();
+    await open.click();
     await other.getByText("Deze link werkt niet meer").waitFor();
     await other.screenshot({ path: `${OUT}/${p.setup.name}/password-link-used.jpg`, type: "jpeg" });
     await page.goto(`${BASE}/inloggen`);

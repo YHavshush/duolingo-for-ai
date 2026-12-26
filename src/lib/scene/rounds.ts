@@ -93,7 +93,7 @@ function tally() {
 function playCake(text: string): Outcome {
   const order = readCake(text);
   const day = order.day ?? (order.hour !== null ? "maandag" : "dinsdag");
-  const hour = order.hour ?? (order.day ? 6 : 23);
+  const hour = order.hour ?? (order.afternoon ? 14 : order.day ? 6 : 23);
   const count = order.count ?? 2;
   const label = order.text ?? "Taart";
   const there = day === "vrijdag" && hour >= 9 && hour <= 10.5;
@@ -152,10 +152,12 @@ function playCake(text: string): Outcome {
             ? `Ik zag geen weekdag. Ik gokte: ${day}. ${empty}`
             : `Ik zag geen weekdag en geen uur. Ik gokte: ${when}. ${empty}`,
     order.day
-      ? order.hour === null && "Hoe laat? Zes uur ’s ochtends, lekker vroeg."
+      ? order.hour === null && (order.afternoon ? "Hoe laat? Twee uur ’s middags, lekker na de lunch." : "Hoe laat? Zes uur ’s ochtends, lekker vroeg.")
       : order.hour !== null
         ? "Welke dag? Maandag. Mensen houden van maandag."
-        : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
+        : order.afternoon
+          ? "Welke dag? Dinsdagmiddag heb ik nog plek."
+          : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
   );
   if (order.cake) {
     add(
@@ -430,7 +432,7 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playCake,
     emptyRoom: (uid) => office("vrijdag", 9, false, uid),
-    up: 30,
+    up: 180,
     hat: SANNE,
     gone: null,
     win: {
@@ -498,8 +500,8 @@ export const ROUNDS: Record<RoundId, Round> = {
     ],
     play: playWeek,
     emptyRoom: () => weekRoom(9),
-    // Room for a speech bubble of two lines above the screen, also on a narrow phone.
-    up: 172,
+    // Room for a speech bubble of three lines above the screen, also on a narrow phone.
+    up: 200,
     hat: null,
     gone: PIETER,
     win: {

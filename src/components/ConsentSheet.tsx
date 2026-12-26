@@ -6,7 +6,7 @@ import { Modal } from "./Modal";
 export function ConsentSheet({ onChoice, onClose }: { onChoice: (yes: boolean) => void; onClose: () => void }) {
   return (
     <Modal title="Feedback van een AI?" onClose={onClose}>
-      <p>Je tekst gaat naar een AI-dienst (Cloudflare). Geen naam of e-mailadres.</p>
+      <p>Je tekst gaat naar een AI-dienst (Cloudflare). We sturen je naam en e-mailadres niet mee.</p>
       <p>Typ daarom zelf ook geen namen of andere persoonsgegevens.</p>
       <details className="text-sm">
         <summary className="cursor-pointer py-2 font-extrabold text-accent-ink">Meer weten</summary>
@@ -16,7 +16,7 @@ export function ConsentSheet({ onChoice, onClose }: { onChoice: (yes: boolean) =
         </p>
       </details>
       <p className="text-sm text-ink-muted">
-        Liever niet? Dan kijkt de app zelf, op een simpelere manier. Je kunt dit altijd wijzigen bij Instellingen.
+        Liever niet? Dan kijkt onze eigen server, zonder AI. Je kunt dit altijd wijzigen bij Instellingen.
       </p>
       <button type="button" className="btn" onClick={() => onChoice(true)}>
         Akkoord

@@ -12,8 +12,9 @@ const DEAD_LINK = ["otp_expired", "otp_disabled", "user_not_found", "user_banned
 
 /**
  * Both halves of "Wachtwoord vergeten?": asking for the mail, and (arriving from its link)
- * choosing a new password. A `token_hash` link works in any browser and signs in on submit;
- * an older `code` link has signed the visitor in already.
+ * choosing a new password. A `token_hash` link works in any browser: one button checks it and
+ * signs in, so an expired link is told before anything is typed. An older `code` link has signed
+ * the visitor in already.
  */
 export function PasswordScreen() {
   const account = useAccount();
@@ -26,7 +27,7 @@ export function PasswordScreen() {
   });
   const [deadToken, setDeadToken] = useState<string | null>(null);
   const dead = tokenHash !== null && tokenHash === deadToken;
-  const choosing = tokenHash ? !dead : account.status === "user";
+  const choosing = !tokenHash && account.status === "user";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function PasswordScreen() {
       const short = shortPassword(String(form.get("password")));
       if (short) return setError(short);
       void run(
-        () => account.updatePassword(String(form.get("password")), tokenHash),
+        () => account.updatePassword(String(form.get("password"))),
         () => setSaved(true),
       );
     } else {
@@ -75,6 +76,21 @@ export function PasswordScreen() {
       </Message>
     );
   }
+  // Not checked on opening: that would let a mail scanner use the link up.
+  if (tokenHash && !dead) {
+    return (
+      <Message pose="carry" title="Nieuw wachtwoord" text="Tik op de knop om verder te gaan.">
+        {error && (
+          <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">
+            {error}
+          </p>
+        )}
+        <button type="button" className="btn" disabled={busy} onClick={() => void run(() => account.openResetLink(tokenHash), () => {})}>
+          {busy ? "Bezig…" : "Kies een nieuw wachtwoord"}
+        </button>
+      </Message>
+    );
+  }
   if (sent) {
     return (
       <Message
@@ -91,7 +107,7 @@ export function PasswordScreen() {
 
   return (
     <main className="flex min-h-dvh flex-col px-5 pt-3 pb-6">
-      <Link href="/inloggen" aria-label="Terug" className="-ml-0.5 grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
+      <Link href="/inloggen" aria-label="Terug" className="-ml-[3px] grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted">
         ←
       </Link>
       <form className="flex flex-1 flex-col gap-4" onSubmit={submit}>

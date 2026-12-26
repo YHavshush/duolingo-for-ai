@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanEvent } from "./analytics/events";
-import { shareApp, shareLink, shareText, sourceOf, SOURCES } from "./share";
+import { shareApp, shareLink, shareText, sourceOf, SOURCES, withSource } from "./share";
 
 const origin = "https://luktie.nl";
 const link = "https://luktie.nl/?via=gedeeld";
@@ -14,6 +14,14 @@ describe("sourceOf", () => {
   it("recognises our own share link", () => {
     expect(shareLink(origin)).toBe(link);
     expect(sourceOf(new URL(shareLink(origin)).search)).toBe("gedeeld");
+  });
+});
+
+describe("withSource", () => {
+  it("hands a known source on, and nothing else", () => {
+    expect(withSource("/?start", "?via=linkedin&x=1")).toBe("/?start&via=linkedin");
+    expect(withSource("/?start", "?via=Jan de Vries")).toBe("/?start");
+    expect(withSource("/?start", "")).toBe("/?start");
   });
 });
 

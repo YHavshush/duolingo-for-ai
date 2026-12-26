@@ -12,7 +12,7 @@ export function BackLink() {
     <Link
       href={settings ? "/instellingen" : "/"}
       aria-label={settings ? "Terug naar instellingen" : "Naar het pad"}
-      className="grid h-12 w-11 place-items-center text-2xl text-ink-muted"
+      className="-ml-[3px] grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted"
     >
       ←
     </Link>
