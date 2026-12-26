@@ -143,17 +143,15 @@ export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFe
     return { id, label, found: true, ...(quote ? { quote } : {}) };
   });
   const count = askedCount(TASKS[levelId]?.[persona] ?? "", text);
-  const all =
-    count?.asked === "no"
-      ? `Vraag ook nog om ${count.what}.`
-      : `${ALL_THERE}${count?.asked === "yes" ? `, ook je ${count.what}` : ""}.`;
   // These rules cannot judge the subject, so a prompt with all parts is still to be held against the task.
   const summary = parts.some((p) => !p.found)
     ? // A missing number is one more thing in the list.
       missingHeading(parts, count?.asked === "no" ? [count.what] : [], { praise: false })
     : unfilledBlanks(text).length
       ? BLANKS_LEFT
-      : `${all} Kijk zelf of het bij de opdracht past.`;
+      : count?.asked === "no"
+        ? `Bijna! Vraag ook nog om ${count.what}.`
+        : `${ALL_THERE}${count?.asked === "yes" ? `, ook je ${count.what}` : ""}. Kijk zelf of het bij de opdracht past.`;
   return { summary, parts, warnings: warnings(text), simple: true };
 }
 

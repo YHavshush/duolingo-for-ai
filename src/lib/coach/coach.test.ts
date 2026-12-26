@@ -266,7 +266,7 @@ describe("local coach", () => {
     const about = "leg uit wat je bent voor iemand op kantoor die nog nooit AI gebruikt heeft";
     expect(review("0.1", `${about}, in 3 zinnen`).summary).toBe("Alles zit erin, ook je 3 zinnen. Kijk zelf of het bij de opdracht past.");
     expect(review("0.1", `${about}, in drie zinnen`).summary).toContain("ook je 3 zinnen");
-    expect(review("0.1", about).summary).toBe("Vraag ook nog om 3 zinnen. Kijk zelf of het bij de opdracht past.");
+    expect(review("0.1", about).summary).toBe("Bijna! Vraag ook nog om 3 zinnen.");
     // The number is there for something else: claim nothing either way.
     expect(review("0.1", `${about}, in 3 punten`).summary).toBe("Alles zit erin. Kijk zelf of het bij de opdracht past.");
     expect(review("0.3", "Schrijf een mail aan mijn team over de planning.").summary).toBe(

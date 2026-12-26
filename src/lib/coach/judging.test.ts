@@ -809,7 +809,7 @@ describe("37. only a heading that says all is there makes the robot proud", () =
     const parts = [yes("zin"), yes("taak"), yes("lezer")];
     expect(judged("0.1", `${about}?`, "Sterke prompt!", parts).summary).not.toContain(ALL_THERE);
     expect(local("0.1", `${about}?`).parts.every((p) => p.found)).toBe(true);
-    expect(local("0.1", `${about}?`).summary).toBe("Vraag ook nog om 3 zinnen. Kijk zelf of het bij de opdracht past.");
+    expect(local("0.1", `${about}?`).summary).toBe("Bijna! Vraag ook nog om 3 zinnen.");
     expect(local("0.1", `${about}?`).summary).not.toContain(ALL_THERE);
   });
 });

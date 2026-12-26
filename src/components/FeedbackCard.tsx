@@ -27,6 +27,12 @@ export function FeedbackCard({
   const found = parts.filter((p) => p.found && p.id !== "zin");
   const missing = parts.filter((p) => !p.found);
   const pieces = marks(prompt, found);
+  // The simple check's note sits under the task, where it is seen first; the heading may already say it.
+  const note = feedback.simple
+    ? feedback.summary.includes("bij de opdracht past")
+      ? "Ik let alleen op vaste woorden, dus een kleur kan er weleens naast zitten."
+      : "Ik let alleen op vaste woorden. Kijk zelf of je prompt bij de opdracht past."
+    : null;
 
   return (
     <section className="card rise flex flex-col gap-3" aria-live="polite">
@@ -40,6 +46,7 @@ export function FeedbackCard({
       <p className="text-sm text-ink-muted">
         <strong>Opdracht:</strong> {unbroken(curlyQuotes(task))}
       </p>
+      {note && <p className="text-sm text-ink-muted">{note}</p>}
       <p className="quote whitespace-pre-line leading-loose wrap-anywhere">
         {pieces.map(({ text, id }, i) =>
           id ? (
@@ -86,13 +93,6 @@ export function FeedbackCard({
             </li>
           ))}
         </ul>
-      )}
-      {feedback.simple && (
-        <p className="text-sm text-ink-muted">
-          {missing.length > 0
-            ? "Ik let op vaste woorden. Staat iets er al in, dan mag je die tip overslaan."
-            : "Ik let op vaste woorden, dus een kleur kan er weleens naast zitten."}
-        </p>
       )}
       {feedback.warnings.map((w) => (
         <p key={w} className="quote text-sm">
