@@ -246,10 +246,10 @@ describe("local coach", () => {
     // Every block of 0.1 is there, but the task was something else entirely.
     const { summary } = review("0.1", "Vat deze berichten samen in 3 punten voor mijn team, met wie wat moet doen.");
     expect(summary).not.toMatch(/mooi|goed/i);
-    expect(summary).toMatch(/past .* bij de opdracht\?/);
+    expect(summary).toContain("Kijk zelf of het bij de opdracht past.");
+    // With a part missing it only names what is missing, as the AI path does.
     const offTask = review("0.1", "Wat is de hoofdstad van Frankrijk?").summary;
-    expect(offTask).not.toMatch(/mooi|goed/i);
-    expect(offTask).toContain("bij de opdracht past");
+    expect(offTask).toBe("Goed begin. Dit mist nog: je lezer en 3 zinnen.");
   });
 
   it("counts only what the task asks the assistant for", () => {
@@ -263,13 +263,13 @@ describe("local coach", () => {
 
   it("gives a short verdict that names the number the task asks for", () => {
     const about = "leg uit wat je bent voor iemand op kantoor die nog nooit AI gebruikt heeft";
-    expect(review("0.1", `${about}, in 3 zinnen`).summary).toBe("Alles zit erin, ook je 3 zinnen. Kijk zelf: past het bij de opdracht?");
+    expect(review("0.1", `${about}, in 3 zinnen`).summary).toBe("Alles zit erin, ook je 3 zinnen. Kijk zelf of het bij de opdracht past.");
     expect(review("0.1", `${about}, in drie zinnen`).summary).toContain("ook je 3 zinnen");
-    expect(review("0.1", about).summary).toBe("Vraag ook nog om 3 zinnen. Kijk zelf: past het bij de opdracht?");
+    expect(review("0.1", about).summary).toBe("Vraag ook nog om 3 zinnen. Kijk zelf of het bij de opdracht past.");
     // The number is there for something else: claim nothing either way.
-    expect(review("0.1", `${about}, in 3 punten`).summary).toBe("Alles zit erin. Kijk zelf: past het bij de opdracht?");
+    expect(review("0.1", `${about}, in 3 punten`).summary).toBe("Alles zit erin. Kijk zelf of het bij de opdracht past.");
     expect(review("0.3", "Schrijf een mail aan mijn team over de planning.").summary).toBe(
-      "Alles zit erin. Kijk zelf: past het bij de opdracht?",
+      "Alles zit erin. Kijk zelf of het bij de opdracht past.",
     );
   });
 
@@ -277,7 +277,7 @@ describe("local coach", () => {
     expect(missing("1.5", "Schrijf een mail over de nieuwe werktijden.")).toEqual(["lezer", "toon"]);
     expect(missing("1.5", "Schrijf een vriendelijke mail aan een klant over de nieuwe werktijden.")).toEqual([]);
     expect(review("1.5", "Schrijf een mail over de nieuwe werktijden.").summary).toBe(
-      "Dit zie ik nog niet: “Lezer” en “Toon”. Kijk of het bij de opdracht past.",
+      "Goed begin. Dit mist nog: je lezer en de toon.",
     );
     expect(missing("1.6", "Schrijf een weekbericht over drie dingen.")).toEqual(["voorbeeld", "overnemen"]);
     expect(missing("1.9", "Vat deze tekst samen in 5 punten.")).toEqual(["bron"]);

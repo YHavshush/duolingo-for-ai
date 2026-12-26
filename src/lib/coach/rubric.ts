@@ -227,7 +227,7 @@ export const PARTS: Record<PartId, Part> = {
   },
   taak: {
     label: "Taak",
-    name: "je taak",
+    name: "wat de assistent moet doen",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
     ...onlyAsked(has(
@@ -263,14 +263,15 @@ export const PARTS: Record<PartId, Part> = {
       word(`op kantoor|op ${OUR} werk|op het werk|bij ${OUR} (?:werk|studie|opleiding)`),
       // "Wacht op mijn antwoord" says nothing about you.
       word(
-        `${OUR} (?!(?:antwoord|reactie|vraag|vragen|prompt|taal|niveau)${END})(?:\\p{L}+e )?(?!(?:en|of|is|in|voor|met|van|die|dat|op|om)${END})(?!(?<=ons )\\p{L}+en${END})[\\p{L}-]+`,
+        `${OUR} (?!(?:antwoord|reactie|vraag|vragen|prompt|taal|niveau)${END})(?:\\p{L}+e )?(?!(?:en|of|is|in|voor|met|van|die|dat|op|om)${END})(?!(?<=ons )\\p{L}+en${END})[\\p{L}-]+(?:['’]s)?`,
       ),
       word(
         "(?:(?:de|deze|dit|het|dat) )?(?<!een )(?:berichten|notitie|tekst|aantekeningen|werkinformatie|project|team|vak|opleiding|organisatie|studie)(?: hieronder)?",
       ),
       /\[plak[^\]\n]*\]?/,
-      // Material behind a colon: "wie vraagt wat? Sanne: kun je …?"
-      /(?<=[^.?!:\n]:\s*)[^\s:][^\n]*\?/,
+      // Material behind a colon: "wie vraagt wat? Sanne: kun je …?" A list of nothing but blanks there
+      // is taken by itself, so that it is seen as still to be filled in.
+      /(?<=[^.?!:\n]:\s*)(?:(?:\[[^\]\n]*\][\s,;]*(?:en\s+)?)+(?=[.?!\n])(?=[^\n]*\?)|[^\s:][^\n]*\?)/,
     ),
   },
   doel: {
@@ -278,7 +279,8 @@ export const PARTS: Record<PartId, Part> = {
     name: "je doel",
     tip: "Zeg waar het voor is: wat moet de lezer doen of weten?",
     examples: '"Ik wil dat mijn team weet wat er verandert." of "om te kiezen welke offerte we nemen"',
-    ...has([word("ik wil dat|we willen dat|zodat|om te|omdat|waarom"), "[.?!;,\\n]"], [word("doel"), "[.?!;\\n]"],
+    ...has([word("ik wil dat|we willen dat|zodat|om te|waarom"), "[.?!;,\\n]"], [word("doel"), "[.?!;\\n]"],
+      [word("(?:vraag|vragen) (?:ze|hem|haar|hen) (?:om|of)"), STOP],
       // What the reader has to do: "ze moeten vandaag iemand sturen".
       word("(?:ze|hij|zij|u) (?:moet|moeten)(?: \\p{L}+){0,4} (?:sturen|doen|weten|komen|bellen|reageren|beslissen|kiezen)"), [
       word("voor (?:een|de|het|mijn|ons|onze)"),

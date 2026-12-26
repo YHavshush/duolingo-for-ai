@@ -59,7 +59,7 @@ describe("2. another task", () => {
       yes("context"),
       yes("vorm"),
     ]);
-    expect(feedback.summary).toBe("Goed begin. Dit mist nog: je taak.");
+    expect(feedback.summary).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     expect(feedback.parts[0].tip).toBe("Vraag om uitleg.");
   });
 
@@ -285,13 +285,11 @@ describe("11. what asks nothing", () => {
 
 describe("12. a short heading from the simple check", () => {
   it("names the missing parts and the number in one list", () => {
-    expect(local("0.1", "leg uit wat jij bent").summary).toBe(
-      "Dit zie ik nog niet: “Lezer” en 3 zinnen. Kijk of het bij de opdracht past.",
-    );
+    expect(local("0.1", "leg uit wat jij bent").summary).toBe("Goed begin. Dit mist nog: je lezer en 3 zinnen.");
     expect(local("1.3", "vergadering morgen maar verder niks").summary).toBe(
-      "Dit is nog een begin. Voeg de onderdelen hieronder toe.",
+      "Dit mist nog: wat de assistent moet doen, je context en je doel.",
     );
-    expect(local("1.4", "Geef me een tabel").summary).toBe("Dit zie ik nog niet: “Context”. Kijk of het bij de opdracht past.");
+    expect(local("1.4", "Geef me een tabel").summary).toBe("Goed begin. Dit mist nog: je context.");
   });
 });
 
@@ -321,7 +319,7 @@ describe("13. a wish is not asking nothing", () => {
   it("still calls the learner's own job incomplete", () => {
     const prompt = "Ik moet mijn team uitleggen hoe je een klacht registreert, in een kort lijstje van 5 punten";
     const feedback = judged("1.4", prompt, off, [no("taak"), yes("context"), yes("vorm")]);
-    expect(feedback.summary).toBe("Goed begin. Dit mist nog: je taak.");
+    expect(feedback.summary).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
   });
 });
 
@@ -514,9 +512,9 @@ describe("25. “graag” after a form or a tone is no wish", () => {
   const off = "Dit past nog niet bij de opdracht: vraag om een korte mail.";
 
   it.each([
-    ["1.4", "Ik moet mijn team uitleggen hoe je een klacht registreert, in 5 punten graag", "je taak"],
-    ["1.4", "Ik geef maandag uitleg aan mijn team over het declaratiesysteem, graag in 5 punten", "je taak"],
-    ["1.3", "Ik moet de klant mailen dat de levering later komt, kort en vriendelijk graag", "je taak en je doel"],
+    ["1.4", "Ik moet mijn team uitleggen hoe je een klacht registreert, in 5 punten graag", "wat de assistent moet doen"],
+    ["1.4", "Ik geef maandag uitleg aan mijn team over het declaratiesysteem, graag in 5 punten", "wat de assistent moet doen"],
+    ["1.3", "Ik moet de klant mailen dat de levering later komt, kort en vriendelijk graag", "wat de assistent moet doen en je doel"],
   ])("%s: %s", (levelId, prompt, missing) => {
     const last = levelId === "1.4" ? yes("vorm") : no("doel");
     const feedback = judged(levelId, prompt, off, [no("taak"), yes("context"), last]);
@@ -568,4 +566,88 @@ describe("28. “kun je niks” after a comma only says how things are", () => {
     "Hoi, kun je niks verzinnen als je mijn team uitlegt wat AI is",
     "Met al die vergaderingen, kun je niks voor me samenvatten?",
   ])("but %s asks something", (prompt) => expect(clearRequest(prompt)).toBe(true));
+});
+
+const blanksLeft = "Goede opzet! Vul de lege plekken nog in.";
+
+describe("29. blanks in the simple check", () => {
+  it.each([
+    ["1.4", "Leg uit wat onze [onderwerp] is voor mijn team, in 3 punten"],
+    ["1.3", "Schrijf een mail aan de klant over onze verbouwing van [locatie]. Ik wil dat hij bevestigt."],
+  ])("has the AI path's heading when all is there, %s: %s", (levelId, prompt) => {
+    const feedback = local(levelId, prompt);
+    expect(feedback.parts.filter((p) => !p.found)).toEqual([]);
+    expect(feedback.summary).toBe(blanksLeft);
+    expect(judged(levelId, prompt, "Goed.", allYes(levelId)).summary).toBe(blanksLeft);
+  });
+
+  it("does not find a part that is only the blanks", () => {
+    const prompt =
+      "Dit doe ik deze week: [taak 1], [taak 2], [taak 3]. Waarmee kun je mij per taak helpen, en wat moet ik zelf controleren?";
+    expect(part("0.6", prompt, "context")).toEqual({ id: "context", label: "Context", found: false, tip: "Vul [taak 1] nog in." });
+    expect(local("0.6", prompt).summary).toBe("Goed begin. Dit mist nog: je context.");
+  });
+
+  it("also when the word rules stop inside the blank", () => {
+    const prompt = "Schrijf een mail aan [ontvanger] over de nieuwe werktijden, kort en vriendelijk.";
+    expect(part("1.5", prompt, "lezer")).toEqual({ id: "lezer", label: "Lezer", found: false, tip: "Vul [ontvanger] nog in." });
+  });
+
+  it("keeps material behind a colon that is a place to paste", () => {
+    const prompt = "Wie vraagt wat: [mail van de klant]. Kun je dat op een rij zetten?";
+    expect(part("0.4", prompt, "context").found).toBe(true);
+  });
+});
+
+describe("30. a whole sentence is not “hele zinnen” missing", () => {
+  const zin = (prompt: string) =>
+    judged("0.1", prompt, "Goed.", [no("zin", "Schrijf in hele zinnen."), yes("taak"), no("lezer")]).parts[0];
+
+  it.each(["leg uit wat jij bent", "Kun je uitleggen wat AI is", "vertel mij eens wat jij bent"])("finds it, no quote: %s", (prompt) => {
+    expect(zin(prompt)).toEqual({ id: "zin", label: "Hele zinnen", found: true });
+  });
+
+  it.each(["checklist ai voor werk", "mails planning notulen hulp", "checklist ai voor werk?", "leg uit AI"])(
+    "but not for loose words: %s",
+    (prompt) => expect(zin(prompt).found).toBe(false),
+  );
+});
+
+describe("31. the name of the task part", () => {
+  it("says what it is, also next to the tasks the learner lists", () => {
+    const prompt = "ik moet mails beantwoorden, notulen uitwerken en een rooster maken";
+    const feedback = judged("0.6", prompt, "Goed.", [no("taak"), yes("context"), no("controleren")]);
+    expect(feedback.summary).toBe("Goed begin. Dit mist nog: wat de assistent moet doen en wat je zelf moet controleren.");
+  });
+});
+
+describe("32. the simple check names what is missing as the AI path does", () => {
+  it("in the same sentence", () => {
+    const prompt = "Schrijf een mail aan mijn team over de planning.";
+    expect(local("1.3", prompt).summary).toBe("Goed begin. Dit mist nog: je doel.");
+    expect(local("1.3", prompt).summary).toBe(judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary);
+  });
+
+  it("still asks to look at the task when all is there", () => {
+    const prompt = "Schrijf een mail aan mijn team over de planning.";
+    expect(local("0.3", prompt).summary).toBe("Alles zit erin. Kijk zelf of het bij de opdracht past.");
+  });
+});
+
+describe("33. a reason is no goal, and a word is not cut", () => {
+  const mail =
+    "Schrijf een mail aan mijn collega's dat het overleg verplaatst is omdat de zaal bezet is. Vraag ze om voor maandag te laten weten of ze kunnen.";
+
+  it("takes what the reader is asked as the goal", () => {
+    expect(part("1.3", mail, "doel").quote).toBe("Vraag ze om voor maandag te laten weten of ze kunnen");
+  });
+
+  it("does not take “omdat” as a goal", () => {
+    expect(part("1.3", "Schrijf een mail dat het overleg verplaatst is omdat de zaal bezet is.", "doel").found).toBe(false);
+  });
+
+  it("keeps “mijn collega’s” whole", () => {
+    expect(part("1.3", "Mail mijn collega's over de planning.", "context").quote).toBe("mijn collega's");
+    expect(part("1.3", "Mail mijn collega’s over de planning.", "context").quote).toBe("mijn collega’s");
+  });
 });

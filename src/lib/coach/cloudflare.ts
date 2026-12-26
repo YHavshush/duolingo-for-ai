@@ -8,7 +8,7 @@ import { getLevel } from "@/content/levels";
 import { TASKS } from "@/content/tasks";
 import type { Persona } from "@/content/types";
 import { curlyQuotes } from "@/lib/text";
-import { ALL_THERE, listed, quoteAround, reviewLocally, unfilledBlanks } from "./local";
+import { ALL_THERE, blankTip, BLANKS_LEFT, missingHeading, quoteAround, reviewLocally, unfilledBlanks } from "./local";
 import { locate, trimQuote, verbatim } from "./quote";
 import { clearRequest, PARTS, RUBRICS, wishes, type PartId } from "./rubric";
 import { OFF_TASK, type CoachFeedback, type CoachInput, type CoachPart, type PromptCoach } from "./types";
@@ -94,6 +94,13 @@ const LIMIT_AT_END = /(?<!\p{L})(?:maximaal|hooguit|max) \d+ \p{L}+$/iu;
 
 const DANGLING = /(?:\s+(?:in|van|met))+$/iu;
 
+/**
+ * "leg uit wat jij bent" is a whole sentence: four words or more that clearly ask with a verb. A "?"
+ * alone does not count, as "checklist ai voor werk?" asks too. Blanks are written as `[]`.
+ */
+const wholeRequest = (marked: string) =>
+  marked.trim().split(/\s+/).length >= 4 && clearRequest(marked.replaceAll("?", "."));
+
 /** The lesson calls such a limit form, so it moves there when enough of the task is left. */
 function limitToForm(prompt: string, parts: CoachPart[]): CoachPart[] {
   const task = parts.find((p) => p.id === "taak")?.quote;
@@ -146,21 +153,16 @@ export function parseFeedback(text: string, input: CoachInput): CoachFeedback {
       let quote = find && verbatim(input.prompt.trim(), answer.quote);
       // A lone "leg" does not show the task; the clause around it does, if there is one.
       if (id === "taak" && quote && !/\s/.test(quote)) quote = quoteAround(input.prompt.trim(), quote, label);
-      // "De lezer moet [actie]" is no goal yet: when only a few words are left without the blank,
-      // they have to do the part themselves. A whole sentence around a blank keeps the model's tick.
-      const blanks = unfilledBlanks(quote ?? "");
-      if (blanks.length) {
-        const rest = blanks.reduce((text, b) => text.replace(b, " "), quote!);
-        const left = rest.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
-        if (left <= 3 && !test(rest)) return { id, label, found: false, tip: `Vul ${blanks[0]} nog in.` };
-      }
-      return found(quote);
+      const unfilled = blankTip(quote ?? "", test);
+      return unfilled ? { id, label, found: false, tip: unfilled } : found(quote);
     }
     // The model's verdict on the task varies per call, so a match of the word rules counts there,
     // but only for a clear request: a verb in a description is not one. The form is always the
     // model's verdict, so a missing form stays missing.
     const sure = id === "taak" && clearRequest(marked) && seen.find((p) => p.id === id && p.found);
     if (sure) return found(verbatim(input.prompt.trim(), sure.quote));
+    // The model now and then misses that a short request is a whole sentence.
+    if (id === "zin" && wholeRequest(marked)) return found(undefined);
     return { id, label, found: false, tip: curlyQuotes(isText(answer.tip, 300) ? capitalised(answer.tip.trim()) : tip) };
   });
   parts = limitToForm(input.prompt.trim(), parts);
@@ -209,12 +211,8 @@ const OTHER_TASK = `${OFF_TASK}. Kijk nog eens wat er gevraagd wordt.`;
  */
 function heading(summary: string, otherTask: boolean, parts: CoachPart[], prompt: string): string {
   if (otherTask) return OTHER_TASK;
-  const missing = parts.filter((p) => !p.found).map((p) => PARTS[p.id as PartId].name);
-  if (missing.length) {
-    const start = missing.length < parts.length ? "Goed begin. " : "";
-    return `${start}Dit mist nog: ${listed(missing)}.`;
-  }
-  if (unfilledBlanks(prompt).length) return "Goede opzet! Vul de lege plekken nog in.";
+  if (parts.some((p) => !p.found)) return missingHeading(parts);
+  if (unfilledBlanks(prompt).length) return BLANKS_LEFT;
   const sentences = summary.split(/(?<=[.!?])\s+/);
   const rest = sentences.filter((sentence) => !DUTCH_REMARK.test(sentence)).join(" ");
   const clean = asksNothing(rest) && !STILL_ASKS.test(summary);

@@ -140,7 +140,7 @@ describe("cloudflare coach", () => {
 
     it("does not call it a good start when no part is found", async () => {
       expect(await review("Goed bezig!", { taak: false, context: false, vorm: false }, "vergadering morgen")).toBe(
-        "Dit mist nog: je taak, je context en de vorm.",
+        "Dit mist nog: wat de assistent moet doen, je context en de vorm.",
       );
     });
 
@@ -229,7 +229,7 @@ describe("cloudflare coach", () => {
         expect(await review(summary, all, "Help [naam]")).toBe(otherTask);
         // "checklist ai" asks nothing, so with one part found it is incomplete, not another task.
         expect(await review(summary, { taak: false, context: false, vorm: true })).toBe(
-          "Goed begin. Dit mist nog: je taak en je context.",
+          "Goed begin. Dit mist nog: wat de assistent moet doen en je context.",
         );
       },
     );
@@ -241,7 +241,7 @@ describe("cloudflare coach", () => {
           context: true,
           vorm: true,
         }),
-      ).toBe("Goed begin. Dit mist nog: je taak.");
+      ).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     });
 
     it("keeps the off-task heading for an incomplete prompt when no part is found", async () => {
@@ -251,7 +251,7 @@ describe("cloudflare coach", () => {
 
     it("calls a prompt that asks nothing but has one part incomplete", async () => {
       expect(await review(off, { taak: false, context: true, vorm: false })).toBe(
-        "Goed begin. Dit mist nog: je taak en de vorm.",
+        "Goed begin. Dit mist nog: wat de assistent moet doen en de vorm.",
       );
     });
 
@@ -264,7 +264,7 @@ describe("cloudflare coach", () => {
       "Dit past nog niet bij de opdracht: je mist nog de “taak”.",
       "Dit past nog niet bij de opdracht: een taak en een vorm ontbreken.",
     ])("treats an off-task summary that names a missing part as incomplete: %s", async (summary) => {
-      expect(await review(summary, { taak: false, context: true, vorm: true })).toBe("Goed begin. Dit mist nog: je taak.");
+      expect(await review(summary, { taak: false, context: true, vorm: true })).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     });
 
     it("never shows the model's own words about another task", async () => {
@@ -320,7 +320,7 @@ describe("cloudflare coach", () => {
       // The local coach's own verdict is not what counts here.
       const feedback = await noTask(prompt);
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
-      expect(feedback.summary).toBe("Goed begin. Dit mist nog: je taak.");
+      expect(feedback.summary).toBe("Goed begin. Dit mist nog: wat de assistent moet doen.");
     });
 
     it.each([
@@ -460,7 +460,7 @@ describe("cloudflare coach", () => {
       ]);
       expect(feedback.parts[1]).toEqual({ id: "vorm", label: "Vorm", found: false, tip: "Zeg hoe het eruit moet zien." });
       expect(feedback.parts[0]).toMatchObject({ id: "taak", found: false });
-      expect(feedback.summary).toBe("Dit mist nog: je taak en de vorm.");
+      expect(feedback.summary).toBe("Dit mist nog: wat de assistent moet doen en de vorm.");
     });
 
     it("keeps the form missing when the model says so, next to a clear task", async () => {
