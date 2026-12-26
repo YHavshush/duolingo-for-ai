@@ -72,7 +72,10 @@ function Table({ head, rows, className }: { head: string[]; rows: string[][]; cl
           {rows.map((row) => (
             <tr key={row[0]}>
               {row.map((cell, i) => (
-                <td key={i}>{inline(cell)}</td>
+                // The name of the column: where the rows stack (an AI answer), it stands before the cell.
+                <td key={i} data-label={head[i]?.replace(/\*/g, "")}>
+                  {inline(cell)}
+                </td>
               ))}
             </tr>
           ))}

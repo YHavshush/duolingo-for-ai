@@ -128,7 +128,7 @@ export default level({
       "Context is wat er speelt. Vorm is hoe het antwoord eruitziet.",
       per(
         bouw({
-          question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
+          question: "Bouw de prompt. Kies bij elk vak een sterk stuk.",
           context: "Na een lang overleg wil je weten wie wat moet doen.",
           template: "Dit zijn mijn notulen.\n___.\n___.\nZet het ___.\n[plak notulen]",
           gaps: [
@@ -139,7 +139,7 @@ export default level({
           why: "een duidelijke taak, wat er speelt en de vorm: dan hoeft de assistent niet te raden.",
         }),
         bouw({
-          question: "Bouw de prompt. Kies bij elk vak het sterkste stuk.",
+          question: "Bouw de prompt. Kies bij elk vak een sterk stuk.",
           context: "Je hebt aantekeningen van een college en over een week is de toets.",
           template: "___ van deze aantekeningen.\n___.\nZet ___.\n[plak aantekeningen]",
           gaps: [

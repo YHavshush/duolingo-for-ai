@@ -11,7 +11,7 @@ import { BLANKS_LEFT, reviewLocally } from "@/lib/coach/local";
 import { OFF_TASK } from "@/lib/coach/types";
 import { goalProgress } from "@/lib/moments";
 import { localDay } from "@/lib/game";
-import { useDevice } from "@/lib/store";
+import { clearRun, readDevice, readRun, useDevice, writeRun } from "@/lib/store";
 import { curlyQuotes } from "@/lib/text";
 import { useAccount } from "./AccountProvider";
 import { ConsentSheet } from "./ConsentSheet";
@@ -20,10 +20,20 @@ import { mascotLines, pickLine } from "./mascotLines";
 import { MascotSays } from "./MascotSays";
 import { MoreBelow } from "./MoreBelow";
 import { Mascot, type Pose } from "./Mascot";
-import { Flame, Rich } from "./ui";
+import { Flame, Rich, unbroken } from "./ui";
 
 /** A blank like [onderwerp] that the learner fills in. */
 const hasBlank = (text = "") => /\[[^\]\n]+\]/.test(text);
+
+/** The typed prompt, in this tab only. Stored as a "run", so signing out throws it away too. */
+type Draft = { persona: Persona; owner: string | null; prompt: string; here: boolean };
+const draftId = (levelId: string) => `jouwbeurt:${levelId}`;
+
+/** This learner's own draft for this level, if there is one. */
+export function readDraft(levelId: string, persona: Persona): Draft | null {
+  const draft = readRun(draftId(levelId)) as Draft | null;
+  return draft && draft.persona === persona && draft.owner === readDevice().owner ? draft : null;
+}
 
 /** "Jouw beurt": one step (write a prompt, get feedback); the rest is optional. */
 export function YourTurnScreen({ level, persona }: { level: Level; persona: Persona }) {
@@ -31,7 +41,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const router = useRouter();
   const { consent } = useDevice();
   const turn = level.yourTurn[persona];
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(() => readDraft(level.id, persona)?.prompt ?? "");
   const [reviewed, setReviewed] = useState<Reviewed | null>(null);
   const feedback = reviewed?.feedback ?? null;
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
@@ -39,6 +49,24 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   const [tried, setTried] = useState(false);
   const [showExample, setShowExample] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** "Pas je prompt aan" was tapped: the check button is back before anything changed. */
+  const [editing, setEditing] = useState(false);
+  /** The start of a long prompt has scrolled out of the field. */
+  const [above, setAbove] = useState(false);
+
+  // `here` stays only when the tab is reloaded: leaving the screen takes it away.
+  useEffect(() => {
+    // Emptied: the draft goes too. This runs after the cleanup below, so the cleared state wins.
+    if (!prompt) {
+      clearRun(draftId(level.id));
+      return;
+    }
+    writeRun(draftId(level.id), { persona, owner: readDevice().owner, prompt, here: true } satisfies Draft);
+    return () => {
+      const draft = readDraft(level.id, persona);
+      if (draft) writeRun(draftId(level.id), { ...draft, here: false });
+    };
+  }, [prompt, level.id, persona]);
 
   const result = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -47,9 +75,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  // The feedback starts below the fold: bring it into view.
+  // The feedback starts below the fold: bring it into view, unless the learner is typing on.
   useEffect(() => {
-    if (reviewed || state === "error") result.current?.scrollIntoView({ block: "start" });
+    if ((reviewed || state === "error") && document.activeElement !== input.current) result.current?.scrollIntoView({ block: "start" });
   }, [reviewed, state]);
 
   useEffect(() => {
@@ -71,6 +99,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       // Keep the text that was checked with its feedback: the marks refer to it.
       const feedback = (await response.json()) as Reviewed["feedback"];
       setReviewed({ feedback, prompt: prompt.trim() });
+      setEditing(false);
       setState("idle");
       track("prompt_checked", {
         level: level.id,
@@ -90,11 +119,13 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   /** No connection: the word rules also work on the device itself. */
   function reviewHere() {
     setReviewed({ feedback: reviewLocally({ levelId: level.id, persona, prompt }), prompt: prompt.trim() });
+    setEditing(false);
     setState("idle");
   }
 
   function done() {
     if (!tried && state !== "busy") track("prompt_skipped", { level: level.id });
+    clearRun(draftId(level.id));
     // A guest has just finished a first lesson: the moment to offer an account.
     if (account.status === "guest") {
       setSaving(true);
@@ -106,6 +137,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   if (saving) return <SaveProgress />;
 
   const example = showExample || tried;
+  // Also after typing on while the check was busy: then the feedback is about the older text.
+  const unchecked = !!prompt.trim() && prompt.trim() !== reviewed?.prompt;
   const task = TASKS[level.id][persona];
   const [pose, line] = coachSays(state, feedback, prompt.length);
   const examplePrompt = EXAMPLES[level.id] ?? turn.prompt;
@@ -114,7 +147,8 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
   return (
     // With "Verder" docked, padding under it would lift it at the end of the page.
-    <main className={`flex min-h-dvh flex-col gap-4 snug:gap-3 short:gap-2 px-5 pt-3 short:pt-2 ${tried ? "" : "pb-5"}`}>
+    // A wider column on a laptop: the feedback is long.
+    <main className={`flex min-h-dvh flex-col gap-4 snug:gap-3 short:gap-2 px-5 pt-3 short:pt-2 lg:w-[36rem] lg:self-center ${tried ? "" : "pb-5"}`}>
       <div className="-mb-2 flex min-h-11 items-center gap-2">
         <button
           type="button"
@@ -131,54 +165,55 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           </button>
         )}
       </div>
-      <h1 className="text-xl">Schrijf zelf een prompt voor deze opdracht</h1>
-      <p className="card text-lg">{curlyQuotes(task)}</p>
+      <h1 className="text-xl text-balance">Schrijf zelf een prompt voor deze opdracht</h1>
+      <p className="card text-lg">{unbroken(curlyQuotes(task))}</p>
       {hasBlank(task) && blankHint}
 
       <label className="field">
         Jouw prompt
-        <textarea
-          ref={input}
-          // On a low phone it starts at the low height and grows only with the text, so the button and the example link stay in view.
-          className={
-            prompt
-              ? "input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content] not-supports-[field-sizing:content]:snug:h-32"
-              : "input snug:min-h-20 snug:max-h-32 snug:[field-sizing:content] not-supports-[field-sizing:content]:snug:h-20"
-          }
-          rows={4}
-          maxLength={4000}
-          value={prompt}
-          placeholder="Typ je prompt…"
-          onChange={(e) => {
-            setPrompt(e.target.value);
-            setReviewed(null);
-          }}
-        />
+        <span className="relative flex">
+          <textarea
+            ref={input}
+            // Grows with the text. On a low phone it starts lower and stops sooner, so the button stays in view.
+            className={`input [field-sizing:content] min-h-32 max-h-80 snug:min-h-20 snug:max-h-32 ${prompt ? "not-supports-[field-sizing:content]:snug:h-32" : "not-supports-[field-sizing:content]:snug:h-20"}`}
+            rows={4}
+            maxLength={4000}
+            value={prompt}
+            placeholder="Typ je prompt…"
+            onScroll={(e) => setAbove(e.currentTarget.scrollTop > 4)}
+            onChange={(e) => {
+              setPrompt(e.target.value);
+              setReviewed(null);
+            }}
+          />
+          {/* The same sign as under "Meer": there is more above this line. */}
+          {above && <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-6 rounded-md bg-linear-to-b from-surface to-transparent" />}
+        </span>
       </label>
       <p className="text-sm text-ink-muted">
         {consent === false
           ? "Onze eigen server kijkt je tekst na; er gaat niets naar een AI‑dienst."
           : "Typ geen namen of andere persoonsgegevens."}
       </p>
-      {/* Once checked there is nothing to check again until the text changes. */}
-      {state !== "error" && !reviewed && (
+      {/* Once checked there is nothing to check until the text changes: then it shows, but off. */}
+      {state !== "error" && (!reviewed || editing || unchecked) && (
         <button
           type="button"
           className="btn"
-          disabled={!prompt.trim() || state === "busy"}
+          disabled={!unchecked || state === "busy"}
           onClick={check}
         >
           {state === "busy" ? "Even kijken…" : "Check mijn prompt"}
         </button>
       )}
       {/* After checking, the feedback card is the one headline. */}
-      {!reviewed && state !== "error" && (
+      {!reviewed && state !== "error" && (!tried || state === "busy") && (
         // Not on a low phone before the check: the example button below would be out of view.
         <div role="status" className={state === "idle" ? "snug:hidden" : undefined}>
           <MascotSays pose={pose} line={line} />
         </div>
       )}
-      <div ref={result} className="flex scroll-mt-2 scroll-mb-28 flex-col gap-4 empty:hidden">
+      <div ref={result} className="flex scroll-mt-2 scroll-mb-28 flex-col gap-4 snug:gap-3 short:gap-2 empty:hidden">
         {state === "error" && (
           <div role="alert" className="card flex flex-col gap-3">
             <div className="flex items-center gap-3">
@@ -199,6 +234,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
             type="button"
             className="btn btn-sec"
             onClick={() => {
+              setEditing(true);
               input.current?.scrollIntoView({ block: "center" });
               input.current?.focus({ preventScroll: true });
             }}
@@ -209,7 +245,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       </div>
 
       {tried ? (
-        <details className="card !py-2">
+        <details className="card !py-2 open:!pb-4">
           <summary className="cursor-pointer py-2 font-extrabold">Voorbeeld bekijken</summary>
           <Rich text={examplePrompt} />
           {!hasBlank(task) && hasBlank(examplePrompt) && blankHint}
@@ -227,7 +263,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       )}
 
       {example && (
-        <details className="card !py-2">
+        <details className="card !py-2 open:!pb-4">
           <summary className="cursor-pointer py-2 font-extrabold">Extra: probeer het in je eigen AI</summary>
           <div className="mt-3 flex flex-col gap-3">
             <p className="text-sm">{curlyQuotes(turn.intro)}</p>
@@ -253,7 +289,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
       {tried && (
         <div className="sticky bottom-0 -mx-5 bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <MoreBelow />
-          <button type="button" className={`btn ${!reviewed && prompt.trim() ? "btn-sec" : ""}`} onClick={done}>
+          <button type="button" className={`btn ${unchecked ? "btn-sec" : ""}`} onClick={done}>
             Verder
           </button>
         </div>

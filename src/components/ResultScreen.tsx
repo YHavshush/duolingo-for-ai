@@ -88,7 +88,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       )}
       {check && pills}
       {check && comeback}
-      <MomentList moments={moments} />
+      {check && <MomentList moments={moments} />}
       {check && (
         <div className="w-full text-left">
           <SkillBars progress={result.progress} />
@@ -98,9 +98,15 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {check && !moments.some((m) => m.id === "all-done") && (
         <p className="font-extrabold">{level.section === 0 ? "Hierna wacht Sectie 1." : "Sectie 2 komt eraan."}</p>
       )}
-      {!check && level.outro && <p className="card text-pretty">{level.outro}</p>}
-      {/* Last, so that nothing above it moves when it appears. */}
-      {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
+      {!check && (
+        // The cards of a level, all as far apart as the ones in the list.
+        <div className="flex w-full flex-col items-center gap-3 empty:hidden short:gap-2.5">
+          <MomentList moments={moments} />
+          {level.outro && <p className="card text-pretty">{level.outro}</p>}
+          {/* Last, so that nothing above it moves when it appears. */}
+          <ReminderOffer owner={account.status === "user" ? account.email : null} />
+        </div>
+      )}
       {/* Takes the free room at the end, so none of it comes between the score and the list. On a level it cancels its own gap. */}
       <div className={check ? "mb-auto" : "-mt-4 mb-auto short:-mt-2"} />
       {/* As wide as the screen: the shadow of a card passing under it would show beside a narrower bar. */}

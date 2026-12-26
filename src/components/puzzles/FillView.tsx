@@ -36,16 +36,17 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
                 <span className="whitespace-nowrap">
                   <button
                     type="button"
-                    className={`inline-block min-h-8 min-w-20 whitespace-normal rounded-sm px-2 align-baseline leading-8 font-extrabold ${look}`}
+                    // Room for the tick or cross on both sides from the start: checking widens nothing.
+                    className={`relative inline-block min-h-8 min-w-20 whitespace-normal rounded-sm px-5 align-baseline leading-8 font-extrabold ${look}`}
                     disabled={checked || !id}
                     // After checking, the content (mark and word) is the name.
                     aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
                     onClick={() => set(chosen.slice(0, i))}
                   >
                     {grades && (
-                      <>
-                        <Mark ok={grades[i]} />{" "}
-                      </>
+                      <span className="absolute left-0.5">
+                        <Mark ok={grades[i]} />
+                      </span>
                     )}
                     {/* The line goes through the word, not through the cross. */}
                     <span className={grades && !grades[i] ? "line-through" : ""}>{id ? text(id) : "\u00a0"}</span>

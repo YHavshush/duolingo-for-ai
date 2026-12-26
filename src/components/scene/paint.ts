@@ -65,7 +65,9 @@ export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at,
     fill(svg, "extra", laptop);
   } else {
     // The tail points straight down at the speaker; a front-row speaker sits in the gap between two back-row heads.
-    [x, y] = [TEAM[at][0], Math.min(ABOVE_TEAM, cakeTop)];
+    // On Monday a front-row speaker's tail points at the head just behind: between two heads it pointed at nobody.
+    const aside = round.id === "maandag" && TEAM[at][1] > 150 ? 20 : 0;
+    [x, y] = [TEAM[at][0] + aside, Math.min(ABOVE_TEAM, cakeTop)];
   }
   bubble.hidden = false;
   bubble.textContent = text;
