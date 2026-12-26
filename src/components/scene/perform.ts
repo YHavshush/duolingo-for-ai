@@ -249,7 +249,7 @@ function party(show: Show, svg: SVGSVGElement) {
       piece,
       [
         { transform: "none" },
-        { transform: `translate(${((i * 53) % 60) - 30}px,390px) rotate(${(i * 67) % 720}deg)` },
+        { transform: `translate(${((i * 53) % 60) - 30}px,570px) rotate(${(i * 67) % 720}deg)` },
       ],
       { duration: 1700 + ((i * 47) % 1100), delay: (i * 29) % 600, easing: "cubic-bezier(.3,.1,.7,1)" },
     );

@@ -20,6 +20,7 @@ import { focusLabels, goalLabel, goalResults, personaLabels } from "./labels";
 import { OptionIcon, type OptionIconName } from "./OptionIcon";
 import { PlanScreen } from "./PlanScreen";
 import { StatsNotice } from "./StatsNotice";
+import { useMoreBelow } from "./MoreBelow";
 
 type Answers = { persona?: Persona; focus?: Focus; goal?: Goal };
 
@@ -68,6 +69,7 @@ export function StartFlow(props: Props) {
 
 function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
   const router = useRouter();
+  const more = useMoreBelow();
   const account = useAccount();
   const fromLanding = skip && !signedIn;
   const first = firstStep(signedIn, signedIn && !!readDevice().personaAsked, skip);
@@ -167,7 +169,8 @@ function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
           <p className="text-lg text-balance">{brand.tagline}</p>
           <BenefitList />
         </div>
-        <div className="dock">
+        {/* The soft edge only while something scrolls behind the button: else it dims the card above. */}
+        <div className={`dock ${more === "more" ? "" : "before:hidden"}`}>
           <button type="button" className="btn" onClick={() => next()}>
             Begin
           </button>

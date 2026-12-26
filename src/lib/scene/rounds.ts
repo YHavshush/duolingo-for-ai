@@ -168,6 +168,7 @@ function playCake(text: string): Outcome {
         : order.afternoon
           ? "Welke dag? Dinsdagmiddag heb ik nog plek."
           : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
+    order.day && order.hour !== null ? "Check de dag en de tijd. Ik ken je agenda niet." : undefined,
   );
   if (order.cake) {
     add(
@@ -267,7 +268,7 @@ function playCake(text: string): Outcome {
 }
 
 /** Nine o'clock before the robot starts, four minutes later when it is done. */
-const weekRoom = (hour = 9 + 1 / 15) => walls + sheet(12, 76, "maandag") + clockFace(62, 146, hour) + board(null);
+const weekRoom = (hour = 9 + 1 / 15) => walls + sheet(12, 76, "maandag") + clockFace(62, 152, hour) + board(null);
 
 function playWeek(text: string): Outcome {
   const order = readWeek(text);

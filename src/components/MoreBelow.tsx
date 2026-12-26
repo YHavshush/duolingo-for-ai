@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+/** Whether there is still something to read under the bottom of the screen. */
+export const useMoreBelow = () => useSyncExternalStore(subscribe, read, () => "fits" as const);
+
 /**
  * Sits on top of a sticky bottom bar: a button while there is still something to read underneath
  * it. It hangs in a strip above the bar, and the bar keeps that much room above itself (see
@@ -10,7 +13,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
  * page jump under a finger.
  */
 export function MoreBelow() {
-  const state = useSyncExternalStore(subscribe, read, () => "fits" as const);
+  const state = useMoreBelow();
   if (state === "fits") return null;
   return (
     <div className={`more-below ${state === "end" ? "invisible" : ""}`}>

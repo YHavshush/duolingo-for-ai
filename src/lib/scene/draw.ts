@@ -80,6 +80,7 @@ export function person(index: number, mood: Mood, partyHat = false) {
   return `<g transform="translate(${x} ${y})"><g class="scene-p scene-${mood}" data-i="${index}">
   ${index % 3 === 0 ? `<path d="M-17 0q0-20 17-20t17 20v18h-34Z" fill="${hair}"/>` : ""}
   <path d="M-20 ${38 + tall}V38q0-18 20-18t20 18v${tall}Z" fill="${shirt}"/><path d="M0 20q20 0 20 18v${tall}H8V38Q8 24 0 20Z" fill="#0b144022"/>
+  <path d="M-5 9h10v13q-5 4-10 0Z" fill="${SKIN[(index * 2) % 5]}"/>
   <circle r="15.500" fill="${SKIN[(index * 2) % 5]}"/><path d="M-16-1Q-16-18 0-18T16-1Q9-9 0-9T-16-1Z" fill="${hair}"/>${eyesFor(mood)}${MOUTH[mood]}
   ${mood === "sneeze" ? '<path d="M-10 4q-3 0-3 3M10 4q3 0 3 3" stroke="#e8547a" stroke-width="3" stroke-linecap="round" fill="none"/><circle cy="4" r="3.500" fill="#f0506e"/>' : ""}
   ${arm ? `<path d="${arm}" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="${arm}" stroke="#0b144018" stroke-width="8" stroke-linecap="round" fill="none"/>` : ""}
@@ -223,7 +224,7 @@ export const sheet = (x: number, y: number, day: string) =>
 
 /** Tall: above the calendar and the screen is free wall, where the robot’s speech bubble hangs. */
 export const walls =
-  '<rect y="-200" width="400" height="560" fill="#cddaff"/><path d="M0-200H400V62L0 150Z" fill="#dbe5ff"/><rect y="292" width="400" height="68" fill="#e9a873"/><path d="M0 292h400v7H0Z" fill="#c98450"/>';
+  '<rect y="-200" width="400" height="560" fill="#cddaff"/><path d="M0-200H400V62L0 150Z" fill="#dbe5ff"/><rect y="290" width="400" height="70" fill="#e9a873"/><path d="M0 290h400v8H0Z" fill="#c98450"/>';
 
 /** The cord of the bunting: two curves, each given by its start, bend and end. */
 const CORD = "M122 70Q200 104 280 74T400 80";
@@ -274,7 +275,8 @@ export const laptop =
 export const confetti = () =>
   Array.from(
     { length: 54 },
-    (_, i) => `<rect x="${(i * 7.4) % 400}" y="-12" width="6" height="10" rx="1.500" fill="${SHIRT[i % 6]}"/>`,
+    // Spread over the width and the height, so the pieces never fall in a string.
+    (_, i) => `<rect x="${(i * 151) % 394}" y="${-12 - ((i * 67) % 180)}" width="6" height="10" rx="1.500" fill="${SHIRT[i % 6]}"/>`,
   ).join("");
 
 /* ---------- screen and paper roll (Monday overview) ---------- */
@@ -308,14 +310,16 @@ export function board(spec: BoardSpec | null) {
     );
     if (spec.long) lines.push({ text: `Verder: ${spec.total - 5} punten`, colour: "#4a5478" });
   }
+  // Room between the lines; five of them (a long list) only fit closer together and smaller.
+  const [size, pitch] = lines.length > 4 ? [16, 17] : [18, 22];
   const content = spec
-    ? `<g class="scene-board-text"><text x="30" y="-35" ${DISPLAY_FONT} font-size="17" fill="#2348e0">${title}</text>${lines
+    ? `<g class="scene-board-text"><text x="30" y="-39" ${DISPLAY_FONT} font-size="17" fill="#2348e0">${title}</text>${lines
         .map(
           (l, i) =>
-            `<text x="30" y="${-16 + i * 17}" ${BODY_FONT} font-size="16" fill="${l.colour ?? "#121a3a"}">${l.text}</text>`,
+            `<text x="30" y="${-16 + i * pitch}" ${BODY_FONT} font-size="${size}" fill="${l.colour ?? "#121a3a"}">${l.text}</text>`,
         )
         .join("")}</g>`
-    : `<text x="200" y="5" text-anchor="middle" ${DISPLAY_FONT} font-size="18" fill="#7d97f2">Hier komt je overzicht</text>`;
+    : `<text x="200" y="5" text-anchor="middle" ${DISPLAY_FONT} font-size="18" fill="#2348e0">Hier komt je overzicht</text>`;
   // High enough for a two-line speech bubble between the screen and the heads.
   return `<g transform="translate(0 -30)"><rect x="12" y="-64" width="376" height="130" rx="10" fill="#17309e"/><rect x="18" y="-58" width="364" height="118" rx="6" fill="#fff"/>${content}</g>`;
 }

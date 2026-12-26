@@ -80,6 +80,13 @@ function Scene({ round }: { round: Round }) {
     bonusVisit.open = true;
   }, []);
 
+  // After a run with mistakes the first one comes wholly into view, above the fixed button.
+  const firstWrong = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    firstWrong.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [report]);
+
   // Draws the still picture. Leaving stops a run.
   useLayoutEffect(() => {
     paintRest(
@@ -262,7 +269,7 @@ function Scene({ round }: { round: Round }) {
         </section>
       )}
 
-      {report && <Score round={round} report={report} />}
+      {report && <Score round={round} report={report} firstWrong={firstWrong} />}
 
       {report && !won && (
         // Soft edge, so a card behind the bar never looks cut off.
@@ -358,7 +365,7 @@ function Scene({ round }: { round: Round }) {
 }
 
 /** What went wrong and right, with the robot's own tip. */
-function Score({ round, report }: { round: Round; report: Report }) {
+function Score({ round, report, firstWrong }: { round: Round; report: Report; firstWrong: React.Ref<HTMLLIElement> }) {
   const { rows, mistakes } = report.outcome;
   const wrong = rows.filter((r) => !r.ok);
   const right = rows.filter((r) => r.ok);
@@ -370,7 +377,8 @@ function Score({ round, report }: { round: Round; report: Report }) {
         {wrong.map((row, i) => (
           <li
             key={row.key}
-            className={`${styles.row} grid grid-cols-[92px_1fr] gap-2.5 rounded-md bg-error-soft px-3 py-2`}
+            ref={i ? undefined : firstWrong}
+            className={`${styles.row} scroll-mb-24 grid grid-cols-[92px_1fr] gap-2.5 rounded-md bg-error-soft px-3 py-2`}
             style={{ animationDelay: `${i * 110}ms` }}
           >
             <b className="font-extrabold text-error-ink">{row.key}</b>

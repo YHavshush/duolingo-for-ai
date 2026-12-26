@@ -63,7 +63,11 @@ export function paintReaction({ frame, svg, bubble }: Stage, round: Round, { at,
   else if (at === "pieter") {
     [x, y] = [319, 236];
     fill(svg, "extra", laptop);
-  } else [x, y] = [TEAM[at][0], Math.min(ABOVE_TEAM, cakeTop)];
+  } else {
+    // The front row stands between two heads of the back row: the tail then points at one of them.
+    const front = TEAM[at][1] === TEAM[0][1];
+    [x, y] = [TEAM[at][0] + (front ? 20 : 0), Math.min(ABOVE_TEAM, cakeTop)];
+  }
   bubble.hidden = false;
   bubble.textContent = text;
   const width = frame.clientWidth;

@@ -50,7 +50,7 @@ export default function PrivacyPage() {
 
       <Part title="AI-feedback, alleen als je ja zegt">
         <p>
-          {unbroken("Bij “Jouw beurt” gaat de tekst van je prompt naar een AI-model bij Cloudflare, samen met de opdracht en of je kantoorwerk doet of studeert. Niet je naam, je e-mailadres of je account. Cloudflare bewaart de tekst niet na het antwoord en traint er geen AI mee.")}
+          {unbroken("Bij “Jouw beurt” gaat de tekst van je prompt naar een AI-model bij Cloudflare, samen met de opdracht en of je kantoorwerk doet of studeert. Niet je naam, je e-mailadres of je account. Cloudflare bewaart de tekst niet na het antwoord en traint er geen AI mee.")}{" "}
           Wij bewaren hem ook niet.
         </p>
         <p>Zeg je nee, dan kijkt onze eigen server je tekst na, zonder AI. Ook dan bewaren we hem niet.</p>

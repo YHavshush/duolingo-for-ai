@@ -122,7 +122,7 @@ export function resultMoments(run: {
   if (firstEver && levelId === levels[0].id) {
     out.push({ id: "first-level", text: "Je eerste level! Je weet nu wat een AI-assistent is." });
   }
-  if (perfect) out.push({ id: "perfect", text: "Foutloos! +20 XP bonus." });
+  if (perfect) out.push({ id: "perfect", text: "Foutloos! 20 XP extra, zit erbij in." });
 
   const practice = practiceOn(run.today, day);
   if (goal && !practice.goalShown && practice.seconds >= goal * 60) {

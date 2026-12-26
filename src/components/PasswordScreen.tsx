@@ -88,7 +88,7 @@ export function PasswordScreen() {
         title="Nieuw wachtwoord"
         // Whose link it is shows only after the check, and it may not be who is signed in here.
         text={account.status === "user"
-            ? `Je bent nu ingelogd als ${account.email}. Tik op de knop. Je gaat verder met het account uit de mail.`
+            ? `Deze link is voor het account uit de mail. Ga je verder, dan word je uitgelogd als ${account.email}.`
             : "Tik op de knop om verder te gaan."}
       >
         {error && (
@@ -105,6 +105,12 @@ export function PasswordScreen() {
         >
           {busy ? "Bezig…" : error === OTHER_UNSAVED ? "Ga toch door" : "Kies een nieuw wachtwoord"}
         </button>
+        {/* Back to the app: the link stays unused. */}
+        {account.status === "user" && (
+          <Link href="/" className="textlink">
+            Terug
+          </Link>
+        )}
       </Message>
     );
   }

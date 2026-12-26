@@ -1217,7 +1217,8 @@
   .gap {
     padding: 2px 6px;
     border-bottom: 3px dashed var(--part);
-    border-radius: 4px;
+    /* Straight at the bottom: round corners cut the dashes off at a slant. */
+    border-radius: 4px 4px 0 0;
     background: color-mix(in srgb, var(--part) 16%, var(--color-surface));
     color: var(--color-ink);
     font-weight: 800;
