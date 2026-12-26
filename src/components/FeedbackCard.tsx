@@ -14,7 +14,14 @@ export type Reviewed = { feedback: CoachFeedback & { canAnswer?: boolean }; prom
 const OWN = new Set(["taak", "context", "doel", "lezer", "toon", "vorm", "voorbeeld"]);
 
 /** The learner's own prompt with each part marked in its colour, and a line per part. */
-export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed & { task: string; consent: boolean; pose: Pose }) {
+export function FeedbackCard({
+  feedback,
+  prompt,
+  task,
+  consent,
+  pose,
+  older,
+}: Reviewed & { task: string; consent: boolean; pose: Pose; older: boolean }) {
   const { parts } = feedback;
   // Whole sentences are how you write, not a piece of the prompt to point at.
   const found = parts.filter((p) => p.found && p.id !== "zin");
@@ -23,6 +30,7 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
 
   return (
     <section className="card rise flex flex-col gap-3" aria-live="polite">
+      {older && <p className="eyebrow">Over je vorige versie</p>}
       <div className="flex items-center gap-3">
         <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
         {/* Without kerning: the space after a full stop all but disappeared. */}
@@ -128,7 +136,7 @@ function ExampleAnswer({ prompt }: { prompt: string }) {
       <div ref={box} className="quote ai-answer flex scroll-mt-2 flex-col gap-1">
         <p className="eyebrow">Voorbeeld van een AI-antwoord</p>
         <Rich text={answer} />
-        <p className="text-sm text-ink-muted">Gemaakt door Gemma via Cloudflare. Het kan fouten bevatten.</p>
+        <p className="mt-2 text-sm text-ink-muted">Gemaakt door Gemma via Cloudflare. Het kan fouten bevatten.</p>
       </div>
     );
   }

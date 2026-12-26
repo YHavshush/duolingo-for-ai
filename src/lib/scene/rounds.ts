@@ -108,6 +108,7 @@ function playCake(text: string): Outcome {
   const label = order.text ?? "Taart";
   const there = day === "vrijdag" && hour >= 9 && hour <= 10.5;
   const empty = "Er is niemand: het feestje is vrijdag om 10 uur.";
+  const rightDay = day === "vrijdag";
   const dark = hour < 7 || hour >= 19;
   const when = `${day} ${clock(hour)}`;
   const namesSanne = /sanne/i.test(order.text ?? "");
@@ -155,7 +156,7 @@ function playCake(text: string): Outcome {
     there
       ? `Op ${when}. Iedereen is er.`
       : order.day && order.hour !== null
-        ? `Op ${when}, zoals je zei. ${empty}`
+        ? `Op ${when}, zoals je zei. ${rightDay && hour > 10.5 ? "Er is niemand: het feestje was al om 10 uur." : empty}`
         : order.day
           ? `Ik zag geen uur. Ik gokte: ${clock(hour)}. ${empty}`
           : order.hour !== null
@@ -168,7 +169,7 @@ function playCake(text: string): Outcome {
         : order.afternoon
           ? "Welke dag? Dinsdagmiddag heb ik nog plek."
           : "Wanneer? Dinsdagavond 11 uur heb ik nog plek.",
-    order.day && order.hour !== null ? "Check de dag en de tijd. Ik ken je agenda niet." : undefined,
+    order.day && order.hour !== null ? `Check ${rightDay ? "" : "de dag en "}de tijd. Ik ken je agenda niet.` : undefined,
   );
   if (order.cake) {
     add(

@@ -79,7 +79,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
         </>
       ) : (
         <div className="mt-auto flex flex-col items-center gap-3 snug:gap-1">
-          <Mascot pose="cheer" className="bounce h-56 w-56 snug:h-24 snug:w-24" decorative />
+          <Mascot pose="cheer" className="bounce h-56 w-56 snug:h-20 snug:w-20" decorative />
           <Xp xp={result.xp} className="text-[3.75rem] leading-none snug:text-3xl" />
           <h1 className="text-lg text-balance">Level klaar: {level.title}</h1>
           {pills && <div className="mt-2 snug:mt-0">{pills}</div>}
@@ -100,8 +100,9 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       )}
       {!check && (
         // The cards of a level, all as far apart as the ones in the list.
-        <div className="flex w-full flex-col items-center gap-3 empty:hidden short:gap-2.5">
-          <MomentList moments={moments} />
+        <div className="flex w-full flex-col items-center gap-5 empty:hidden short:gap-2.5">
+          {/* Seen as 16px: each card's lower edge takes 4 of the gap. */}
+          <MomentList moments={moments} gap="gap-5" />
           {level.outro && <p className="card text-pretty">{level.outro}</p>}
           {/* Last, so that nothing above it moves when it appears. */}
           <ReminderOffer owner={account.status === "user" ? account.email : null} />
