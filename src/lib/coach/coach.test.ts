@@ -1,11 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { levels } from "@/content/levels";
+import { EXAMPLES, TASKS } from "@/content/tasks";
 import { PERSONAS } from "@/content/types";
 import { getCoach } from ".";
 import { marks, segments, shownQuote, verbatim } from "./quote";
 import { askedCount, reviewLocally } from "./local";
-import { TASKS } from "@/content/tasks";
-import { RUBRICS } from "./rubric";
+import { PARTS, RUBRICS } from "./rubric";
 
 const review = (levelId: string, prompt: string) => reviewLocally({ levelId, persona: "kantoor", prompt });
 const missing = (levelId: string, prompt: string) =>
@@ -100,6 +101,129 @@ describe("local coach", () => {
     }
   });
 
+  it("accepts every example the app shows on “Jouw beurt”", () => {
+    expect(levels).toHaveLength(22);
+    for (const level of levels) {
+      for (const persona of PERSONAS) {
+        const prompt = EXAMPLES[level.id] ?? level.yourTurn[persona].prompt;
+        // A blank the learner still has to fill in may leave the context or the task open.
+        const allowed = /\[[^\]\n]+\]/.test(prompt) ? ["context", "taak"] : [];
+        const wrong = missing(level.id, prompt).filter((id) => !allowed.includes(id));
+        expect(wrong, `${level.id} ${persona}: ${prompt}`).toEqual([]);
+      }
+    }
+  });
+
+  it("asks no context for the checklist of 0.10 and the questions of the section test", () => {
+    expect(RUBRICS["0.10"]).toEqual(["taak", "vorm"]);
+    expect(RUBRICS["0.check"]).toEqual(["taak", "vorm"]);
+  });
+
+  it.each([
+    "Zeg per taak waarmee je kunt helpen en wat ik zelf moet controleren.",
+    "Wat moet ik zelf nakijken?",
+    "Wat moet ik zelf checken bij elke taak?",
+    "Zet erbij wat ik zelf nog moet checken.",
+    "Welke punten moet ik zelf nog even nalopen?",
+    "Waar kun je mee helpen, en wat ik zelf controleer.",
+    "Zeg wat ik zelf na moet kijken.",
+    "Wat moet ik zelf dubbelchecken?",
+    "Zeg wat je zelf moet controleren.",
+    "Wat controleer ik zelf?",
+    "Wat check ik zelf?",
+    "Wat kijk ik zelf na?",
+    "Wat loop ik zelf nog na",
+    "Zeg wat ga ik zelf na, en waarom.",
+    "Wat kijk ik zelf na - en waarom",
+    "Wat kijk ik zelf na- graag kort",
+    "Wat loop ik zelf na en wat niet",
+    "Wat ga ik zelf na of niet",
+    "Wat kijk ik zelf na per taak",
+    "Wat kijk ik zelf na voordat ik het verstuur",
+    "Wat kijk ik zelf na als het klaar is",
+  ])("sees in 0.6 that the learner asks what to check: %s", (prompt) => {
+    const part = review("0.6", prompt).parts.find((p) => p.id === "controleren");
+    expect(part).toMatchObject({ label: "Zelf controleren", found: true });
+    // No quote when the task already shows these words.
+    if (part!.quote) expect(prompt).toContain(part!.quote);
+  });
+
+  it.each([
+    "Help me met mijn week",
+    "Verzin niets.",
+    "Controleer mijn planning.",
+    "Wat moet ik vandaag doen?",
+    "Ik ga het zelf controleren.",
+    "Wat ga ik zelf na de vergadering doen?",
+    "Wat loop ik zelf na het werk?",
+    "Wat kijk ik zelf na een vergadering?",
+    "Wat loop ik zelf na-middags?",
+    "Wat loop ik zelf na alsnog?",
+  ])("does not see that question in 0.6 in: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("controleren");
+  });
+
+  it.each([
+    ["0.10", "Geef me 4 controlevragen voordat ik werkinformatie deel."],
+    ["0.10", "Geef 4 check-vragen voor ik data deel"],
+    ["0.check", "Stel me 5 meerkeuzevragen over veilig AI-gebruik."],
+  ])("counts a compound of the thing asked as the form in %s: %s", (levelId, prompt) => {
+    expect(missing(levelId, prompt)).not.toContain("vorm");
+  });
+
+  it.each([
+    "Ik wil een vakantiedag aanvragen",
+    "Ik heb 3 aanvragen ontvangen",
+    "Na 2 overstappen ben ik er",
+  ])("does not take another compound as the form: %s", (prompt) => {
+    expect(missing("0.10", prompt)).toContain("vorm");
+  });
+
+  it.each(["controle", "check", "meerkeuze", "test", "toets", "oefen", "quiz", "kennis"])(
+    "counts 4 %s-vragen as the form, with and without hyphen",
+    (prefix) => {
+      expect(missing("0.10", `Geef 4 ${prefix}vragen`)).not.toContain("vorm");
+      expect(missing("0.10", `Geef 4 ${prefix}-vragen`)).not.toContain("vorm");
+    },
+  );
+
+  it.each([
+    "waar kan je bij helpen",
+    "waar kun je helpen",
+    "waar kun je me mee helpen",
+    "waar kan je me bij helpen",
+    "ik doe de planning, waar kan je bij helpen",
+    "ik doe de planning waar kun je me bij helpen en wat niet",
+    "test me",
+    "test mij",
+    "ik ben 2e jaars marketing test me",
+    "over veilig ai gebruik, nu test mij",
+  ])("sees the task in: %s", (prompt) => {
+    expect(missing("0.6", prompt)).not.toContain("taak");
+  });
+
+  it.each([
+    "ik kan je helpen",
+    "ik kan je daar niet bij helpen",
+    "we kunnen je helpen met de planning",
+    "Hoi",
+    "asdf asdf",
+    "teamdag",
+    "morgen is de test",
+  ])("sees no task in: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("taak");
+  });
+
+  it("still sees the task next to an offer to help", () => {
+    expect(missing("0.6", "ik kan je helpen, maar schrijf eerst een mail")).not.toContain("taak");
+    expect(missing("0.6", "ik wil je vragen mij te helpen")).not.toContain("taak");
+  });
+
+  it("asks “Niet verzinnen” only on the other levels", () => {
+    expect(RUBRICS["0.6"]).toEqual(["taak", "context", "controleren"]);
+    for (const id of ["0.5", "0.8", "0.9", "1.10"]) expect(RUBRICS[id]).toContain("eerlijk");
+  });
+
   it("does not accept the deliberately vague first prompt of 1.8", () => {
     const level = levels.find((l) => l.id === "1.8")!;
     for (const persona of PERSONAS) {
@@ -191,4 +315,58 @@ describe("points from the ui review", () => {
     expect(warned("Vat deze mail samen: [mail van de klant]")).toBe(0);
     expect(warned("Leg [onderwerp] uit in 3 zinnen")).toBe(1);
   });
+});
+
+describe("part colours", () => {
+  it("gives every prompt part a .part-<id> colour rule in globals.css", () => {
+    const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+    const withoutRule = Object.keys(PARTS).filter((id) => !new RegExp(`\\.part-${id}\\b`).test(css));
+    expect(withoutRule).toEqual([]);
+  });
+});
+
+describe("a lone word is no task, and korting is no short form", () => {
+  it.each(["Hoi?", "teamdag?"])("sees no task in a lone word before a question mark: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("taak");
+  });
+
+  it.each(["Hoe laat?", "Wat mag ik delen?"])("keeps the task of a question of two words or more: %s", (prompt) => {
+    expect(missing("0.6", prompt)).not.toContain("taak");
+  });
+
+  it.each(["Wat is Claude 3.5?", "Is de vergadering om 9:30?", "Hoe werkt chatgpt.com?"])(
+    "keeps the task of a question with a dot or colon inside a word: %s",
+    (prompt) => {
+      expect(missing("0.6", prompt)).not.toContain("taak");
+    },
+  );
+
+  it.each(["Hoi ??", "Hoi ?!"])("sees no task in a lone word before loose marks: %s", (prompt) => {
+    expect(missing("0.6", prompt)).toContain("taak");
+  });
+
+  it.each(["kort", "korte", "kort antwoord"])("counts %s as the short form", (prompt) => {
+    expect(missing("0.10", prompt)).not.toContain("vorm");
+  });
+
+  it.each(["Mail de klant over de korting", "Geef de korting in de kortingscode", "Noem alle kortingen"])(
+    "does not count korting or kortingen as the short form: %s",
+    (prompt) => {
+      expect(missing("0.10", prompt)).toContain("vorm");
+    },
+  );
+
+  it.each(["korter", "kortere", "kortst", "kortste", "Maak het korter", "Houd het kortste antwoord"])(
+    "counts the comparative and superlative %s as the short form",
+    (prompt) => {
+      expect(missing("0.10", prompt)).not.toContain("vorm");
+    },
+  );
+
+  it.each(["Mail de klant over de korting", "Geef de korting in de kortingscode", "Noem alle kortingen"])(
+    "does not count korting or kortingen as the tone: %s",
+    (prompt) => {
+      expect(review("1.5", prompt).parts.find((p) => p.id === "toon")?.found ?? false).toBe(false);
+    },
+  );
 });

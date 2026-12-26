@@ -1,0 +1,8 @@
+{
+  "report": "20261226T035226-hand-jouwbeurt8.md",
+  "files": {
+    "src/app/globals.css": "63def2599de73305",
+    "src/lib/coach/cloudflare.ts": "d51877f95cd024f6",
+    "src/lib/coach/rubric.ts": "67c00d860132ea92"
+  }
+}

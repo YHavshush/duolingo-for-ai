@@ -12,6 +12,7 @@ export type PartId =
   | "overnemen"
   | "vragen"
   | "eerlijk"
+  | "controleren"
   | "bron";
 
 type Part = {
@@ -70,16 +71,91 @@ const word = (source: string) => new RegExp(WORD + "(?:" + source + ")" + END, "
 const NOT_A_NOUN = "(?<!(?:de|het|een|mijn|onze|deze|die|dit|ik|we|wij) )";
 const TASKS =
   // Split verbs first, so the words are the whole instruction ("vat … samen").
-  "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|" +
+  "vat [^.?!\\n]*?samen|leg [^.?!\\n]*?uit|test (?:me|mij)|" +
   "schrijf|maak|vat|vergelijk|leg|controleer|bedenk|noem|geef(?! les)|herschrijf|typ|lees|kijk|begroet|" +
   "vertel|overhoor|adviseer|analyseer|beoordeel|zoek|vertaal|verbeter|corrigeer|formuleer|" +
   "beschrijf|orden|sorteer|bekijk|" +
   // Also nouns ("ik heb morgen toets"), so only where an instruction starts.
   "(?<=(?:^|[.?!;:,\\n]|(?:^|\\s)(?:en|dan|daarna|eerst|hoi|hallo|graag|alsjeblieft|aub|svp))\\s*)(?:test|toets|leer|check|plan|mail|app|bel)";
 /** Also used for other parts ("stel me vragen", "zeg eerlijk"), so they come last. */
+const WEAK_VERBS = "zet|stel|help|neem|vraag|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))";
 const WEAK_TASKS =
-  "zet|stel|help|neem|vraag|kun je|kan je|wil je|zou je|zeg(?! (?:het |er |dan )?(?:eerlijk|als|dat|wat je niet))|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting";
+  `${WEAK_VERBS}|kun je|kan je|wil je|zou je|maken|schrijven|samenvatten|uitleggen|helpen|(?:een )?samenvatting`;
 const VERB = word(`${NOT_A_NOUN}(?:${TASKS})`);
+
+/** "Ik kan je helpen" offers help, it asks for none. */
+const OFFER = /(?<![\p{L}\p{N}])(?:ik|we|wij) (?:kan|kun|kunnen) (?:je|jij|jou|u)(?: \p{L}+){0,3}? helpen(?![\p{L}\p{N}])/giu;
+
+/** The same rules, blind to such an offer. The full stop keeps the quotes pieces of the prompt. */
+const noOffer = ({ find, test }: ReturnType<typeof has>) => ({
+  find: (prompt: string) => find(prompt.replace(OFFER, ".")),
+  test: (prompt: string) => test(prompt.replace(OFFER, ".")),
+});
+
+/**
+ * At least two words before the "?": "Hoe laat?" is a task, "Hoi?" and "Hoi ??" are not. A dot or
+ * colon inside a word ("3.5", "9:30") does not end the question.
+ */
+const IN_QUESTION = "(?:[^.?!;:\\n]|[.:](?=[\\p{L}\\p{N}]))";
+const QUESTION = new RegExp(
+  `(?=(?:(?!\\s)${IN_QUESTION})+\\s+[^\\s.?!;:]${IN_QUESTION}*\\?)${IN_QUESTION}+(?=\\?)`,
+  "u",
+);
+
+/** Greetings that may open a request, each with an optional name of the assistant. */
+const GREETING =
+  "(?:hoi|hallo|hey|hi|alsjeblieft|aub|svp|goedemorgen|goedemiddag|goedenavond|beste|dag)" +
+  "(?: (?:Claude|ChatGPT|Copilot|AI))?,?\\s+";
+
+/** Dutch asks with the verb first: "kun je" opens a clause, or follows a question word that does. */
+const OPENS_CLAUSE =
+  "(?<=(?:^|[.?!;:,\\n•…)\"“„'‘]|(?:^|\\s)[-–—*])\\s*(?:[\"“„'‘]\\s*)?(?:" + GREETING + ")?" +
+  "(?:(?:waar(?:mee|voor|bij|in|op|aan|over|om)?|wat|hoe|wanneer|welke?(?: \\p{L}+)?)\\s+)?)";
+
+/** What clearly asks for something. A verb inside a description ("en help klanten") does not. */
+const REQUESTS = [
+  QUESTION,
+  new RegExp(`${OPENS_CLAUSE}(?:kun|kan|wil|zou) (?:je|jij|u)${END}`, "iu"),
+  word("(?:help|test) (?:me|mij)"),
+  // An instruction verb that opens the prompt or a sentence, also after a greeting.
+  new RegExp(
+    `(?<=(?:^|[.?!\\n])\\s*(?:${GREETING})?)(?:${TASKS}|${WEAK_VERBS})${END}`,
+    "iu",
+  ),
+];
+
+/** "…, snap je?" asks for nothing. */
+const TAG = /[,.!…]\s*(?:weet je(?: wel)?|snap je(?: wel)?|begrijp je|ok|oke|oké|okay|toch|hè|hé|he)\s*\?+/giu;
+
+/** A line break inside a sentence: after a word that cannot end one, or a comma before a small letter. */
+const WRAPPED = [
+  /(?<=(?<!\p{L})(?:en|of|maar|want|omdat|zodat|dat|die|als|de|een|mijn|onze|ik|we|wij|om|te|van|naar|met))[^\S\n]*\n[^\S\n]*/giu,
+  // Not after a comma when the next line starts an instruction ("Beste Claude,\nmaak een agenda").
+  // Joined when the verb is followed by ik, we or wij: "Als ik op kantoor ben,\ncontroleer ik eerst de mail."
+  new RegExp(`(?<=,)[^\\S\\n]*\\n[^\\S\\n]*(?=\\p{Ll})(?!(?:${TASKS})${END}(?!\\s+(?:ik|we|wij)${END}))`, "gu"),
+];
+
+/**
+ * "Kun je [taak]?": what is asked is still to be filled in. `[]` marks a blank. A comma after the
+ * blank ends the request, except for a name with an aside: "Kun je [naam], onze nieuwe collega, een mail sturen".
+ */
+const BLANK_REQUEST =
+  /(?:(?:kun|kan|wil|zou) (?:je|jij|u)|help (?:me|mij))(?: (?:me|mij|even|eens|alsjeblieft|aub|svp))*(?:\s*\[\])+(?!\s*,[^,.?!;\n]+,[^,.?!;\n]*\p{L}en\s*(?:[.?!;\n]|$))(?: (?:voor (?:me|mij)|doen|even|alsjeblieft|aub|svp))*(?:\s*,\s*(?:alsjeblieft|aub|svp))?(?=\s*(?:[.?!;\n,]|$))/giu;
+
+/** Takes the prompt with each unfilled blank written as `[]`. */
+export function clearRequest(prompt: string): boolean {
+  const oneLine = WRAPPED.reduce((text, wrap) => text.replace(wrap, " "), prompt);
+  const text = oneLine.replace(TAG, ".").replace(BLANK_REQUEST, ".").replaceAll("[]", " ");
+  return REQUESTS.some((request) => request.test(text));
+}
+
+/** Ways to say "check it yourself"; "na moet kijken" is the split form. */
+const VERIFY =
+  "(?:controleren|controleer|dubbelchecken|dubbelcheck|checken|check|nagaan|nakijken|nakijk|nalopen|natrekken|verifiëren|na (?:moet |kan )?(?:kijken|gaan|lopen|trekken))";
+
+/** The clause stops here: in "na de vergadering" the word "na" is not the end of "nakijken". */
+const CLAUSE_CLOSES =
+  "(?=[^\\S\\n]*(?:[.,;:?!…)\"'”’–—\\n]|$)|[^\\S\\n]+-|-(?![\\p{L}\\p{N}])|[^\\S\\n]+(?:en|of|per|voordat|als)(?![\\p{L}\\p{N}]))";
 
 const ONE_TO_TEN = "\\d+|één|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien";
 const OUR = "(?:mijn|ons|onze)";
@@ -100,7 +176,7 @@ export const PARTS: Record<PartId, Part> = {
     label: "Taak",
     tip: "Zeg wat de assistent moet doen. Begin met een doe-woord: schrijf, vat samen, vergelijk, leg uit.",
     examples: '"Maak een overzicht voor maandag." of "Which of these two quotes is better?"',
-    ...has(
+    ...noOffer(has(
       // A whole question first: "kun je … vertellen wat je bent".
       [word(`(?:kun|kan|wil|zou) (?:je|jij|u) [^.?!\\n]*?${ASKED}`), TASK_END],
       [VERB, TASK_END],
@@ -111,15 +187,16 @@ export const PARTS: Record<PartId, Part> = {
         TASK_END,
       ],
       /(?:[^\s.?!;:,]+ ){2,}[^\s.?!;:,]+(?=\?)/,
-      /[^.?!;:\n]+(?=\?)/,
+      QUESTION,
       [word(NOT_A_NOUN + `(?:${WEAK_TASKS})`), TASK_END],
       [word("ik wil(?: graag)? dat (?:je|jij)"), "[.?!;,\\n]"],
-    ),
+    )),
   },
   context: {
     label: "Context",
     tip: "Vertel wat er speelt: wie je bent, waar het over gaat of welk materiaal je hebt.",
-    examples: '"Je bent mijn assistent. Gebruik de berichten hieronder." of "Ik begin maandag aan een nieuw project."',
+    examples:
+      '"Ik begin maandag aan een nieuw project." of "Gebruik de berichten van mijn team hieronder."',
     ...has(
       [
         word(
@@ -183,20 +260,20 @@ export const PARTS: Record<PartId, Part> = {
     examples: '"Houd het vriendelijk." of "niet te formeel"',
     ...has(
       word(
-        "(?:niet te |een beetje )?(?:toon|vriendelijk\\p{L}*|(?:in)?form(?:eel|ele?r?)|zakelijk\\p{L}*|kort\\p{L}*|los|beleefd\\p{L}*|streng\\p{L}*|eerlijk\\p{L}*|grappig\\p{L}*|enthousiast\\p{L}*|rustig\\p{L}*|warm|luchtig\\p{L}*)(?: toon)?(?: graag)?",
+        "(?:niet te |een beetje )?(?:toon|vriendelijk\\p{L}*|(?:in)?form(?:eel|ele?r?)|zakelijk\\p{L}*|kort(?:e|er|ere|st|ste)?|los|beleefd\\p{L}*|streng\\p{L}*|eerlijk\\p{L}*|grappig\\p{L}*|enthousiast\\p{L}*|rustig\\p{L}*|warm|luchtig\\p{L}*)(?: toon)?(?: graag)?",
       ),
     ),
   },
   vorm: {
     label: "Vorm",
     tip: "Zeg hoe het antwoord eruit moet zien: lengte, punten, tabel of kopjes.",
-    examples: '"Maximaal 10 regels, in drie kopjes." of "als tabel"',
+    examples: '"Maximaal 10 regels, in drie kopjes.", "als tabel", "noem 3 tips" of "maak een checklist"',
     ...has(
       word(
-        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
+        `(?<!\\[)(?:in |als |met )?(?:(?:maximaal|hooguit|max) )?(?:${ONE_TO_TEN})[ -]?(?:korte? )?(?:\\p{L}+ )?(?:zin(?:nen)?|punt(?:en)?|puntjes|regels?|woorden|versies?|ideeën|(?:(?:controle|check|meerkeuze|test|toets|oefen|quiz|kennis)-?)?vragen|dingen|taken|tips|titels|namen|voorbeelden|stappen|kopjes|variaties|alinea['’]?s?|bullets?)`,
       ),
       word(
-        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort\\p{L}*(?: graag)?",
+        "(?:als |in )?(?:een |één )?(?:\\p{L}+e )?(?:tabel|lijst(?:je)?|actielijstje|opsomming|kopjes|stappen|checklist|overzicht|oefenvragen)|(?:één|een|1) voor (?:één|een|1)|stap voor stap|eerste versie|vaste achtergrond|(?:maximaal|hooguit)(?: \\p{N}+ \\p{L}+)?|(?:graag )?kort(?:e|er|ere|st|ste)?(?: graag)?",
       ),
     ),
   },
@@ -233,6 +310,19 @@ export const PARTS: Record<PartId, Part> = {
       word("niet zeker|navragen|eerlijk|niet (?:goed )?(?:weet|kon lezen|duidelijk)|(?:wat )?(?:ik )?zelf (?:moet )?(?:controleren|checken)"),
     ),
   },
+  controleren: {
+    label: "Zelf controleren",
+    tip: 'Vraag erbij: "Wat moet ik zelf controleren?"',
+    examples: '"Wat moet ik zelf controleren?" of "Zeg per taak wat ik zelf moet nakijken."',
+    // A question about what "ik" (or "je zelf", the assignment's own wording) has to check; "ik ga het zelf controleren" asks nothing.
+    ...has(
+      word(`(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:ik|je zelf)(?: \\p{L}+){0,5}? ${VERIFY}`),
+      // The question order: "wat check ik zelf?", "wat kijk ik zelf na?".
+      word(
+        `(?:wat|welke?|waar)(?: \\p{L}+){0,3}? (?:(?:controleer|dubbelcheck|check|verifieer) (?:ik|je) zelf|(?:kijk|loop|ga|trek) (?:ik|je) zelf(?: \\p{L}+){0,3}? na${CLAUSE_CLOSES})`,
+      ),
+    ),
+  },
   bron: {
     label: "Terug te checken",
     tip: "Vraag bij elk punt de zin uit de bron, dan kun je het nakijken.",
@@ -251,12 +341,12 @@ export const RUBRICS: Record<string, PartId[]> = {
   "0.3": ["taak", "context"],
   "0.4": ["taak", "context"],
   "0.5": ["taak", "context", "eerlijk"],
-  "0.6": ["taak", "context", "eerlijk"],
+  "0.6": ["taak", "context", "controleren"],
   "0.7": ["zin", "context", "taak"],
   "0.8": ["context", "vorm", "eerlijk"],
   "0.9": ["taak", "vorm", "eerlijk"],
-  "0.10": ["taak", "context", "vorm"],
-  "0.check": ["taak", "context", "vorm"],
+  "0.10": ["taak", "vorm"],
+  "0.check": ["taak", "vorm"],
   "1.1": ["zin", "context", "vragen"],
   "1.2": ["zin", "taak"],
   "1.3": ["taak", "context", "doel"],

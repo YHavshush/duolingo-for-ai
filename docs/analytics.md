@@ -5,7 +5,7 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 ## How it works
 - `track()` in `src/lib/analytics/index.ts` posts to our own `/api/stats`, which checks the event and passes it to PostHog EU. No PostHog script in the app, no session recording, no automatic click capture.
 - On only when `NEXT_PUBLIC_POSTHOG_KEY` (project key, `phc_`) is set at build time. Without it nothing is measured or stored, and the notice and switch are hidden.
-- New event or property: add it to `Events` and `CHECKS` in `src/lib/analytics/events.ts`. Unknown names or values get a 400, so typed text cannot leave by accident. A `Stats failed` line in the server logs means that PostHog refused an event.
+- New event or property: add it to `Events` and `CHECKS` in `src/lib/analytics/events.ts`. Unknown names or values get a 400, so typed text cannot leave by accident. A `Stats failed` line in the server logs means that PostHog refused an event. More than 300 events a minute from one address get a 429 and are dropped (counted per server instance).
 - Test and live data stay apart by `environment` (`preview`, `production`, `local`; from Vercel, not from the host name). In PostHog, "Filter out internal and test users" is set to `environment` = `production`; every chart uses it. Browsers driven by a test script (`navigator.webdriver`) are not counted; to test measuring itself, override that.
 
 ## Privacy
@@ -54,7 +54,7 @@ Add `?via=whatsapp`, `?via=linkedin` or `?via=werkgever` to the address of the a
 `timeout` (over 20 s), `busy` (Cloudflare 429, usually the daily free allowance), `http_error`, `network`, `bad_answer` (answer we could not use), `limit` (over 10 requests a minute from one address).
 
 ### Reading crashes
-The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live; a tab that was still open on an older version can be behind it. To find the line, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
+The error's message is never sent: it can quote what somebody typed. `version` (on every event) is the commit that was live; a tab that was still open on an older version can be behind it. To find the line of an `app_crashed`, open `/_next/static/chunks/<file>` of that deployment at `at`, or build that commit. The file of a `server_crashed` is not served under `/_next/static`: you find it only by building that commit and looking in `.next/server/chunks`. At most 5 different crashes per visit; browser extensions are left out. People who turned measuring off send no crash reports either.
 
 ## Dashboards in PostHog (EU, project 416025)
 | Dashboard | Shows |

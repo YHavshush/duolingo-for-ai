@@ -1182,7 +1182,7 @@
   .part-overnemen { --part: light-dark(#52701a, #b4d965); }
   .part-vragen { --part: light-dark(#0c6b9e, #6cc7f5); }
   /* Brown: the red of a wrong answer would read as a mistake. */
-  .part-eerlijk { --part: light-dark(#7a4a2b, #d9ad8c); }
+  .part-eerlijk, .part-controleren { --part: light-dark(#7a4a2b, #d9ad8c); }
   .part-bron { --part: light-dark(#4b3fb5, #aaa2ff); }
   .part-zin { --part: light-dark(#4a5478, #aab4da); }
   .mark {
