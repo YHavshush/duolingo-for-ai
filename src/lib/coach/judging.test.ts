@@ -285,11 +285,11 @@ describe("11. what asks nothing", () => {
 
 describe("12. a short heading from the simple check", () => {
   it("names the missing parts and the number in one list", () => {
-    expect(local("0.1", "leg uit wat jij bent").summary).toBe("Goed begin. Dit mist nog: je lezer en 3 zinnen.");
+    expect(local("0.1", "leg uit wat jij bent").summary).toBe("Dit mist nog: je lezer en 3 zinnen.");
     expect(local("1.3", "vergadering morgen maar verder niks").summary).toBe(
       "Dit mist nog: wat de assistent moet doen, je context en je doel.",
     );
-    expect(local("1.4", "Geef me een tabel").summary).toBe("Goed begin. Dit mist nog: je context.");
+    expect(local("1.4", "Geef me een tabel").summary).toBe("Dit mist nog: je context.");
   });
 });
 
@@ -585,7 +585,7 @@ describe("29. blanks in the simple check", () => {
     const prompt =
       "Dit doe ik deze week: [taak 1], [taak 2], [taak 3]. Waarmee kun je mij per taak helpen, en wat moet ik zelf controleren?";
     expect(part("0.6", prompt, "context")).toEqual({ id: "context", label: "Context", found: false, tip: "Vul [taak 1] nog in." });
-    expect(local("0.6", prompt).summary).toBe("Goed begin. Dit mist nog: je context.");
+    expect(local("0.6", prompt).summary).toBe("Dit mist nog: je context.");
   });
 
   it("also when the word rules stop inside the blank", () => {
@@ -624,8 +624,11 @@ describe("31. the name of the task part", () => {
 describe("32. the simple check names what is missing as the AI path does", () => {
   it("in the same sentence", () => {
     const prompt = "Schrijf een mail aan mijn team over de planning.";
-    expect(local("1.3", prompt).summary).toBe("Goed begin. Dit mist nog: je doel.");
-    expect(local("1.3", prompt).summary).toBe(judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary);
+    expect(local("1.3", prompt).summary).toBe("Dit mist nog: je doel.");
+    // Only the simple check leaves out "Goed begin." (it cannot judge the subject); the names are the same.
+    expect(local("1.3", prompt).summary).toBe(
+      judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary.replace("Goed begin. ", ""),
+    );
   });
 
   it("still asks to look at the task when all is there", () => {

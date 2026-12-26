@@ -100,10 +100,13 @@ export const ALL_THERE = "Alles zit erin";
 
 const listed = (names: string[]) => names.join(", ").replace(/, ([^,]*)$/, " en $1");
 
-/** The heading of both coaches while something is missing; `also` is what no part stands for. */
-export function missingHeading(parts: CoachPart[], also: string[] = []): string {
+/**
+ * The heading of both coaches while something is missing; `also` is what no part stands for.
+ * `praise` adds "Goed begin." when some parts are there; the simple check cannot judge the subject, so it turns that off.
+ */
+export function missingHeading(parts: CoachPart[], also: string[] = [], { praise = true } = {}): string {
   const missing = parts.filter((p) => !p.found).map((p) => PARTS[p.id as PartId].name);
-  const start = missing.length < parts.length ? "Goed begin. " : "";
+  const start = praise && missing.length < parts.length ? "Goed begin. " : "";
   return `${start}Dit mist nog: ${listed([...missing, ...also])}.`;
 }
 
@@ -136,7 +139,7 @@ export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFe
   // These rules cannot judge the subject, so a prompt with all parts is still to be held against the task.
   const summary = parts.some((p) => !p.found)
     ? // A missing number is one more thing in the list.
-      missingHeading(parts, count?.asked === "no" ? [count.what] : [])
+      missingHeading(parts, count?.asked === "no" ? [count.what] : [], { praise: false })
     : unfilledBlanks(text).length
       ? BLANKS_LEFT
       : `${all} Kijk zelf of het bij de opdracht past.`;
