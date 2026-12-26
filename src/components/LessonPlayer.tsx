@@ -652,7 +652,7 @@ function questionGone(root: HTMLElement): boolean {
 }
 
 /** Questions that the sheet does not repeat. */
-const BARE_QUESTIONS = ["Vul aan", "Waar of niet waar?"];
+const BARE_QUESTIONS = ["Vul aan", "Vul je bericht aan de assistent aan", "Waar of niet waar?"];
 
 /** The × that leaves a level: its glyph starts on the left margin of the text. */
 const CROSS = "grid h-12 w-11 items-center justify-items-start text-2xl text-ink-muted";

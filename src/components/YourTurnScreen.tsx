@@ -56,7 +56,11 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
 
   // `here` stays only when the tab is reloaded: leaving the screen takes it away.
   useEffect(() => {
-    if (!prompt) return;
+    // Emptied: the draft goes too. This runs after the cleanup below, so the cleared state wins.
+    if (!prompt) {
+      clearRun(draftId(level.id));
+      return;
+    }
     writeRun(draftId(level.id), { persona, owner: readDevice().owner, prompt, here: true } satisfies Draft);
     return () => {
       const draft = readDraft(level.id, persona);
@@ -71,9 +75,9 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  // The feedback starts below the fold: bring it into view.
+  // The feedback starts below the fold: bring it into view, unless the learner is typing on.
   useEffect(() => {
-    if (reviewed || state === "error") result.current?.scrollIntoView({ block: "start" });
+    if ((reviewed || state === "error") && document.activeElement !== input.current) result.current?.scrollIntoView({ block: "start" });
   }, [reviewed, state]);
 
   useEffect(() => {
