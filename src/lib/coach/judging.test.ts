@@ -1,0 +1,296 @@
+import { describe, expect, it } from "vitest";
+import { TASKS } from "@/content/tasks";
+import { buildMessages, parseFeedback } from "./cloudflare";
+import { reviewLocally } from "./local";
+import { marks, shownQuote } from "./quote";
+import { clearRequest } from "./rubric";
+import { OFF_TASK } from "./types";
+
+type Answer = { id: string; found: boolean; quote?: string; tip?: string };
+
+/** The app's feedback on what the model answered. */
+const judged = (levelId: string, prompt: string, summary: string, parts: Answer[]) =>
+  parseFeedback(JSON.stringify({ summary, parts, warnings: [] }), { levelId, persona: "kantoor", prompt });
+const yes = (id: string, quote?: string): Answer => ({ id, found: true, quote });
+const no = (id: string, tip?: string): Answer => ({ id, found: false, tip });
+
+const local = (levelId: string, prompt: string) => reviewLocally({ levelId, persona: "kantoor", prompt });
+const part = (levelId: string, prompt: string, id: string) => local(levelId, prompt).parts.find((p) => p.id === id)!;
+
+const strong = "Sterke prompt! Alles zit erin.";
+const otherTask = "Dit past nog niet bij de opdracht. Kijk nog eens wat er gevraagd wordt.";
+
+describe("1. the heading when all is there", () => {
+  const prompt =
+    "Ik doe elke week de planning, de facturen en de mail van klanten. Waarmee kun je mij per taak helpen, en wat moet ik zelf controleren?";
+  const parts = [yes("taak"), yes("context"), yes("controleren")];
+
+  it("is fixed, never the model's text", () => {
+    const summary = "Je geeft duidelijk je werkzaamheden en vraagt om hulp en controlepunten.";
+    expect(judged("0.6", prompt, summary, parts).summary).toBe(strong);
+  });
+
+  it("is softer when the model still asks for something", () => {
+    const summary = "Dit is een goede start, maar je moet nog 3 specifieke taken uit je week noemen.";
+    expect(judged("0.6", prompt, summary, parts).summary).toBe("Goed gedaan! Alles zit erin.");
+  });
+
+  it("keeps saying that Dutch is not a must", () => {
+    const english = "I do the planning, the invoices and the mail every week. What can you help with, and what should I check?";
+    const summary = "Sterke prompt! Nederlands typen is ook prima, maar niet hoeft.";
+    expect(judged("0.6", english, summary, parts).summary).toBe(`${strong} Nederlands typen is ook prima, maar hoeft niet.`);
+  });
+});
+
+describe("2. another task", () => {
+  const off = "Dit past nog niet bij de opdracht: vraag om een korte mail.";
+
+  it("has a fixed short heading and the assignment as tip for the task", () => {
+    const feedback = judged("1.3", "Geef me een recept voor lasagne", off, [yes("taak"), no("context"), no("doel")]);
+    expect(feedback.summary).toBe(otherTask);
+    expect(feedback.summary.startsWith(OFF_TASK)).toBe(true);
+    expect(feedback.parts[0]).toEqual({ id: "taak", label: "Taak", found: false, tip: `De opdracht was: ${TASKS["1.3"].kantoor}` });
+  });
+
+  it("is an incomplete prompt when nothing is asked and another part is there", () => {
+    const prompt = "Ik geef maandag een presentatie aan mijn team over het nieuwe declaratiesysteem, in ongeveer 5 dia's.";
+    const feedback = judged("1.4", prompt, "Dit past nog niet bij de opdracht: je mist een taak en een vorm.", [
+      no("taak", "Vraag om uitleg."),
+      yes("context"),
+      yes("vorm"),
+    ]);
+    expect(feedback.summary).toBe("Goed begin. Dit mist nog: je taak.");
+    expect(feedback.parts[0].tip).toBe("Vraag om uitleg.");
+  });
+
+  it("leaves what the model reads unchanged", () => {
+    const [system] = buildMessages({ levelId: "1.3", persona: "kantoor", prompt: "x" }, "d");
+    expect(system.content).toContain('begin de summary dan met "Dit past nog niet bij de opdracht:" en zeg');
+  });
+});
+
+describe("3. no loose punctuation around a quote", () => {
+  const prompt = "Geef me maximaal 5 punten, elk op één regel. Ik lees het voor in een overleg.";
+
+  it("strips a leading comma from the model's quote", () => {
+    const feedback = judged("1.10", prompt, "Goed.", [yes("taak"), no("context"), yes("vorm", ", elk op één regel"), no("eerlijk")]);
+    expect(feedback.parts[2].quote).toBe("elk op één regel");
+  });
+
+  it("strips a trailing colon and keeps a question mark", () => {
+    const text = "Dit is mijn vraag: wat moet ik zelf controleren?";
+    const feedback = judged("0.6", text, "Goed.", [yes("taak", "wat moet ik zelf controleren?"), yes("context", "Dit is mijn vraag:"), yes("controleren")]);
+    expect(feedback.parts.map((p) => p.quote)).toEqual(["wat moet ik zelf controleren?", "Dit is mijn vraag", undefined]);
+  });
+});
+
+describe("4. a part that is only a blank", () => {
+  it("is not found, with a tip to fill it in", () => {
+    const prompt = "Schrijf een korte mail aan [ontvanger] over [onderwerp]. De lezer moet [actie].";
+    const feedback = judged("1.3", prompt, "Goed.", [
+      yes("taak", "Schrijf een korte mail aan [ontvanger] over [onderwerp]"),
+      no("context"),
+      yes("doel", "De lezer moet [actie]"),
+    ]);
+    expect(feedback.parts[2]).toEqual({ id: "doel", label: "Doel", found: false, tip: "Vul [actie] nog in." });
+    expect(feedback.parts[0].found).toBe(true);
+  });
+
+  it("stays found when the rest of the quote does the part", () => {
+    const prompt = "Leg [onderwerp] uit in 3 zinnen";
+    const feedback = judged("1.4", prompt, "Goed.", [yes("taak", prompt), no("context"), yes("vorm", "uit in 3 zinnen")]);
+    expect(feedback.parts[2]).toMatchObject({ found: true, quote: "uit in 3 zinnen" });
+    const whole = judged("1.4", prompt, "Goed.", [yes("taak", prompt), no("context"), yes("vorm", prompt)]);
+    expect(whole.parts[2].found).toBe(true);
+  });
+});
+
+describe("5. what context means in 0.6", () => {
+  const system = (levelId: string) => buildMessages({ levelId, persona: "kantoor", prompt: "x" }, "d")[0].content;
+
+  it("says it in 0.6 only", () => {
+    expect(system("0.6")).toContain('"Context" is hier de taken uit de week van de leerling: genoemde taken zijn genoeg');
+    expect(system("0.6")).toContain("niet om taken die de assistent voorstelt");
+    expect(system("0.5")).not.toContain("is hier de taken");
+  });
+});
+
+describe("6. curly quotation marks", () => {
+  it("in the model's tips", () => {
+    const feedback = judged("1.2", "Het verslag van vorige week", "Goed.", [
+      yes("zin"),
+      no("taak", "Begin met 'schrijf een mail' of \"leg uit\"."),
+    ]);
+    expect(feedback.parts[1].tip).toBe("Begin met “schrijf een mail” of “leg uit”.");
+  });
+
+  it("in the fixed tips", () => {
+    expect(part("0.9", "vergadering morgen", "eerlijk").tip).toBe(
+      "Voeg toe: “Verzin niets. Zeg het als je iets niet weet of niet zeker bent.”",
+    );
+  });
+});
+
+describe("7. the heading for missing parts", () => {
+  it("is plain for one and for several", () => {
+    const prompt = "Vraag om een mail";
+    expect(judged("1.3", prompt, "Goed.", [yes("taak"), yes("context"), no("doel")]).summary).toBe("Goed begin. Dit mist nog: je doel.");
+    expect(judged("1.3", prompt, "Goed.", [yes("taak"), no("context"), no("doel")]).summary).toBe(
+      "Goed begin. Dit mist nog: je context en je doel.",
+    );
+  });
+});
+
+describe("8. the learner's own job is no task", () => {
+  it.each([
+    "Ik moet mijn team uitleggen hoe het werkt",
+    "Ik moet mijn team uitleggen hoe je een klacht registreert, in een kort lijstje van 5 punten.",
+    "Ik ga mijn collega's uitleggen hoe het werkt",
+  ])("%s", (prompt) => expect(part("1.4", prompt, "taak").found).toBe(false));
+
+  it.each([
+    "Ik wil dat je uitlegt hoe het werkt",
+    "ik zoek een mail",
+    "Ik moet mijn team iets uitleggen, kun je helpen",
+    "Ik moet morgen presenteren kun je dit samenvatten",
+    "ik wil je vragen mij te helpen",
+  ])("but %s asks something", (prompt) => expect(part("1.4", prompt, "taak").found).toBe(true));
+});
+
+describe("9. points of the own check (hand10)", () => {
+  it("33: a short question is a whole sentence", () => {
+    expect(part("0.1", "wat ben jij", "zin").found).toBe(true);
+  });
+
+  it.each([
+    [
+      "Schrijf drie zinnen over wat je bent en wat je kunt. Mijn buurman van de boekhouding gaat het lezen, hij heeft nog nooit AI gebruikt.",
+      "Schrijf drie zinnen over wat je bent en wat je kunt",
+    ],
+    [
+      "Mijn leidinggevende snapt niks van AI. Vertel haar in drie simpele zinnen wat een AI-assistent is en geef een voorbeeld van kantoor.",
+      "Vertel haar in drie simpele zinnen wat een AI-assistent is en geef een voorbeeld van kantoor",
+    ],
+  ])("54: the task runs on over “en”: %s", (prompt, task) => {
+    expect(part("0.1", prompt, "taak").quote).toBe(task);
+  });
+
+  it("55: where the reader works belongs to the reader", () => {
+    const prompt =
+      "Ik wil dat je onze nieuwe stagiair op de administratie in max 3 zinnen vertelt wat een AI assistent is en waar hij je voor kan gebruiken";
+    expect(part("0.1", prompt, "lezer").quote).toBe("onze nieuwe stagiair op de administratie");
+  });
+
+  it("59: the task keeps what he gets out of it", () => {
+    const prompt =
+      "Een collega van me heeft nog nooit AI gebruikt en vindt het maar eng. Kan je in 3 korte zinnen aan hem vertellen wat je bent en wat hij aan je heeft op kantoor?";
+    expect(part("0.1", prompt, "taak").quote).toBe(
+      "Kan je in 3 korte zinnen aan hem vertellen wat je bent en wat hij aan je heeft op kantoor",
+    );
+  });
+
+  it("60: only the father is the reader", () => {
+    const prompt =
+      "Hoi, ik wil graag weten wat jij nou eigenlijk bent. Hou het op 3 zinnen en doe alsof je het aan mijn vader vertelt, die zit op kantoor en heeft nog nooit iets met AI gedaan";
+    expect(part("0.1", prompt, "lezer").quote).toBe("aan mijn vader");
+  });
+
+  it("63: who you go to the market with is no reader", () => {
+    expect(part("0.1", "Morgen ga ik met mijn zus naar de markt, hopelijk regent het niet", "lezer").found).toBe(false);
+  });
+
+  it.each([
+    [
+      "Ik moet aan de dames van de receptie laten zien wat AI is, ze hebben er nog nooit mee gewerkt. Schrijf een stukje van 3 zinnen waarin je jezelf voorstelt, zonder moeilijke woorden",
+      "aan de dames van de receptie",
+    ],
+    [
+      "Kan je een stukje van 3 zinnen maken over wat een AI-assistent is? Het komt in de nieuwsbrief voor het team van de klantenservice, die hebben er nog nooit mee gewerkt.",
+      "voor het team van de klantenservice",
+    ],
+    [
+      "Wil je in max 3 zinnen uitleggen wat je precies bent? Schrijf het voor de man van de postkamer, die heeft nog nooit een chatbot gebruikt",
+      "voor de man van de postkamer",
+    ],
+  ])("66: the whole reader: %s", (prompt, reader) => {
+    expect(part("0.1", prompt, "lezer").quote).toBe(reader);
+  });
+
+  const porter =
+    "Onze conciërge werkt al 30 jaar met pen en papier en AI kent ie alleen van het nieuws. Leg hem in drie zinnen uit wat jij voor iets bent en hou het simpel";
+
+  it("67: a caretaker or secretary is a reader", () => {
+    expect(part("0.1", porter, "lezer").quote).toBe("Onze conciërge");
+    const other = "De nieuwe secretaresse bij ons weet nog niks van AI. Kun je haar in 3 makkelijke zinnen vertellen wat jij bent?";
+    expect(part("0.1", other, "lezer").quote).toBe("De nieuwe secretaresse");
+  });
+
+  it("68: the task does not stop halfway the question", () => {
+    expect(part("0.1", porter, "taak").quote).toBe("Leg hem in drie zinnen uit wat jij voor iets bent");
+  });
+
+  it("“maken voor klant weet niet hoe” is no clear task", () => {
+    expect(part("1.3", "maken voor klant weet niet hoe", "taak").found).toBe(false);
+  });
+
+  it("the sloppy question of 0.6 is a task", () => {
+    expect(part("0.6", "mails, planning, notulen wat kan jij doen en wat ik", "taak").found).toBe(true);
+  });
+});
+
+describe("10. a limit is form, not task", () => {
+  const prompt =
+    "Ik moet dit uitleggen aan mijn team: hoe je een klacht registreert. Geef me maximaal 5 punten, elk op één regel. Ik lees het voor in een overleg.";
+
+  it("moves it from the model's task quote to the form", () => {
+    const feedback = judged("1.4", prompt, "Sterke prompt.", [
+      yes("taak", "Geef me maximaal 5 punten"),
+      yes("context", "Ik moet dit uitleggen aan mijn team"),
+      yes("vorm", ", elk op één regel"),
+    ]);
+    expect(feedback.parts[0].quote).toBe("Geef me");
+    expect(feedback.parts[2].quote).toBe("maximaal 5 punten, elk op één regel");
+  });
+
+  it("leaves a form quoted elsewhere as it is", () => {
+    const text = "Als tabel graag. Geef me maximaal 5 punten";
+    const feedback = judged("1.4", text, "Goed.", [yes("taak", "Geef me maximaal 5 punten"), no("context"), yes("vorm", "Als tabel")]);
+    expect(feedback.parts.map((p) => p.quote)).toEqual(["Geef me", undefined, "Als tabel"]);
+  });
+
+  it("keeps a task that would be one word without it", () => {
+    const short = "Geef maximaal 3 tips die daarbij passen";
+    const feedback = judged("1.10", short, "Goed.", [yes("taak", "Geef maximaal 3 tips"), no("context"), yes("vorm"), no("eerlijk")]);
+    expect(feedback.parts[0].quote).toBe("Geef maximaal 3 tips");
+  });
+
+  it("shows it as form in the simple check too", () => {
+    const found = local("1.4", prompt).parts.filter((p) => p.found);
+    const pieces = marks(prompt, found);
+    expect(shownQuote(pieces, found.find((p) => p.id === "taak")!)).toBe("Geef me");
+    expect(shownQuote(pieces, found.find((p) => p.id === "vorm")!)).toBe("maximaal 5 punten");
+  });
+});
+
+describe("11. what asks nothing", () => {
+  it.each(["Als het druk is, kun je weinig doen", "begrijp je wel?"])("%s", (prompt) => {
+    expect(clearRequest(prompt)).toBe(false);
+  });
+
+  it.each(["Als het kan, kun je mij helpen met mijn planning", "Kun je niet even helpen?", "begrijp je wat ik bedoel?"])(
+    "but %s does",
+    (prompt) => expect(clearRequest(prompt)).toBe(true),
+  );
+});
+
+describe("12. a short heading from the simple check", () => {
+  it("names the missing parts and the number in one list", () => {
+    expect(local("0.1", "leg uit wat jij bent").summary).toBe(
+      "Dit zie ik nog niet: “Lezer” en 3 zinnen. Kijk of het bij de opdracht past.",
+    );
+    expect(local("1.3", "vergadering morgen maar verder niks").summary).toBe(
+      "Dit is nog een begin. Voeg de onderdelen hieronder toe.",
+    );
+    expect(local("1.4", "Geef me een tabel").summary).toBe("Dit zie ik nog niet: “Context”. Kijk of het bij de opdracht past.");
+  });
+});

@@ -1,5 +1,6 @@
 import { TASKS } from "@/content/tasks";
-import { locate } from "./quote";
+import { curlyQuotes } from "@/lib/text";
+import { locate, trimQuote } from "./quote";
 import { PARTS, RUBRICS } from "./rubric";
 import type { CoachFeedback, CoachInput, PromptCoach } from "./types";
 
@@ -86,9 +87,9 @@ export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFe
   const used = new Set<string>();
   const parts = rubric.map((id) => {
     const { label, tip, test, find } = PARTS[id];
-    if (!test(text)) return { id, label, found: false, tip };
+    if (!test(text)) return { id, label, found: false, tip: curlyQuotes(tip) };
     // The same words are shown for one part only, and never just the label ("doel"). A lone word comes last.
-    const quotes = find?.(text).filter((q) => !used.has(q) && q.toLowerCase() !== label.toLowerCase()) ?? [];
+    const quotes = (find?.(text) ?? []).map(trimQuote).filter((q) => q && !used.has(q) && q.toLowerCase() !== label.toLowerCase());
     const quote = quotes.find((q) => /\s/.test(q)) ?? quotes[0];
     if (quote) used.add(quote);
     return { id, label, found: true, ...(quote ? { quote } : {}) };
@@ -104,8 +105,8 @@ export function reviewLocally({ levelId, persona, prompt }: CoachInput): CoachFe
       ? `${all} Kijk zelf: past het bij de opdracht?`
       : missing.length === parts.length
         ? "Dit is nog een begin. Voeg de onderdelen hieronder toe."
-        : `Dit zie ik nog niet: ${listed(missing.map((p) => `“${p.label}”`))}. Kijk ook of je prompt bij de opdracht past.` +
-          (count?.asked === "no" ? ` De opdracht vraagt ook om ${count.what}.` : "");
+        : // Short: it stands in large letters on a phone. A missing number is one more thing in the list.
+          `Dit zie ik nog niet: ${listed([...missing.map((p) => `“${p.label}”`), ...(count?.asked === "no" ? [count.what] : [])])}. Kijk of het bij de opdracht past.`;
   return { summary, parts, warnings: warnings(text), simple: true };
 }
 

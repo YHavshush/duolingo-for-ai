@@ -277,7 +277,7 @@ describe("local coach", () => {
     expect(missing("1.5", "Schrijf een mail over de nieuwe werktijden.")).toEqual(["lezer", "toon"]);
     expect(missing("1.5", "Schrijf een vriendelijke mail aan een klant over de nieuwe werktijden.")).toEqual([]);
     expect(review("1.5", "Schrijf een mail over de nieuwe werktijden.").summary).toBe(
-      "Dit zie ik nog niet: “Lezer” en “Toon”. Kijk ook of je prompt bij de opdracht past.",
+      "Dit zie ik nog niet: “Lezer” en “Toon”. Kijk of het bij de opdracht past.",
     );
     expect(missing("1.6", "Schrijf een weekbericht over drie dingen.")).toEqual(["voorbeeld", "overnemen"]);
     expect(missing("1.9", "Vat deze tekst samen in 5 punten.")).toEqual(["bron"]);

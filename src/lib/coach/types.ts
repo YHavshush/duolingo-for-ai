@@ -15,8 +15,11 @@ export type CoachPart = {
   tip?: string;
 };
 
-/** How a summary starts when the prompt asks for something else than the task. */
-export const OFF_TASK = "Dit past nog niet bij de opdracht:";
+/**
+ * How a summary starts when the prompt asks for something else than the task. The model is told
+ * to put a colon behind it, the app's own heading a full stop.
+ */
+export const OFF_TASK = "Dit past nog niet bij de opdracht";
 
 export type CoachFeedback = {
   /** One or two short Dutch sentences. */
