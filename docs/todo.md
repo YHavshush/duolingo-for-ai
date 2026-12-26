@@ -14,6 +14,7 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] Jouw beurt, latere rondes. Nakijken: via Instellingen en terug begint het level opnieuw.
 - [ ] Jouw beurt, ronde 5: in 1.3 telt een doel in gewone woorden soms niet (3).
 - [ ] Jouw beurt, ronde 6: bij een ander onderwerp helpen de tips bij Context en Vorm nog de verkeerde prompt verbeteren (3); sip robotje bij "Goed begin" (6). En ronde 11 (9): de tip bij "Taak" herhaalt dan de opdracht die er al boven staat.
+- [ ] Jouw beurt, rondes 12 en 13 (`ui-review/jouw-beurt/`): kop bij 1.3 noemt "wat de lezer moet doen of weten", de opdracht "moet doen" en de lijst "Doel" (middel); "3 zinnen" staat in de kop maar niet in de lijst, en "Vraag ook nog om 3 zinnen" klinkt als drie extra zinnen; "een drietal zinnen" telt niet als 3; in 1.3 zonder AI telt "mijn collega" al als context; dubbele tip bij [actie]; meervoud bij één lege plek.
 - [ ] Jouw beurt zonder AI, kleine missers van de woordregels: "ik wil het met mijn oma delen" geeft geen lezer; "ik moet een samenvatting maken" telt nog als taak; een prompt over iets anders krijgt soms alle vinkjes, met "Kijk zelf of het bij de opdracht past" (ronde 11, 6); de tip bij "Taak" noemt soms de vorm die er al staat (ronde 7).
 - [ ] Jouw beurt, ronde 8: voorbeeld "Met vorm" staat op een regel (5).
 - [ ] Live gaan op luktie.nl, of een andere manier waarop testers binnenkomen. Wacht op Yonathan. Daarbij: uurschema voor herinneringen aanzetten en de adressen in Supabase nakijken (`docs/known-issues.md`, "E-mail").
