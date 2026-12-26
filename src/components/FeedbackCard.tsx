@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CoachFeedback } from "@/lib/coach";
 import { marks, shownQuote } from "@/lib/coach/quote";
 import { curlyQuotes } from "@/lib/text";
 import { Mascot, type Pose } from "./Mascot";
-import { Rich } from "./ui";
+import { Rich, unbroken } from "./ui";
 
 /** The route adds `canAnswer` when the model may be asked for an example answer. */
 export type Reviewed = { feedback: CoachFeedback & { canAnswer?: boolean }; prompt: string };
@@ -25,11 +25,12 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
     <section className="card rise flex flex-col gap-3" aria-live="polite">
       <div className="flex items-center gap-3">
         <Mascot pose={pose} className="h-16 w-16 flex-none" decorative />
-        <h2 className="text-lg">{feedback.summary}</h2>
+        {/* Without kerning: the space after a full stop all but disappeared. */}
+        <h2 className="text-lg [font-kerning:none]">{unbroken(feedback.summary)}</h2>
       </div>
       {/* The task itself has scrolled away by now, and the verdict asks about it. */}
       <p className="text-sm text-ink-muted">
-        <strong>Opdracht:</strong> {curlyQuotes(task)}
+        <strong>Opdracht:</strong> {unbroken(curlyQuotes(task))}
       </p>
       <p className="quote whitespace-pre-line leading-loose wrap-anywhere">
         {pieces.map(({ text, id }, i) =>
@@ -66,13 +67,13 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
         <ul className="flex flex-col gap-2" aria-label={feedback.simple ? "Nog niet gezien" : "Nog toevoegen"}>
           {missing.map((part) => (
             <li key={part.id} className="flex gap-2">
-              <span aria-hidden="true" className="text-ink-muted">
+              <span aria-hidden="true" className="w-3.5 flex-none text-center text-ink-muted">
                 ○
               </span>
               <span>
-                <strong>{part.label}</strong>
-                {feedback.simple ? " zie ik nog niet" : ": nog niet in je prompt"}
-                <span className="block text-sm">{part.tip}</span>
+                <strong>{feedback.simple ? part.label : `${part.label}:`}</strong>
+                {feedback.simple ? " zie ik nog niet" : " nog niet in je prompt"}
+                <span className="block text-sm">{unbroken(part.tip ?? "")}</span>
               </span>
             </li>
           ))}
@@ -99,6 +100,12 @@ export function FeedbackCard({ feedback, prompt, task, consent, pose }: Reviewed
 function ExampleAnswer({ prompt }: { prompt: string }) {
   const [answer, setAnswer] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const box = useRef<HTMLDivElement>(null);
+
+  // It arrives under the button, out of sight: bring its start into view.
+  useEffect(() => {
+    if (answer) box.current?.scrollIntoView({ block: "start" });
+  }, [answer]);
 
   async function ask() {
     setState("busy");
@@ -118,7 +125,7 @@ function ExampleAnswer({ prompt }: { prompt: string }) {
 
   if (answer) {
     return (
-      <div className="quote flex flex-col gap-1">
+      <div ref={box} className="quote ai-answer flex scroll-mt-2 flex-col gap-1">
         <p className="eyebrow">Voorbeeld van een AI-antwoord</p>
         <Rich text={answer} />
         <p className="text-sm text-ink-muted">Gemaakt door Gemma via Cloudflare. Het kan fouten bevatten.</p>

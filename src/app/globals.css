@@ -430,6 +430,28 @@
     background: var(--color-surface);
     font-weight: 800;
   }
+  /* An AI answer has columns of any width, too many for a phone: each row is a block of its own,
+     with the name of the column before each cell. */
+  .ai-answer .answer-table :is(tbody, tr, td) {
+    display: block;
+  }
+  .ai-answer .answer-table thead {
+    display: none;
+  }
+  .ai-answer .answer-table tr {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    margin-top: 6px;
+  }
+  .ai-answer .answer-table td {
+    border: 0;
+    padding: 1px 0;
+  }
+  .ai-answer .answer-table td::before {
+    content: attr(data-label) ": ";
+    font-weight: 800;
+  }
   /* Messages to check against: small and at most a third of the screen, then they scroll. */
   /* The whole source on the page: in a box of its own, the proof could sit unseen below its edge. */
   .source {

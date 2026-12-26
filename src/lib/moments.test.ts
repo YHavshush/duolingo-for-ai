@@ -87,7 +87,7 @@ describe("result moments", () => {
   it("marks the first level and a perfect lesson", () => {
     const list = texts(moments(emptyProgress, "0.1", day, { perfect: true }));
     expect(list).toContain("Je eerste level! Je weet nu wat een AI-assistent is.");
-    expect(list).toContain("Foutloos! 20 XP extra, zit erbij in.");
+    expect(list).toContain("Foutloos! Daarvoor kreeg je 20 XP extra.");
   });
 
   it("reports a skill level-up", () => {

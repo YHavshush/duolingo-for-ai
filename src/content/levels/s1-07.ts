@@ -27,13 +27,13 @@ const anders = (schreef: string) =>
 
 const punten = (lijst: string, bron: string, ding: string) =>
   vulAan({
-    question: "Vul aan",
+    question: "Vul je bericht aan de assistent aan",
     context: `De assistent schreef:\n${lijst}`,
     source: bron,
     template: `Punt 1 en 3 zijn ___. Punt 2 klopt niet: ${ding} is niet maandag maar ___. Pas alleen ___ aan.`,
     chips: ["goed", "fout", "woensdag", "vrijdag", "punt 2", "punt 1"],
     answers: ["goed", "woensdag", "punt 2"],
-    why: "zo blijft het goede staan.",
+    why: "In de mail staat woensdag, dus alleen punt 2 klopt niet. Vraag je alleen dat punt aan te passen, dan blijft de rest staan.",
   });
 
 export default level({

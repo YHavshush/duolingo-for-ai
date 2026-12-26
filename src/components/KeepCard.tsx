@@ -7,7 +7,7 @@ import { keepColour, keepNumber } from "@/lib/keep";
 import { useDevice } from "@/lib/store";
 import { KeepIcon } from "./KeepIcon";
 import { Mascot } from "./Mascot";
-import { MoreBelow } from "./MoreBelow";
+import { MoreBelow, useMoreBelow } from "./MoreBelow";
 import { NextButton } from "./NextButton";
 import { ShareButton } from "./ShareButton";
 import { Explained } from "./ui";
@@ -47,6 +47,7 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
     window.scrollTo(0, 0);
   }, []);
   const { number, total } = keepNumber(level, levels);
+  const more = useMoreBelow();
   return (
     <main className="flex min-h-dvh flex-col gap-4 overflow-x-clip px-5 pt-6 snug:gap-3 snug:pt-4 short:gap-3 short:pt-4">
       <div>
@@ -58,7 +59,8 @@ export function NewCardScreen({ level, card, isNew, onNext }: { level: Level; ca
       <div className="deal my-auto">
         <KeepCard level={level} card={card} />
       </div>
-      <div className="dock">
+      {/* The soft edge only while something scrolls behind the button: else it fades the card. */}
+      <div className={`dock ${more === "more" ? "" : "before:hidden"}`}>
         <MoreBelow />
         <NextButton onClick={onNext}>{isNew ? "Kaart bewaren" : "Verder"}</NextButton>
         <ShareButton />

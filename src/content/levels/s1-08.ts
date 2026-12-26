@@ -1,15 +1,15 @@
 import { beter, card, jouwBeurt, level, per, says, stuurBij, waarNietWaar, watIsDitStuk } from "../builders";
 
 const fouten = ["Te algemeen", "Verkeerde lengte", "Verkeerde vorm", "Verkeerde toon", "Klinkt zeker, maar fout"];
-const [algemeen, lengte, vorm, toon, fout] = fouten;
+const [algemeen, , , toon, fout] = fouten;
 
-const herken = (items: [string, string][]) =>
+const herken = (items: [string, string][], why: string) =>
   watIsDitStuk({
     question: "Wat is er mis met elk antwoord?",
     targets: fouten,
     // The answer on its own line, under what was asked.
     items: items.map(([text, fault]): [string, string] => [text.replace(" Antwoord:", "\nAntwoord:"), fault]),
-    why: "leg elk antwoord naast de vraag en de bron. Kijk wat niet past, ook als het antwoord zeker klinkt.",
+    why,
   });
 
 const scherp = 'algemeen wordt scherp door jouw situatie, niet door "meer" of "andere".';
@@ -27,17 +27,13 @@ export default level({
       herken([
         ['Vraag: "Tips voor ons overleg over project Zuid." Antwoord: "Zorg voor een agenda en luister goed naar elkaar."', algemeen],
         ['Vraag: "Mail aan een klant met een klacht." Antwoord: "Vervelend zeg! We kijken er even naar 🙂"', toon],
-        ['Vraag: "Eén zin voor op het prikbord." Antwoord: vier alinea\'s.', lengte],
         ['Bron: "Levering op 12 mei." Antwoord: "De levering is zeker op 21 mei."', fout],
-        ['Vraag: "Zet dit in een tabel." Antwoord: een doorlopende tekst.', vorm],
-      ]),
+      ], "Tips die voor elk overleg gelden, zijn te algemeen. Een mail over een klacht vraagt om een serieuze toon. En 21 mei klinkt zeker, maar in de bron staat 12 mei."),
       herken([
         ['Vraag: "Tips voor mijn toets Statistiek over gemiddelde en mediaan." Antwoord: "Begin op tijd en slaap goed."', algemeen],
         ['Vraag: "Mail aan mijn docent over een gemist college." Antwoord: "Hoi! Was er even niet, kun je me de stof sturen? 😊"', toon],
-        ['Vraag: "Eén zin voor in de groepsapp." Antwoord: vier alinea\'s.', lengte],
         ['Bron: "Inleveren op 12 mei." Antwoord: "Je moet zeker op 21 mei inleveren."', fout],
-        ['Vraag: "Zet dit in een tabel." Antwoord: een doorlopende tekst.', vorm],
-      ]),
+      ], "Tips die voor elke toets gelden, zijn te algemeen. Een mail aan je docent vraagt om een serieuze toon. En 21 mei klinkt zeker, maar in de bron staat 12 mei."),
     ),
     per(
       stuurBij({
@@ -79,8 +75,8 @@ export default level({
       correct: "a",
       outputs: [
         says("ChatGPT", '"Ik kan hier geen bron voor laten zien. Zie het als een schatting en zoek het na."'),
-        says("ChatGPT", '"Ik heb het gecontroleerd: het is ongeveer 30 procent." (nog steeds zonder bewijs)'),
-        says("ChatGPT", '"Ja, dit percentage klopt." (ook zonder bewijs)'),
+        says("ChatGPT", '"Ik heb het gecontroleerd: het is ongeveer 30 procent."'),
+        says("ChatGPT", '"Ja, dit percentage klopt."'),
       ],
       why: "nog een keer vragen is geen controle. Vraag waar het vandaan komt, en open die bron zelf. Krijg je een bron, kijk dan of die bestaat en het getal echt noemt.",
     }),

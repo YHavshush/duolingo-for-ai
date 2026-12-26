@@ -23,11 +23,11 @@ const nodig = "de goede prompt vraagt precies wat je nodig hebt, niet alles wat 
 
 const welkAccount = (context: string) =>
   checkEerst({
-    question: "Welke vraag stel je eerst?",
+    question: "Welke vraag stel je jezelf eerst?",
     context,
     options: ["Welke kopjes wil ik in het overzicht?", "Kan de assistent zoveel berichten in één keer aan?", "In welk account zit ik nu?"],
     correct: "c",
-    why: "het account bepaalt wie erbij kan en welke regels gelden. De kopjes en de lengte komen daarna.",
+    why: "Het account bepaalt wie je berichten kan zien en welke regels gelden. De kopjes en het aantal berichten komen daarna.",
   });
 
 const nietInBron = (source: string, sentences: string[], why: string) =>
@@ -44,7 +44,7 @@ export default level({
     card(
       0,
       per(
-        "Het is maandagochtend. Vorige week kwamen er veel teamberichten. Je hebt geen tijd om ze allemaal opnieuw te lezen.",
+        "Het is maandagochtend. Vorige week kwamen er veel teamberichten. Je hebt geen tijd om ze allemaal te lezen.",
         "Jij bent Lisa. Na college heb je losse aantekeningen en een volle groepsapp. Je wilt er snel grip op krijgen.",
       ),
     ),
@@ -60,9 +60,9 @@ export default level({
         ],
         correct: "b",
         outputs: [
-          '"• Sanne: ontwerp Noord af; klant belt ma 14:00. • Mark: Zuid week achter. • Fatima: ma en di vrij. • Pieter: … • Joost: thuis."',
+          '"• Sanne: ontwerp Noord af; klant belt ma 14:00. • Mark: Zuid week achter. • Fatima: ma en di vrij. • Pieter: planning van Zuid lukt niet. • Joost: thuis."',
           '"**Niet aanwezig:** Fatima (ma en di). **Thuis:** Joost (ma). **Noord:** ontwerp af; Sanne wil het deze week donderdag versturen. **Zuid:** week achter, wacht op cijfers. **Voor jou vandaag:** 14:00 aansluiten als klant Noord belt (vraag van Sanne). **Open:** wie werkt de planning van Zuid bij?"',
-          '"• 14:00 aansluiten als klant Noord belt (vraag van Sanne)." (hoe de projecten lopen, zie je niet)',
+          '"• 14:00 aansluiten als klant Noord belt (vraag van Sanne)."',
         ],
         why: nodig,
       }),
@@ -76,8 +76,8 @@ export default level({
         correct: "a",
         outputs: [
           "\"**Les:** 4 P's: product, prijs, plaats, promotie. Doelgroep: wie je wilt bereiken. **Jouw to-do's:** vandaag de vragen van Daan nakijken; voor donderdag hoofdstuk 3 lezen. **Open:** wie schrijft de inleiding (vrijdag af)?\"",
-          "\"**Les:** 4 P's en doelgroep. **Appjes:** Daan maakt de enquête… Noor kan woensdag niet… Daan vraagt wie de inleiding doet… Noor vraagt of jij…\"",
-          '"Vandaag de vragen van Daan nakijken. Voor donderdag hoofdstuk 3 lezen." (de les zelf mis je)',
+          "\"**Les:** 4 P's en doelgroep. **Appjes:** Daan maakt de enquête. Noor kan woensdag niet. Daan vraagt wie de inleiding doet. Noor vraagt of jij vandaag de vragen van Daan nakijkt.\"",
+          '"Vandaag de vragen van Daan nakijken. Voor donderdag hoofdstuk 3 lezen."',
         ],
         why: nodig,
       }),
@@ -108,9 +108,9 @@ export default level({
         ],
         correct: "a",
         results: [
-          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). **Thuis:** Joost (ma). …rest gelijk."'),
-          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). …rest gelijk." (Joost is verdwenen)'),
-          says("Claude", '"**Vrij:** Joost (ma). …rest gelijk."'),
+          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). **Thuis:** Joost (ma). **Noord:** ontwerp af. **Zuid:** week achter."'),
+          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). **Noord:** ontwerp af. **Zuid:** week achter."'),
+          says("Claude", '"**Niet aanwezig:** Fatima (ma, di). **Vrij:** Joost (ma). **Noord:** ontwerp af. **Zuid:** week achter."'),
         ],
         why: waarHoort,
       }),
@@ -123,9 +123,9 @@ export default level({
         ],
         correct: "a",
         results: [
-          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Anderen:** Daan maakt de enquête. …rest gelijk."'),
-          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. …rest gelijk." (de enquête is verdwenen)'),
-          says("Gemini", '"**Anderen:** Noor maakt de enquête. …rest gelijk."'),
+          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Anderen:** Daan maakt de enquête. **Open:** wie doet de inleiding?"'),
+          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Open:** wie doet de inleiding?"'),
+          says("Gemini", '"**Jij:** vragen nakijken, hoofdstuk 3. **Anderen:** Noor maakt de enquête. **Open:** wie doet de inleiding?"'),
         ],
         why: waarHoort,
       }),
@@ -138,7 +138,7 @@ export default level({
     }),
     per(
       bouw({
-        question: "Bouw je maandagprompt. Kies bij elk vak het sterkste stuk.",
+        question: "Bouw je maandagprompt. Kies bij elk vak een sterk stuk.",
         context: "Een nieuwe week, een volle teamchat.",
         template: "___.\nMaak uit de berichten hieronder ___.\n___\n[plak berichten; check eerst wat mag op je werk]",
         gaps: [
@@ -149,7 +149,7 @@ export default level({
         why: "zeg wat er speelt, hoe het eruit moet zien en wanneer het antwoord goed is.",
       }),
       bouw({
-        question: "Bouw je studieprompt. Kies bij elk vak het sterkste stuk.",
+        question: "Bouw je studieprompt. Kies bij elk vak een sterk stuk.",
         context: "Losse aantekeningen en een volle groepsapp.",
         template: "___.\nMaak uit mijn aantekeningen en onze groepsapp ___.\n___\n[plak tekst; vervang namen door letters]",
         gaps: [

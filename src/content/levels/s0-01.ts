@@ -3,7 +3,7 @@ import { beter, card, jouwBeurt, level, per, same, sorteer, vulAan, waarNietWaar
 const sorteerDit = (items: [string, string][]) =>
   sorteer({
     question: "Kan een gewone chat dit voor je doen?",
-    targets: ["Ja, handig", "Doe je zelf"],
+    targets: ["Ja, handig", "Nee, doe je zelf"],
     items,
     why: "met taal en ideeën helpt de assistent. Wat er nu om je heen gebeurt, ziet hij niet.",
   });
@@ -26,7 +26,7 @@ export default level({
         { icon: "target", title: "Eén vaste taak", text: "Je spamfilter en je navigatie gebruiken vaak ook AI." },
         { icon: "chat", title: "Allerlei klussen", text: "Een **assistent** is AI waar je mee praat." },
       ],
-      foot: "Daar gaat deze cursus over.",
+      foot: "Deze cursus gaat over assistenten.",
     }),
   ],
   puzzles: [
@@ -59,12 +59,12 @@ export default level({
     per(
       sorteerDit([
         ["Van steekwoorden een mail aan Sanne maken.", "Ja, handig"],
-        ["Kijken of de vergaderzaal nu vrij is, zonder koppeling (een verbinding met bijvoorbeeld je agenda).", "Doe je zelf"],
+        ["Kijken of de vergaderzaal nu vrij is, zonder koppeling (een verbinding met bijvoorbeeld je agenda).", "Nee, doe je zelf"],
         ["Vijf namen bedenken voor de nieuwsbrief.", "Ja, handig"],
       ]),
       sorteerDit([
         ["Een lastig begrip uit Marketing laten uitleggen.", "Ja, handig"],
-        ["Nagaan of Daan jullie verslag al heeft ingeleverd, zonder koppeling (een verbinding met bijvoorbeeld jullie schoolsysteem).", "Doe je zelf"],
+        ["Nagaan of Daan jullie verslag al heeft ingeleverd, zonder koppeling (een verbinding met bijvoorbeeld jullie schoolsysteem).", "Nee, doe je zelf"],
         ["Vijf onderwerpen voor je verslag bedenken.", "Ja, handig"],
       ]),
     ),

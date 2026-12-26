@@ -224,8 +224,11 @@ function Scene({ round }: { round: Round }) {
           role="img"
           aria-label="Kantoor met een blauwe robot en een team collega's"
         />
-        <div className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""}`} role="status" hidden={!say.text}>
-          {say.text}
+        {/* The robot's balloon stays in view when the page scrolls past the top of the drawing. */}
+        <div className={styles.sayTrack}>
+          <div className={`${styles.bubble} ${styles.say} ${say.thinking ? styles.think : ""}`} role="status" hidden={!say.text}>
+            {say.text}
+          </div>
         </div>
         <div ref={bubbleRef} className={`${styles.bubble} ${styles.reaction}`} hidden />
         {/* Before the first run, on the free wall: on a phone the field starts under the screen. */}
@@ -273,9 +276,10 @@ function Scene({ round }: { round: Round }) {
 
       {report && !won && (
         // Soft edge, so a card behind the bar never looks cut off.
-        <div className="sticky bottom-0 z-10 -mx-4 bg-bg px-4 pt-2 pb-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:bg-linear-to-t before:from-bg before:to-transparent">
+        <div className="sticky bottom-0 z-10 -mx-4 -mt-3 bg-bg px-4 pt-2 pb-3 snug:-mt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-3.5 before:bg-linear-to-t before:from-bg before:to-transparent">
           <button type="button" className="btn btn-sec" onClick={toField}>
-            Vul je opdracht aan
+            {/* Wrong, but nothing left to guess: then something has to change, not be added. */}
+            {report.outcome.guesses.length ? "Vul je opdracht aan" : "Pas je opdracht aan"}
           </button>
         </div>
       )}
@@ -371,9 +375,9 @@ function Score({ round, report, firstWrong }: { round: Round; report: Report; fi
   const right = rows.filter((r) => r.ok);
   const title = mistakes === 0 ? "Precies zoals bedoeld" : mistakes === 1 ? "1 ding ging mis" : `${mistakes} dingen gingen mis`;
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-3">
       <h2 className="text-lg">{title}</h2>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-3">
         {wrong.map((row, i) => (
           <li
             key={row.key}
