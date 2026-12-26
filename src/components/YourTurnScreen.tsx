@@ -75,8 +75,10 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  // The feedback starts below the fold: bring it into view, unless the learner is typing on.
+  // The feedback starts below the fold: bring it into view when it arrives (or an error), unless the learner is typing on.
+  // While checking again ("busy") the old card stays where it is: no scroll then.
   useEffect(() => {
+    if (state === "busy") return;
     if ((reviewed || state === "error") && document.activeElement !== input.current) result.current?.scrollIntoView({ block: "start" });
   }, [reviewed, state]);
 
@@ -213,11 +215,14 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
         </button>
       )}
       {/* The feedback is further down, out of sight after typing on. */}
-      {older && state === "idle" && (
-        <p role="status" className="text-center text-sm font-bold">
-          Feedback op je vorige versie staat hieronder <span aria-hidden="true">↓</span>
-        </p>
-      )}
+      {/* Always in the page, so that a screen reader announces the text when it appears. Empty and out of the flow until then. */}
+      <p role="status" className={`text-center text-sm font-bold ${older && state === "idle" ? "" : "sr-only"}`}>
+        {older && state === "idle" && (
+          <>
+            Feedback op je vorige versie staat hieronder <span aria-hidden="true">↓</span>
+          </>
+        )}
+      </p>
       {/* After checking, the feedback card is the one headline. */}
       {!reviewed && state !== "error" && (!tried || state === "busy") && (
         // Not on a low phone before the check: the example button below would be out of view.

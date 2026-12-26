@@ -36,15 +36,15 @@ export function FillView({ puzzle, answer, checked, onAnswer, seed }: PuzzleView
                 <span className="whitespace-nowrap">
                   <button
                     type="button"
-                    // The room for the tick or cross is there from the start: checking widens nothing.
-                    className={`inline-block min-h-8 min-w-20 whitespace-normal rounded-sm align-baseline leading-8 font-extrabold ${grades ? "px-3" : "px-5"} ${look}`}
+                    // Checking widens nothing: the tick or cross takes the place of the left padding (1px + 19px = 20px).
+                    className={`inline-block min-h-8 min-w-20 whitespace-normal rounded-sm align-baseline leading-8 font-extrabold ${grades ? "pl-px pr-5" : "px-5"} ${look}`}
                     disabled={checked || !id}
                     // After checking, the content (mark and word) is the name.
                     aria-label={grades ? undefined : id ? `Haal "${text(id)}" weg` : `Leeg vak ${i + 1}`}
                     onClick={() => set(chosen.slice(0, i))}
                   >
                     {grades && (
-                      <span className="mr-1">
+                      <span className="inline-block w-[19px]">
                         <Mark ok={grades[i]} />
                       </span>
                     )}
