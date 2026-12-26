@@ -7,8 +7,6 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - Een punt gaat pas weg met een uitkomst: opgelost, vervallen, of door Yonathan besloten. Zet het dan onder "Afgehandeld" met datum en uitkomst.
 
 ## Open
-- [ ] Twaalf lesteksten (0.1, 0.8, 1.2, 1.7, 1.8, 1.10 en de ingekorte voorbeeldantwoorden, C8): voorstel oud naast nieuw staat klaar (https://claude.ai/artifact/1URU8WGLucvD3DtiqUgKyn). Wacht op Yonathan.
-- [ ] Hele app nog één keer doorlopen, zodra de nieuwe beoordelingsregels van de AI in de testversie staan. Neem mee wat nog niet bekeken is: echte AI-feedback, 1.9, 1.10 en de eindschermen in donker.
 - [ ] Eigen check van de app (zonder AI): negen kleine missers in taak en lezer, hand10-33, 54, 55, 59, 60, 63, 66, 67 en 68, en "maken voor klant weet niet hoe" als taak. Na de nieuwe beoordelingsregels van de AI.
 - [ ] Jouw beurt, uit de rapporten van 25 december (`ui-review/jouw-beurt/` in de gedeelde projectmap). Ronde 1: onderdeel zonder kleur of citaat (4, 5), voorbeeldantwoord dwaalt af (6), je leest je prompt twee keer (13), een extraatje zonder kleur (14), de kop noemt "je rol" (15), "Voorbeeld bekijken" zegt niet waarvan (16).
 - [ ] Jouw beurt, latere rondes: een prompt over iets heel anders krijgt toch een vinkje bij "Taak"; "Dit past nog niet bij de opdracht" staat ook bij halve antwoorden, met een lange kop; "checklist ai" krijgt "Vorm: nog niet"; de eigen check (zonder AI) mist een slordige vraag in 0.6 ("mails, planning, notulen wat kan jij doen en wat ik"); bij "test mij" in 0.check zegt niets dat het onderwerp ontbreekt; citaat dat met een komma begint. Nakijken: via Instellingen en terug begint het level opnieuw.
@@ -37,6 +35,7 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] /kort: twee telefoonplaatjes zijn onderaan midden door een tekstregel afgesneden; tussen twee regels afsnijden. Bron: handcontrole lijst 2, punt 12.
 
 ## Afgehandeld
+- [x] Twaalf lesteksten (0.1, 0.8, 1.2, 1.7, 1.8, 1.10 en de voorbeeldantwoorden in 1.8 en 1.10): door Yonathan goedgekeurd en op 26 december gebouwd.
 - [x] `docs/known-issues.md` nagelopen op 25 december: getest wat te testen was, verouderde regels weg. Wat overblijft staat hierboven.
 - [x] Beoordelingsregels van de coach en de sorteervraag in 0.10: door Yonathan goedgekeurd op 25 december. Vier regels aangepast, de drie bakken blijven.
 - [x] `server_crashed`: komt sinds 25 december ook vanaf Vercel in PostHog aan.
@@ -49,3 +48,4 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [x] Codereview van de regel hierboven: niet alles klopte nog (rechte aanhalingstekens bij het citaatelement, herhaalmateriaal en de titel van check 0; privacylink half achter de knoppen; 1.7 woorden achter "Meer"; robot afgesneden en tekstveld onzichtbaar in de bonusrondes; gat op het eindscherm; wachtwoordlink kon de niet opgeslagen voortgang van een ander wissen). Opgelost op 26 december.
 - [x] Voorgelegd aan Yonathan als "blijft zoals het is", met de acht lesteksten goedgekeurd op 25 december: uitleg op laptop in het midden (hand7-20), doelregel op het plan (hand8-2, uirev6-2), voorbeeldantwoord blijft open (hand-merge-2), woorden bij de herinnering (hand10-28).
 - [x] Drie handcontroles op 26 december (hand-lijst, hand-lijst2, hand-lijst3), geen zware punten. Opgelost: welk account bij de wachtwoordlink, lage schermen bij Jouw beurt, vage notenwens, sluiten van de privacypagina, vinkjes in 0.3 en kleuren in 1.2, ruimte op het eindscherm, en punten 1 t/m 13 van de derde controle.
+- [x] Ronde door de hele app: vervallen op 26 december (besluit van Yonathan, wegens verbruik). De ui-reviewer bekijkt alleen gewijzigde schermen; `npm run play` speelt alle levels.
