@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { UNSAVED, UnsavedError, useAccount } from "./AccountProvider";
+import { UnsavedError, useAccount } from "./AccountProvider";
 import { explain, PasswordField, shortPassword } from "./AuthForm";
 import { Mascot, type Pose } from "./Mascot";
 
 /** A mailed link that was used or has expired. */
 const DEAD_LINK = ["otp_expired", "otp_disabled", "user_not_found", "user_banned"];
+
+/** Only here: another person is signed in on this device, so the warning is about their progress. */
+const OTHER_UNSAVED =
+  "Op dit apparaat is nog iemand anders ingelogd. De laatste voortgang van dat account is niet opgeslagen en gaat verloren als je doorgaat.";
 
 /**
  * Both halves of "Wachtwoord vergeten?": asking for the mail, and (arriving from its link)
@@ -42,7 +46,7 @@ export function PasswordScreen() {
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (tokenHash && code && DEAD_LINK.includes(code)) setDeadToken(tokenHash);
-      else setError(e instanceof UnsavedError ? UNSAVED : explain(e));
+      else setError(e instanceof UnsavedError ? OTHER_UNSAVED : explain(e));
     }
     setBusy(false);
   }
@@ -90,9 +94,9 @@ export function PasswordScreen() {
           className="btn"
           disabled={busy}
           // After the warning, a second tap switches all the same.
-          onClick={() => void run(() => account.openResetLink(tokenHash, error === UNSAVED), () => {})}
+          onClick={() => void run(() => account.openResetLink(tokenHash, error === OTHER_UNSAVED), () => {})}
         >
-          {busy ? "Bezig…" : "Kies een nieuw wachtwoord"}
+          {busy ? "Bezig…" : error === OTHER_UNSAVED ? "Ga toch door" : "Kies een nieuw wachtwoord"}
         </button>
       </Message>
     );
