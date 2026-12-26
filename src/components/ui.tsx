@@ -96,7 +96,7 @@ function inline(text: string): ReactNode[] {
  * the non-breaking one is not in our font and looks different.
  */
 export function unbroken(text: string): ReactNode {
-  return text.split(/((?:AI|\be)-\p{L}+)/gu).map((piece, j) =>
+  return text.split(/((?:AI|IP|EU-VS|\be)-\p{L}+)/gu).map((piece, j) =>
     j % 2 ? (
       <span key={j} className="whitespace-nowrap">
         {piece}

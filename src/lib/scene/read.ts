@@ -141,13 +141,17 @@ export function readCake(raw: string): CakeOrder {
   const count = counted && toNumber(counted[1]) > 0 ? toNumber(counted[1]) : null;
 
   const nuts = "(?:noten|nootjes)";
+  // A vague remark is no wish: "iets met noten" names no side, and "weet ik niet meer" is doubt, not "no".
+  const sure = rest
+    .replace(new RegExp(`(?<!\\w)iets (?:met|over) (?:de )?(?=${nuts})`, "g"), "")
+    .replace(/(?<!\w)weet (?:ik )?(?:het |dat )?niet(?: meer)?(?: precies| zeker)?/g, " ");
   const noNuts = new RegExp(
     `(?:zonder|geen|niet met|vrij van|niet tegen|nooit|niemand (?:mag|kan|wil|lust)|(?:niks|niets)(?= noo?t)|niks met|niets met|rekening met|proble\\w+ met|last van)(?:(?! met )[^.!?]){0,18}${nuts}` +
       `|(?:pas op|let op|kijk uit|voorzichtig)[,:]? (?:met |voor )?(?:de )?${nuts}(?! (?:erop|erbij|graag(?! (?:vermijden|weg|niet|eruit))|moeten))` +
       `|notenvrij|noot-?vrij|notenallerg|allerg[^.]{0,25}${nuts}` +
       `|${nuts}[^.]{0,20}(?:allerg|niet(?! vergeten)|weg|eruit|vermijd)|${nuts} (?:zijn|mogen)[^.]{0,40}(?:allerg|geen|niet(?! vergeten))`,
-  ).test(rest);
-  const wantsNuts = !noNuts && new RegExp(`(?<!\\w)(?:met|extra|veel|vol|wel|en|plus) (?:\\w+ )?${nuts}|${nuts} (?:zijn|mogen) (?:wel |ook )?(?:prima|goed|oké|ok|lekker|welkom|erop|er op)`).test(rest);
+  ).test(sure);
+  const wantsNuts = !noNuts && new RegExp(`(?<!\\w)(?:met|extra|veel|vol|wel|en|plus) (?:\\w+ )?${nuts}|${nuts} (?:zijn|mogen) (?:wel |ook )?(?:prima|goed|oké|ok|lekker|welkom|erop|er op)`).test(sure);
   const has = (word: string) => new RegExp(`(?<!geen |zonder )${word}`).test(rest);
 
   return {

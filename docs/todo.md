@@ -34,7 +34,10 @@ Eén lijst voor alles wat nog moet: open punten, bevindingen uit reviews en belo
 - [ ] 1.7: "Vul aan" zegt niet dat je je bericht aan de assistent maakt; lestekst, wacht op akkoord van Yonathan (punt 10). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
 - [ ] 0.8: de extra regel over het weekbericht lijkt een tweede vraag; lestekst, wacht op akkoord van Yonathan (punt 13). Bron: docs/ui-reviews (hand-akkoord2, 25 dec).
 - [ ] 1.7 invulvraag op een heel klein scherm (360x640): bij het openen staan de woorden grotendeels achter "Meer"; na het invullen staan ze in beeld. Op 390x664 staan ze bij openen en na invullen in beeld.
-- [ ] /kort: de telefoonplaatjes bij "Met voorbeelden die je kent" en "Elke dag een klein stapje" zijn ouder dan de app (terugpijl 5px naast de tekst). Geen script in de repo maakt ze; opnieuw maken. Bron: eigen controle van de gewijzigde schermen, punt 12.
+- [ ] /kort: de telefoonplaatjes bij "Met voorbeelden die je kent" en "Elke dag een klein stapje" zijn ouder dan de app (terugpijl 5px naast de tekst). Geen script in de repo maakt ze; opnieuw maken. Bron: eigen controle van de gewijzigde schermen, punt 12. Ook: de gekleurde stukken bij "Je leert door te doen" raken elkaar (app: 6px ertussen), en het plan op /kort zegt 114 vragen tegen 115 in de app (kan per keuze verschillen). Bron: handcontrole lijst 2, punt 11 en twijfel 1.
+- [ ] "Jouw beurt" met een lange prompt op een kleine telefoon: bovenste regel 4px onder de rand, het begin valt weg zonder teken (vervaging zoals bij "Meer") en "Laat een voorbeeld zien" valt onder het scherm. Bron: handcontrole lijst 2, punt 8.
+- [ ] 1.7 nakijken: door het vinkje schuiven "aan." en de punt op; ruimte voor het vinkje vooraf vrijhouden. Bron: handcontrole lijst 2, punt 10.
+- [ ] /kort: twee telefoonplaatjes zijn onderaan midden door een tekstregel afgesneden; tussen twee regels afsnijden. Bron: handcontrole lijst 2, punt 12.
 
 ## Afgehandeld
 - [x] Landingspagina voor Luktie: op 25 december de simpele versie gekozen, op /kort (besluit van Yonathan).

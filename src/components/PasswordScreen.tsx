@@ -87,7 +87,9 @@ export function PasswordScreen() {
         pose="carry"
         title="Nieuw wachtwoord"
         // Whose link it is shows only after the check, and it may not be who is signed in here.
-        text={account.status === "user" ? "Tik op de knop. Je gaat verder met het account uit de mail." : "Tik op de knop om verder te gaan."}
+        text={account.status === "user"
+            ? `Je bent nu ingelogd als ${account.email}. Tik op de knop. Je gaat verder met het account uit de mail.`
+            : "Tik op de knop om verder te gaan."}
       >
         {error && (
           <p role="alert" className="rounded-md bg-error-soft p-3 text-sm font-bold text-error-ink">

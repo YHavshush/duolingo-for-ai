@@ -1,6 +1,7 @@
 "use client";
 
 import type { HotspotId, TapPuzzle } from "@/content/types";
+import { Picked } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
 /** What each element looks like on the mock screen. */
@@ -26,6 +27,9 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
           ? "border-accent bg-accent-soft"
           : "border-border bg-surface";
 
+  const mark = (id: string) =>
+    checked && (id === puzzle.correctId || id === chosen) && <Picked ok={id === puzzle.correctId} />;
+
   const spot = (id: HotspotId, extra = "") => {
     const option = puzzle.options.find((o) => o.id === id);
     const face = id === "history-item" ? puzzle.historyTitle : faces[id];
@@ -37,7 +41,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
     return (
       <button
         type="button"
-        className={`${base} cursor-pointer border-2 ${lookOf(id)}`}
+        className={`${base} relative cursor-pointer border-2 ${lookOf(id)}`}
         disabled={checked}
         aria-pressed={chosen === id}
         aria-label={option.text}
@@ -46,6 +50,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: id })}
       >
         {face}
+        {mark(id)}
       </button>
     );
   };
@@ -56,7 +61,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
       {/* Always tappable, so the text field is a real choice even when it is not listed. */}
       <button
         type="button"
-        className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full border-2 px-1 text-sm text-ink-muted ${lookOf("input")}`}
+        className={`relative flex min-h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full border-2 px-1 text-sm text-ink-muted ${lookOf("input")}`}
         disabled={checked}
         aria-pressed={chosen === "input"}
         aria-label="Tekstvak"
@@ -65,6 +70,7 @@ export function TapView({ puzzle, answer, checked, onAnswer }: PuzzleViewProps<T
         onClick={() => onAnswer({ type: "waar-tik-je", choiceId: "input" })}
       >
         Typ…
+        {mark("input")}
       </button>
       {spot("send", "text-xl")}
     </div>

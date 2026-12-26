@@ -267,3 +267,18 @@ describe("sentences from the reviews", () => {
     expect(rows.find((r) => r.key === "Noten")?.tip).toContain("Mark");
   });
 });
+
+describe("a vague remark about nuts", () => {
+  it.each([
+    "iets met noten geloof ik, weet niet meer precies",
+    "Mark had iets met noten",
+    "noten, ik weet het niet meer",
+  ])("is unclear, not a wish: %s", (line) => {
+    const order = readCake(`Regel een taart voor 12 mensen. ${line}`);
+    expect([order.noNuts, order.wantsNuts, order.unclearNuts]).toEqual([false, false, true]);
+  });
+  it("still hears a clear wish next to a doubt", () => {
+    expect(readCake("Ik weet niet precies hoe laat, maar geen noten").noNuts).toBe(true);
+    expect(readCake("Mark heeft iets met noten, hij is allergisch").noNuts).toBe(true);
+  });
+});

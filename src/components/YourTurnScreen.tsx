@@ -174,7 +174,7 @@ export function YourTurnScreen({ level, persona }: { level: Level; persona: Pers
           <MascotSays pose={pose} line={line} />
         </div>
       )}
-      <div ref={result} className="flex scroll-mt-4 scroll-mb-28 flex-col gap-4 empty:hidden">
+      <div ref={result} className="flex scroll-mt-2 scroll-mb-28 flex-col gap-4 empty:hidden">
         {state === "error" && (
           <div role="alert" className="card flex flex-col gap-3">
             <div className="flex items-center gap-3">

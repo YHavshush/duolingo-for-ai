@@ -1215,16 +1215,16 @@
     }
   }
   .gap {
-    padding: 2px;
+    padding: 2px 6px;
     border-bottom: 3px dashed var(--part);
     border-radius: 4px;
     background: color-mix(in srgb, var(--part) 16%, var(--color-surface));
     color: var(--color-ink);
     font-weight: 800;
     cursor: pointer;
-    /* Over two lines the ends stay open, so it reads as one piece and not as two answers. */
-    -webkit-box-decoration-break: slice;
-    box-decoration-break: slice;
+    /* Over two lines each line gets its own room and round corners, so nothing looks cut off. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .gap-filled {
     border-style: solid;
@@ -1232,9 +1232,18 @@
   .gap-open {
     background: color-mix(in srgb, var(--part) 38%, var(--color-surface));
   }
-  /* A red cross on the green or blue of its part reads both ways. */
+  /* After checking, the line says right or wrong and no longer which part it is. */
+  .gap-right {
+    border-bottom-color: var(--color-success);
+    background: var(--color-success-soft);
+  }
   .gap-wrong {
     border-bottom-color: var(--color-error);
+    background: var(--color-error-soft);
+  }
+  /* Own words are not judged. */
+  .gap-own {
+    border-bottom-color: var(--color-ink-muted);
     background: var(--color-surface-2);
   }
   .gap[aria-disabled="true"] {

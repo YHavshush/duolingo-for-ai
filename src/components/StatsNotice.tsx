@@ -19,7 +19,7 @@ export const LINK_SUMMARY =
 /** In a new tab, so nobody loses what they were filling in. */
 export function PrivacyLink() {
   return (
-    <a href="/privacy" target="_blank" className="self-start py-2 text-sm underline">
+    <a href="/privacy?van=blad" target="_blank" className="self-start py-2 text-sm underline">
       Lees alles over privacy
     </a>
   );

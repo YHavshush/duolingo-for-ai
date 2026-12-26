@@ -65,7 +65,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
     <main
       // A section finish holds more (chest and four skills), so it is tighter at every height. A level
       // is tighter on a phone with browser bars, so that the reminder offer is in view under it.
-      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8 snug:gap-2 snug:pt-2"}`}
+      className={`light-island party relative isolate flex min-h-dvh flex-col items-center overflow-x-clip px-5 text-center short:gap-2 short:pt-2 ${check ? "gap-3 pt-4" : "gap-4 pt-8 snug:pt-2"}`}
     >
       <Confetti />
       {check ? (
@@ -102,7 +102,7 @@ export function ResultScreen({ level, result, onNext }: { level: Level; result: 
       {/* Last, so that nothing above it moves when it appears. */}
       {!check && <ReminderOffer owner={account.status === "user" ? account.email : null} />}
       {/* Takes the free room at the end, so none of it comes between the score and the list. On a level it cancels its own gap. */}
-      <div className={check ? "mb-auto" : "-mt-4 mb-auto snug:-mt-2"} />
+      <div className={check ? "mb-auto" : "-mt-4 mb-auto short:-mt-2"} />
       {/* As wide as the screen: the shadow of a card passing under it would show beside a narrower bar. */}
       <div className="sticky bottom-0 w-[calc(100%+2.5rem)] bg-bg px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] short:pt-2 short:pb-3">
         <MoreBelow />
