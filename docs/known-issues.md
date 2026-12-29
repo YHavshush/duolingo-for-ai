@@ -5,7 +5,7 @@
 
 ## E-mail
 - Done on 2026-12-24: mail.luktie.nl verified in Resend, Supabase SMTP and the "Reset password" template, `20261224100000_reminders.sql` applied, `daily-reminder` deployed with `verify_jwt` off. Redirect URLs: only exact `/wachtwoord` addresses (no wildcard: the link gives access to the account).
-- Still to do, only when luktie.nl serves the app (the mails link to it): apply `20261224100100_reminder_schedule.sql`. Until then nobody gets a reminder. Checked on 25 Dec: Supabase has Site URL `https://luktie.nl` and allows `https://luktie.nl/wachtwoord`. www is not allowed, so www.luktie.nl must redirect to luktie.nl. To check again without an account: open `/auth/v1/verify?token=x&type=recovery&redirect_to=<address>` on the Supabase address; it sends an address that is not allowed to the Site URL.
+- luktie.nl serves the app since 29 Dec. Still to do, with Yonathan's yes: apply `20261224100100_reminder_schedule.sql`. Until then nobody gets a reminder. Checked on 25 Dec: Supabase has Site URL `https://luktie.nl` and allows `https://luktie.nl/wachtwoord`. www is not allowed, so www.luktie.nl must redirect to luktie.nl. To check again without an account: open `/auth/v1/verify?token=x&type=recovery&redirect_to=<address>` on the Supabase address; it sends an address that is not allowed to the Site URL.
 - 2026-12-24 · The first password mail to a real Gmail address was still not delivered after 15 minutes; the reminder sent in the same second arrived at once, in the Promotions tab. Likely (not proven): a domain of one day old, and a button to vercel.app while the sender is luktie.nl. The links match the sender once luktie.nl is live. Repeat the test then, with Outlook too, before inviting testers.
 - Test mail goes to `delivered+<label>@resend.dev`, readable in Resend. Addresses at example.com bounce, which hurts the domain.
 
@@ -15,6 +15,8 @@
 - 2026-12-25 · A broken page or route reaches PostHog as `server_crashed`, also from a real Vercel preview (3 of 3 pages, 1 of 1 route). Not reported: an address with a broken percent code, such as `/les/%E0%A4%A`; Next answers those with a 500 in a local build before our code runs. Nobody gets there through the app.
 - 2026-12-25 · With Supabase down and an expired login, `/` took 25 s to answer in a local build. Not solved; the app does load after that.
 - 2026-12-23 · `next build` on Vercel needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`). Without them the app builds but runs guest-only.
+
+- 2026-12-29 · luktie.nl: a password mail to a resend.dev test address arrived and links to luktie.nl/wachtwoord. Vercel's firewall gives automated browsers a 403 after a few pages (`x-vercel-mitigated: challenge`), so that link was not opened there by script.
 
 ## Accepted for the beta
 - 2026-12-23 · The learning goal ("Waar wil je AI voor gebruiken?") stays on the device: the `profiles.experience` column only allows nieuw/soms/vaak, so it is not reused and nothing fills it any more. Keeping the goal in the account needs a new column (migration not made).
