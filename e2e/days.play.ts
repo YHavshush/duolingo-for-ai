@@ -39,6 +39,7 @@ test.concurrent("the days after the first", async () => {
     // Closing a level asks nothing and loses nothing that was finished.
     await page.goto(`${BASE}/`);
     await nextLevel().waitFor();
+    expect(await p.sawLanding()).toBe(false);
     expect(await streak()).toContain("1");
 
     await page.clock.setSystemTime(begin + day);

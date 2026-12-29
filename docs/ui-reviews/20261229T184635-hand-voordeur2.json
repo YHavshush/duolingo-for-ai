@@ -1,0 +1,13 @@
+{
+  "report": "20261229T184635-hand-voordeur2.md",
+  "files": {
+    "src/app/kort/Landing.tsx": "40b60cee2a320332",
+    "src/app/kort/StatsHint.tsx": "e272fb4ad3b4b703",
+    "src/app/kort/kort.module.css": "0bc33bd42f419088",
+    "src/app/kort/page.tsx": "e302edf610a0a1ec",
+    "src/app/page.tsx": "91aa79704cb14cc2",
+    "src/components/HomeScreen.tsx": "c3a0ff2d44514a3c",
+    "src/components/StartFlow.tsx": "b2ac28d5df97d9df",
+    "src/lib/start.ts": "a1d5a2990702e994"
+  }
+}

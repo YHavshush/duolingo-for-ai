@@ -1,14 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useDevice, useHydrated } from "@/lib/store";
 import { isNewVisitor, isUnread, startQuestions } from "@/lib/sync";
 import { useAccount } from "./AccountProvider";
 import { PathView } from "./PathView";
 import { StartFlow } from "./StartFlow";
 
-/** The start screen for a first visit, the path for everyone else. An account that skipped the start questions gets them once. */
-export function HomeScreen() {
+/** The landing page for a first visit, the path for everyone else. An account that skipped the start questions gets them once. */
+export function HomeScreen({ landing }: { landing: ReactNode }) {
   const hydrated = useHydrated();
   const device = useDevice();
   const account = useAccount();
@@ -29,5 +29,5 @@ export function HomeScreen() {
     );
   }
   if (!isNew && questions !== "ask" && !leaving) return <PathView />;
-  return <StartFlow signedIn={account.status === "user"} onLeave={() => setLeaving(true)} onDone={() => setLeaving(false)} />;
+  return <StartFlow landing={landing} signedIn={account.status === "user"} onLeave={() => setLeaving(true)} onDone={() => setLeaving(false)} />;
 }

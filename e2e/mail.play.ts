@@ -74,7 +74,7 @@ test.concurrent("the mails", async () => {
 
     // A forgotten password, with the mail opened on another device.
     await p.button("Uitloggen").click();
-    await p.button("Begin").waitFor();
+    await p.landing().waitFor();
     await page.goto(`${BASE}/inloggen`);
     await p.link("Wachtwoord vergeten?").click();
     await page.getByRole("heading", { name: "Wachtwoord vergeten?" }).waitFor();
