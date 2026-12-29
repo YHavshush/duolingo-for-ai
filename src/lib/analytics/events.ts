@@ -11,7 +11,7 @@ import { AUTH_ERRORS, type AuthError } from "./errors";
 export type Events = {
   /** Once per device per day. `day` is 0 on the first day, 1 the day after, and so on. */
   day_active: { day: number; signed_in: boolean };
-  /** `intro`: false when the link from /kort skipped the welcome screen. `via`: the kind of link somebody came in with, when it was one of ours. */
+  /** `intro`: false when the landing page's link skipped the welcome screen. `via`: the kind of link somebody came in with, when it was one of ours. */
   start_viewed: { intro?: boolean; via?: Source };
   start_answered: { step: number; persona?: Persona; focus?: Focus; goal?: Goal };
   /** The "Bewaar je voortgang" screen after a guest's first lesson. */

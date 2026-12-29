@@ -64,8 +64,33 @@ test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connect
   const { page } = p;
   const question = (name: string) => page.getByRole("heading", { name }).waitFor();
   try {
-    await page.goto(BASE);
-    await p.button("Begin").click();
+    const startViews = () => p.events.filter((e) => e.event === "start_viewed").map((e) => e.props);
+    // Opened on the first question in a new tab, "Terug" still leads to the landing page.
+    const tab = await p.context.newPage();
+    // In place of the blank page a driven tab starts with, so there is no history to go back to.
+    await tab.evaluate((url) => location.replace(url), `${BASE}/?start`);
+    await tab.getByRole("button", { name: "Terug", exact: true }).click();
+    await tab.getByRole("link", { name: "Begin gratis" }).first().waitFor();
+    expect(tab.url()).toBe(`${BASE}/`);
+    await tab.close();
+    await page.goto(`${BASE}/kort`);
+    await p.landing().waitFor();
+
+    // A new visitor gets the landing page on "/" itself, which does not count as a start screen.
+    const before = startViews().length;
+    await page.goto(`${BASE}/?via=whatsapp`);
+    await p.landing().waitFor();
+    expect(await p.sawLanding()).toBe(true);
+    expect(page.url()).toBe(`${BASE}/?via=whatsapp`);
+    // The landing page tells a new visitor that use is measured (the notice renders after hydration, so this waits).
+    await page.getByRole("button", { name: "Wat precies?" }).waitFor();
+    expect(startViews()).toHaveLength(before);
+    await p.landing().click();
+    await question("Wat past bij jou?");
+    await expect.poll(() => startViews().at(-1)).toEqual({ intro: false, via: "whatsapp" });
+    await p.button("Terug").click();
+    await p.landing().waitFor();
+    await p.landing().click();
     await question("Wat past bij jou?");
     await page.locator("button.opt").first().click();
     await question("Waar wil je AI voor gebruiken?");
@@ -77,8 +102,8 @@ test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connect
     await p.button("Terug").click();
     await question("Wat past bij jou?");
     await page.goBack();
-    await p.button("Begin").waitFor();
-    await p.button("Begin").click();
+    await p.landing().waitFor();
+    await p.landing().click();
     for (let i = 0; i < 3; i++) {
       await page.waitForTimeout(400);
       await page.locator("button.opt").first().click();
@@ -87,6 +112,11 @@ test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connect
     // The questions are out of the history: one step back from the lesson is the path.
     await p.button("Start").waitFor();
     await page.goBack();
+    await page.getByRole("link", { name: /nu aan de beurt/ }).waitFor();
+    // A guest with progress on the device gets the path on "/", without a blink of the landing page.
+    await page.goto(BASE);
+    await page.getByRole("link", { name: /nu aan de beurt/ }).waitFor();
+    expect(await p.sawLanding()).toBe(false);
     await page.getByRole("link", { name: /nu aan de beurt/ }).click();
     await p.level("0.1", "kantoor", false);
     await p.takeCard("0.1");

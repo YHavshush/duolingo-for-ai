@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { track } from "@/lib/analytics";
 import { GUEST_LEVEL_ID } from "@/lib/progress";
 import type { Persona } from "@/content/types";
 import { FOCUSES, type Focus } from "@/lib/focus";
 import { sourceOf } from "@/lib/share";
-import { firstStep, skipsWelcome } from "@/lib/start";
+import { firstStep, showsLanding, skipsWelcome } from "@/lib/start";
 import { GOALS, type Goal } from "@/lib/sync";
 import { readDevice, writeDevice } from "@/lib/store";
 import { useAccount } from "./AccountProvider";
@@ -55,14 +55,17 @@ const saved = () => window.history.state as { question?: number; answers?: Answe
 type Props = { signedIn: boolean; onLeave: () => void; onDone: () => void };
 
 /**
- * Welcome, three questions, what that gets you, then into the first lesson. No account needed.
- * Someone who made an account without them starts at the first question, and goes to the path
- * when there is already something on it. From the landing page a new visitor skips the welcome.
+ * Three questions, what that gets you, then into the first lesson. No account needed. A new visitor
+ * gets the landing page first, and the welcome screen only after deleting an account. Someone who
+ * made an account without the questions starts at the first one, and goes to the path when there is
+ * already something on it.
  */
-export function StartFlow(props: Props) {
+export function StartFlow({ landing, ...props }: Props & { landing: ReactNode }) {
+  const { deleted } = useAccount();
   // Only rendered in the browser, so reading the address needs no Suspense boundary and cannot mismatch.
   // Not window.location: after a tap on a link it still has the old address during this render.
   const skip = skipsWelcome(useSearchParams());
+  if (showsLanding(skip, props.signedIn, deleted)) return landing;
   // Next keeps "/" and "/?start" alive as one page: each address gets a flow of its own.
   return <Flow key={String(skip)} skip={skip} {...props} />;
 }
@@ -126,7 +129,7 @@ function Flow({ skip, signedIn, onLeave, onDone }: Props & { skip: boolean }) {
     if (leaving.current) return;
     // Opened on the first question in a new tab, there is nothing to go back to.
     if (window.history.length > 1) window.history.back();
-    else router.replace("/kort");
+    else router.replace("/");
   }
 
   function pick(label: string, answer: Answers) {

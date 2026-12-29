@@ -7,6 +7,15 @@
   --color-accent-border: #7d97f2;
   --color-flame: #f5820a;
   --color-flame-core: #ffd23f;
+  /* The light values of globals.css, so the sheet opened from the footer looks the same in dark theme and with every accent. */
+  color-scheme: light;
+  --color-bg: #f3f6ff;
+  --color-surface-2: #e8eeff;
+  --color-border: #cbd6f5;
+  --color-ink-muted: #4a5478;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #dfe7ff;
+  --color-accent-ink: #1e3ec4;
   --edge: max(20px, (100vw - 1120px) / 2);
   /* Out of the app's phone-wide column. */
   width: 100vw;
@@ -25,9 +34,16 @@
   overflow-x: clip;
   /* No background here: Next keeps the left page in the DOM, so this painted the app's start screen blue. */
 }
-.page a:focus-visible {
+/* On the blue footer the ring is white, also on the "Wat precies?" button. */
+.page a:focus-visible,
+.links > p button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 4px;
+}
+/* Inside the white sheet the normal ring of the app, which shows on white. */
+.page dialog :is(a, button):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
 }
 .first {
   display: flex;
@@ -229,6 +245,23 @@
   text-align: center;
   text-wrap: balance;
 }
+/* The measuring notice and the Privacy link: one column on a phone, one row on a laptop. */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* StatsNotice pulls the next line up by 0.75rem (its -mb-3) and is muted grey: on this blue footer that
+   would put the Privacy link under the notice, so the margin goes and the text takes the footer's white.
+   Only the notice itself, not the paragraphs inside the sheet it opens. */
+.links > p {
+  margin-bottom: 0;
+  color: inherit;
+}
+/* The wrapper of the opened sheet is no item of the row: otherwise the row gets a gap and shifts sideways. */
+.links > div {
+  display: contents;
+}
 
 @media (min-width: 600px) {
   .btn {
@@ -312,5 +345,9 @@
     justify-content: space-between;
     gap: 24px;
     text-align: left;
+  }
+  .links {
+    flex-direction: row;
+    gap: 24px;
   }
 }

@@ -11,7 +11,7 @@ Question it answers: does the beta work? Where do people drop off, which lessons
 ## Privacy
 - PostHog gets a random number per device, renewed after 90 days, and the values below. No name, e-mail address, account id, prompt text, IP address or browser details; no person profiles.
 - **Linked to the account only after a clear yes** (Account > Instellingen > "Help Luktie beter maken", off by default; not asked at sign-up): the device's number then becomes the account's number, on every device, without an end date. It is kept in the account's `user_metadata.stats` as `{ id, since, agreed }`, so no table was needed. Events carry `linked`. Taking the yes back, turning measuring off or deleting the account removes the number there: nothing measured leads back to the person any more, and the old events go when PostHog's retention ends (1 year on the free plan). Another device that is still signed in follows within about an hour, when its session renews. Signing out gives the device a new number.
-- No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The start screen and "Wat we bewaren" at sign-up say so, and the notice or Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
+- No consent pop-up: Dutch law exempts analytics with little effect on privacy (art. 11.7a Tw), if people are told. The landing page (its footer on `/` and `/kort`), the start screen and "Wat we bewaren" at sign-up say so, and the notice or Account > Instellingen > "Gebruik meten" turns it off and removes the number. A browser that sends Global Privacy Control or Do Not Track starts with it off.
 - This is our reading of the ACM and AP guidance, not legal advice. Linking to the account goes further than that exemption, hence the separate yes. Session recordings or ads would need one too.
 
 ## Names
@@ -27,7 +27,7 @@ Every event also has `environment` and `version`; those from the browser have `l
 | Event | When | Properties |
 | --- | --- | --- |
 | `day_active` | first use on a day, per device | `day` (0 = first day), `signed_in` |
-| `start_viewed` | start screen, or question 1 for someone coming from `/kort` | `intro` (false when `/kort` skipped the welcome screen), `via`, when the link had one |
+| `start_viewed` | question 1 for someone coming from the landing page (`/` or `/kort`), or the welcome screen after deleting an account; not on the landing page itself | `intro` (false when the landing page skipped the welcome screen), `via`, when the link had one |
 | `start_answered` | each start question | `step` 1–3 with `persona`, `focus` or `goal` |
 | `lesson_started`, `lesson_finished` | "Start", last question right | `level`, `persona`, `signed_in`, `replay`; finished also `accuracy`, `mistakes` |
 | `question_answered` | each "Controleer" | `level`, `puzzle`, `type`, `ok`, `first_try` |

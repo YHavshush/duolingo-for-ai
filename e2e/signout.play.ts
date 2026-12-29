@@ -45,7 +45,7 @@ test.concurrent("signing out while saving fails", async () => {
     });
     await page.reload();
     await p.button("Uitloggen").click();
-    await p.button("Begin").waitFor();
+    await p.landing().waitFor();
     await page.goto(`${BASE}/inloggen`);
     await page.locator("input[name=email]:visible").fill(email);
     await page.locator("input[name=password]:visible").fill(PASSWORD);
@@ -62,10 +62,16 @@ test.concurrent("signing out while saving fails", async () => {
     await page.getByText("2/5 min").waitFor();
     await p.context.unroute("**/rest/v1/progress**");
 
+    // Signed in with nothing on the device: the path, and never the landing page before it.
+    await page.evaluate(() => localStorage.removeItem("progress:v2"));
+    await page.goto(`${BASE}/`);
+    await nextLevel().waitFor();
+    expect(await p.sawLanding()).toBe(false);
+
     // The account cannot be read after logging in: say so, and recover without a reload.
     await page.goto(`${BASE}/instellingen`);
     await p.button("Uitloggen").click();
-    await p.button("Begin").waitFor();
+    await p.landing().waitFor();
     // No answer at all, as on a train: the app must give up by itself.
     await p.context.route("**/rest/v1/**", () => {});
     await page.goto(`${BASE}/inloggen`);
@@ -89,7 +95,7 @@ test.concurrent("signing out while saving fails", async () => {
     await page.goto(`${BASE}/instellingen`);
     await p.button("Uitloggen").click();
     await p.button("Toch uitloggen").click(SLOW);
-    await p.button("Begin").waitFor(SLOW);
+    await p.landing().waitFor(SLOW);
   } catch (error) {
     await p.look("STUCK").catch(() => {});
     throw error;

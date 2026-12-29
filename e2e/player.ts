@@ -67,6 +67,12 @@ export class Player {
     const player = new Player(browser, context, page, setup);
     // The app does not count browsers driven by a test, so pose as a person and catch the events.
     await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+    // Notes a landing page that only blinks by, see sawLanding().
+    await context.addInitScript(() =>
+      new MutationObserver(() => {
+        if (document.querySelector('a[href^="/?start"]')) Object.assign(window, { sawLanding: true });
+      }).observe(document, { childList: true, subtree: true }),
+    );
     await context.route("**/api/stats", async (route) => {
       const { event, props } = route.request().postDataJSON();
       const clean = cleanEvent(event, props);
@@ -119,6 +125,16 @@ export class Player {
 
   link(name: string) {
     return this.page.getByRole("link", { name, exact: true });
+  }
+
+  /** "Begin gratis" on the landing page, which is what a new or signed-out visitor gets on "/". */
+  landing() {
+    return this.link("Begin gratis").first();
+  }
+
+  /** Whether the landing page was on the screen at any moment since the last full page load. */
+  sawLanding() {
+    return this.page.evaluate(() => "sawLanding" in window);
   }
 
   /** Plays one level from its intro to the result screen, answering every puzzle wrong once (`true`) or only the last one. */
@@ -350,19 +366,20 @@ function screenProblems(): string[] {
   return [...new Set(out)];
 }
 
-/** The welcome screen and its three questions, up to the intro of level 0.1. */
+/** The landing page and the three questions, up to the intro of level 0.1. */
 export async function start(p: Player, persona: Persona, measure = true) {
   const { page } = p;
   await page.goto(`${BASE}/`);
-  await p.button("Begin").waitFor();
+  await p.landing().waitFor();
   await p.look("start");
   await p.closeup("start", page.locator("main:visible"));
+  await p.landing().click();
+  await page.getByRole("progressbar", { name: "Vraag 1 van 3" }).waitFor();
   await p.button("Wat precies?").click();
   await p.look("start-measuring");
   await page.locator("dialog[open]").getByRole("button", { name: measure ? "Prima" : "Liever niet" }).click();
   if (!measure) await page.getByText("We meten niet hoe jij de app gebruikt.").waitFor();
   const before = p.events.length;
-  await p.button("Begin").click();
   for (const [i, choice] of [persona === "kantoor" ? /kantoor/i : /stud/i, 1, 0].entries()) {
     const options = page.locator("button.opt:visible");
     await page.getByRole("progressbar", { name: `Vraag ${i + 1} van 3` }).waitFor();
