@@ -229,6 +229,18 @@
   text-align: center;
   text-wrap: balance;
 }
+/* The measuring notice and the Privacy link: one column on a phone, one row on a laptop. */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* StatsNotice pulls the next line up by 0.75rem (its -mb-3) and is muted grey: on this blue footer that
+   would put the Privacy link under the notice, so the margin goes and the text takes the footer's white. */
+.links p {
+  margin-bottom: 0;
+  color: inherit;
+}
 
 @media (min-width: 600px) {
   .btn {
@@ -312,5 +324,9 @@
     justify-content: space-between;
     gap: 24px;
     text-align: left;
+  }
+  .links {
+    flex-direction: row;
+    gap: 24px;
   }
 }

@@ -4,6 +4,7 @@ import { brand, owner } from "@/config/brand";
 import s from "./kort.module.css";
 import { Phone } from "./Phone";
 import { StartLink } from "./StartLink";
+import { StatsHint } from "./StatsHint";
 import antwoord from "./screens/antwoord.png";
 import keuze from "./screens/keuze.png";
 import oefenen from "./screens/oefenen.png";
@@ -139,9 +140,12 @@ export function Landing() {
         <p>
           {brand.name} is een app van {owner.name} (handelsnaam {owner.tradeName}, KvK {owner.kvk}).
         </p>
-        <Link href="/privacy" className={s.link}>
-          Privacy
-        </Link>
+        <div className={s.links}>
+          <StatsHint />
+          <Link href="/privacy" className={s.link}>
+            Privacy
+          </Link>
+        </div>
       </footer>
     </main>
   );

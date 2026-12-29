@@ -82,6 +82,8 @@ test.concurrent.each(["Akkoord", "Liever niet"])("start questions and no connect
     await p.landing().waitFor();
     expect(await p.sawLanding()).toBe(true);
     expect(page.url()).toBe(`${BASE}/?via=whatsapp`);
+    // The landing page tells a new visitor that use is measured (the notice renders after hydration, so this waits).
+    await page.getByRole("button", { name: "Wat precies?" }).waitFor();
     expect(startViews()).toHaveLength(before);
     await p.landing().click();
     await question("Wat past bij jou?");
