@@ -1,0 +1,8 @@
+{
+  "report": "20261225T035358-hand9.md",
+  "files": {
+    "src/components/FeedbackCard.tsx": "c1d5fe60b3688cfe",
+    "src/lib/coach/rubric.ts": "441ed7889aa47aa0",
+    "src/lib/scene/read.ts": "9e32e29fde062737"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "report": "20261226T110410-hand-slotpunten.md",
+  "files": {
+    "src/app/globals.css": "415460b9f610fabd",
+    "src/components/FeedbackCard.tsx": "ee4df9b35cd98efa",
+    "src/components/LessonPlayer.tsx": "5f1ae6a466a6f2fd",
+    "src/components/MomentList.tsx": "5c6a730ca40072fc",
+    "src/components/ResultScreen.tsx": "10f50c8d980cf68a",
+    "src/components/StatsNotice.tsx": "d68d1b39054591e6",
+    "src/components/YourTurnScreen.tsx": "998e40ff8c0bb4bb",
+    "src/components/puzzles/BuildView.tsx": "9c60d0be22e42689",
+    "src/components/puzzles/FillView.tsx": "d6d869797d9eeaa2",
+    "src/components/puzzles/MappingView.tsx": "c8ab4056df9df2a3",
+    "src/lib/scene/rounds.ts": "d3b1800e5a9db2de"
+  }
+}

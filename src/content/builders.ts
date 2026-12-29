@@ -1,9 +1,11 @@
 // Small helpers so level files stay close to the curriculum text.
 import type {
   BetterPuzzle,
+  BuildPuzzle,
   Card,
   CheckFirstPuzzle,
   FillPuzzle,
+  GapPart,
   HotspotId,
   Item,
   Level,
@@ -66,13 +68,12 @@ export function says(tool: Tool, text: string): Output {
 }
 
 export function beter(
-  input: ChoiceInput & { followUp?: string; outputs?: (string | Output)[] },
+  input: ChoiceInput & { outputs?: (string | Output)[] },
 ): BetterPuzzle {
-  const { outputs, followUp, ...rest } = input;
+  const { outputs, ...rest } = input;
   return {
     type: "welke-is-beter",
     ...choice(rest),
-    ...(followUp ? { followUp } : {}),
     ...(outputs ? { outputs: byLetter(outputs) } : {}),
   };
 }
@@ -108,14 +109,16 @@ export function waarTikJe(input: {
   question: string;
   context: string;
   screen?: "desktop" | "phone";
+  historyTitle?: string;
   /** Tappable elements; the first one is the right one. */
   hotspots: [HotspotId, string][];
   why: string;
 }): TapPuzzle {
-  const { hotspots, screen = "desktop", ...rest } = input;
+  const { hotspots, screen = "desktop", historyTitle = "Weekplanning", ...rest } = input;
   return {
     type: "waar-tik-je",
     screen,
+    historyTitle,
     ...rest,
     options: hotspots.map(([id, text]) => ({ id, text })),
     correctId: hotspots[0][0],
@@ -139,6 +142,7 @@ export function watMist(input: {
 export function vulAan(input: {
   question: string;
   context?: string;
+  source?: string;
   template: string;
   chips: string[];
   answers: string[];
@@ -147,6 +151,21 @@ export function vulAan(input: {
   const { chips, answers, ...rest } = input;
   const items = chips.map((text, i) => ({ id: `c${i + 1}`, text }));
   return { type: "vul-aan", ...rest, chips: items, answerIds: answers.map((a) => idOf(items, a)) };
+}
+
+export function bouw(input: {
+  question: string;
+  context?: string;
+  template: string;
+  /** Per gap, in template order: the part, one vague option and two good ones. */
+  gaps: [part: GapPart, weak: string, good: string, alsoGood: string][];
+  why: string;
+}): BuildPuzzle {
+  const gaps = input.gaps.map(([part, weak, ...good]) => ({
+    part,
+    options: [{ id: "a", text: weak, weak: true }, ...good.map((text, i) => ({ id: LETTERS[i + 1], text }))],
+  }));
+  return { ...input, type: "bouw", gaps };
 }
 
 export function waarNietWaar(
@@ -206,21 +225,29 @@ export function jouwBeurt(
   return per(turn(kantoor, then?.kantoor), turn(student, then?.student));
 }
 
+/** Puts one line above a question that explains a new word in it. */
+export function withTip(tip: string, puzzle: Puzzle | PerPersona<Puzzle>): PerPersona<Puzzle> & { tip: string } {
+  return { ...("type" in puzzle ? same(puzzle) : puzzle), tip };
+}
+
 type LevelInput = Omit<Level, "puzzles" | "kind" | "section" | "verify"> & {
   verify?: string[];
   /** A single puzzle is shared by both personas. */
-  puzzles: (Puzzle | PerPersona<Puzzle>)[];
+  puzzles: ((Puzzle | (PerPersona<Puzzle> & { tip?: string })) & { id?: string })[];
 };
 
 export function level({ puzzles, verify = [], ...rest }: LevelInput): Level {
   const [section, number] = rest.id.split(".");
+  // A question added later has an id of its own and takes no number: saved reviews ask the same as before.
+  let numbered = 0;
   return {
     ...rest,
     section: Number(section),
     kind: number === "check" ? "check" : "level",
     verify,
-    puzzles: puzzles.map(
-      (p, i): PuzzleSlot => ({ id: `${rest.id}-p${i + 1}`, ...("type" in p ? same(p) : p) }),
-    ),
+    puzzles: puzzles.map(({ id, ...p }): PuzzleSlot => {
+      const slotId = id ?? `${rest.id}-p${++numbered}`;
+      return { id: slotId, ...("type" in p ? same(p) : p) };
+    }),
   };
 }

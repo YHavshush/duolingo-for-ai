@@ -1,5 +1,5 @@
 import { levels } from "@/content/levels";
-import { nextStreak } from "./game";
+import { localDay, nextStreak } from "./game";
 
 export type LevelResult = {
   /** Best XP earned in one run of this level. */
@@ -46,6 +46,11 @@ export function applyLessonResult(
   };
 }
 
+/** A finished review counts as a day of practice, but finishes no level. */
+export function applyReviewResult(p: Progress, xp: number, today: string): Progress {
+  return { ...p, xp: p.xp + xp, streak: nextStreak(p.streak, p.lastDay, today), lastDay: today };
+}
+
 /** Streak shown to the user: 0 once a full day has been missed. */
 export function visibleStreak(p: Progress, today: string): number {
   if (!p.lastDay) return 0;
@@ -58,6 +63,11 @@ export function isUnlocked(p: Progress, levelId: string): boolean {
   const i = levels.findIndex((l) => l.id === levelId);
   if (i < 0) return false;
   return i === 0 || p.completed[levelId] !== undefined || p.completed[levels[i - 1].id] !== undefined;
+}
+
+/** Unlocked and allowed: a visitor without an account only gets the guest level. */
+export function canPlay(p: Progress, levelId: string, guest: boolean): boolean {
+  return (!guest || levelId === GUEST_LEVEL_ID) && isUnlocked(p, levelId);
 }
 
 /** First open level that is not finished yet; null when everything is done. */
@@ -91,4 +101,34 @@ export function mergeProgress(saved: Progress, local: Progress): Progress {
   const streak = a === b ? Math.max(saved.streak, local.streak) : a > b ? saved.streak : local.streak;
 
   return { xp: Math.max(local.xp, saved.xp + newXp), streak, lastDay, completed };
+}
+
+/**
+ * The days with a finished lesson that we know of, as "YYYY-MM-DD": the days of the
+ * running streak plus the first day each level was finished.
+ */
+export function activeDays(p: Progress): Set<string> {
+  const days = new Set(Object.values(p.completed).map((r) => localDay(new Date(r.completedAt))));
+  if (p.lastDay) {
+    const [y, m, d] = p.lastDay.split("-").map(Number);
+    for (let i = 0; i < p.streak; i++) days.add(localDay(new Date(y, m - 1, d - i)));
+  }
+  return days;
+}
+
+/** The last seven days, oldest first, ending today. */
+export function lastSevenDays(p: Progress, today: string): { day: string; done: boolean }[] {
+  const done = activeDays(p);
+  const [y, m, d] = today.split("-").map(Number);
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = localDay(new Date(y, m - 1, d - 6 + i));
+    return { day, done: done.has(day) };
+  });
+}
+
+/** Levels finished and the average best score over them (null when none). */
+export function levelStats(p: Progress): { done: number; accuracy: number | null } {
+  const finished = levels.flatMap((l) => p.completed[l.id] ?? []);
+  const sum = finished.reduce((total, r) => total + r.bestAccuracy, 0);
+  return { done: finished.length, accuracy: finished.length ? Math.round(sum / finished.length) : null };
 }

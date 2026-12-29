@@ -1,6 +1,14 @@
 /** Working name. Change here to rename the app everywhere. */
 export const brand = {
-  name: "Stagiair",
-  tagline: "Leer AI gebruiken in 3 minuten per dag.",
+  name: "Luktie",
+  tagline: "Leer AI gebruiken, door het zelf te doen.",
   description: "Korte dagelijkse oefeningen die je leren werken met AI-assistenten zoals Claude, Copilot en ChatGPT.",
+};
+
+/** Who is responsible for people's data, shown on /privacy. */
+export const owner = {
+  name: "Yonathan Havshush",
+  tradeName: "Havshush",
+  kvk: "42238216",
+  email: "yonathanhav@gmail.com",
 };

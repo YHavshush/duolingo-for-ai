@@ -49,6 +49,18 @@ function checkPuzzle(p: Puzzle, where: string) {
       for (const id of p.answerIds) expect(ids, where).toContain(id);
       break;
     }
+    case "bouw":
+      expect(p.gaps.length, where).toBeGreaterThanOrEqual(2);
+      expect(p.gaps.length, where).toBeLessThanOrEqual(3);
+      expect(p.template.split("___"), where).toHaveLength(p.gaps.length + 1);
+      for (const gap of p.gaps) {
+        expect(gap.options, where).toHaveLength(3);
+        expect(gap.options.filter((o) => o.weak), where).toHaveLength(1);
+        expect(unique(gap.options.map((o) => o.id)), where).toBe(true);
+        expect(unique(gap.options.map((o) => o.text)), where).toBe(true);
+      }
+      expect(p.why.trim(), where).not.toBe("");
+      break;
     case "waar-of-niet-waar":
       expect(p.statements.length, where).toBeGreaterThan(0);
       expect(unique(p.statements.map((s) => s.id)), where).toBe(true);
@@ -73,6 +85,28 @@ function checkPuzzle(p: Puzzle, where: string) {
   }
 }
 
+/** Texts a tip may not repeat. Sorting and labelling name their targets on screen, so there only the items count. */
+function rightAnswers(p: Puzzle): string[] {
+  switch (p.type) {
+    case "wat-mist-er":
+      return p.options.filter((o) => p.correctIds.includes(o.id)).map((o) => o.text);
+    case "vul-aan":
+      return p.chips.filter((c) => p.answerIds.includes(c.id)).map((c) => c.text);
+    case "welke-is-beter":
+    case "wat-check-je-eerst":
+    case "stuur-bij":
+    case "klopt-dit":
+    case "waar-tik-je":
+      return p.options.filter((o) => o.id === p.correctId).map((o) => o.text);
+    case "waar-of-niet-waar":
+      return p.statements.map((s) => s.text);
+    case "bouw":
+      return p.gaps.flatMap((g) => g.options.filter((o) => !o.weak).map((o) => o.text));
+    default:
+      return p.items.map((i) => i.text);
+  }
+}
+
 const inSection = (section: number): Level[] => levels.filter((l) => l.section === section);
 
 describe("curriculum", () => {
@@ -85,12 +119,46 @@ describe("curriculum", () => {
     }
   });
 
+  it("says on a section check how many questions come", () => {
+    for (const level of levels.filter((l) => l.kind === "check")) {
+      for (const card of level.cards) {
+        for (const text of Object.values(card.text)) {
+          const said = /(\d+) vragen/.exec(text ?? "");
+          if (said) expect(Number(said[1]), level.id).toBe(level.puzzles.length);
+        }
+      }
+    }
+  });
   it("has unique puzzle ids", () => {
     expect(unique(levels.flatMap((l) => l.puzzles.map((p) => p.id)))).toBe(true);
   });
 
+  // Saved reviews ask by id, so a question added later must not shift the ones after it.
+  it("keeps the ids of 0.10 as they were before its second true-or-false question", () => {
+    const ids = levels.find((l) => l.id === "0.10")!.puzzles.map((p) => [p.id, p.kantoor.type]);
+    expect(ids).toEqual([
+      ["0.10-p1", "sorteer"],
+      ["0.10-p2", "welke-is-beter"],
+      ["0.10-p3", "wat-check-je-eerst"],
+      ["0.10-p4", "waar-of-niet-waar"],
+      ["0.10-p6", "waar-of-niet-waar"],
+      ["0.10-p5", "klopt-dit"],
+    ]);
+  });
+
   for (const level of levels) {
     describe(`level ${level.id}`, () => {
+      it("never shows an explanation as one block of text", () => {
+        for (const card of level.cards) {
+          for (const persona of PERSONAS) {
+            const text = card.text[persona];
+            if (card.example || card.screen || card.tiles || /\|---/.test(text)) continue;
+            expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(30);
+            expect(text).not.toMatch(/\n(- |\d\. )/);
+          }
+        }
+      });
+
       it("has a title, puzzles and cards placed between them", () => {
         expect(level.title).not.toBe("");
         if (level.kind === "level") expect(level.learn).toBeTruthy();
@@ -104,6 +172,31 @@ describe("curriculum", () => {
         }
       });
 
+      it("keeps a tip to one short line that does not give away the answer", () => {
+        for (const { id, tip, ...slot } of level.puzzles) {
+          if (tip === undefined) continue;
+          expect(tip.split(/\s+/).length, id).toBeLessThanOrEqual(25);
+          for (const persona of PERSONAS) {
+            for (const answer of rightAnswers(slot[persona])) expect(tip.toLowerCase(), id).not.toContain(answer.toLowerCase());
+          }
+        }
+      });
+
+      it("practises first: at most one explanation between the questions", () => {
+        if (level.kind === "level") expect(level.cards.filter((c) => c.afterPuzzle > 0).length).toBeLessThanOrEqual(1);
+      });
+
+      // What moved out of the mid-level explanations must be read by everyone.
+      it("ends with a card of three short points", () => {
+        if (level.kind !== "level") return;
+        expect(level.remember?.points).toHaveLength(3);
+        const texts = level.remember!.points.flatMap(({ text }) => (typeof text === "string" ? [text] : PERSONAS.map((p) => text[p])));
+        for (const text of texts) {
+          expect(text.split(/\s+/).length, text).toBeLessThanOrEqual(26);
+          expect(text, text).toMatch(/\*\*[^*]+\*\*/);
+        }
+      });
+
       it("resolves every puzzle for both personas, with one right answer", () => {
         for (const slot of level.puzzles) {
           for (const persona of PERSONAS) {
@@ -111,6 +204,37 @@ describe("curriculum", () => {
             checkPuzzle(slot[persona], `${slot.id} ${persona}`);
           }
           expect(slot.kantoor.type, slot.id).toBe(slot.student.type);
+        }
+      });
+
+      it("says in every question what to do", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            const { question } = slot[persona];
+            // Yonathan did not understand this heading: it does not say what to tap.
+            expect(question, slot.id).not.toBe("Klopt dit?");
+            // The last one is a heading Yonathan approved word for word.
+            expect(question, slot.id).toMatch(/\?$|(^|[.?!:] )(Tik|Vul|Kies|Koppel|Label|Bouw)\b|^Maak je bericht aan de assistent af$/);
+          }
+        }
+      });
+
+      it("shows the chat that the learner is asked to find", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            const p = slot[persona];
+            if (p.type === "waar-tik-je" && p.correctId === "history-item") expect(p.context, slot.id).toContain(p.historyTitle);
+          }
+        }
+      });
+
+      it("writes situations and options as sentences, not loose fragments", () => {
+        for (const slot of level.puzzles) {
+          for (const persona of PERSONAS) {
+            const p = slot[persona];
+            if (p.context) expect(p.context, slot.id).toMatch(/^[A-Z"'É][^]*[.?!:"]$/);
+            if ("options" in p) for (const o of p.options) expect(o.text, slot.id).not.toMatch(/^\p{Ll}/u);
+          }
         }
       });
 

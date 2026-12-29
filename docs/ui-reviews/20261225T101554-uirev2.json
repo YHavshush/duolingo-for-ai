@@ -1,0 +1,8 @@
+{
+  "report": "20261225T101554-uirev2.md",
+  "files": {
+    "src/components/PlanScreen.tsx": "4c0ea02497d8f5ab",
+    "src/components/StartFlow.tsx": "588efb639b84d5f3",
+    "src/lib/plan.ts": "57bfe008bda1aefd"
+  }
+}

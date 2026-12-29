@@ -1,15 +1,25 @@
 @import "tailwindcss";
 
 /*
+  Dark mode: data-theme="dark" on <html>, set from the choice or the system (lib/prefs-script.ts).
+
   Design tokens (source: the design system in the project files).
   Declared once here; the default is light "blauw". Accents and dark mode only override.
-  Accent: data-accent="blauw|violet|koraal|teal" on <html>. Theme: follows the system.
+  Accent: data-accent="blauw|violet|koraal|teal" on <html>.
 */
+/*
+  Only truly small screens tighten up (360x640, iPhone SE). Safari's bars leave a normal
+  iPhone 660 to 780 px high, and there the text must stay full size.
+*/
+@custom-variant short (@media (max-height: 640px));
+/* An iPhone with Safari's bars: drawings and gaps get smaller so the buttons stay in view. Never the text. */
+@custom-variant snug (@media (max-height: 700px));
+
 @theme static {
-  --font-display: var(--font-fredoka), ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-body: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-fredoka, ui-rounded), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-nunito, ui-rounded), "Segoe UI", system-ui, sans-serif;
   --text-xs: 0.875rem;
-  --text-sm: 0.9375rem;
+  --text-sm: 1rem;
   --text-base: 1.0625rem;
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
@@ -22,6 +32,8 @@
   --spacing: 4px;
   --lip: 4px;
   --control-height: 52px;
+  /* A soft drop under the hard lip, the same in light and dark. */
+  --drop: 0 12px 22px -14px rgb(5 10 40 / 0.45);
 
   --color-success: #1c7749;
   --color-success-strong: #10532f;
@@ -35,6 +47,8 @@
   --color-error-ink: #8e1039;
   --color-flame: #f5820a;
   --color-flame-core: #ffd23f;
+  --color-warm-soft: #ffeccf;
+  --color-warm-ink: #a34d00;
 
   --color-bg: #f3f6ff;
   --color-surface: #ffffff;
@@ -48,6 +62,8 @@
   --color-accent-soft: #dfe7ff;
   --color-accent-border: #7d97f2;
   --color-accent-ink: #1e3ec4;
+  /* Under the robot's feet. */
+  --color-bot-shadow: rgb(11 20 64 / 0.16);
 }
 
 :root {
@@ -90,77 +106,78 @@
   --color-accent-ink: #07606d;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-success: #63d99b;
-    --color-success-strong: #349c68;
-    --color-on-success: #042916;
-    --color-success-soft: #10311f;
-    --color-success-ink: #8ceab8;
-    --color-error: #ff8cab;
-    --color-error-strong: #c25474;
-    --color-on-error: #3d0314;
-    --color-error-soft: #3b1522;
-    --color-error-ink: #ffb3c7;
-    --color-flame: #ff9a2e;
-    --color-flame-core: #ffdc5c;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-success: #63d99b;
+  --color-success-strong: #349c68;
+  --color-on-success: #042916;
+  --color-success-soft: #10311f;
+  --color-success-ink: #8ceab8;
+  --color-error: #ff8cab;
+  --color-error-strong: #c25474;
+  --color-on-error: #3d0314;
+  --color-error-soft: #3b1522;
+  --color-error-ink: #ffb3c7;
+  --color-flame: #ff9a2e;
+  --color-flame-core: #ffdc5c;
+  --color-warm-soft: #40280f;
+  --color-warm-ink: #ffb35c;
 
-    --color-bg: #0c1022;
-    --color-surface: #151b33;
-    --color-surface-2: #1e2645;
-    --color-border: #313c66;
-    --color-ink: #eef1ff;
-    --color-ink-muted: #aab4da;
-    --color-accent: #8aa5ff;
-    --color-accent-strong: #5470d6;
-    --color-on-accent: #0a1340;
-    --color-accent-soft: #1d2a5c;
-    --color-accent-border: #5b74cf;
-    --color-accent-ink: #a9bdff;
-  }
-  :root[data-accent="violet"] {
-    --color-bg: #110d20;
-    --color-surface: #1b1531;
-    --color-surface-2: #261e44;
-    --color-border: #3d3266;
-    --color-ink: #f2efff;
-    --color-ink-muted: #b8aedb;
-    --color-accent: #b09cff;
-    --color-accent-strong: #7b63d6;
-    --color-on-accent: #1b0e4d;
-    --color-accent-soft: #2e2260;
-    --color-accent-border: #7a62cc;
-    --color-accent-ink: #c6b8ff;
-  }
-  :root[data-accent="koraal"] {
-    --color-bg: #1a100c;
-    --color-surface: #261813;
-    --color-surface-2: #34211a;
-    --color-border: #54372b;
-    --color-ink: #fff0ea;
-    --color-ink-muted: #d6b5a7;
-    --color-accent: #ff9b72;
-    --color-accent-strong: #c9623b;
-    --color-on-accent: #3b1202;
-    --color-accent-soft: #4a2416;
-    --color-accent-border: #b86443;
-    --color-accent-ink: #ffb596;
-  }
-  :root[data-accent="teal"] {
-    --color-bg: #08161a;
-    --color-surface: #102227;
-    --color-surface-2: #173036;
-    --color-border: #28474e;
-    --color-ink: #e8fafb;
-    --color-ink-muted: #9fc3c8;
-    --color-accent: #4dcedc;
-    --color-accent-strong: #25929f;
-    --color-on-accent: #022a30;
-    --color-accent-soft: #103b43;
-    --color-accent-border: #2f8792;
-    --color-accent-ink: #7fe0ea;
-  }
+  --color-bg: #0c1022;
+  --color-surface: #151b33;
+  --color-surface-2: #1e2645;
+  --color-border: #313c66;
+  --color-ink: #eef1ff;
+  --color-ink-muted: #aab4da;
+  --color-accent: #8aa5ff;
+  --color-accent-strong: #5470d6;
+  --color-on-accent: #0a1340;
+  --color-accent-soft: #1d2a5c;
+  --color-accent-border: #5b74cf;
+  --color-accent-ink: #a9bdff;
+  --color-bot-shadow: rgb(138 165 255 / 0.22);
+}
+:root[data-accent="violet"][data-theme="dark"] {
+  --color-bg: #110d20;
+  --color-surface: #1b1531;
+  --color-surface-2: #261e44;
+  --color-border: #3d3266;
+  --color-ink: #f2efff;
+  --color-ink-muted: #b8aedb;
+  --color-accent: #b09cff;
+  --color-accent-strong: #7b63d6;
+  --color-on-accent: #1b0e4d;
+  --color-accent-soft: #2e2260;
+  --color-accent-border: #7a62cc;
+  --color-accent-ink: #c6b8ff;
+}
+:root[data-accent="koraal"][data-theme="dark"] {
+  --color-bg: #1a100c;
+  --color-surface: #261813;
+  --color-surface-2: #34211a;
+  --color-border: #54372b;
+  --color-ink: #fff0ea;
+  --color-ink-muted: #d6b5a7;
+  --color-accent: #ff9b72;
+  --color-accent-strong: #c9623b;
+  --color-on-accent: #3b1202;
+  --color-accent-soft: #4a2416;
+  --color-accent-border: #b86443;
+  --color-accent-ink: #ffb596;
+}
+:root[data-accent="teal"][data-theme="dark"] {
+  --color-bg: #08161a;
+  --color-surface: #102227;
+  --color-surface-2: #173036;
+  --color-border: #28474e;
+  --color-ink: #e8fafb;
+  --color-ink-muted: #9fc3c8;
+  --color-accent: #4dcedc;
+  --color-accent-strong: #25929f;
+  --color-on-accent: #022a30;
+  --color-accent-soft: #103b43;
+  --color-accent-border: #2f8792;
+  --color-accent-ink: #7fe0ea;
 }
 
 @layer base {
@@ -171,8 +188,13 @@
   body {
     background: var(--color-bg);
     color: var(--color-ink);
-    font: 400 var(--text-base) / 1.5 var(--font-body);
+    /* Semibold like the design mockups: the regular weight read as thin on a phone. */
+    font: 600 var(--text-base) / 1.5 var(--font-body);
     -webkit-font-smoothing: antialiased;
+    /* Long links or typed words wrap instead of widening the page. */
+    overflow-wrap: break-word;
+    /* Backgrounds of 100vw are wider than the page beside a scrollbar. */
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -243,7 +265,7 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
     border: 2px solid var(--color-border);
-    box-shadow: 0 var(--lip) 0 var(--color-border);
+    box-shadow: 0 var(--lip) 0 var(--color-border), var(--drop);
     color: var(--color-ink);
     font: 600 var(--text-base) / 1.45 var(--font-body);
     text-align: left;
@@ -251,6 +273,10 @@
   }
   .opt:disabled {
     cursor: default;
+  }
+  /* The first line of an answer sits level with the middle of its letter. */
+  .opt > em + span {
+    margin-top: calc((28px - 1lh) / 2);
   }
   .opt > em {
     display: grid;
@@ -274,6 +300,7 @@
     color: var(--color-on-accent);
   }
   .opt[data-state="ok"] {
+    animation: pick 0.45s ease-out;
     background: var(--color-success-soft);
     border-color: var(--color-success);
     box-shadow: 0 var(--lip) 0 var(--color-success);
@@ -282,6 +309,16 @@
     background: var(--color-error-soft);
     border-color: var(--color-error);
     box-shadow: 0 var(--lip) 0 var(--color-error);
+  }
+  .opt[data-state="ok"] > em {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-on-success);
+  }
+  .opt[data-state="err"] > em {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--color-on-error);
   }
   .opt-small {
     justify-content: center;
@@ -292,16 +329,190 @@
     font-size: var(--text-sm);
   }
 
+  /* A main button that stays in view, on a backdrop so text never shows through around it. */
+  .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: -1.25rem;
+    padding: 8px 1.25rem 12px;
+    background: var(--color-bg);
+  }
+  /* Soft edge, so a line that scrolls behind the button never looks cut in half. */
+  .dock::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 14px;
+    background: linear-gradient(to top, var(--color-bg), transparent);
+    pointer-events: none;
+  }
+
+  /* "Meer" button on top of a sticky bottom bar, in a strip of its own: it covers no text or button.
+     The strip hangs above the bar, which keeps the same room free above itself. */
+  .more-below {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    display: flex;
+    justify-content: center;
+    padding-block: 2px 8px;
+    background: var(--color-bg);
+  }
+  :has(> .more-below) {
+    margin-top: 44px;
+  }
+  /* Soft edges where a long page runs under the top or bottom bar. */
+  .more-below::before,
+  .soft-under::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  .more-below::before {
+    bottom: 100%;
+    height: 14px;
+    background: linear-gradient(to top, var(--color-bg), transparent);
+  }
+  .soft-under::after {
+    top: 100%;
+    height: 8px;
+    background: linear-gradient(to bottom, var(--color-bg), transparent);
+  }
+  .more-below button::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+  }
+  .more-below button {
+    position: relative;
+    min-height: 34px;
+    padding: 2px 16px;
+    border: 2px solid var(--color-accent-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-accent-ink);
+    font-size: var(--text-sm);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  /* In a sheet the strip has the colour of the sheet. */
+  .modal .more-below {
+    background: var(--color-surface);
+  }
+  .modal .more-below::before {
+    background: linear-gradient(to top, var(--color-surface), transparent);
+  }
+  /* The options of one bouw step: compact, so that three fit on a small phone. */
+  .opt-step {
+    padding: 10px 14px;
+    line-height: 1.35;
+  }
+  .output {
+    padding-block: 8px;
+  }
+  .answer-table {
+    width: 100%;
+    margin-top: 4px;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+  .answer-table :is(th, td) {
+    border: 1px solid var(--color-border);
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .answer-table th {
+    background: var(--color-surface);
+    font-weight: 800;
+  }
+  .ai-answer {
+    container-type: inline-size;
+  }
+  /* With the 4px gap of the answer: 12px between a table and the text after it. */
+  .ai-answer .answer-table-wrap + p {
+    margin-top: 8px;
+  }
+  /* Three columns or more don't fit on a phone: each row is then a block of its own,
+     with the name of the column before each cell. */
+  @container (width < 26rem) {
+    /* Two columns: equal halves, so that a heading does not break beside a narrow neighbour. */
+    .ai-answer .answer-table:not(:has(th:nth-child(3))) {
+      table-layout: fixed;
+    }
+    .ai-answer .answer-table:has(th:nth-child(3)) {
+      :is(tbody, tr, td) {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        padding: 6px 8px;
+        margin-top: 6px;
+      }
+      td {
+        border: 0;
+        padding: 1px 0;
+      }
+      td::before {
+        content: attr(data-label) ": ";
+        font-weight: 800;
+      }
+    }
+  }
+  /* Messages to check against: small and at most a third of the screen, then they scroll. */
+  /* The whole source on the page: in a box of its own, the proof could sit unseen below its edge. */
+  .source {
+    flex: none;
+    font-size: var(--text-base);
+    line-height: 1.45;
+  }
+
   .card {
     background: var(--color-surface);
     border: 2px solid var(--color-border);
     border-radius: var(--radius-md);
     padding: 16px;
+    box-shadow: 0 var(--lip) 0 var(--color-border), var(--drop);
+  }
+  /* The same marks as the quotes typed in the lessons. */
+  q {
+    quotes: "“" "”" "‘" "’";
   }
   .quote {
     background: var(--color-surface-2);
     border-radius: var(--radius-md);
     padding: 12px 14px;
+  }
+  /* A question to the assistant (right) and its answer (left), as in a chat. */
+  .talk {
+    max-width: 88%;
+    padding: 8px 14px;
+    border-radius: 18px;
+    @variant short {
+      max-width: 96%;
+      padding: 4px 12px;
+    }
+  }
+  .talk-ask {
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    background: var(--color-accent-soft);
+  }
+  .talk-answer {
+    align-self: flex-start;
+    border: 2px solid var(--color-border);
+    border-bottom-left-radius: 4px;
+  }
+  .example-good {
+    border-color: var(--part);
   }
   .eyebrow {
     color: var(--color-accent-ink);
@@ -332,7 +543,8 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    /* Room for the focus outline, so it does not touch the label. */
+    gap: 6px;
     font-weight: 800;
     font-size: var(--text-sm);
   }
@@ -347,6 +559,18 @@
     color: var(--color-ink);
     font: 600 var(--text-base) / 1.5 var(--font-body);
   }
+  /* Our own arrow: the browser's sticks to the edge. */
+  select.input {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8fc9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+    background-size: 20px;
+    background-repeat: no-repeat;
+  }
+  .input:focus-visible {
+    outline-offset: 1px;
+  }
   .input::placeholder {
     color: var(--color-ink-muted);
   }
@@ -360,30 +584,409 @@
   }
   .track > i {
     display: block;
+    min-width: 16px;
     height: 100%;
     border-radius: var(--radius-full);
     background: var(--color-accent);
-    transition: width 0.4s;
+    transition: width 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  .track-ok > i {
+    background: var(--color-success);
   }
 
   .sheet {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 18px 20px max(22px, env(safe-area-inset-bottom));
+    gap: 6px;
+    padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+    /* The page's colour fills the round corners, so nothing behind the sheet shows through them. */
+    background: var(--color-bg);
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--sheet);
   }
   .sheet-ok {
-    background: var(--color-success-soft);
+    --sheet: var(--color-success-soft);
   }
   .sheet-ok h2 {
     color: var(--color-success-ink);
   }
+  .sheet-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font: 700 var(--text-sm) var(--font-body);
+  }
+  .sheet-ok .sheet-mark {
+    background: var(--color-success);
+    color: var(--color-on-success);
+  }
+  .sheet-err .sheet-mark {
+    background: var(--color-error);
+    color: var(--color-on-error);
+  }
+  /* A long explanation scrolls inside the sheet, so the sheet never covers the screen. */
+  .sheet-text {
+    max-height: 20dvh;
+    overflow-y: auto;
+  }
+  /* Own words: passed, but not judged. */
+  .sheet-own {
+    --sheet: var(--color-surface-2);
+  }
+  .sheet-own .sheet-mark {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
   .sheet-err {
-    background: var(--color-error-soft);
+    --sheet: var(--color-error-soft);
   }
   .sheet-err h2 {
     color: var(--color-error-ink);
+  }
+
+  .modal {
+    width: min(100%, 28rem);
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    padding: 20px 20px max(22px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    animation: rise 0.25s ease-out;
+  }
+  @media (min-width: 640px) {
+    .modal {
+      margin: auto;
+      border-radius: var(--radius-lg);
+    }
+  }
+  /* The closing button of a tall sheet stays in view. */
+  .modal-dock::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    /* As high as the gap above the button: at the end of the text it fades nothing. */
+    height: 12px;
+    background: linear-gradient(to top, var(--color-surface), transparent);
+    pointer-events: none;
+  }
+  .modal-dock {
+    position: sticky;
+    bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));
+    margin-inline: -20px;
+    margin-bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));
+    padding: 8px 20px max(22px, env(safe-area-inset-bottom));
+    background: var(--color-surface);
+  }
+  /* "Wat we meten" floats lower on a wide screen: centred, the edge of "Begin" peeks out under it. */
+  @media (min-width: 640px) {
+    .modal:has(.stats-dock) {
+      top: 24px;
+    }
+  }
+  .modal::backdrop {
+    background: rgb(5 8 20 / 0.6);
+  }
+
+  .switch {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 30px;
+    border-radius: var(--radius-full);
+    background: var(--color-border);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition: left 0.15s;
+  }
+  [aria-checked="false"] > .switch {
+    background: var(--color-ink-muted);
+  }
+  /* On dark a light track reads as "on". */
+  :root[data-theme="dark"] [aria-checked="false"] > .switch {
+    background: var(--color-border);
+  }
+  :root[data-theme="dark"] [aria-checked="false"] > .switch::after {
+    background: var(--color-ink-muted);
+  }
+  [aria-checked="true"] > .switch {
+    background: var(--color-accent);
+  }
+  [aria-checked="true"] > .switch::after {
+    left: 25px;
+  }
+
+  .day {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+    font-weight: 800;
+  }
+  .day-done {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* The top of the account screen; the streak lies over its lower edge. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-on-accent);
+  }
+  /* As wide as the window. */
+  .hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--color-accent);
+  }
+  :root[data-theme="dark"] .hero {
+    color: var(--color-ink);
+  }
+  :root[data-theme="dark"] .hero::before {
+    background: var(--color-surface);
+  }
+  .hero :focus-visible {
+    outline-color: currentColor;
+  }
+  .hero-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.16);
+  }
+  /* The same yellow in light and dark. */
+  .streak {
+    position: relative;
+    margin: -76px 16px 0;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: #ffd23f;
+    color: #3b2100;
+    box-shadow: 0 5px 0 #e0a800;
+  }
+  .streak .day {
+    background: #fff3c4;
+  }
+  .streak .day-done {
+    background: #a34d00;
+    color: #ffffff;
+  }
+
+  .streak .day-today {
+    box-shadow:
+      0 0 0 2px #ffd23f,
+      0 0 0 4px #a34d00;
+  }
+
+  /* What you can do, per skill. */
+  .skill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 22px;
+    background: var(--skill-soft);
+    color: var(--skill-ink);
+  }
+  .skill-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--skill);
+    color: var(--color-on-accent);
+  }
+  .skill-bar {
+    height: 9px;
+    margin-top: 8px;
+    border-radius: var(--radius-full);
+    background: #ffffff;
+    overflow: hidden;
+  }
+  :root[data-theme="dark"] .skill-bar {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .skill-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--skill);
+  }
+  .skill-vragen {
+    --skill: #2348e0;
+    --skill-soft: #dfe7ff;
+    --skill-ink: #17309e;
+  }
+  .skill-bijsturen {
+    --skill: #c45a00;
+    --skill-soft: #ffeccf;
+    --skill-ink: #6b3200;
+  }
+  .skill-checken {
+    --skill: #1c7749;
+    --skill-soft: #ddf5e7;
+    --skill-ink: #0f4a2c;
+  }
+  .skill-kiezen {
+    --skill: #7a3fc4;
+    --skill-soft: #efe4fc;
+    --skill-ink: #4b2182;
+  }
+  :root[data-theme="dark"] .skill-vragen {
+    --skill: #8aa5ff;
+    --skill-soft: #1d2a5c;
+    --skill-ink: #dfe7ff;
+  }
+  :root[data-theme="dark"] .skill-bijsturen {
+    --skill: #ff9a2e;
+    --skill-soft: #40280f;
+    --skill-ink: #ffe2bd;
+  }
+  :root[data-theme="dark"] .skill-checken {
+    --skill: #63d99b;
+    --skill-soft: #10311f;
+    --skill-ink: #b9f3d4;
+  }
+  :root[data-theme="dark"] .skill-kiezen {
+    --skill: #c49bff;
+    --skill-soft: #311f52;
+    --skill-ink: #eadcff;
+  }
+
+  /* Short rows in one block. */
+  .rows {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--color-surface);
+    box-shadow: 0 2px 0 var(--color-border);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 14px;
+    text-align: left;
+  }
+  :is(a, button).row {
+    cursor: pointer;
+  }
+  /* Inside: the block cuts off what sticks out. */
+  .row:focus-visible {
+    outline-offset: -3px;
+    border-radius: 20px;
+  }
+  .row + .row {
+    background: linear-gradient(var(--color-surface-2), var(--color-surface-2)) right top / calc(100% - 62px) 2px no-repeat;
+  }
+
+  /* The light over a section of the path, repeating every four: morning, afternoon, evening, moonlight. */
+  .light-0 {
+    --sky: #fff6e0;
+    --sun: #ffe08a;
+    --hill-1: #fdeccb;
+    --hill-2: #f3efe6;
+    --hill-3: #e6ecff;
+    --hill-4: #d9e3ff;
+    --edge: #c3cdea;
+  }
+  .light-1 {
+    --sky: #dcecff;
+    --sun: #fff3bf;
+    --hill-1: #cfe4fb;
+    --hill-2: #cdeaf0;
+    --hill-3: #d3f0ea;
+    --hill-4: #c1e7de;
+    --edge: #a4c6d4;
+  }
+  .light-2 {
+    --sky: #ffeadf;
+    --sun: #ffc78f;
+    --hill-1: #ffdccd;
+    --hill-2: #fbd9dc;
+    --hill-3: #efdcf0;
+    --hill-4: #e2d6f3;
+    --edge: #ccb7dc;
+  }
+  .light-3 {
+    --sky: #e9e6ff;
+    --sun: #fffbe6;
+    --hill-1: #dcd9fb;
+    --hill-2: #d0d6f8;
+    --hill-3: #c4d6f4;
+    --hill-4: #b8d3ee;
+    --edge: #9fb4dc;
+  }
+  :root[data-theme="dark"] .light-0 {
+    --sky: #1a1a2c;
+    --sun: #cdbb8f;
+    --hill-1: #25213a;
+    --hill-2: #1f2442;
+    --hill-3: #1b274b;
+    --hill-4: #18254a;
+    --edge: #43507f;
+  }
+  :root[data-theme="dark"] .light-1 {
+    --sky: #0f1c33;
+    --sun: #a9b6d3;
+    --hill-1: #14263f;
+    --hill-2: #133040;
+    --hill-3: #123a3f;
+    --hill-4: #10333a;
+    --edge: #3d6474;
+  }
+  :root[data-theme="dark"] .light-2 {
+    --sky: #26182c;
+    --sun: #c98d72;
+    --hill-1: #301e38;
+    --hill-2: #2d2142;
+    --hill-3: #28244a;
+    --hill-4: #222348;
+    --edge: #5d4d80;
+  }
+  :root[data-theme="dark"] .light-3 {
+    --sky: #141433;
+    --sun: #a7a9d6;
+    --hill-1: #1b1c40;
+    --hill-2: #1a2349;
+    --hill-3: #182a4e;
+    --hill-4: #15304f;
+    --edge: #465a8c;
   }
 
   /* Path nodes */
@@ -397,32 +1000,375 @@
     border-radius: 50%;
     background: var(--color-accent);
     color: var(--color-on-accent);
-    box-shadow: 0 6px 0 var(--color-accent-strong);
+    box-shadow:
+      inset 0 3px 0 rgb(255 255 255 / 0.28),
+      0 6px 0 var(--color-accent-strong),
+      0 16px 20px -12px rgb(5 10 40 / 0.55);
     font: 600 1.2rem var(--font-display);
   }
+  /* The colours of the ribbon it lies on. */
   .node-locked {
-    background: var(--color-surface-2);
+    background: var(--color-surface);
     color: var(--color-ink-muted);
-    box-shadow: 0 6px 0 var(--color-border);
+    box-shadow:
+      0 6px 0 var(--edge),
+      var(--drop);
+  }
+  /* The next step, waiting behind an account: outlined, so it does not look playable yet. */
+  .node-account {
+    background: var(--color-surface);
+    color: var(--color-accent-ink);
+    border: 4px solid var(--color-accent);
+    box-shadow:
+      0 6px 0 var(--color-accent-border),
+      var(--drop);
   }
   .node-current {
     width: 74px;
     height: 68px;
+    /* Only the lip: a shadow would fill the lower half of the gap to the ring. */
+    box-shadow:
+      inset 0 3px 0 rgb(255 255 255 / 0.28),
+      0 6px 0 var(--color-accent-strong);
+  }
+  .node-account.node-current {
+    box-shadow: 0 6px 0 var(--color-accent-border);
   }
   .node-current::after {
     content: "";
     position: absolute;
-    inset: -8px;
+    /* 8px around what is drawn: the button with its 6px lip. */
+    inset: -8px -8px -14px;
     border-radius: 50%;
     border: 4px solid var(--color-accent-border);
-    animation: pulse 2s ease-in-out infinite;
+    animation: node-ring 2s ease-in-out infinite;
+  }
+
+  /* Measured from inside the 4px border. */
+  .node-account.node-current::after {
+    inset: -12px -12px -18px;
+  }
+  /* The drawing sits 1px below the middle of its box and has no lip. */
+  .chest.node-current::after {
+    inset: -10px -8px -12px;
+  }
+
+  .chest {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 62px;
+    height: 56px;
+  }
+  .chest.node-current {
+    width: 74px;
+    height: 68px;
+    box-shadow: none;
+  }
+  .chest.node-current ellipse {
+    display: none;
+  }
+
+  .banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px 10px 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow:
+      0 var(--lip) 0 var(--color-accent-strong),
+      var(--drop);
+  }
+
+  /* Always light, also in dark mode: its colours are part of the picture. */
+  .light-island {
+    color-scheme: light;
+    --color-surface: #ffffff;
+    --color-surface-2: #e8eeff;
+    --color-border: #cbd6f5;
+    --color-ink: #121a3a;
+    --color-ink-muted: #4a5478;
+    --color-accent: #2348e0;
+    --color-accent-strong: #17309e;
+    --color-on-accent: #ffffff;
+    --color-accent-soft: #dfe7ff;
+    --color-accent-border: #7d97f2;
+    --color-accent-ink: #1e3ec4;
+    --color-success: #1c7749;
+    --color-on-success: #ffffff;
+    --color-success-soft: #ddf5e7;
+    --color-success-ink: #125a35;
+    --color-error-soft: #ffe4ec;
+    --color-error-ink: #8e1039;
+    --color-bot-shadow: rgb(11 20 64 / 0.16);
+    color: var(--color-ink);
+  }
+  /* The celebration: the whole screen in the yellow of the robot's star. */
+  .party {
+    --color-bg: #ffd23f;
+    background: var(--color-bg);
+    /* On a laptop the yellow runs on beside the column. */
+    box-shadow: 0 0 0 100vmax var(--color-bg);
+  }
+  /* The robot's star would be yellow on yellow. */
+  .party .bounce {
+    --color-flame-core: #ffffff;
+  }
+  .party-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    font-weight: 800;
+  }
+  /* The card you earn with a level, in the colour of its subject. */
+  .keep-card {
+    --color-accent-ink: var(--part);
+    border-radius: 28px;
+    background: var(--part);
+    box-shadow: var(--drop);
+  }
+  .keep-art {
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--part) 62%, white);
+  }
+  .in-colour strong {
+    color: var(--color-accent-ink);
+    font-weight: 800;
+  }
+
+  /* A soft tinted shape behind a drawing or header. */
+  .halo {
+    position: relative;
+    isolation: isolate;
+  }
+  .halo::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 18% -14% -4%;
+    border-radius: 46% 54% 58% 42% / 55% 45% 55% 45%;
+    background: var(--color-accent-soft);
+  }
+  .bubble {
+    position: relative;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: 600 var(--text-base) / 1.35 var(--font-display);
+    text-align: left;
+    box-shadow: var(--drop);
+    text-wrap: balance;
+    animation: bubble-in 0.3s ease-out both;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--color-surface);
+    border: solid var(--color-border);
+    border-width: 0 0 2px 2px;
+  }
+  .bubble-left::after {
+    left: -7px;
+    top: calc(50% - 6px);
+    transform: rotate(45deg);
+  }
+  .bubble-down::after {
+    bottom: -7px;
+    left: calc(50% - 6px);
+    transform: rotate(-45deg);
+  }
+  .chip {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .chip-accent {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+  }
+  .chip-success {
+    background: var(--color-success-soft);
+    color: var(--color-success-ink);
+  }
+  .chip-flame {
+    background: color-mix(in srgb, var(--color-flame-core) 32%, var(--color-surface));
+    color: color-mix(in srgb, var(--color-flame) 55%, var(--color-ink));
+  }
+  /* A mix with yellow turns olive on dark: take the deep amber there. */
+  :root[data-theme="dark"] .chip-flame:not(.light-island *) {
+    background: var(--color-warm-soft);
+    color: var(--color-warm-ink);
+  }
+
+  /* One fixed colour per prompt part (--part); text stays in the ink colour on a light tint of it. */
+  .part-taak { --part: light-dark(#2348e0, #8aa5ff); }
+  .part-context { --part: light-dark(#7a2fbf, #c9a2ff); }
+  .part-vorm { --part: light-dark(#1c7749, #63d99b); }
+  .part-resultaat, .part-doel { --part: light-dark(#0a7180, #4dcedc); }
+  .part-lezer { --part: light-dark(#a9480a, #ffa56b); }
+  .part-toon { --part: light-dark(#b0237a, #ff8fd0); }
+  .part-voorbeeld { --part: light-dark(#7a5c00, #f0c74a); }
+  .part-overnemen { --part: light-dark(#52701a, #b4d965); }
+  .part-vragen { --part: light-dark(#0c6b9e, #6cc7f5); }
+  /* Brown: the red of a wrong answer would read as a mistake. */
+  .part-eerlijk, .part-controleren { --part: light-dark(#7a4a2b, #d9ad8c); }
+  .part-bron { --part: light-dark(#4b3fb5, #aaa2ff); }
+  .part-zin { --part: light-dark(#4a5478, #aab4da); }
+  .mark {
+    background: color-mix(in srgb, var(--part) 18%, var(--color-surface));
+    color: var(--color-ink);
+    border-bottom: 3px solid var(--part);
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .swatch {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 5px;
+    border-radius: 4px;
+    background: var(--part);
+  }
+  /* A gap flows with the sentence: a tint and an underline, no box, so a wrapped choice stays
+     one piece. Dashed is empty, solid is filled, the stronger tint is the open one. */
+  /* Room between the gaps: at less, the tints of two lines touch. */
+  .build {
+    line-height: 2.1;
+  }
+  @variant short {
+    .card.build {
+      /* So that a slot's line or note breaks less often at 360 wide. */
+      padding-inline: 12px;
+      font-size: 1rem;
+    }
+  }
+  .gap {
+    padding: 2px 6px;
+    border-bottom: 3px dashed var(--part);
+    /* Straight at the bottom: round corners cut the dashes off at a slant. */
+    border-radius: 4px 4px 0 0;
+    background: color-mix(in srgb, var(--part) 16%, var(--color-surface));
+    color: var(--color-ink);
+    font-weight: 800;
+    cursor: pointer;
+    /* Over two lines each line gets its own room and round corners, so nothing looks cut off. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* On a low phone the question and the choices of the first step share the screen: the prompt and
+     its slots are tighter, the text stays as large. Without space above and below a slot, the tints
+     of two lines still don't touch. */
+  @variant snug {
+    .card.build {
+      padding-block: 6px;
+      line-height: 1.6;
+    }
+    .build .gap {
+      padding-block: 0;
+    }
+    .opt-step {
+      min-height: 44px;
+      padding-block: 7px;
+      line-height: 1.3;
+    }
+  }
+  .gap-filled {
+    border-style: solid;
+  }
+  .gap-open {
+    background: color-mix(in srgb, var(--part) 38%, var(--color-surface));
+  }
+  /* After checking, the line says right or wrong and no longer which part it is. */
+  .gap-right {
+    border-bottom-color: var(--color-success);
+    background: var(--color-success-soft);
+  }
+  .gap-wrong {
+    border-bottom-color: var(--color-error);
+    background: var(--color-error-soft);
+  }
+  /* Own words are not judged. */
+  .gap-own {
+    border-bottom-color: var(--color-ink-muted);
+    background: var(--color-surface-2);
+  }
+  .gap[aria-disabled="true"] {
+    cursor: default;
+  }
+  .partbar {
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-2);
+    overflow: hidden;
+  }
+  .partbar > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--part);
+    transition: width 0.4s ease-out;
+  }
+
+  .bot-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-blink 4.5s ease-in-out infinite;
+  }
+  .bot-wave {
+    transform-origin: 116px 118px;
+    animation: bot-wave 0.7s ease-in-out 0.3s 4 alternate;
+  }
+  .bot-twinkle {
+    animation: bot-twinkle 0.6s ease-in-out infinite alternate;
+  }
+  .bot-body {
+    animation: bot-bob 3.2s ease-in-out infinite;
   }
 
   .flame {
     transform-origin: 50% 90%;
   }
-  .flame-pop {
-    animation: pop 0.6s ease-out;
+  .flame-flicker {
+    animation: flicker 0.5s ease-in-out 0.9s 3;
+  }
+  .bounce {
+    animation: mascot-in 0.9s ease-out both;
+  }
+  /* A card dealt onto the table. */
+  .deal {
+    animation: deal 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
+  .chest-pop {
+    animation: chest-pop 0.9s ease-out both;
+  }
+  .rise {
+    animation: rise 0.35s ease-out both;
+  }
+  .delay-1 {
+    animation-delay: 0.6s;
+  }
+  .delay-2 {
+    animation-delay: 0.75s;
+  }
+  .tick {
+    /* Grows away from the flame. */
+    transform-origin: left;
+    animation: bump 0.6s ease-out 1.1s;
   }
   .confetti {
     position: absolute;
@@ -436,14 +1382,47 @@
     width: 8px;
     height: 14px;
     border-radius: 3px;
-    animation: burst 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation: burst 1.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
   }
 }
 
-@keyframes pulse {
+@keyframes bot-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes bot-wave {
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes bot-twinkle {
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes bot-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes bubble-in {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+/* Named for the node ring: Tailwind has its own `pulse`. */
+@keyframes node-ring {
   50% {
     transform: scale(1.09);
-    opacity: 0.35;
+    /* Paler, not see-through: the ribbon runs under it. */
+    border-color: var(--color-accent-soft);
   }
 }
 @keyframes pop {
@@ -454,12 +1433,82 @@
     transform: scale(1.25);
   }
 }
+/* For text: it is at its own size before and after. */
+@keyframes bump {
+  50% {
+    transform: scale(1.08);
+  }
+}
 @keyframes burst {
-  from {
+  0% {
     left: 50%;
     top: 28%;
     opacity: 0;
     transform: rotate(0);
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 60px;
+    opacity: 0;
+  }
+}
+@keyframes pick {
+  40% {
+    transform: scale(1.04);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-7deg);
+  }
+}
+@keyframes chest-pop {
+  0% {
+    transform: scale(0.5) rotate(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.12) rotate(-6deg);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1) rotate(5deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes mascot-in {
+  0% {
+    transform: translateY(24px) scale(0.6);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(-14px) scale(1.05);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@keyframes flicker {
+  30% {
+    transform: scale(1.18, 1.28) rotate(-4deg);
+  }
+  65% {
+    transform: scale(0.94, 1.08) rotate(4deg);
   }
 }
 

@@ -1,0 +1,9 @@
+{
+  "report": "20261225T114423-hand-merge.md",
+  "files": {
+    "src/app/globals.css": "f5337fcd862e5061",
+    "src/components/LessonPlayer.tsx": "763c32cecd1578ec",
+    "src/components/PathView.tsx": "17b23a5fe2e2e599",
+    "src/content/levels/s0-10.ts": "32960ef94267df3e"
+  }
+}

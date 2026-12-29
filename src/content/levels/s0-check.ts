@@ -10,24 +10,24 @@ const pdf = (context: string) =>
       ["new-chat", "Nieuwe chat"],
       ["history", "Eerdere gesprekken"],
     ],
-    why: "zo voeg je bestanden toe.",
+    why: "met de + of paperclip voeg je bestanden toe.",
   });
 
 const functie = (eerste: string, laatste: string) =>
   welkeFunctie({
     question: "Welke functie past?",
-    targets: ["Web search", "Nieuw gesprek", "Nadenk-stand"],
+    targets: ["Op internet zoeken", "Nieuw gesprek", "Nadenkstand"],
     items: [
-      [eerste, "Web search"],
+      [eerste, "Op internet zoeken"],
       ["Iets heel anders vragen dan net.", "Nieuw gesprek"],
-      [laatste, "Nadenk-stand"],
+      [laatste, "Nadenkstand"],
     ],
-    why: "kies wat de taak nodig heeft.",
+    why: "voor informatie van nu moet de assistent zoeken. Een ander onderwerp begint schoon in een nieuw gesprek. Veel stappen vragen om nadenken.",
   });
 
 const elkeKeer = (context: string) =>
   beter({
-    question: "Welke is beter?",
+    question: "Hoe gebruik je die uitleg het best opnieuw?",
     context,
     options: [
       "Elke week verder typen in hetzelfde, steeds langere gesprek.",
@@ -35,12 +35,12 @@ const elkeKeer = (context: string) =>
       "Die uitleg één keer bewaren, in een project of als tekst.",
     ],
     correct: "c",
-    why: "zo begin je met een schoon gesprek en weet je wat de assistent meekrijgt.",
+    why: "een steeds langer gesprek raakt vol en op het geheugen kun je niet rekenen. Bewaar je de uitleg, dan weet je wat de assistent meekrijgt.",
   });
 
 const foto = (context: string) =>
   checkEerst({
-    question: "Je wilt met een foto van een lijst een tabel laten maken. Er staan namen en e-mailadressen op.",
+    question: "Je wilt met een foto van een lijst een tabel laten maken. Er staan namen en e-mailadressen op. Wat check je eerst?",
     context,
     options: [
       "Is de foto scherp genoeg om alles te lezen?",
@@ -48,12 +48,12 @@ const foto = (context: string) =>
       "Wil ik de tabel op naam of op volgorde van inschrijven?",
     ],
     correct: "b",
-    why: "eerst of het mag. Dat hangt af van je account en de regels van je werk of opleiding.",
+    why: "eerst of het mag, daarna pas scherpte en volgorde. Dat hangt af van je account en de regels van je werk of opleiding.",
   });
 
 export default level({
   id: "0.check",
-  title: "Ben je klaar voor Goed vragen?",
+  title: "Klaar voor sectie 1, 'Goed vragen'?",
   learn: "laten zien dat je de basis in nieuwe situaties kunt toepassen.",
   cards: [
     card(0, "**Tijd voor de check.** Je krijgt nieuwe situaties over alles uit deze sectie. Fout? Je leest waarom, en de vraag komt terug. Daarna ga je door naar **Goed vragen**."),
@@ -61,52 +61,54 @@ export default level({
   puzzles: [
     per(pdf("Mark stuurt een contract als pdf. Voeg het toe."), pdf("Noor stuurt het projectplan als pdf. Voeg het toe.")),
     per(
-      functie("Het nieuws van vandaag over je branche.", "Een lastige planning met veel stappen."),
+      functie("Is de A2 morgen dicht door werk aan de weg?", "Een lastige planning met veel stappen."),
       functie("Actuele cijfers over een markt.", "Een lastige statistiekopgave."),
     ),
     per(
       kloptDit({
-        question: "Klopt dit?",
+        question: "Eén zin staat niet in de bron. Tik die aan.",
         source: "Pieter: de presentatie is woensdag, Sanne maakt de slides.",
         tool: "Gemini",
         sentences: ["Pieter geeft de presentatie.", "De presentatie is woensdag.", "Sanne maakt de slides."],
         correct: 1,
-        why: "wie presenteert staat er niet.",
+        why: "wie presenteert staat er niet. De andere twee zinnen wel.",
       }),
       kloptDit({
-        question: "Klopt dit?",
+        question: "Eén zin staat niet in de bron. Tik die aan.",
         source: "Daan: we leveren woensdag in, Noor doet de inleiding en jij de enquête.",
         tool: "Claude",
         sentences: ["Inleveren is woensdag.", "Noor doet de inleiding.", "Jij doet de enquête.", "Daan doet de conclusie."],
         correct: 4,
-        why: "de conclusie wordt niet genoemd.",
+        why: "de conclusie wordt niet genoemd. De andere zinnen staan er wel.",
       }),
     ),
     stuurBij({
-      question: "Je snapt één woord in het antwoord niet.",
+      question: "Je wilt dit bedrag kunnen controleren. Wat stuur je?",
+      context: 'Je vroeg wat een dagje uit voor 12 mensen kost. Je krijgt alleen: "1.380 euro."',
       options: [
-        "Wat betekent dat woord? Leg het simpel uit.",
-        "Maak het hele antwoord korter en zakelijker.",
-        "Schrijf je hele antwoord nog eens opnieuw.",
+        "Welke prijzen heb je gebruikt, en waar komen die vandaan?",
+        "Weet je zeker dat dit het goede bedrag is?",
+        "Kun je het bedrag in een nette zin zetten?",
       ],
       correct: "a",
       results: [
-        "uitleg van het woord, met een voorbeeld.",
-        "het moeilijke woord kan blijven staan.",
-        "de assistent weet niet wat je niet snapte.",
+        '"Ik schatte 115 euro per persoon. Een bron heb ik niet." Nu weet je wat je moet opzoeken.',
+        '"Ja, het klopt." Meer weet je nog niet.',
+        "dezelfde schatting, netter opgeschreven.",
       ],
-      why: "vraag gewoon door over wat je niet snapt.",
+      why: '"weet je het zeker?" of een nette zin levert geen bewijs op. Prijzen en bronnen kun je nakijken.',
     }),
     waarNietWaar([
-      ["Een assistent kan een bron noemen die niet bestaat.", true, "open de bron zelf."],
+      ["Een assistent kan een bron noemen die niet bestaat.", true, "AI kan een bron verzinnen die echt lijkt. Open hem zelf."],
       ["Twee mensen met dezelfde app hebben dezelfde privacyregels.", false, "het hangt af van account, abonnement, instellingen en organisatie."],
-      ["Het idee 'snel of nadenken' helpt je in meer dan één assistent.", true, "de namen verschillen, het idee blijft bruikbaar."],
+      ["Een lang gesprek met het zwaarste model kan je limiet sneller opmaken.", true, "zware modellen en lange gesprekken kunnen meer van je tegoed kosten. Kies de snelle stand voor kleine klussen."],
+      ["Stel je twee keer dezelfde vraag, dan krijg je precies hetzelfde antwoord.", false, "de assistent maakt het antwoord steeds opnieuw. Het kan dus anders zijn."],
     ]),
     per(
-      elkeKeer("je typt elke maandag dezelfde uitleg over je team"),
-      elkeKeer("je typt elke week dezelfde uitleg over je opleiding"),
+      elkeKeer("Je typt elke maandag dezelfde uitleg over je team."),
+      elkeKeer("Je typt elke week dezelfde uitleg over je opleiding."),
     ),
-    per(foto("de aanwezigheidslijst van een klantdag"), foto("de intekenlijst voor je onderzoek")),
+    per(foto("Het is de aanwezigheidslijst van een klantdag."), foto("Het is de intekenlijst voor je onderzoek.")),
   ],
   yourTurn: jouwBeurt(
     "Plak in ChatGPT, Gemini, Copilot of Claude:",

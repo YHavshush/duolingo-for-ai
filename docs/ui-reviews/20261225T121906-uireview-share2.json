@@ -1,0 +1,10 @@
+{
+  "report": "20261225T121906-uireview-share2.md",
+  "files": {
+    "src/app/privacy/page.tsx": "a63ed243e61dc1e5",
+    "src/components/KeepCard.tsx": "56cfa70992434443",
+    "src/components/ShareButton.tsx": "1bd55a55da47f1cf",
+    "src/components/StartFlow.tsx": "24ee877785632063",
+    "src/lib/share.ts": "e0c842ce62ee3bc3"
+  }
+}

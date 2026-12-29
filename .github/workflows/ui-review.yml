@@ -1,0 +1,13 @@
+name: UI review
+on:
+  pull_request:
+    branches: [beta-preview, main]
+permissions:
+  contents: read
+jobs:
+  looked-at:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/ui-review.mjs check

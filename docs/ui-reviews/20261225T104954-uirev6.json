@@ -1,0 +1,7 @@
+{
+  "report": "20261225T104954-uirev6.md",
+  "files": {
+    "src/components/PlanScreen.tsx": "bee70afc3952e199",
+    "src/lib/plan.ts": "c9e1fd8df3bbb324"
+  }
+}

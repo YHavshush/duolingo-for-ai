@@ -1,0 +1,13 @@
+{
+  "report": "20261225T021347-hand4.md",
+  "files": {
+    "src/app/globals.css": "113a5df5581fcf4d",
+    "src/components/AccountScreen.tsx": "e7a8cb5d673437dd",
+    "src/components/KeepCardsScreen.tsx": "9c2e09c2c3f3727c",
+    "src/components/Modal.tsx": "5cd8d9cf2149e8c5",
+    "src/components/ResultScreen.tsx": "c5dc386b49d682fd",
+    "src/components/icons.tsx": "eb2db32749f74e4d",
+    "src/components/mascotLines.ts": "a2d9c7298261c8fc",
+    "src/lib/moments.ts": "ea028068bc525c16"
+  }
+}

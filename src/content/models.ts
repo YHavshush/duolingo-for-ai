@@ -4,12 +4,12 @@ import data from "./models.json";
 export const models = data;
 
 export function familyOf(model: string) {
-  const family = data.families.find((f) => f.models.includes(model));
+  const family = data.families.find((f) => (f.models as string[]).includes(model));
   if (!family) throw new Error(`Unknown model "${model}"`);
   return family;
 }
 
-/** Makers that appear in the match puzzle, in the order of the families list. */
-export const matchMakers = data.families
-  .filter((f) => f.models.some((m) => data.matchPuzzle.includes(m)))
-  .map((f) => f.maker);
+/** Small, quick models; every other model in the sorting puzzle counts as large. */
+export function isFast(model: string): boolean {
+  return data.fast.includes(model);
+}

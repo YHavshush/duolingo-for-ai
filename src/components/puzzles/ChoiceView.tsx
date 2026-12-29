@@ -1,11 +1,11 @@
 "use client";
 
-import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, Tool, TrueToSourcePuzzle } from "@/content/types";
-import { shuffled } from "@/lib/game";
+import type { BetterPuzzle, CheckFirstPuzzle, Output, SteerPuzzle, TrueToSourcePuzzle } from "@/content/types";
+import { shuffled, splitRemark, toolFor, unquoteAlike } from "@/lib/game";
+import { answerLines, capital } from "@/lib/text";
 import { Rich } from "../ui";
 import type { PuzzleViewProps } from "./types";
 
-const TOOLS: Tool[] = ["ChatGPT", "Gemini", "Copilot", "Claude"];
 const LETTERS = "ABCDEFGH";
 
 type Choice = BetterPuzzle | CheckFirstPuzzle | SteerPuzzle | TrueToSourcePuzzle;
@@ -19,47 +19,73 @@ export function ChoiceView({ puzzle, answer, checked, onAnswer, seed }: PuzzleVi
   const outputs: Record<string, Output> | undefined =
     puzzle.type === "welke-is-beter" ? puzzle.outputs : puzzle.type === "stuur-bij" ? puzzle.results : undefined;
   const letter = (i: number) => (numbered ? options[i].id : LETTERS[i]);
+  const split = options.map((o) => splitRemark(outputs?.[o.id]?.text ?? ""));
+  const shown = unquoteAlike(split.map((s) => answerLines(capital(s.answer))));
 
   return (
     <div className="flex flex-col gap-4">
       {puzzle.type === "klopt-dit" && puzzle.tool && (
-        <p className="eyebrow">{puzzle.tool} maakte hiervan:</p>
+        <p className="eyebrow mt-3">{puzzle.tool} maakte hiervan:</p>
       )}
-      {options.map((o, i) => (
-        <button
-          key={o.id}
-          type="button"
-          className="opt"
-          disabled={checked}
-          aria-pressed={chosen === o.id}
-          data-state={checked ? (o.id === puzzle.correctId ? "ok" : chosen === o.id ? "err" : undefined) : undefined}
-          onClick={() => onAnswer({ type: puzzle.type, choiceId: o.id })}
-        >
-          <em>{letter(i)}</em>
-          <span>{o.text}</span>
-        </button>
-      ))}
-
-      {checked && outputs && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-lg">{puzzle.type === "stuur-bij" ? "Wat er dan gebeurt" : "Wat de assistent teruggeeft"}</h2>
-          {puzzle.type === "welke-is-beter" && puzzle.followUp && <Rich text={puzzle.followUp} />}
-          {options.map((o, i) => {
-            const output = outputs[o.id];
-            if (!output) return null;
-            // Examples without a fixed tool rotate the name, so no assistant is "the" one.
-            const tool = output.tool ?? TOOLS[(seed + i) % TOOLS.length];
-            return (
-              <div key={o.id} className="quote">
-                <p className="eyebrow">
-                  {letter(i)} · {tool}
-                </p>
-                <Rich text={output.text} />
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {/* The order stays the same after checking, so the letters still read A, B, C. */}
+      {options.map((o, i) => {
+        const output = checked ? outputs?.[o.id] : undefined;
+        const { remark } = split[i];
+        const right = o.id === puzzle.correctId;
+        // What this option gives back stays with the option, so both are read together.
+        const result = output && (
+          <div className="flex flex-col gap-1" data-more={right ? "" : undefined}>
+            <div className="quote output">
+              <p className="eyebrow">
+                {puzzle.type === "stuur-bij" ? "Dan gebeurt dit" : "Antwoord"} · {toolFor(puzzle)}
+              </p>
+              <Rich text={shown[i]} />
+            </div>
+            {/* Outside the block: these are not the assistant's words. */}
+            {remark && <p className="px-3.5 text-sm text-ink-muted">{capital(remark)}</p>}
+          </div>
+        );
+        // After a mistake, an option that was neither picked nor right folds up:
+        // on a small phone the mistake and the right answer then stay in view together.
+        if (result && chosen !== puzzle.correctId && !right && chosen !== o.id) {
+          return (
+            <details key={o.id} className="group">
+              <summary className="opt list-none !py-2 [&::-webkit-details-marker]:hidden">
+                <em>{letter(i)}</em>
+                <span className="mr-auto line-clamp-2 min-w-0 group-open:line-clamp-none">{o.text}</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="flex-none self-center text-ink-muted group-open:rotate-180" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div className="mt-2">{result}</div>
+            </details>
+          );
+        }
+        return (
+          <div key={o.id} className="flex flex-col gap-2">
+            <button
+              type="button"
+              className="opt"
+              disabled={checked}
+              aria-pressed={chosen === o.id}
+              data-state={checked ? (right ? "ok" : chosen === o.id ? "err" : undefined) : undefined}
+              data-right={checked && right ? "" : undefined}
+              data-wrong={checked && chosen === o.id && !right ? "" : undefined}
+              onClick={() => onAnswer({ type: puzzle.type, choiceId: o.id })}
+            >
+              <em>{letter(i)}</em>
+              <span>
+                {o.text}
+                {/* In words: green on the sentence that is wrong reads as "this one is right". */}
+                {checked && numbered && (right || chosen === o.id) && (
+                  <span className="block text-sm font-extrabold">{!right ? "Deze zin klopt wel" : chosen === o.id ? "Goed gezien" : "Deze moest je hebben"}</span>
+                )}
+              </span>
+            </button>
+            {result}
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   applyLessonResult,
+  canPlay,
   currentLevelId,
   emptyProgress,
+  lastSevenDays,
+  levelStats,
   isUnlocked,
   mergeProgress,
   visibleStreak,
@@ -49,6 +52,28 @@ describe("progress", () => {
   });
 });
 
+describe("canPlay", () => {
+  const after01 = play(emptyProgress, "0.1", 180, "2026-12-23");
+
+  it("gives a guest level 0.1 only", () => {
+    expect(canPlay(emptyProgress, "0.1", true)).toBe(true);
+    expect(isUnlocked(after01, "0.2")).toBe(true);
+    expect(canPlay(after01, "0.2", true)).toBe(false);
+  });
+  it("opens 0.2 for a signed-in player who finished 0.1, also when played as a guest", () => {
+    expect(canPlay(emptyProgress, "0.2", false)).toBe(false);
+    expect(canPlay(after01, "0.2", false)).toBe(true);
+    expect(canPlay(mergeProgress(emptyProgress, after01), "0.2", false)).toBe(true);
+    expect(canPlay(after01, "0.3", false)).toBe(false);
+  });
+  it("opens the next section once its check is done", () => {
+    const lastLevel = play(emptyProgress, "0.10", 40, "2026-12-23");
+    expect(canPlay(lastLevel, "0.check", false)).toBe(true);
+    expect(canPlay(lastLevel, "1.1", false)).toBe(false);
+    expect(canPlay(play(lastLevel, "0.check", 40, "2026-12-23"), "1.1", false)).toBe(true);
+  });
+});
+
 describe("mergeProgress", () => {
   it("merges local and saved progress without losing levels", () => {
     const a = play(emptyProgress, "0.1", 60, "2026-12-21");
@@ -75,5 +100,20 @@ describe("mergeProgress", () => {
     const guest = play(emptyProgress, "0.1", 60, "2026-12-21");
     expect(mergeProgress(saved, guest).streak).toBe(5);
     expect(mergeProgress(guest, saved).streak).toBe(5);
+  });
+});
+
+describe("account statistics", () => {
+  const finished = (levelId: string, accuracy: number, day: number) =>
+    [levelId, { xp: 10, bestAccuracy: accuracy, completedAt: new Date(2026, 11, day, 12).toISOString() }] as const;
+
+  it("marks the streak days and the days a level was first finished", () => {
+    const p = { xp: 0, streak: 2, lastDay: "2026-12-23", completed: Object.fromEntries([finished("0.1", 100, 18)]) };
+    expect(lastSevenDays(p, "2026-12-23").map((d) => (d.done ? 1 : 0))).toEqual([0, 1, 0, 0, 0, 1, 1]);
+  });
+  it("averages the best score over finished levels", () => {
+    const completed = Object.fromEntries([finished("0.1", 100, 1), finished("0.2", 75, 2)]);
+    expect(levelStats({ ...emptyProgress, completed })).toEqual({ done: 2, accuracy: 88 });
+    expect(levelStats(emptyProgress)).toEqual({ done: 0, accuracy: null });
   });
 });

@@ -1,0 +1,21 @@
+/** What the robot says: one short line each. Interface copy, not lesson content. */
+export const mascotLines = {
+  intro: ["Klaar? Daar gaan we!", "Deze is zo gepiept.", "Ik kijk met je mee.", "Even scherp, dan lukt het."],
+  explain: ["Even uitleggen.", "Onthoud deze.", "Dit is handig om te weten.", "Nog eentje."],
+  // Not "laat zien wat je kunt": that is the heading under it.
+  check: "Jij kunt dit!",
+  praise: ["Goed zo!", "Precies!", "Top!", "Helemaal goed!"],
+  cheer: ["Lekker bezig!", "Zo doe je dat!", "Jij snapt hem!"],
+  wrong: ["Dit klopt niet", "Kijk even mee"],
+  typing: ["Typ maar, ik kijk straks mee.", "Jouw woorden, ik kijk mee."],
+  reading: ["Even lezen…", "Hmm, ik kijk even…"],
+  strong: ["Alle onderdelen zitten erin!", "Compleet! Lees hieronder verder."],
+  improve: ["Kijk hieronder even mee.", "Nog een paar dingen."],
+  failed: ["Oeps, dat ging mis.", "Hè, er haperde iets."],
+  signup: "Maak een account om verder te gaan",
+} as const;
+
+/** Picks a line from a number that changes between visits, so it does not repeat. */
+export function pickLine(lines: readonly string[], n: number): string {
+  return lines[Math.abs(Math.trunc(n)) % lines.length];
+}

@@ -52,6 +52,40 @@ export function useDevice(): DeviceState {
   return useSyncExternalStore(subscribe, readDevice, () => emptyDevice);
 }
 
+/** The level left halfway in this tab, for a reload. Unchecked: see `restoreRun`. */
+export function readRun(levelId: string): unknown {
+  try {
+    return JSON.parse(sessionStorage.getItem(`run:${levelId}`) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export function writeRun(levelId: string, run: unknown) {
+  try {
+    sessionStorage.setItem(`run:${levelId}`, JSON.stringify(run));
+  } catch {
+    // Storage blocked or full: a reload then starts the level again.
+  }
+}
+
+export function clearRun(levelId: string) {
+  try {
+    sessionStorage.removeItem(`run:${levelId}`);
+  } catch {
+    // Storage blocked: nothing was saved either.
+  }
+}
+
+/** Every level left halfway: the answers of whoever signs out. */
+export function clearRuns() {
+  try {
+    for (const key of Object.keys(sessionStorage)) if (key.startsWith("run:")) sessionStorage.removeItem(key);
+  } catch {
+    // Storage blocked: nothing was saved either.
+  }
+}
+
 const never = () => () => {};
 
 /** False while prerendering and hydrating, true afterwards. */

@@ -4,27 +4,32 @@
     {
       "id": "anthropic",
       "maker": "Anthropic (Claude)",
-      "line": "**Claude (Anthropic):** Haiku (snel), Sonnet (midden), Opus en Fable (zwaarst).",
+      "assistant": "Claude",
+      "row": ["Haiku", "Sonnet", "Opus, Fable"],
       "models": ["Haiku", "Sonnet", "Opus", "Fable"]
     },
     {
       "id": "google",
       "maker": "Google (Gemini)",
-      "line": "**Gemini (Google):** Flash (snel), Pro en zwaardere versies.",
-      "models": ["Flash", "Pro"]
+      "assistant": "Gemini",
+      "row": ["Helium", "Neon", "Carbon"],
+      "models": ["Helium", "Neon", "Carbon"]
     },
     {
       "id": "openai",
       "maker": "OpenAI (ChatGPT)",
-      "line": "**ChatGPT (OpenAI):** GPT-modellen, met een snelle en een denkende stand.",
+      "assistant": "ChatGPT",
+      "row": ["snelle stand", "", "nadenkstand"],
       "models": ["GPT"]
     },
     {
       "id": "microsoft",
       "maker": "Microsoft (Copilot)",
-      "line": "**Copilot (Microsoft):** gebruikt vaak modellen van OpenAI en kiest meestal zelf.",
+      "assistant": "Copilot",
+      "row": null,
       "models": []
     }
   ],
-  "matchPuzzle": ["Haiku", "Flash", "GPT", "Opus"]
+  "fast": ["Haiku", "Helium"],
+  "matchPuzzle": ["Haiku", "Carbon", "Helium", "Opus"]
 }

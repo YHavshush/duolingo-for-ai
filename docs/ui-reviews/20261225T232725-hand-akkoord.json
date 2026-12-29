@@ -1,0 +1,28 @@
+{
+  "report": "20261225T232725-hand-akkoord.md",
+  "files": {
+    "src/app/privacy/page.tsx": "f7fc0ef191d561b8",
+    "src/components/AccountProvider.tsx": "5bcd4abaa32c9e9f",
+    "src/components/KeepCard.tsx": "af83e405ed627abe",
+    "src/components/KeepCardsScreen.tsx": "a30684852e663aef",
+    "src/components/PathView.tsx": "ee68fda9cf54b18b",
+    "src/components/PlanScreen.tsx": "cc4d9ef3727e9fc1",
+    "src/components/SkillCards.tsx": "0fd48435032b1027",
+    "src/components/partLabels.ts": "f187d134f441a6aa",
+    "src/components/puzzles/ChoiceView.tsx": "7ef0ef48e1a287ee",
+    "src/components/puzzles/FillView.tsx": "a10bdf608da3ee13",
+    "src/components/scene/BonusCards.tsx": "1a84cad1625df840",
+    "src/components/scene/SceneLevel.tsx": "72445aa98ddd4d3a",
+    "src/components/ui.tsx": "c2a75374bf4f2536",
+    "src/content/builders.ts": "b060e7a3a5f81e7b",
+    "src/content/levels/s0-01.ts": "6c59d86af09913c1",
+    "src/content/levels/s0-08.ts": "c6c45dc508d45467",
+    "src/content/levels/s1-02.ts": "cd909f8d858062f5",
+    "src/content/levels/s1-05.ts": "40ba012de81290f6",
+    "src/content/levels/s1-07.ts": "5645a73bd8a15370",
+    "src/content/levels/s1-10.ts": "f430f6bb91c33101",
+    "src/content/types.ts": "36783af873213c6e",
+    "src/lib/parked.ts": "6891d9c67eccb7e7",
+    "src/lib/sync.ts": "255efb1887abbfda"
+  }
+}

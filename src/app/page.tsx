@@ -1,5 +1,5 @@
-import { PathView } from "@/components/PathView";
+import { HomeScreen } from "@/components/HomeScreen";
 
 export default function Home() {
-  return <PathView />;
+  return <HomeScreen />;
 }

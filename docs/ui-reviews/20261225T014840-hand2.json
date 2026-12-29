@@ -1,0 +1,28 @@
+{
+  "report": "20261225T014840-hand2.md",
+  "files": {
+    "src/app/globals.css": "71db499077da602d",
+    "src/app/instellingen/page.tsx": "b4dfe9ea2cf75e83",
+    "src/app/privacy/page.tsx": "29cd69a72c336138",
+    "src/components/AccountScreen.tsx": "d7542ccc154732ce",
+    "src/components/AuthForm.tsx": "593d713c56c73807",
+    "src/components/Modal.tsx": "6aeb604d634c8922",
+    "src/components/PathArt.tsx": "f7a70a63283e0df6",
+    "src/components/PathView.tsx": "b520d3298c002db3",
+    "src/components/Reminder.tsx": "8c929f598d63e729",
+    "src/components/ResultScreen.tsx": "25c0824132c38678",
+    "src/components/Rows.tsx": "3fc87a71f248d4f8",
+    "src/components/SettingsScreen.tsx": "1516016c99f496e9",
+    "src/components/SkillBars.tsx": "964703ca93d560e7",
+    "src/components/SkillCards.tsx": "84c66a1d7d86feed",
+    "src/components/StatsNotice.tsx": "7a2b29bd193997a1",
+    "src/components/StopReminderScreen.tsx": "5a68e376a544b8db",
+    "src/components/icons.tsx": "757e472a201d2f2a",
+    "src/components/labels.ts": "4a03685ad7183242",
+    "src/components/mascotLines.ts": "1759e5116b2aa971",
+    "src/components/scene/BonusCards.tsx": "da8d1b19e4fee1e2",
+    "src/lib/account.ts": "54109884b425b714",
+    "src/lib/moments.ts": "111650caa35bde09",
+    "src/lib/skills.ts": "399445dbb795ac69"
+  }
+}

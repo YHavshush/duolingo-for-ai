@@ -1,0 +1,22 @@
+{
+  "report": "20261225T030722-hand3.md",
+  "files": {
+    "src/components/ConsentSheet.tsx": "7e1e8b620396f2b8",
+    "src/components/FeedbackCard.tsx": "3e8103d3fc803970",
+    "src/components/Modal.tsx": "b16a8272e99573ba",
+    "src/components/PathView.tsx": "73d76353be9756d1",
+    "src/components/SettingsScreen.tsx": "2c13d42b34d95b85",
+    "src/components/StartFlow.tsx": "23ced83d912e372b",
+    "src/components/YourTurnScreen.tsx": "84f1d3dac6199486",
+    "src/components/scene/SceneLevel.tsx": "d70c32af00705726",
+    "src/components/scene/paint.ts": "5f81b51928879c5d",
+    "src/components/scene/perform.ts": "6f2ebb7c14908794",
+    "src/config/brand.ts": "5161d7cad163a039",
+    "src/content/tasks.ts": "aa91516b8024a17a",
+    "src/lib/coach/local.ts": "8308f16fd83c66d9",
+    "src/lib/coach/types.ts": "a6c68c9d7537e89e",
+    "src/lib/scene/draw.ts": "43065314b503d2b6",
+    "src/lib/scene/found.ts": "a047da061c4af0ae",
+    "src/lib/scene/rounds.ts": "a0f020e68f8a6c71"
+  }
+}
