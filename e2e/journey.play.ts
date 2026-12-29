@@ -66,7 +66,7 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await page.getByRole("button", { name: "Thema Licht" }).waitFor();
       await page.evaluate(() => localStorage.setItem("scenes:v1", '{"taart":["goed"],"maandag":[]}'));
       await p.button("Uitloggen").click();
-      await p.button("Begin").waitFor();
+      await p.landing().waitFor();
       await p.look("after-sign-out");
 
       // The next person on this phone sees nothing of the first.
@@ -79,7 +79,7 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       // Another device: nothing stored, only the account.
       await page.evaluate(() => localStorage.clear());
       await page.reload();
-      await p.link("Ik heb al een account").click();
+      await p.link("Inloggen").click();
       await page.getByLabel("E-mailadres").fill(email);
       await page.locator("input[name=password]:visible").fill("fout-wachtwoord");
       await p.button("Inloggen").click();
@@ -97,7 +97,11 @@ for (const { setup, persona, wrongFirst, measure } of journeys) {
       await p.button("Account verwijderen").click();
       await p.look("delete-ask");
       await p.button("Ja, verwijder alles").click();
+      // Not the landing page: the welcome screen says that the account is gone.
       await p.button("Begin").waitFor();
+      await page.getByText("Je account is verwijderd.").waitFor();
+      expect(await p.landing().count()).toBe(0);
+      await p.look("account-deleted");
       await page.goto(`${BASE}/inloggen`);
       await page.getByLabel("E-mailadres").fill(email);
       await page.locator("input[name=password]:visible").fill(PASSWORD);

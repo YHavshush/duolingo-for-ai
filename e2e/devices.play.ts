@@ -67,7 +67,7 @@ test.concurrent("two devices on one account", async () => {
     await shows(phone, 4, 2, "telefoon-samen");
     await phone.page.goto(`${BASE}/instellingen`);
     await phone.button("Uitloggen").click();
-    await phone.button("Begin").waitFor();
+    await phone.landing().waitFor();
     await logIn(phone);
     await expect.poll(() => onDevice(phone.page)).toEqual({ seconds: 240, stored: 240, found: ["goed", "nies"] });
   } catch (error) {
